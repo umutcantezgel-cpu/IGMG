@@ -53,14 +53,15 @@ async function neuigkeiten(page: Page) {
 test.describe('Startseite', () => {
   test('Neuigkeiten: kein Beitrag älter als ein Jahr, die Eröffnung steht nur im eigenen Abschnitt (ST-1)', async ({ page }) => {
     await page.goto('/');
+    await expect(page.getByRole('region', { name: START.moschee.titel })).toBeVisible();
     const bereich = await neuigkeiten(page);
-    await expect(bereich.getByRole('link', { name: START.alleNeuigkeiten })).toBeVisible();
+    // Ohne frische Meldung entfällt der Abschnitt ganz (Welle 21); mit Meldung gehört der Weg zu allen dazu
+    if (await bereich.count()) await expect(bereich.getByRole('link', { name: START.alleNeuigkeiten })).toBeVisible();
     const daten = await bereich.locator('time').evaluateAll((z) => z.map((e) => e.getAttribute('datetime') ?? ''));
     const jahr = new Date();
     jahr.setUTCFullYear(jahr.getUTCFullYear() - 1);
     const grenze = jahr.toISOString().slice(0, 10);
     for (const d of daten) expect(d.slice(0, 10) >= grenze, d).toBe(true);
-    await expect(page.getByRole('region', { name: START.moschee.titel })).toBeVisible();
     await expect(bereich.getByRole('heading', { name: /eröffn/i })).toHaveCount(0);
   });
 

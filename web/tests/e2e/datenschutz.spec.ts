@@ -124,7 +124,9 @@ type Sprache = 'de' | 'tr' | 'en';
 type Geraet = 'desktop' | 'telefon';
 type RouteId = (typeof ROUTEN)[number]['id'];
 type Fund = { url: string; art: string };
-type Protokoll = { anfragen: string[]; dokumente: Response[] };
+/** `kopfzeilen` gleich beim Empfang gelesen: Nach vielen Seiten hat Playwright frühe Antworten schon freigegeben */
+type Dokument = { url: string; kopfzeilen: Promise<{ name: string; value: string }[]> };
+type Protokoll = { anfragen: string[]; dokumente: Dokument[] };
 type Speicher = { local: string[]; session: string[] };
 type Nachrichten = { sprachwahl: { aendern: string }; kopf: { menueOeffnen: string } };
 
@@ -189,7 +191,11 @@ function protokolliere(seite: Page): Protokoll {
   seite.on('request', (anfrage) => protokoll.anfragen.push(anfrage.url()));
   seite.on('websocket', (socket) => protokoll.anfragen.push(socket.url()));
   seite.on('response', (antwort) => {
-    if (antwort.request().resourceType() === 'document') protokoll.dokumente.push(antwort);
+    if (antwort.request().resourceType() !== 'document') return;
+    const kopfzeilen = antwort.headersArray();
+    // Ein Lesefehler soll in der Auswertung auffallen, nicht als unbehandelte Ablehnung den Lauf abbrechen
+    kopfzeilen.catch(() => undefined);
+    protokoll.dokumente.push({ url: antwort.url(), kopfzeilen });
   });
   return protokoll;
 }
@@ -225,11 +231,11 @@ function setCookieWerte(kopfzeilen: { name: string; value: string }[]): string[]
 }
 
 /** Set-Cookie-Befunde aller Dokumentantworten als „Adresse: Name“. Die Werte werden nicht ausgegeben. */
-async function setCookieBefunde(dokumente: Response[]): Promise<string[]> {
+async function setCookieBefunde(dokumente: Dokument[]): Promise<string[]> {
   const befunde: string[] = [];
   for (const dokument of dokumente) {
-    for (const wert of setCookieWerte(await dokument.headersArray())) {
-      befunde.push(`${dokument.url()}: ${wert.split('=')[0]}`);
+    for (const wert of setCookieWerte(await dokument.kopfzeilen)) {
+      befunde.push(`${dokument.url}: ${wert.split('=')[0]}`);
     }
   }
   return befunde;

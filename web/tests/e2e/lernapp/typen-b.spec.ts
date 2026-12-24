@@ -242,7 +242,7 @@ async function tipp(page: Page, art: Bedienung, t: Texte, beispiel: string) {
   await ueberschrift(page, t.aufgaben2.grammatikTipp.anweisung);
   await expect(page.getByRole('heading', { level: 3, name: '[Testtipp]' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 4, name: '[Regel]' })).toBeVisible();
-  await expect(page.locator('main article li').filter({ hasText: beispiel })).toBeVisible();
+  await expect(page.locator('main article :is(li, blockquote)').filter({ hasText: beispiel })).toBeVisible();
   await druecke(page, art, page.getByRole('button', { name: t.aufgaben2.grammatikTipp.verstanden, exact: true }));
 }
 

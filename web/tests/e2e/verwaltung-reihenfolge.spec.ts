@@ -134,7 +134,8 @@ async function verschiebeUndSpeichere(page: Page, texte: EditorTexte, versatz: n
   const erwartet = await eintraege(page);
   expect(erwartet).not.toEqual(vorher);
   await page.getByRole('button', { name: texte.speichern, exact: true }).click();
-  await expect(page.getByText(texte.gespeichert, { exact: true })).toBeVisible();
+  // Sichtbar neben dem Knopf, dazu einmal in der Ansage
+  await expect(page.getByText(texte.gespeichert, { exact: true }).first()).toBeVisible();
   await page.reload();
   await expect.poll(() => eintraege(page)).toEqual(erwartet);
   return { vorher, x, hoch };
@@ -181,7 +182,7 @@ test('Islamisches Wissen: Themen per Tastatur verschieben – Fokus bleibt über
       );
     }
     await page.getByRole('button', { name: wt.editor.speichern, exact: true }).click();
-    await expect(page.getByText(wt.editor.gespeichert, { exact: true })).toBeVisible();
+    await expect(page.getByText(wt.editor.gespeichert, { exact: true }).first()).toBeVisible();
     await page.reload();
     await expect.poll(() => eintraege(page)).toEqual(vorher);
   });
