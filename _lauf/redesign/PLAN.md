@@ -59,7 +59,9 @@ Nachbauten einzelner Seiten.
 | 30 | Die gemeinsame Tafel: Vor einem Essen decken alle den Tisch zusammen; ein leerer Teller ist ein freier Platz (`WELLE-30.md`) | fertig |
 | 31 | Große Schrift bis zur Lern-App, breite Listen mit haftenden Griffen, „Meine Gruppe“ als Schultafel | fertig |
 | 32 | Sicherheitsblick auf den eigenen Code: vertrauliche Unterlagen, Anmeldung, Mail, Freigaben an den gelesenen Stand gebunden | fertig |
-| Schluss | E2E, Zugänglichkeit, Leistung, Bericht | bis 27.12.2026 |
+| 33 | Vier Menschen gehen ihre Wege auf dem fertigen Bau: kleine Fehler behoben, Kopfmenü, Gebetszeiten und Moschee entdecken flüssiger | fertig |
+| später | Große Blöcke aus Welle 33 (`WELLE-33.md`, `MUSTERKATALOG-5.md`) | nur geplant, nicht begonnen |
+| Schluss | E2E, Zugänglichkeit, Leistung, Bericht | fertig, 24.12.2026 |
 
 ## Verlauf
 

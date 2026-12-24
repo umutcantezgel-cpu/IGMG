@@ -55,4 +55,14 @@ _Die Zahlen am Endstand kommen mit dem letzten Bau._
 
 ## 5. Offen
 
-_Wird mit dem letzten Bau geschrieben. Punkte für Menschen: `_lauf/MENSCHEN.md`._
+- **Deploy.** `main` trägt den ganzen Stand, gebaut wird erst nach Freigabe (Sperre in `CLAUDE.md`). Ein Deployment genügt, nur im Projekt „igmg“.
+- **Menschen.** Entscheidungen und Angaben der Gemeinde: `_lauf/MENSCHEN.md`, zuletzt M-172 bis M-218. Ratenregel für die Suche in der Firewall:
+  `web/docs/GO-LIVE.md` B8.
+- **Nicht im Browser angesehen.** Die beiden neuen Knöpfe im Audio-Studio („Vereinbarung beenden“, „Gilt wieder“) sind nur durch Tests belegt.
+- **Rezitationen.** „Aktivieren“ ist noch nicht an die gehörte Fassung gebunden, anders als die Freigaben von Texten.
+- **Große Schrift.** Bei 200 % bleiben die Kalenderblätter, die Eintrittskarte des Termins und die Wochenleiste der Gruppe eng.
+- **Aufnahmen.** Film, Schaufenster und Rundgang zeigen einzelne Seiten noch im Stand vor den letzten Wellen.
+- **Kleine Reste der Schlussrunde.** Am Telefon liegt der Knopf „Jetzt“ der Gebetszeiten bei 390 × 844 noch halb unter der Daumenleiste (nach 20 s
+  Ruhe geht es von selbst zurück). Bei reduzierter Bewegung landet „Zurück zu den Veranstaltungen“ oben statt an der alten Stelle. Der Knopf bei
+  „Mithelfen“ führt zur Übersicht, nicht zum Dienst. Türkische und englische Namen im Testband sollte jemand mit Muttersprache mitlesen.
+- **Später.** Die großen Vorschläge aus der letzten Begehung stehen als Plan in `_lauf/redesign/WELLE-33.md`; begonnen ist davon nichts.
