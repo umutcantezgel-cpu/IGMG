@@ -30,6 +30,11 @@ Der kostenlose Tarif hat 300 Punkte im Monat und eine harte Grenze: Sind sie ver
 Lieferung auf `main` kostet 15 Punkte, Vorschauen von Pull Requests kosten keine (gelesen am 24.12.2026). Also auch hier sammeln und selten
 nach `main` bringen.
 
+Stand 24.12.2026: Vom 21. bis 24. Dezember hat Netlify 18 Lieferungen von `main` gebaut, noch ohne Bauanleitung und mit leerem Ergebnis.
+Seit dem Mittag des 24. überspringt es `main` („Deploy skipped“), vermutlich weil die Punkte des Monats verbraucht sind; sicher sagt es nur
+„Usage & billing“ im Konto. Bis die Punkte neu beginnen, ist die Vorschau des offenen Pull Requests der Link zum Zeigen
+(`deploy-preview-<Nummer>--…netlify.app`). Netlify hebt sie im kostenlosen Tarif 30 Tage auf.
+
 ## Folgen
 
 - Adresse: Name des Projekts bei Netlify. Wer ihn dort ändert, baut danach einmal neu, sonst zeigen Vorschaubilder und Links auf die alte.
