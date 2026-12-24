@@ -183,7 +183,7 @@ export default async function LernAppGruppe({ params, searchParams }: PageProps<
       titel={tl('titel')}
       untertitel={name}
       sprachZiel={{ pathname: '/mein-bereich/unterricht/[gruppe]/lern-app', params: { gruppe: gruppeId } }}
-      zwischen={[{ label: t('meta.gruppe'), ziel: gruppeZiel }]}
+      zwischen={[{ label: t('meta.gruppe'), ziel: { ...gruppeZiel, hash: sp.von === 'abschluss' ? 'abschluss' : undefined } }]}
     >
       {ok && !BEI_ZUWEISUNGEN.has(ok) ? meldung : null}
 

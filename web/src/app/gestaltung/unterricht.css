@@ -34,11 +34,13 @@
     border-block-end: 1px solid var(--color-linie);
   }
 }
-.blattfuss:has(> .blattschluss:only-child:empty) {
+.blattfuss:has(> .blattschluss:only-child:empty),
+.blattfuss:has(> .blattschluss:only-child > [data-weg]:first-child),
+.stundenschluss[data-weg] {
   display: none;
 }
 /* Derselbe Weg steht eine Zeile tiefer */
-.tagesblatt:has(#abschluss) .im-abschluss {
+.tagesblatt:has(#abschluss:not([data-weg])) .im-abschluss {
   display: none;
 }
 

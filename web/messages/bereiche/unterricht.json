@@ -83,7 +83,7 @@
         "schluss": {
           "titel": "Fehlt noch etwas?",
           "fertig": "Es fehlt nichts.",
-          "anzahl": "{erfasst} von {gesamt}",
+          "anzahl": "{erfasst} von {gesamt} erfasst",
           "aufgabe": "Aufgabe",
           "aufgabeFuer": "Aufgabe für {tag}",
           "keine": "{wann, select, heute {Heute} other {Diesmal}} keine",
@@ -487,7 +487,7 @@
         "schluss": {
           "titel": "Eksik var mı?",
           "fertig": "Eksik yok.",
-          "anzahl": "{erfasst}/{gesamt}",
+          "anzahl": "{erfasst}/{gesamt} kayıtlı",
           "aufgabe": "Görev",
           "aufgabeFuer": "{tag} için görev",
           "keine": "{wann, select, heute {Bugün} other {Bu kez}} yok",
@@ -891,7 +891,7 @@
         "schluss": {
           "titel": "Anything missing?",
           "fertig": "Nothing missing.",
-          "anzahl": "{erfasst} of {gesamt}",
+          "anzahl": "{erfasst} of {gesamt} recorded",
           "aufgabe": "Task",
           "aufgabeFuer": "Task for {tag}",
           "keine": "None {wann, select, heute {today} other {this time}}",

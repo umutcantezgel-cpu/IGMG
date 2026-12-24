@@ -64,6 +64,7 @@ export default async function FortschrittSeite({
   const g = await gruppeFuerLeitung(gruppeId, kontext, heute);
   if (!g || g.rolle !== 'lehrkraft') notFound();
   // Ohne Wahl die Kursart der Gruppe (Verwaltung, Migration 0011), sonst Elifbe
+  const vomAbschluss = sp.von === 'abschluss';
   const kursart: KursartSchluessel = (KURSARTEN as readonly string[]).includes(String(sp.kursart))
     ? (sp.kursart as KursartSchluessel)
     : (g.kursart ?? 'elifbe');
@@ -197,14 +198,28 @@ export default async function FortschrittSeite({
       untertitel={name}
       sprachZiel={{ pathname: '/mein-bereich/unterricht/[gruppe]/fortschritt', params: { gruppe: gruppeId }, query: { kursart } }}
       // Ein kurzes Zwischenglied: Brotkrumen stehen auf dem Telefon in einer Zeile, nur das Endglied kürzt sich
-      zwischen={[{ label: t('meta.gruppe'), ziel: { pathname: '/mein-bereich/unterricht/[gruppe]', params: { gruppe: gruppeId } } }]}
+      zwischen={[
+        {
+          label: t('meta.gruppe'),
+          // Wer vom Abschluss der Stunde kommt, landet wieder dort und sieht das neue Häkchen
+          ziel: {
+            pathname: '/mein-bereich/unterricht/[gruppe]',
+            params: { gruppe: gruppeId },
+            hash: vomAbschluss ? 'abschluss' : undefined,
+          },
+        },
+      ]}
     >
       <nav aria-label={tf('kursartLabel')} className="relative -mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
         <ul className="flex gap-2 pb-1">
           {KURSARTEN.map((ka) => (
             <li key={ka} className="shrink-0">
               <Link
-                href={{ pathname: '/mein-bereich/unterricht/[gruppe]/fortschritt', params: { gruppe: gruppeId }, query: { kursart: ka } }}
+                href={{
+                  pathname: '/mein-bereich/unterricht/[gruppe]/fortschritt',
+                  params: { gruppe: gruppeId },
+                  query: { kursart: ka, ...(vomAbschluss ? { von: 'abschluss' } : {}) },
+                }}
                 prefetch={false}
                 aria-current={ka === kursart ? 'page' : undefined}
                 className={cn(

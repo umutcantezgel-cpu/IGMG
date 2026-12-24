@@ -26,6 +26,7 @@ export async function Schlussblatt({
   heute,
   sprache,
   tagNennen,
+  nonce,
 }: {
   gruppe: string;
   stunde: TerminZeile;
@@ -39,6 +40,7 @@ export async function Schlussblatt({
   sprache: 'de' | 'tr' | 'en';
   /** Die Stunde ist nicht die des Blatts */
   tagNennen: boolean;
+  nonce?: string;
 }) {
   const t = await getTranslations('unterricht');
   const ts = (s: string, w?: Record<string, string | number>) => t(`gruppe.schluss.${s}`, w);
@@ -46,7 +48,7 @@ export async function Schlussblatt({
   const weg = (ziel: Ziel, titel: string, zahl?: string) => (
     <Link href={ziel} prefetch={false} className="schluss-weg text-tinte no-underline hover:text-tinte">
       <span className="text-18 leading-tight font-bold underline decoration-minze decoration-2 underline-offset-6">{titel}</span>
-      {zahl ? <span className="font-display text-20 font-bold tabular-nums">{zahl}</span> : null}
+      {zahl ? <span className="text-18 leading-tight font-bold tabular-nums">{zahl}</span> : null}
     </Link>
   );
   const params = { gruppe };
@@ -63,7 +65,7 @@ export async function Schlussblatt({
     {
       punkt: 'fortschritt',
       da: stand.fortschritt,
-      weg: weg({ pathname: '/mein-bereich/unterricht/[gruppe]/fortschritt', params }, t('gruppe.fortschritt')),
+      weg: weg({ pathname: '/mein-bereich/unterricht/[gruppe]/fortschritt', params, query: { von: 'abschluss' } }, t('gruppe.fortschritt')),
       ohne: { wort: ts('nichts', wann), ganz: ts('nichtsAria', wann) },
     },
     ...(mitAufgaben
@@ -72,7 +74,7 @@ export async function Schlussblatt({
             punkt: 'aufgabe',
             da: stand.aufgabe,
             weg: weg(
-              { pathname: '/mein-bereich/unterricht/[gruppe]/lern-app', params, hash: 'zuweisen' },
+              { pathname: '/mein-bereich/unterricht/[gruppe]/lern-app', params, query: { von: 'abschluss' }, hash: 'zuweisen' },
               aufgabeBis ? ts('aufgabeFuer', { tag: kurzerTag(aufgabeBis, heute, sprache) }) : ts('aufgabe'),
             ),
             ohne: { wort: ts('keine', wann), ganz: ts('keineAria', wann) },
@@ -82,6 +84,7 @@ export async function Schlussblatt({
   ];
   return (
     <Stundenschluss
+      nonce={nonce}
       termin={stunde.id}
       vorbei={stunde.datum < heute}
       tag={tagNennen ? datumText(stunde.datum, sprache, 'tag') : undefined}

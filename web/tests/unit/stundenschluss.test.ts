@@ -61,4 +61,23 @@ describe('Merkzettel einer Stunde', () => {
     m.schreibeMerkzettel('t1', { ohne: ['aufgabe'] });
     expect(m.entfalte(m.liesMerkzettel('t1')).ohne).toEqual(['aufgabe']);
   });
+
+  it('blendet eine erledigte Stunde schon vor React aus, eine offene nicht', async () => {
+    const m = await laden();
+    const weg = (termin: string) => {
+      const dataset: Record<string, string> = { termin };
+      const zeilen = [{ dataset: { punkt: 'anwesenheit', da: '' } }, { dataset: { punkt: 'aufgabe' } }];
+      vi.stubGlobal('document', { currentScript: { previousElementSibling: { dataset, querySelectorAll: () => zeilen } } });
+      new Function(m.SCHON_ERLEDIGT)();
+      return dataset.weg === '';
+    };
+    expect(weg('t1')).toBe(false);
+    m.schreibeMerkzettel('t1', { ohne: ['aufgabe'], gesehen: ['anwesenheit'] });
+    expect(weg('t1')).toBe(false);
+    m.schreibeMerkzettel('t1', { gesehen: ['anwesenheit', 'aufgabe'] });
+    expect(weg('t1')).toBe(true);
+    m.schreibeMerkzettel('t1', { ohne: [] });
+    expect(weg('t1')).toBe(false);
+    expect(weg('t2')).toBe(false);
+  });
 });

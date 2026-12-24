@@ -37,6 +37,7 @@ export function Tagesblatt({
   children,
   schluss,
   fuss,
+  ankunft,
 }: {
   id: string;
   zurueck: { label: string; ziel: Ziel };
@@ -54,10 +55,13 @@ export function Tagesblatt({
   /** Abschluss der gehaltenen Stunde (`Schlussblatt`), steht vor allem anderen unter der Perforation */
   schluss?: ReactNode;
   fuss?: ReactNode;
+  /** Sprungmarke, die auf dem Blatt fehlen kann: Findet Next dafür auch keinen Namen, rollt es gar nicht, und man landet mitten auf der Seite */
+  ankunft?: string;
 }) {
   const { tag, wochentag, monat } = blattdatum(datum, sprache);
   return (
     <div className="relative isolate overflow-clip bg-gruen-950 text-weiss">
+      {ankunft ? <span aria-hidden {...{ name: ankunft }} className="absolute top-0 scroll-mt-96" /> : null}
       <Gitter
         art="acht"
         groesse={170}

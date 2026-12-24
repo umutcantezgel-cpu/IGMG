@@ -1,5 +1,6 @@
-import { ArrowRight, BookMarked, CalendarDays, CalendarX, ClipboardCheck, History, UserRound, Users } from 'lucide-react';
+import { ArrowRight, BookMarked, CalendarDays, CalendarX, ClipboardCheck, Flag, History, UserRound, Users } from 'lucide-react';
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { connection } from 'next/server';
@@ -83,10 +84,12 @@ export default async function GruppeSeite({ params }: PageProps<'/[locale]/mein-
     : heutige.length
       ? heutige.findLast((x) => x.erfasst > 0 || (x.ende ?? x.beginn ?? '').slice(0, 5) <= uhr)
       : g.vergangene.find((x) => !x.ausgefallen && x.datum > tagPlus(heute, -SCHLUSS_TAGE));
-  const schluss = letzte ? await standDerStunde(g.id, letzte.id, kontext, danach?.datum ?? null) : null;
+  const stand = letzte ? await standDerStunde(g.id, letzte.id, kontext, danach?.datum ?? null) : null;
+  // An dem Tag war noch niemand in der Gruppe: nichts zu fragen, und es wartet auch keine Anwesenheit
+  const schluss = stand?.gesamt ? stand : null;
   const schlussAmBlatt = Boolean(schluss && letzte?.id === stunde?.id);
   const wartend = [...heutige.toReversed(), ...g.vergangene].filter(
-    (x) => !x.ausgefallen && !x.erfasst && x.id !== stunde?.id && !(schluss && x.id === letzte?.id),
+    (x) => !x.ausgefallen && !x.erfasst && x.id !== stunde?.id && !(stand && x.id === letzte?.id),
   );
   const anwesenheit = (termin: TerminZeile): Ziel => ({
     pathname: '/mein-bereich/unterricht/[gruppe]/anwesenheit/[termin]',
@@ -175,6 +178,23 @@ export default async function GruppeSeite({ params }: PageProps<'/[locale]/mein-
   ];
 
   const zeiten = [wochentageText(g.wochentage, sprache), zeitspanne(g.uhrzeitVon, g.uhrzeitBis)].filter(Boolean).join(' · ');
+  // Eine Meldung aus dem Chat betrifft ein Kind: Sie steht auf dem Tagesblatt und wartet nicht unten in einer Kachel
+  const meldung =
+    chatAn && g.offeneMeldungen ? (
+      <div className="flex flex-col gap-2.5 py-3.5 not-last:border-b not-last:border-linie sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <p className="flex items-center gap-2.5 text-18 font-bold">
+          <Flag aria-hidden className="size-6 shrink-0 text-koralle" />
+          {t('gruppen.meldungen', { anzahl: g.offeneMeldungen })}
+        </p>
+        <Link
+          href={{ pathname: '/mein-bereich/unterricht/[gruppe]/moderation', params: pfad, hash: 'meldungen' }}
+          prefetch={false}
+          className={`${KNOPF_SEKUNDAER} max-sm:w-full`}
+        >
+          {t('moderation.ansehen')}
+        </Link>
+      </div>
+    ) : null;
   const chatStand = chatAn ? tg(`chatModus.${g.chatModus}`, { von: g.chatVon, bis: g.chatBis }) : null;
 
   return (
@@ -187,6 +207,7 @@ export default async function GruppeSeite({ params }: PageProps<'/[locale]/mein-
       kopf={
         <Tagesblatt
           id="stunde"
+          ankunft="abschluss"
           zurueck={{ label: t('titel'), ziel: '/mein-bereich/unterricht' }}
           titel={name}
           untertitel={[zeiten, g.ort].filter(Boolean).join(' · ') || undefined}
@@ -203,18 +224,24 @@ export default async function GruppeSeite({ params }: PageProps<'/[locale]/mein-
           datum={stunde?.datum ?? heute}
           sprache={sprache}
           schluss={
-            schluss && letzte ? (
-              <Schlussblatt
-                gruppe={g.id}
-                stunde={letzte}
-                stand={schluss}
-                mitAufgaben={lernappAn}
-                naechste={heutige.find((x) => (x.beginn ?? '') > (letzte.beginn ?? '')) ?? danach}
-                aufgabeBis={danach?.datum}
-                heute={heute}
-                sprache={sprache}
-                tagNennen={!schlussAmBlatt}
-              />
+            meldung || (schluss && letzte) ? (
+              <>
+                {meldung}
+                {schluss && letzte ? (
+                  <Schlussblatt
+                    gruppe={g.id}
+                    stunde={letzte}
+                    stand={schluss}
+                    mitAufgaben={lernappAn}
+                    naechste={heutige.find((x) => (x.beginn ?? '') > (letzte.beginn ?? '')) ?? danach}
+                    aufgabeBis={danach?.datum}
+                    heute={heute}
+                    sprache={sprache}
+                    tagNennen={!schlussAmBlatt}
+                    nonce={(await headers()).get('x-nonce') ?? undefined}
+                  />
+                ) : null}
+              </>
             ) : null
           }
           fuss={

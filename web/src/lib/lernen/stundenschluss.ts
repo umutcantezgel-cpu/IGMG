@@ -74,3 +74,9 @@ export function schreibeMerkzettel(termin: string, neu: Partial<Merkzettel>): vo
   }
   for (const melde of hoerer) melde();
 }
+
+/**
+ * Erledigt und schon gesehen, das weiß beim Laden nur das Gerät: Ohne diese Zeile stünde nach jedem Neuladen kurz „Fehlt noch
+ * etwas?“ da, und das ganze Blatt spränge. Dieselbe Bedingung steht in `Stundenschluss` noch einmal für React.
+ */
+export const SCHON_ERLEDIGT = `try{const s=document.currentScript.previousElementSibling,e=JSON.parse(localStorage.getItem('${SCHLUESSEL}'))[s.dataset.termin];if(Date.now()-e.am<${SCHLUSS_TAGE * TAG}&&[...s.querySelectorAll('[data-punkt]')].every(({dataset:{punkt:p,da}})=>e.gesehen.includes(p)&&(da===''||e.ohne.includes(p))))s.dataset.weg=''}catch{}`;
