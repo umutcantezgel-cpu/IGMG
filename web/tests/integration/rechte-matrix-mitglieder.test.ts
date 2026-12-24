@@ -414,6 +414,7 @@ const ZUORDNUNG: Record<string, string[]> = {
     'seiten',
     'seiten-vorschau',
     'startseite',
+    'tafel',
     'tagesvers',
     'weiterleitungen',
     'wissen',

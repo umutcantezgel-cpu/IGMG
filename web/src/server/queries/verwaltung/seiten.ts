@@ -3,6 +3,7 @@ import { and, asc, desc, eq, inArray, isNotNull, isNull, like, ne, not, sql } fr
 import { z as zod } from 'zod';
 import type { SeitenSlugs } from '@/lib/cms/slugs';
 import { db, schema } from '@/lib/db';
+import { MEDIUM_FREI } from '@/lib/medien/bild';
 import type { OrganisationKuerzel } from '@/lib/rechte/matrix';
 import { gueltigeBloecke, uebersetzungsstand } from '@/lib/validierung/bloecke';
 
@@ -169,13 +170,13 @@ export async function ladeSeitenAuswahl(): Promise<SeitenAuswahl[]> {
 
 export type DateiWahl = { id: string; name: string; groesse: number };
 
-/** Dateien (keine Bilder) aus der Mediathek für den Baustein „Download“, neueste zuerst, höchstens 300. */
+/** Dateien (keine Bilder, nichts Vertrauliches) aus der Mediathek für den Baustein „Download“, neueste zuerst, höchstens 300. */
 export async function ladeDateiAuswahl(): Promise<DateiWahl[]> {
   const m = schema.medium;
   const zeilen = await db
     .select({ id: m.id, alt: m.alt, dateiname: m.dateiname, groesse: m.groesse })
     .from(m)
-    .where(and(isNull(m.imPapierkorbSeit), not(like(m.typ, 'image/%'))))
+    .where(and(MEDIUM_FREI, not(like(m.typ, 'image/%'))))
     .orderBy(desc(m.erstelltAm))
     .limit(300);
   return zeilen.map((z) => ({ id: z.id, name: z.dateiname || z.alt.de, groesse: z.groesse }));

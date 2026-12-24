@@ -138,12 +138,15 @@ export function OrtFormular({
 export function TajwidFormular({
   aktion,
   schluessel,
+  stand,
   start,
   erklaerung,
   einreichen,
 }: {
   aktion: KoranAktion;
   schluessel: string;
+  /** Prüfstand: Ändert er sich, zeigen auch die Texteditoren den neuen Text (sie lesen `startwert` nur beim Öffnen). */
+  stand: string;
   start: { nameDe: string; nameTr: string; kurzDe: string; kurzTr: string };
   erklaerung: { de: JSONContent | null; tr: JSONContent | null };
   einreichen: boolean;
@@ -207,8 +210,20 @@ export function TajwidFormular({
       <fieldset className={abschnitt}>
         <legend className={legende}>{t('tajwid.abschnittErklaerung')}</legend>
         <div className="clear-both flex flex-col gap-6">
-          <RichTextEditor name="erklaerungDe" startwert={erklaerung.de} label={t('tajwid.erklaerungDe')} fehler={fehler('erklaerungDe')} />
-          <RichTextEditor name="erklaerungTr" startwert={erklaerung.tr} label={t('tajwid.erklaerungTr')} fehler={fehler('erklaerungTr')} />
+          <RichTextEditor
+            key={`de-${stand}`}
+            name="erklaerungDe"
+            startwert={erklaerung.de}
+            label={t('tajwid.erklaerungDe')}
+            fehler={fehler('erklaerungDe')}
+          />
+          <RichTextEditor
+            key={`tr-${stand}`}
+            name="erklaerungTr"
+            startwert={erklaerung.tr}
+            label={t('tajwid.erklaerungTr')}
+            fehler={fehler('erklaerungTr')}
+          />
         </div>
       </fieldset>
       <SpeicherKnoepfe laeuft={laeuft} einreichen={einreichen} />

@@ -24,7 +24,7 @@
    4. Mitklopfen der Wortanfänge bei 0,6- bis 0,8-facher Geschwindigkeit, mit Einrasten.
    5. Prüfwiedergabe.
    - Reihenfolge: Fatiha, dann Suren 78 bis 114. Die Liste zeigt die Vollständigkeit; ein Suren-Raster zeigt Aufnahme oder Upload je Sure.
-4. **Aktivierung** nur mit hinterlegter Vereinbarung über Rechte und Stimme. Die Datenbank erzwingt das. Die Quellenzeile im Player nennt Rezitator und Lizenz.
+4. **Aktivierung** nur mit hinterlegter Vereinbarung über Rechte und Stimme. Die Datenbank erzwingt das. Die Vereinbarung selbst ist vertraulich (ADR 0007, Nachtrag 2026-12-24). Die Quellenzeile im Player nennt Rezitator und Lizenz.
 5. **Lizenzierte Gesamtrezitation** wird per Import übernommen (`scripts/rezitation-import.ts`) mit quran-align-Zeiten, umschaltbar (MN-03b).
 6. **Aligner auf dem lokalen Server** (K-B): liefert nur Vorschläge. Ein Mensch bestätigt sie.
 7. **Testdaten:** nur synthetische Töne, nie Rezitationen.

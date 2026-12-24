@@ -6,6 +6,7 @@ import { ListenLeer } from '@/components/verwaltung/TabellenRahmen';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { REGEL_FACHBEGRIFF } from '@/lib/quran/tajwid';
 import { darf } from '@/lib/rechte/pruefe';
+import { pruefStand } from '@/lib/religioes/pruefstand';
 import { tajwidSpeichern } from '@/server/actions/koran';
 import { ladeTajwidRegelVerwaltung, ladeVerlauf } from '@/server/queries/verwaltung/koran';
 
@@ -31,6 +32,7 @@ export default async function TajwidRegelSeite({ params }: PageProps<'/[locale]/
       </div>
     );
   const darfBearbeiten = darf(a.rollen, 'quran.bearbeiten');
+  const stand = pruefStand('tajwid_regel', r);
   const fachbegriff = REGEL_FACHBEGRIFF[r.schluessel];
   return (
     <div className="flex flex-col gap-8">
@@ -43,6 +45,7 @@ export default async function TajwidRegelSeite({ params }: PageProps<'/[locale]/
             <TajwidFormular
               aktion={tajwidSpeichern}
               schluessel={r.schluessel}
+              stand={stand}
               start={{ nameDe: r.name.de, nameTr: r.name.tr ?? '', kurzDe: r.kurz?.de ?? '', kurzTr: r.kurz?.tr ?? '' }}
               erklaerung={{ de: r.erklaerung?.de ?? null, tr: r.erklaerung?.tr ?? null }}
               einreichen={r.status === 'entwurf'}
@@ -59,6 +62,7 @@ export default async function TajwidRegelSeite({ params }: PageProps<'/[locale]/
             <FreigabeLeiste
               art="tajwid_regel"
               kennung={r.schluessel}
+              stand={stand}
               status={r.status}
               verfasstVonId={r.verfasstVonId}
               verfasstVon={r.verfasstVon}

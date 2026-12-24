@@ -19,6 +19,7 @@ import { ladeMedium, verwendungVon } from '@/server/queries/verwaltung/medien';
 /**
  * Verwaltung „Medien“ (C11, ADR 0007, K-05, K-10). Hochladen nur mit `medium.hochladen`, Papierkorb und Löschen nur mit
  * `medium.loeschen`. Alt-Text (Deutsch) ist Pflicht; genutzte Medien lassen sich weder in den Papierkorb legen noch löschen.
+ * Vertrauliche Medien (Vereinbarungen) kennt `ladeMedium` nicht: Jede Aktion lehnt sie ab wie eine unbekannte Kennung.
  */
 export type MedienZustand = {
   fehler?: string;
@@ -90,10 +91,12 @@ export async function hochladen(_vorher: MedienZustand, fd: FormData): Promise<M
   }
   // Gleicher Inhalt schon vorhanden (auch unter anderem Namen) → vorhandenen Eintrag nutzen (Hash vorn im Schlüssel)
   const [vorhanden] = await db
-    .select({ id: m.id, imPapierkorbSeit: m.imPapierkorbSeit })
+    .select({ id: m.id, imPapierkorbSeit: m.imPapierkorbSeit, vertraulich: m.vertraulich })
     .from(m)
     .where(like(m.schluessel, `${v.hash}/%`))
     .limit(1);
+  // Als Vereinbarung hinterlegt: Die Mediathek zeigt sie nicht, eine Weiterleitung dorthin liefe ins Leere
+  if (vorhanden?.vertraulich) return { fehler: 'pruefen', feldFehler: { datei: 'datei_vertraulich' }, werte };
   // Dublette im Papierkorb: nicht still dorthin leiten, sondern sagen, wo sie liegt (Tor B/C SP-C2 H2)
   if (vorhanden?.imPapierkorbSeit) return { fehler: 'pruefen', feldFehler: { datei: 'datei_imPapierkorb' }, werte };
   if (vorhanden) redirect(`/verwaltung/medien/${vorhanden.id}?meldung=hochgeladen`);

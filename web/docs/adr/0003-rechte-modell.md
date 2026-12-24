@@ -52,3 +52,9 @@ Falsch, wenn die Gemeinde mehrere Moscheen/Mandanten verwalten will (dann Organi
 - **Letzte Administration:** Rollen entziehen, Sperren und Löschen laufen in `mitAdministrationsSchutz`, einer Transaktion mit `pg_advisory_xact_lock`. Nach der Änderung wird im selben `tx` gezählt; fiele die Zahl nicht gesperrter Administrationskonten von ≥ 1 auf 0, wird zurückgerollt (M3).
 - **Lese-Audit:** Die Kontenliste und das Konto-Detail (Namen, E-Mail-Adressen) schreiben `benutzer.gelesen` ohne Personendaten (M2). Die Anmeldung mit zweitem Faktor schreibt `anmeldung.erfolg` (M7).
 - **Sperren** löscht Sitzungen und offene Passwort-Links des Kontos (N6). „Passwort vergessen“ arbeitet erst nach der Antwort, damit die Antwortzeit nicht verrät, ob es ein Konto gibt (N1).
+
+## Nachtrag 24.12.2026 (Sicherheitsprüfung)
+
+- **Erlaubnisliste statt Sperrliste:** Über HTTP sind bei Better Auth nur noch `/reset-password/:token` (Link aus der Passwort-Mail) und `/error` offen (`OFFENE_ENDPUNKTE` in `src/lib/auth/optionen.ts`); alles andere antwortet 403, auch Endpunkte, die ein Update neu mitbringt. Anfragekörper sind dort auf 16 KB begrenzt. Prüfung: `tests/integration/auth-http-erlaubnis.test.ts`.
+- **Begrenzung von Versuchen:** Es zählt allein die der Server Actions; die von Better Auth greift ohne gespeicherte Adressen nicht.
+- **Gleiche Antwortzeit:** Auch die Anmeldung der Verwaltung rechnet für jede Adresse einen Hash, ob es das Konto gibt oder nicht.

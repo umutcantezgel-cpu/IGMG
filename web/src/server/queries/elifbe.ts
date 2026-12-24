@@ -1,11 +1,11 @@
 import 'server-only';
-import { and, asc, eq, isNull, like, or, sql } from 'drizzle-orm';
+import { and, asc, eq, like, or, sql } from 'drizzle-orm';
 import { cacheLife, cacheTag } from 'next/cache';
 import { TAG } from '@/lib/cache/tags';
 import { db, schema } from '@/lib/db';
 import type { Mehrsprachig, MehrsprachigRich } from '@/lib/db/schema/typen';
 import { hex } from '@/lib/elifbe/alphabet';
-import { medienUrl } from '@/lib/medien/bild';
+import { MEDIUM_FREI, medienUrl } from '@/lib/medien/bild';
 
 /**
  * Elifbe (ADR 0030): Beispielwörter sind nur Verweise auf Stellen im Koran (`quran_wort`) – Text, Sure, Vers und
@@ -82,7 +82,7 @@ export async function ladeElifbeAudio(): Promise<Record<string, ElifbeAudio>> {
     .select({ schluessel: schema.elifbeAudio.schluessel, sprecher: schema.elifbeAudio.sprecher, medium: schema.medium.schluessel })
     .from(schema.elifbeAudio)
     .innerJoin(schema.medium, eq(schema.medium.id, schema.elifbeAudio.mediumId))
-    .where(isNull(schema.medium.imPapierkorbSeit));
+    .where(MEDIUM_FREI);
   return Object.fromEntries(zeilen.map((z) => [z.schluessel, { url: medienUrl(z.medium), sprecher: z.sprecher }]));
 }
 

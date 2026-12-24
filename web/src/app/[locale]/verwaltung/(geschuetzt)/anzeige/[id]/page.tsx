@@ -16,6 +16,7 @@ import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { anzeigeTexte } from '@/components/website/anzeige/texte';
 import { istReligioes } from '@/lib/anzeige/folien';
 import { datumLang, uhrzeit } from '@/lib/i18n/format';
+import { pruefStand } from '@/lib/religioes/pruefstand';
 import { folienWerte } from '@/lib/validierung/anzeige';
 import { folienFreigabe, loescheFolie, setzeFolienStatus, speichereFolie } from '@/server/actions/anzeige';
 import { loeseFolien } from '@/server/queries/anzeige';
@@ -116,6 +117,7 @@ export default async function FolieBearbeiten({ params, searchParams }: PageProp
           <FreigabeFormular
             aktion={folienFreigabe}
             id={f.id}
+            stand={pruefStand('anzeige_folie', f)}
             freigabe={f.freigabe}
             darfEinreichen={bearbeiten}
             darfPruefen={pruefen}

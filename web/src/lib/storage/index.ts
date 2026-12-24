@@ -2,6 +2,7 @@ import 'server-only';
 import { DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { BlobNotFoundError, del, get, head, put } from '@vercel/blob';
 import { VARIANTEN, variantenSchluessel } from '@/lib/medien/varianten';
+import { vorfuehrung } from '@/lib/vorfuehrung/modus';
 import { createReadStream } from 'node:fs';
 import { mkdir, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
@@ -118,10 +119,12 @@ export class BlobSpeicher implements Speicher {
 let instanz: Speicher | null = null;
 export function speicher(): Speicher {
   if (instanz) return instanz;
+  // Vorführung (ADR 0052): Der Testzugang ist öffentlich, deshalb nie der echte Speicher – auch wenn SPEICHER gesetzt ist
+  const art = vorfuehrung() ? 'dateisystem' : process.env.SPEICHER;
   instanz =
-    process.env.SPEICHER === 's3'
+    art === 's3'
       ? new S3Speicher(process.env.S3_BUCKET ?? '')
-      : process.env.SPEICHER === 'blob'
+      : art === 'blob'
         ? new BlobSpeicher()
         : new DateisystemSpeicher(process.env.MEDIEN_VERZEICHNIS ?? '.medien');
   return instanz;

@@ -2,7 +2,7 @@ import { eq } from 'drizzle-orm';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import { schema } from '@/lib/db';
 import { besondereTage } from '@/lib/kalender/besondere-tage';
-import { angemeldetAls, aufrufe, formular, verwaltungsUmgebung } from './hilfen/verwaltung';
+import { angemeldetAls, aufrufe, formular, gezeigterStand, verwaltungsUmgebung } from './hilfen/verwaltung';
 
 /**
  * Verwaltung „Besondere Tage“ (AUFTRAG 3.10, MN-15, ADR 0030): Vorschläge übernehmen (idempotent), Datum korrigieren,
@@ -116,7 +116,7 @@ describe('Bearbeiten und Freigabe (ADR 0030)', () => {
 
   it('religiöse Prüfung bestätigt: Quelle „bestätigt“, geprüft, Audit; öffentlich ersetzt er den Vorschlag', async () => {
     const imam = (await angemeldetAls([{ rolle: 'religioese_pruefung' }]))!;
-    await bestaetigeBesonderenTag(formular({ id }));
+    await bestaetigeBesonderenTag(formular({ id, stand: await gezeigterStand('besonderer_tag', id) }));
     const [z] = await db.select().from(schema.besondererTag).where(eq(schema.besondererTag.id, id));
     expect(z).toMatchObject({ quelle: 'bestaetigt', freigabe: 'geprueft', geprueftVon: imam });
     const audit = await db.select().from(schema.auditEintrag).where(eq(schema.auditEintrag.aktion, 'besonderer_tag.bestaetigt'));

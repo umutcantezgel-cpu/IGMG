@@ -176,7 +176,7 @@ export async function ladeRezitation(id: string): Promise<(RezitationKopf & { su
   return { ...kopf, suren: stand.get(id) ?? [] };
 }
 
-/** PDF-Dateien aus den Medien (außerhalb des Papierkorbs) für die Verknüpfung als Vereinbarung, neueste zuerst. */
+/** PDF-Dateien (außerhalb des Papierkorbs, auch schon hinterlegte vertrauliche) für die Verknüpfung als Vereinbarung, neueste zuerst. */
 export async function ladeVereinbarungsAuswahl(): Promise<{ id: string; dateiname: string | null; alt: string; erstelltAm: Date }[]> {
   const m = schema.medium;
   const zeilen = await db

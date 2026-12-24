@@ -138,6 +138,8 @@ export type AuditAktion =
   | 'lernapp.stichprobe_entschieden'
   | 'lernapp.pruefsprachen_geaendert'
   | 'lernapp.sprecher_angelegt'
+  | 'lernapp.vereinbarung_beendet'
+  | 'lernapp.vereinbarung_gilt_wieder'
   | 'lernapp.aufnahme_gespeichert'
   | 'lernapp.aufnahme_verworfen'
   | 'lernapp.stimme_gewaehlt'

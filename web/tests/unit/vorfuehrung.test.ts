@@ -108,6 +108,31 @@ describe('Funktionsschalter in der Vorführung', () => {
   });
 });
 
+describe('Dateispeicher in der Vorführung', () => {
+  async function speicherlage() {
+    vi.resetModules();
+    const [{ speicher }, { direktUploadAktiv }, { audioAblageArt }] = await Promise.all([
+      import('@/lib/storage'),
+      import('@/lib/medien/eingang'),
+      import('@/lib/audio/speicher'),
+    ]);
+    return [speicher().constructor.name, direktUploadAktiv(), audioAblageArt()];
+  }
+
+  it('nur der eingebaute, auch wenn der echte eingetragen ist; mit DATABASE_URL gilt der echte', async () => {
+    vi.stubEnv('VORFUEHRUNG', '1');
+    vi.stubEnv('DATABASE_URL', '');
+    vi.stubEnv('AUDIO_BLOB_READ_WRITE_TOKEN', 'nur-zum-pruefen');
+    for (const art of ['blob', 's3']) {
+      vi.stubEnv('SPEICHER', art);
+      expect(await speicherlage(), art).toEqual(['DateisystemSpeicher', false, 'allgemein']);
+    }
+    vi.stubEnv('SPEICHER', 'blob');
+    vi.stubEnv('DATABASE_URL', 'postgres://beispiel');
+    expect(await speicherlage()).toEqual(['BlobSpeicher', true, 'blob-audio']);
+  });
+});
+
 describe('Schnappschuss der Datenbank', () => {
   it('packen und entpacken ergibt dieselben Dateien samt leerer Ordner', () => {
     const basis = mkdtempSync(join(tmpdir(), 'igmg-schnappschuss-'));

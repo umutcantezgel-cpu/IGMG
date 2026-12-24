@@ -293,3 +293,4 @@ eine fachliche oder muttersprachliche Durchsicht; bis dahin gilt die Annahme.
 | M-215 | B | Lern-App: Darf sich die Administration selbst als prüfende Person für eine Sprache eintragen, oder tragen sich nur andere gegenseitig ein? | Heute geht beides; jede Eintragung steht im Protokoll. | |
 | M-216 | C | Gemeinsame Tafel: Passen die drei Vorschläge „Kleine Runde“ (8 Teller), „Frühstück“ (16) und „Großer Abend“ (32) zu den Essen der Gemeinde? | Angenommene Zahlen, jede Speise lässt sich danach ändern. | |
 | M-217 | C | Kinder lesen in „Mein Bereich“ als Eintrag der Hilfe „Wie geht das?“. Einverstanden? | So gebaut. | |
+| M-218 | B | Unterschriebene Vereinbarungen über Rezitationen und Stimmen: Wie lange bewahrt die Gemeinde sie nach dem Ende auf, und wer löscht sie dann? | Vertraulich abgelegt, sichtbar nur für die zuständigen Rollen. Gelöscht wird nichts von selbst; ein Knopf dafür kommt, sobald die Frist feststeht. | |

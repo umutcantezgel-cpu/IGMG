@@ -9,6 +9,7 @@ import { inhaltGeaendert } from '@/lib/cache/aktualisieren';
 import { TAG } from '@/lib/cache/tags';
 import { db, schema } from '@/lib/db';
 import { darf, verlangeRecht, type Angemeldet } from '@/lib/rechte/pruefe';
+import { standGesehen } from '@/lib/religioes/pruefstand';
 import { BESONDERER_TAG_FELDER, besondererTagDatensatz, besondererTagSchema } from '@/lib/validierung/besonderer-tag';
 import { offeneVorschlaege } from '@/server/queries/verwaltung/besondere-tage';
 
@@ -112,20 +113,26 @@ export async function speichereBesonderenTag(_vorher: TagZustand, fd: FormData):
   return { gespeichert: Date.now() };
 }
 
-/** Ohne Änderung bestätigen (Freigabe durch die religiöse Prüfung, ADR 0030). */
+/**
+ * Ohne Änderung bestätigen (Freigabe durch die religiöse Prüfung, ADR 0030) – nur den gesehenen Stand (Feld `stand`,
+ * `religioes/pruefstand.ts`); sonst zeigt die Liste den neuen Stand mit einem Hinweis (`?veraltet=<id>`).
+ */
 export async function bestaetigeBesonderenTag(fd: FormData): Promise<void> {
   const a = await verlangeRecht('religioes.freigeben');
   const id = String(fd.get('id') ?? '');
   if (!UUID.test(id)) return;
-  await db.transaction(async (tx) => {
-    const r = await tx
+  const veraltet = await db.transaction(async (tx) => {
+    const [zeile] = await tx.select().from(b).where(eq(b.id, id)).limit(1).for('update');
+    if (!zeile) return null;
+    if (!standGesehen('besonderer_tag', zeile, fd.get('stand'))) return zeile;
+    await tx
       .update(b)
       .set({ quelle: 'bestaetigt', freigabe: 'geprueft', geprueftVon: a.benutzerId, geprueftAm: new Date() })
-      .where(eq(b.id, id))
-      .returning({ id: b.id });
-    if (r.length)
-      await protokolliere({ benutzerId: a.benutzerId, aktion: 'besonderer_tag.bestaetigt', zielTyp: 'besonderer_tag', zielId: id }, tx);
+      .where(eq(b.id, id));
+    await protokolliere({ benutzerId: a.benutzerId, aktion: 'besonderer_tag.bestaetigt', zielTyp: 'besonderer_tag', zielId: id }, tx);
+    return null;
   });
+  if (veraltet) redirect(`/verwaltung/besondere-tage?jahr=${veraltet.datum.slice(0, 4)}&veraltet=${id}`);
   inhaltGeaendert(TAG.kalender);
   refresh();
 }

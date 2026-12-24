@@ -1,7 +1,7 @@
 import { and, desc, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { schema } from '@/lib/db';
-import { angemeldetAls, formular, verwaltungsUmgebung } from './hilfen/verwaltung';
+import { angemeldetAls, formular, gezeigterStand, verwaltungsUmgebung } from './hilfen/verwaltung';
 
 /**
  * Regressionstest der Sicherheitsprüfung S2 (Linse S2b): Vier-Augen-Prinzip der religiösen Freigabe auch über die
@@ -49,7 +49,8 @@ describe('Vier-Augen-Prinzip über „Freigaben“', () => {
       freigabe: 'zur_pruefung',
       verfasstVon: pruefer,
     });
-    const fd = () => formular({ inhaltTyp: 'tajwid_regel', inhaltId: 's2-vier-augen', entscheidung: 'freigeben' });
+    const stand = await gezeigterStand('tajwid_regel', 's2-vier-augen');
+    const fd = () => formular({ inhaltTyp: 'tajwid_regel', inhaltId: 's2-vier-augen', stand, entscheidung: 'freigeben' });
     expect(await weiterleitung(entscheideFreigabe({}, fd()))).toEqual({ wert: { fehler: 'vierAugen' } });
     const [vorher] = await db.select().from(schema.tajwidRegel).where(eq(schema.tajwidRegel.schluessel, 's2-vier-augen'));
     expect(vorher).toMatchObject({ freigabe: 'zur_pruefung', geprueftVon: null });
@@ -135,21 +136,25 @@ describe('Seite: Redaktionsantrag deckt keine ungeprüften Verse (S2b, Revision 
     expect(seite.status).toBe('entwurf');
   });
 
-  it('offener Redaktionsantrag, aber der aktuelle Stand hat einen Vers: Antrag geht in die religiöse Prüfung', async () => {
+  it('offener Redaktionsantrag, aber der aktuelle Stand hat einen Vers: erst ansehen, dann geht der Antrag in die religiöse Prüfung', async () => {
     await angemeldetAls([{ rolle: 'redaktion' }]);
     const anlage = await weiterleitung(
       speichereSeite({}, formular({ titelDe: 'S2b', slugDe: 's2b-wettlauf', status: 'zur_pruefung', bloecke: text })),
     );
     const id = /seiten\/([0-9a-f-]{36})/.exec(anlage.ziel ?? '')![1];
     expect((await verlauf(id))[0]).toEqual({ art: 'redaktion', status: 'zur_pruefung' });
+    const freigeben = (stand: string) =>
+      weiterleitung(entscheideFreigabe({}, formular({ inhaltTyp: 'seite', inhaltId: id, stand, entscheidung: 'freigeben' })));
+    const vorher = await gezeigterStand('seite', id);
     // Inhalt ändert sich zwischen Antrag und Entscheidung (z. B. ein älterer Weg ohne Rückzug)
     await db
       .update(schema.seite)
       .set({ bloecke: JSON.parse(vers) })
       .where(eq(schema.seite.id, id));
-    expect(await weiterleitung(entscheideFreigabe({}, formular({ inhaltTyp: 'seite', inhaltId: id, entscheidung: 'freigeben' })))).toEqual({
-      wert: { fehler: 'religioesePruefungNoetig' },
-    });
+    // Mit dem alten Stand geschieht nichts, auch keine Umwandlung des Antrags
+    expect(await freigeben(vorher)).toEqual({ wert: { fehler: 'veraltet' } });
+    expect((await verlauf(id))[0]).toEqual({ art: 'redaktion', status: 'zur_pruefung' });
+    expect(await freigeben(await gezeigterStand('seite', id))).toEqual({ wert: { fehler: 'religioesePruefungNoetig' } });
     expect((await verlauf(id))[0]).toEqual({ art: 'religioes', status: 'zur_pruefung' });
     const [seite] = await db.select().from(schema.seite).where(eq(schema.seite.id, id));
     expect(seite.status).toBe('entwurf');

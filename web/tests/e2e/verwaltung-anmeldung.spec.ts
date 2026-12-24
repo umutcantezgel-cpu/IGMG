@@ -42,6 +42,21 @@ test('Anmeldung, Zwei-Faktor und Passkey sind über HTTP gesperrt (nur über die
   expect(passkey.status()).toBe(403);
 });
 
+test('Passwortprüfung und übrige Konto-Endpunkte sind über HTTP gesperrt (Erlaubnisliste)', async ({ request }) => {
+  const kopf = { origin: 'http://localhost:3100' };
+  const pruefen = await request.post('/api/auth/verify-password', { data: { password: TESTPASSWORT }, headers: kopf });
+  expect(pruefen.status()).toBe(403);
+  for (const pfad of ['get-session', 'list-sessions', 'ok']) {
+    expect((await request.get(`/api/auth/${pfad}`, { headers: kopf })).status(), pfad).toBe(403);
+  }
+  // Der Link aus der Passwort-Mail bleibt offen; ein unbekannter Token führt zur Seite mit dem Hinweis
+  const link = await request.get(`/api/auth/reset-password/unbekannt?callbackURL=${encodeURIComponent('/verwaltung/passwort-neu')}`, {
+    maxRedirects: 0,
+  });
+  expect(link.status()).toBe(302);
+  expect(link.headers().location).toContain('/verwaltung/passwort-neu?error=INVALID_TOKEN');
+});
+
 test('Ohne Anmeldung führt die Verwaltung zur Anmeldeseite', async ({ page }) => {
   await page.goto('/verwaltung');
   await expect(page).toHaveURL(/\/verwaltung\/anmelden$/);

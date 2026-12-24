@@ -9,12 +9,14 @@ import { ladeKontoMitFaktor } from '@/lib/rechte/gemeinde';
 import { clientAdresse } from '@/lib/sicherheit/ip';
 import { db, schema } from '@/lib/db';
 import { eq } from 'drizzle-orm';
+import { leseBegrenzt } from '@/lib/validierung/koerper';
 import { pushAboEingabe, pushAbmeldung } from '@/lib/validierung/push';
 import { pruefeRate } from '@/lib/validierung/ratenbegrenzung';
 
 /**
- * Push-Abo an- und abmelden (ADR 0034). Nur gleiche Herkunft (Sec-Fetch-Site), JSON ≤ 4 KB, Ratenbegrenzung je Adresse,
- * nur bekannte Push-Dienste als Endpunkt. Angemeldete Konten werden verknüpft (für Chat/Unterricht), sonst anonym.
+ * Push-Abo an- und abmelden (ADR 0034). Ratenbegrenzung je Adresse (vor dem Lesen des Körpers), nur gleiche Herkunft
+ * (Sec-Fetch-Site), JSON ≤ 4 KB, nur bekannte Push-Dienste als Endpunkt. Angemeldete Konten werden verknüpft (für
+ * Chat/Unterricht), sonst anonym.
  */
 const KEIN_SPEICHER = { 'Cache-Control': 'no-store' };
 const GRENZE = { max: 20, fensterSekunden: 600 };
@@ -26,9 +28,9 @@ function antwort(status: number, inhalt?: object) {
 async function leseJson(anfrage: Request): Promise<unknown | null> {
   if (anfrage.headers.get('sec-fetch-site') && anfrage.headers.get('sec-fetch-site') !== 'same-origin') return null;
   if (!anfrage.headers.get('content-type')?.startsWith('application/json')) return null;
-  const text = await anfrage.text();
-  if (text.length > 4096) return null;
   try {
+    const text = await leseBegrenzt(anfrage, 4096);
+    if (text === null || text === 'zuGross') return null;
     return JSON.parse(text);
   } catch {
     return null;
@@ -40,10 +42,10 @@ export async function POST(anfrage: Request) {
   if (!(await funktionAn('push'))) return antwort(404);
   const vapid = vapidAusUmgebung();
   if (!vapid) return antwort(503, { fehler: 'aus' });
-  const roh = await leseJson(anfrage);
-  if (roh === null) return antwort(400, { fehler: 'anfrage' });
   const rate = await pruefeRate('push-abo', clientAdresse(anfrage.headers), GRENZE);
   if (!rate.erlaubt) return antwort(429, { fehler: 'rate' });
+  const roh = await leseJson(anfrage);
+  if (roh === null) return antwort(400, { fehler: 'anfrage' });
   const eingabe = pushAboEingabe.safeParse(roh);
   if (
     !eingabe.success ||
@@ -72,10 +74,10 @@ export async function POST(anfrage: Request) {
 
 export async function DELETE(anfrage: Request) {
   await connection();
-  const roh = await leseJson(anfrage);
-  if (roh === null) return antwort(400, { fehler: 'anfrage' });
   const rate = await pruefeRate('push-abo', clientAdresse(anfrage.headers), GRENZE);
   if (!rate.erlaubt) return antwort(429, { fehler: 'rate' });
+  const roh = await leseJson(anfrage);
+  if (roh === null) return antwort(400, { fehler: 'anfrage' });
   const eingabe = pushAbmeldung.safeParse(roh);
   if (!eingabe.success) return antwort(400, { fehler: 'pruefen' });
   await entferneAbo(eingabe.data.endpoint);

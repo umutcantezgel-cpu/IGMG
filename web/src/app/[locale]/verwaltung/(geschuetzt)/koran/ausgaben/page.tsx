@@ -11,6 +11,7 @@ import { datumOhneWochentag } from '@/lib/i18n/format';
 import { ohneAktenzeichen } from '@/lib/inhalt/aktenzeichen';
 import { istFreigegeben } from '@/lib/quran/ausgaben';
 import { abrufVeraltet, tageSeit } from '@/lib/religioes/freigabe';
+import { pruefStand } from '@/lib/religioes/pruefstand';
 import { darf } from '@/lib/rechte/pruefe';
 import { cn } from '@/lib/utils';
 import { ausgabeDeaktivieren, ausgabeFreigeben, ausgabeStandard } from '@/server/actions/koran';
@@ -146,7 +147,7 @@ export default async function AusgabenSeite() {
                       ) : (
                         <AktionsFormular
                           aktion={ausgabeFreigeben}
-                          felder={{ id: g.id }}
+                          felder={{ id: g.id, stand: pruefStand('quran_ausgabe', g) }}
                           bestaetigen={t('ausgaben.bestaetigen', { version: g.version || '–' })}
                           knopf={t('ausgaben.freigeben')}
                           symbol={<Check aria-hidden />}

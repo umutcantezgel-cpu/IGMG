@@ -15,6 +15,7 @@ import { MedienFehler, verarbeiteDatei } from '@/lib/medien/verarbeiten';
 import { darf, KeinRecht, verlangeRecht, type Angemeldet } from '@/lib/rechte/pruefe';
 import { speicher } from '@/lib/storage';
 import { kennungAus, rezitationSchema, REZITATION_FELDER } from '@/lib/validierung/rezitation';
+import { inInhaltenVerwendet, vereinbarungBeendet } from '@/server/queries/verwaltung/medien';
 
 /**
  * Verwaltung › Rezitationen (O-Q02, H-Q05, ADR 0029). Alles nur mit `rezitation.bearbeiten` (Rolle religiöse Prüfung,
@@ -137,6 +138,7 @@ export async function rezitationAendern(_vorher: RezitationZustand, fd: FormData
 /**
  * Vereinbarung über Rechte und Stimme (PDF) hochladen oder eine PDF-Datei aus den Medien wählen und verknüpfen.
  * Neue Dateien laufen durch die Medien-Prüfung (Magic Bytes, höchstens 10 MB) und brauchen zusätzlich `medium.hochladen`.
+ * Ab dann ist die Datei vertraulich (Anschrift, Unterschrift) und bleibt es, auch wenn die Verknüpfung gelöst wird.
  */
 export async function vereinbarungSetzen(_vorher: RezitationZustand, fd: FormData): Promise<RezitationZustand> {
   return mitRecht(async (a) => {
@@ -155,11 +157,12 @@ export async function vereinbarungSetzen(_vorher: RezitationZustand, fd: FormDat
       }
       if (v.typ !== 'application/pdf') return { fehler: 'pruefen', feldFehler: { datei: 'keinPdf' } };
       const [vorhanden] = await db
-        .select({ id: m.id, papierkorb: m.imPapierkorbSeit })
+        .select({ id: m.id, papierkorb: m.imPapierkorbSeit, vertraulich: m.vertraulich })
         .from(m)
         .where(like(m.schluessel, `${v.hash}/%`))
         .limit(1);
-      if (vorhanden?.papierkorb) return { fehler: 'pruefen', feldFehler: { datei: 'datei_imPapierkorb' } };
+      // Vertrauliches zeigt der Papierkorb der Mediathek nicht: Eine Vereinbarung kommt durch erneutes Hochladen zurück
+      if (vorhanden?.papierkorb && !vorhanden.vertraulich) return { fehler: 'pruefen', feldFehler: { datei: 'datei_imPapierkorb' } };
       if (vorhanden) mediumId = vorhanden.id;
       else {
         await speicher().schreibe(v.schluessel, v.daten, v.typ);
@@ -173,6 +176,7 @@ export async function vereinbarungSetzen(_vorher: RezitationZustand, fd: FormDat
                 groesse: v.daten.length,
                 alt: { de: `Vereinbarung zur Rezitation „${kopf.name.de}“` },
                 dateiname: datei.name.slice(0, 200),
+                vertraulich: true,
                 erstelltVon: a.benutzerId,
               })
               .returning({ id: m.id });
@@ -208,7 +212,10 @@ export async function vereinbarungSetzen(_vorher: RezitationZustand, fd: FormDat
       if (vorhanden.typ !== 'application/pdf') return { fehler: 'pruefen', feldFehler: { datei: 'keinPdf' } };
       mediumId = vorhanden.id;
     }
+    if (await inInhaltenVerwendet(mediumId)) return { fehler: 'pruefen', feldFehler: { datei: 'datei_verwendet' } };
+    if (await vereinbarungBeendet(mediumId)) return { fehler: 'pruefen', feldFehler: { datei: 'datei_beendet' } };
     await db.transaction(async (tx) => {
+      await tx.update(m).set({ vertraulich: true, imPapierkorbSeit: null }).where(eq(m.id, mediumId));
       await tx.update(r).set({ vereinbarungMediumId: mediumId }).where(eq(r.id, kopf.id));
       await protokolliere(
         {

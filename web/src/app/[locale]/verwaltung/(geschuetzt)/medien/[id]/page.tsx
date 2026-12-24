@@ -13,10 +13,15 @@ import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { datumLang, uhrzeit } from '@/lib/i18n/format';
 import { darf, verlangeSeitenRecht } from '@/lib/rechte/pruefe';
 import { endgueltigLoeschen, inPapierkorb, wiederherstellen } from '@/server/actions/medien';
-import { ladeMedium, verwendungVon } from '@/server/queries/verwaltung/medien';
+import { ladeMedium, verwendungVon, type Verwendung } from '@/server/queries/verwaltung/medien';
 
 const abschnitt = 'flex flex-col gap-4 border-t-2 border-tinte pt-5';
-const PFAD = { veranstaltung: '/verwaltung/veranstaltungen', nachricht: '/verwaltung/neuigkeiten', kurs: '/verwaltung/kurse' } as const;
+const PFAD: Partial<Record<Verwendung['art'], string>> = {
+  veranstaltung: '/verwaltung/veranstaltungen',
+  nachricht: '/verwaltung/neuigkeiten',
+  kurs: '/verwaltung/kurse',
+  seite: '/verwaltung/seiten',
+};
 
 /** Verwaltung › Medium (C11): links das große Bild mit den Daten der Datei, rechts Beschreibung und Verwendung. */
 export default async function MediumBearbeiten({ params, searchParams }: PageProps<'/[locale]/verwaltung/medien/[id]'>) {
@@ -123,7 +128,7 @@ export default async function MediumBearbeiten({ params, searchParams }: PagePro
                       key={`${v.art}-${v.id}`}
                       ebene={3}
                       titel={v.titel}
-                      href={`${PFAD[v.art]}/${v.id}`}
+                      href={PFAD[v.art] ? `${PFAD[v.art]}/${v.id}` : undefined}
                       oeffnen={`${t(`detail.art.${v.art}`)}: ${v.titel}`}
                       bild={<Zeilenfliese kennung={v.id} />}
                       angaben={[{ label: t('art'), wert: t(`detail.art.${v.art}`) }]}

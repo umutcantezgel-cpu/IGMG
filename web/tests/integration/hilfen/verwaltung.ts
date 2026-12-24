@@ -60,7 +60,13 @@ vi.mock('next/navigation', () => ({
     throw new Error('NEXT_NOT_FOUND');
   },
 }));
-vi.mock('@/lib/auth/server', () => ({ auth: { api: { getSession: async () => sitzung } } }));
+vi.mock('@/lib/auth/server', () => ({
+  auth: {
+    api: { getSession: async () => sitzung },
+    // Die Anmeldung rechnet auch ohne Verwaltungskonto einen Hash (gleiche Antwortzeit)
+    $context: Promise.resolve({ password: { hash: async () => 'attrappe' } }),
+  },
+}));
 
 /** Frische Datenbank anlegen und als App-Datenbank einsetzen (`@/lib/db` nutzt sie über globalThis). */
 export async function verwaltungsUmgebung() {
@@ -123,4 +129,10 @@ export function formular(werte: Record<string, string | string[]>): FormData {
   const fd = new FormData();
   for (const [k, v] of Object.entries(werte)) for (const x of Array.isArray(v) ? v : [v]) fd.append(k, x);
   return fd;
+}
+
+/** Prüfstand (verborgenes Feld `stand`), den die Seite „Freigaben“ für diesen Inhalt gerade zeigt; leer, wenn er dort nicht liegt. */
+export async function gezeigterStand(inhaltTyp: string, inhaltId: string): Promise<string> {
+  const { ladeWarteschlange } = await import('@/server/queries/verwaltung/freigaben');
+  return (await ladeWarteschlange()).find((e) => e.inhaltTyp === inhaltTyp && e.inhaltId === inhaltId)?.stand ?? '';
 }

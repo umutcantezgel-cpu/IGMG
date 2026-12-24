@@ -98,6 +98,7 @@ export function Fortschritt({ teil, gesamt, text }: { teil: number; gesamt: numb
 export async function FreigabeLeiste({
   art,
   kennung,
+  stand,
   status,
   verfasstVonId,
   verfasstVon,
@@ -109,6 +110,8 @@ export async function FreigabeLeiste({
 }: {
   art: ReligioeseArt;
   kennung: string;
+  /** Prüfstand des gezeigten Inhalts (`religioes/pruefstand.ts`) */
+  stand: string;
   status: FreigabeStatus;
   verfasstVonId: string | null;
   verfasstVon: string | null;
@@ -137,6 +140,7 @@ export async function FreigabeLeiste({
         aktion={statusSetzen}
         art={art}
         kennung={kennung}
+        stand={stand}
         status={status}
         eigen={eigen}
         darfBearbeiten={darfBearbeiten}

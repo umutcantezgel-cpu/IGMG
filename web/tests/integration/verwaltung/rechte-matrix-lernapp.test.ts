@@ -77,7 +77,11 @@ const FAELLE: Fall[] = [
   ...f('lernapp-sprachpruefung', ['eintragPruefen'], 'lernapp.sprache.pruefen'),
   ...f('lernapp-sprachpruefung', ['pruefsprachenSetzen'], 'lernapp.bearbeiten'),
   ...f('lernapp-meldungen', ['meldungErledigen', 'alternativeErgaenzen', 'eintragSperren', 'eintragEntsperren'], 'lernapp.bearbeiten'),
-  ...f('lernapp-audio', ['sprecherAnlegen', 'aufnahmeSpeichern', 'aufnahmeVerwerfen', 'stimmeWaehlen'], 'lernapp.audio.bearbeiten'),
+  ...f(
+    'lernapp-audio',
+    ['sprecherAnlegen', 'aufnahmeSpeichern', 'aufnahmeVerwerfen', 'stimmeWaehlen', 'vereinbarungGeltung'],
+    'lernapp.audio.bearbeiten',
+  ),
   // Zwei-Prüfer-Freigabe (L6-02/03): nie per Administration
   ...f('lernapp-religioes', ['religioesPruefen'], 'lernapp.religioes.pruefen'),
 ];

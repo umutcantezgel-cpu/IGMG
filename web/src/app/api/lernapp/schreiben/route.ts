@@ -22,6 +22,7 @@ import {
 } from '@/lib/lernapp/schreiben/dienst';
 import { gleicherUrsprung } from '@/lib/lernapp/sync/server';
 import { ladeGruppenKontext, ladeKontoMitFaktor } from '@/lib/rechte/gemeinde';
+import { leseBegrenzt } from '@/lib/validierung/koerper';
 import { pruefeRate } from '@/lib/validierung/ratenbegrenzung';
 
 /**
@@ -62,25 +63,6 @@ async function pruefe(anfrage: Request, mitSchalter: boolean, bremse: 'lesen' | 
 }
 
 const gruppenSprache = (ui: string) => (ui === 'tr' ? 'tr' : 'de');
-
-/** Körper als Text, höchstens `grenze` Bytes – bricht beim Lesen ab, statt einen großen Strom ganz zu laden (S-L2 H-1). */
-async function leseBegrenzt(anfrage: Request, grenze: number): Promise<string | 'zuGross' | null> {
-  if (!anfrage.body) return null;
-  const teile: Uint8Array[] = [];
-  let gelesen = 0;
-  const leser = anfrage.body.getReader();
-  for (;;) {
-    const { done, value } = await leser.read();
-    if (done) break;
-    gelesen += value.length;
-    if (gelesen > grenze) {
-      await leser.cancel();
-      return 'zuGross';
-    }
-    teile.push(value);
-  }
-  return Buffer.concat(teile).toString('utf8');
-}
 
 export async function GET(anfrage: Request) {
   const p = await pruefe(anfrage, true, 'lesen');

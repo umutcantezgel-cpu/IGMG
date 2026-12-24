@@ -20,7 +20,7 @@ Weg 2 erzeugt Anfragen an eine fremde Herkunft (T8: nur eigene Herkunft) und bin
 
 - `src/lib/storage/index.ts`: `interface Speicher { schreibe(schluessel, daten, typ); lies(schluessel): Stream; loesche(schluessel); existiert(schluessel) }`; `dateisystem.ts` (Verzeichnis `MEDIEN_VERZEICHNIS`, Standard `web/.medien/`, in .gitignore) und `s3.ts` (`@aws-sdk/client-s3`, Endpunkt/Region/Bucket aus `.env`, nur serverseitig).
 - Upload: Server Action, nur Rollen mit `medium.hochladen`; Größe ≤ 10 MB; Typ über **Magic Bytes** (JPEG, PNG, WebP, AVIF; PDF nur für Aushänge), nicht über Dateiendung; SVG verboten (Skriptgefahr). Bilder werden beim Upload mit sharp neu kodiert (entfernt EXIF/GPS – Datenschutz) und auf max. 2560 px Kante begrenzt.
-- Tabelle `medium(id, schluessel, typ, groesse, breite, hoehe, alt jsonb {de pflicht, tr?, en?}, bildrechte text, erstellt_von, erstellt_am, im_papierkorb_seit)`.
+- Tabelle `medium(id, schluessel, typ, groesse, breite, hoehe, alt jsonb {de pflicht, tr?, en?}, bildrechte text, erstellt_von, erstellt_am, im_papierkorb_seit)`; dazu `dateiname` und `vertraulich` (Nachtrag 2026-12-24).
 - Auslieferung: Route Handler `GET /medien/[...schluessel]` streamt aus dem Adapter mit `Cache-Control: public, max-age=31536000, immutable` (Schlüssel enthält Inhalts-Hash); next/image nutzt `localPatterns` für `/medien/**`.
 - Löschen: Papierkorb 30 Tage (K-05); endgültig löschen entfernt Datei und Zeile; Verwendungsprüfung verhindert das Löschen genutzter Medien.
 
@@ -47,3 +47,13 @@ Falsch, wenn sehr viele große Videos gespeichert werden sollen (Bandbreite). Vi
 - **Öffentliche Abfragen** liefern Adresse, Maße und Alt-Text je Sprache (`ladeBilder`, Tag `medien`). Ein Bild im Papierkorb fällt weg, dann erscheint der Platzhalter.
 - **Darstellung** über `getImageProps` (ohne Client-JavaScript, E-030) und die Bildoptimierung (`localPatterns` `/medien/**`).
 - **Auswahl** in der Verwaltung: Die Formularseite lädt `ladeBildAuswahl()` (höchstens 300 Bilder) und gibt die Liste an den Dialog weiter; eine eigene Schnittstelle gibt es nicht.
+
+## Nachtrag 2026-12-24 (vertrauliche Unterlagen)
+
+- **Merkmal `vertraulich`** an `medium` (Migration 0028): Unterschriebene Vereinbarungen zu Rezitationen (ADR 0029) und Aufnahmen der Lern-App (ADR 0039) tragen Anschrift und Unterschrift. Sie sind ab dem Hinterlegen vertraulich, ob neu hochgeladen, am Inhalt wiedergefunden oder aus den Medien gewählt, und bleiben es nach dem Lösen der Verknüpfung.
+- **Auslieferung:** `/medien/…` gibt sie nur mit Sitzung, zweitem Faktor und dem Recht `rezitation.bearbeiten` oder `lernapp.audio.bearbeiten` heraus, mit `private, no-store`. Sonst antwortet die Route wie bei einer unbekannten Adresse mit 404, auch für HEAD, Teilbereiche und Variantenadressen. Die Bildoptimierung fragt ohne Cookies und bekommt sie nie; der Blob-Speicher ist privat.
+- **Listen:** Mediathek, Einzelseite, Dateiauswahl und jede öffentliche Auflösung schließen sie aus (`MEDIUM_FREI` in `src/lib/medien/bild.ts`). Nur die Auswahl der Vereinbarungen bei einer Rezitation zeigt sie.
+- **Schon auf der Website verwendet:** Eine solche Datei wird keine Vereinbarung, die Verwaltung meldet das. Sonst verschwände ein öffentlicher Download ohne Hinweis, oder eine vertrauliche Datei stünde weiter in einem Inhalt.
+- **Verwendung:** `verwendungVon` zählt jetzt auch Bausteine freier Seiten, die Aussprache im Elif-Ba und die drei Spalten `vereinbarung_medium_id`. Diese Fremdschlüssel sperren das Löschen (`restrict`); eine verknüpfte Datei im Papierkorb brach vorher den täglichen Löschlauf ab. `tests/integration/vertrauliche-medien.test.ts` gleicht die Liste mit der Datenbank ab.
+- **Vereinbarung der Lern-App beenden** (Widerruf): Weil die Mediathek sie nicht mehr zeigt, geht das im Audio-Studio („Vereinbarung beenden“, Recht `lernapp.audio.bearbeiten`). Wie bisher liegt die Datei dann im Papierkorb: keine neuen Aufnahmen, keine Clips dieser Stimme mehr in den Kurspaketen (ADR 0039). Erneutes Hochladen derselben Datei hebt das nicht auf, nur „Gilt wieder“.
+- **Offen:** Eine gelöste Vereinbarung nach Ablauf der Aufbewahrung zu löschen, geht nur über die Technik; die Frist entscheidet die Gemeinde (Löschkonzept L-51).

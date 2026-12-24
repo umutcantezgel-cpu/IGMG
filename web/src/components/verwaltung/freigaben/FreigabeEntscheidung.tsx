@@ -13,21 +13,23 @@ import { Siegel } from './Siegel';
 type Aktion = (vorher: FreigabeZustand, fd: FormData) => Promise<FreigabeZustand>;
 
 /**
- * Entscheidung zu einem Inhalt in der Freigabe-Warteschlange (ADR 0030): Kommentar, „Zurückweisen“
- * und das Siegel zum Freigeben (ADR 0055). Beim
- * Zurückweisen ist der Kommentar Pflicht (prüft die Action). Nach der Entscheidung steht die Rückmeldung an derselben
- * Stelle und bekommt den Fokus.
+ * Entscheidung zu einem Inhalt in der Freigabe-Warteschlange (ADR 0030): Kommentar, „Zurückweisen“ und das Siegel zum
+ * Freigeben (ADR 0055). Beim Zurückweisen ist der Kommentar Pflicht (prüft die Action). `stand` bindet die Freigabe an den
+ * gezeigten Inhalt. Nach der Entscheidung steht die Rückmeldung an derselben Stelle und bekommt den Fokus.
  */
 export function FreigabeEntscheidung({
   aktion,
   inhaltTyp,
   inhaltId,
+  stand,
   titel,
   weiter,
 }: {
   aktion: Aktion;
   inhaltTyp: string;
   inhaltId: string;
+  /** Prüfstand des gezeigten Inhalts (`religioes/pruefstand.ts`) */
+  stand: string;
   titel: string;
   /** Blatt, das nach der Entscheidung oben liegt (`typ:id`) */
   weiter?: string;
@@ -63,6 +65,7 @@ export function FreigabeEntscheidung({
       </div>
       <input type="hidden" name="inhaltTyp" value={inhaltTyp} />
       <input type="hidden" name="inhaltId" value={inhaltId} />
+      <input type="hidden" name="stand" value={stand} />
       {weiter ? <input type="hidden" name="weiter" value={weiter} /> : null}
       <div className="grid items-center gap-x-10 gap-y-6 md:grid-cols-[minmax(0,1fr)_auto]">
         <div className="flex flex-col items-start gap-4">

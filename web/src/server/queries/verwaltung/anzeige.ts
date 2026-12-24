@@ -16,7 +16,7 @@ const f = schema.anzeigeFolie;
 
 export type FolieVerwaltung = {
   id: string;
-  art: string;
+  art: (typeof f.$inferSelect)['art'];
   inhalt: FolienInhalt;
   mediumId: string | null;
   von: Date | null;

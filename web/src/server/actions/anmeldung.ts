@@ -115,6 +115,14 @@ async function verwaltungsKonto(email: string): Promise<boolean> {
   return u ? verwaltungsKontoId(u.id) : false;
 }
 
+/**
+ * Gleiche Rechenzeit, wenn die Anmeldung ohne Passwortprüfung endet: Better Auth rechnet auch für unbekannte Konten einen
+ * Hash; ohne ihn verriete die Antwortzeit, welche Adressen ein Verwaltungskonto haben.
+ */
+async function rechneWiePasswortpruefung(passwort: string): Promise<void> {
+  await (await auth.$context).password.hash(passwort);
+}
+
 export async function anmelden(_vorher: FormularZustand, daten: FormData): Promise<FormularZustand> {
   const eingabe = anmeldeSchema.safeParse({ email: daten.get('email'), passwort: daten.get('passwort') });
   const email = String(daten.get('email') ?? '');
@@ -124,11 +132,13 @@ export async function anmelden(_vorher: FormularZustand, daten: FormData): Promi
     return { fehler: 'anmelden.zuViele', werte: { email } };
   }
   if (await unbestaetigtOhneRolle(eingabe.data.email)) {
+    await rechneWiePasswortpruefung(eingabe.data.passwort);
     await protokolliere({ benutzerId: null, aktion: 'anmeldung.fehlgeschlagen', details: { grund: 'unbestaetigt' } });
     return { fehler: 'anmelden.fehler', werte: { email } };
   }
   // S3: Gemeinde- und Kinderkonten bekommen hier keine Sitzung (am Schalter `konten` und am Kinder-Login vorbei)
   if (!(await verwaltungsKonto(eingabe.data.email))) {
+    await rechneWiePasswortpruefung(eingabe.data.passwort);
     await protokolliere({ benutzerId: null, aktion: 'anmeldung.fehlgeschlagen', details: { grund: 'keinVerwaltungskonto' } });
     return { fehler: 'anmelden.fehler', werte: { email } };
   }

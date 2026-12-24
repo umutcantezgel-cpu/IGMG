@@ -495,7 +495,8 @@ gerade dran ist.
 
 **Gut zu wissen**
 
-- Die Vereinbarung ist ein unterschriebenes PDF über Rechte und Stimme. Ohne sie geht nichts auf die Website.
+- Die Vereinbarung ist ein unterschriebenes PDF über Rechte und Stimme. Ohne sie geht nichts auf die Website. Sie ist vertraulich und taucht
+  unter „Medien“ nicht auf.
 - Fang mit Al-Fatiha an, dann kommen die kurzen Suren 78 bis 114.
 - Zu hören ist die Rezitation erst, wenn die religiöse Prüfung auf „Aktivieren“ getippt hat.
 

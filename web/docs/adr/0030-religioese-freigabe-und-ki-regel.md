@@ -3,6 +3,7 @@
 - Status: angenommen (umgesetzt 13.10.2026) (Lauf Gemeinde-Plattform) · Bezug: Plan „Gemeinde-Plattform“ §5 (Religiöse Freigabe, KI-Regel), §1 („bewusst abgelehnt“), §7 (Z-15, Risiko „Religiöser Fehler“), MN-06, MN-20
 - Fortgeschrieben 16.10.2026 (Lauf „Lern-App“): Nr. 4 (KI-Regel) für die Lern-App fortgeschrieben durch ADR 0040 („KI-Regel 2“, Nutzerentscheidung L3-E01: KI-Entwurf mit Quellenangabe, zwei Freigaben); für die übrige Website gilt Nr. 4 unverändert.
 - Fortgeschrieben 28.10.2026 (Lauf Marktstart IGMG): Nr. 2 und Nr. 4 für die Wissensthemen der Website durch ADR 0047 („KI-Regel 3“, Nutzerentscheidung E-044 Nr. 5: KI-Entwurf aus verlinkten IGMG-Quellen, sofort öffentlich als deutlich gekennzeichneter „Entwurf zur Prüfung – noch nicht vom Imam geprüft“, Schalter `website_wissen_vorschau`, `noindex`, Freigabe weiter nach Nr. 2); Verse, Hadithe, Bittgebete, Übersetzungen religiöser Texte und arabische Schrift bleiben verboten.
+- Fortgeschrieben 24.12.2026 (Sicherheitsprüfung): Nr. 9 ergänzt.
 
 ## Kontext
 
@@ -23,6 +24,7 @@
 6. **Hadith-Volltext** wird erst nach der Rechtsfreigabe öffentlich (MN-06). Bis dahin gilt die kuratierte Auswahl.
 7. **Imam-Konto mit 2FA** (MN-20). Ohne dieses Konto stauen sich die Freigaben.
 8. **Abgelehnt:** KI-erzeugte Übersetzungen, Wortbedeutungen und Tajwid-Erklärungen; ein „Frag-den-Imam“-Bot; Sprachausgabe für Koran oder Hadith.
+9. **Freigegeben wird, was man gesehen hat:** Jedes Formular, das freigibt, trägt den Prüfstand – einen Hash der geprüften Felder – mit. Die Server Action sperrt die Zeile, rechnet neu und trägt bei Abweichung oder ohne Stand nichts ein; die Seite zeigt dann den neuen Stand mit einem Hinweis. Welche Felder je Inhaltsart zählen, steht an einer Stelle: `web/src/lib/religioes/pruefstand.ts`. Das gilt für die Warteschlange „Freigaben“ (auch redaktionelle Anträge für Seiten), „Koran & Hadith“ samt Ausgaben, Anzeige-Folien und besondere Tage; die Lern-App bindet ihre Urteile schon an den Hash des Bausteins (ADR 0040). Zurückweisen und Aufheben brauchen den Stand nicht: Sie machen nichts öffentlich und bleiben immer möglich.
 
 ## Alternativen
 

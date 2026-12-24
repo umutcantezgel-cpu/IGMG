@@ -2,6 +2,7 @@ import 'server-only';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import nodemailer, { type Transporter } from 'nodemailer';
+import { vorfuehrung } from '@/lib/vorfuehrung/modus';
 import { istUnzustellbar, MailUnzustellbar } from './adresse';
 
 /**
@@ -19,6 +20,9 @@ function dateiTransport(): boolean {
 }
 export type Mail = { an: string; betreff: string; html: string; text: string };
 
+/** Mailserver ohne STARTTLS: nur die lokalen (Mailpit, auch als Dienst in docker-compose). */
+const LOKALE_MAILSERVER = ['localhost', '127.0.0.1', 'mailpit'];
+
 let transporter: Transporter | null = null;
 
 function smtp(): Transporter {
@@ -27,6 +31,8 @@ function smtp(): Transporter {
     host: process.env.SMTP_HOST,
     port: Number(process.env.SMTP_PORT ?? 587),
     secure: process.env.SMTP_SECURE === 'true',
+    // Ohne SMTP_SECURE: STARTTLS ist Pflicht. Bietet der Server es nicht an, bleibt die Mail mit Fehler im Ausgang
+    requireTLS: !LOKALE_MAILSERVER.includes(process.env.SMTP_HOST ?? ''),
     auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS ?? '' } : undefined,
   });
   return transporter;
@@ -35,6 +41,8 @@ function smtp(): Transporter {
 export async function versende(mail: Mail): Promise<void> {
   // Kinderkonten und Beispielkonten haben nie zustellbare Adressen (RFC 2606 `.invalid`): hart abweisen (ADR 0026)
   if (istUnzustellbar(mail.an)) throw new MailUnzustellbar();
+  // Der Testzugang ist öffentlich: nie eine echte Mail, auch wenn SMTP_* gesetzt ist; sie bleibt im Ausgang
+  if (vorfuehrung()) throw new Error('Vorführung: kein Mailversand (ADR 0052).');
   const absender = process.env.MAIL_ABSENDER ?? 'IGMG Wetzlar <noreply@example.test>';
   if (dateiTransport()) {
     const strom = nodemailer.createTransport({ streamTransport: true, buffer: true, newline: 'unix' });

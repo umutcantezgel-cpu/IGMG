@@ -1,7 +1,7 @@
 import { and, eq, sql } from 'drizzle-orm';
 import { afterAll, describe, expect, it } from 'vitest';
 import { schema } from '@/lib/db';
-import { angemeldetAls, aufrufe, formular, verwaltungsUmgebung } from './hilfen/verwaltung';
+import { angemeldetAls, aufrufe, formular, gezeigterStand, verwaltungsUmgebung } from './hilfen/verwaltung';
 
 /**
  * Integrationstests CMS (ADR 0032, ADR 0030): Seiten mit Revisionen, Veröffentlichen nur mit Recht, Organisations-
@@ -253,7 +253,8 @@ describe('Freigaben: redaktionell und religiös', () => {
     await alsImam();
     const ohneKommentar = await entscheideFreigabe({}, formular({ inhaltTyp: 'seite', inhaltId: id, entscheidung: 'zurueckweisen' }));
     expect(ohneKommentar.feldFehler?.kommentar).toBe('kommentarPflicht');
-    await expect(entscheideFreigabe({}, formular({ inhaltTyp: 'seite', inhaltId: id, entscheidung: 'freigeben' }))).rejects.toThrow(
+    const stand = await gezeigterStand('seite', id);
+    await expect(entscheideFreigabe({}, formular({ inhaltTyp: 'seite', inhaltId: id, stand, entscheidung: 'freigeben' }))).rejects.toThrow(
       'NEXT_REDIRECT:/verwaltung/freigaben?erledigt=freigeben',
     );
     expect((await zeile(id)).status).toBe('veroeffentlicht');
@@ -314,7 +315,8 @@ describe('Freigaben: redaktionell und religiös', () => {
     await alsOrgGt();
     await speichereSeite({}, formular({ id, titelDe: 'CMS Prüfung', organisation: 'gt', status: 'zur_pruefung', bloecke: '[]' }));
     await alsRedaktion();
-    await entscheideFreigabe({}, formular({ inhaltTyp: 'seite', inhaltId: id, entscheidung: 'freigeben' })).catch(() => undefined);
+    const stand = await gezeigterStand('seite', id);
+    await entscheideFreigabe({}, formular({ inhaltTyp: 'seite', inhaltId: id, stand, entscheidung: 'freigeben' })).catch(() => undefined);
     expect((await zeile(id)).status).toBe('veroeffentlicht');
     const verlauf = await db.select().from(schema.freigabe).where(eq(schema.freigabe.inhaltId, id)).orderBy(schema.freigabe.am);
     expect(verlauf.map((v) => v.status)).toEqual(['zur_pruefung', 'entwurf', 'zur_pruefung', 'geprueft']);
@@ -334,8 +336,9 @@ describe('Freigaben: redaktionell und religiös', () => {
       fehler: 'nurReligioesePruefung',
     });
     const imam = await alsImam();
+    const stand = await gezeigterStand('tajwid_regel', 'cms-test');
     await expect(
-      entscheideFreigabe({}, formular({ inhaltTyp: 'tajwid_regel', inhaltId: 'cms-test', entscheidung: 'freigeben' })),
+      entscheideFreigabe({}, formular({ inhaltTyp: 'tajwid_regel', inhaltId: 'cms-test', stand, entscheidung: 'freigeben' })),
     ).rejects.toThrow('NEXT_REDIRECT:/verwaltung/freigaben?erledigt=freigeben');
     const [regel] = await db.select().from(schema.tajwidRegel).where(eq(schema.tajwidRegel.schluessel, 'cms-test'));
     expect(regel).toMatchObject({ freigabe: 'geprueft', geprueftVon: imam });

@@ -10,6 +10,7 @@ import { zaehleBetrieb } from '@/lib/lernapp/verwaltung/betrieb';
 import { ladeKontoMitFaktor } from '@/lib/rechte/gemeinde';
 import { clientAdresse } from '@/lib/sicherheit/ip';
 import { altchaBereit, pruefeAltcha } from '@/lib/validierung/altcha';
+import { leseBegrenzt } from '@/lib/validierung/koerper';
 import { type Grenze, pruefeRate } from '@/lib/validierung/ratenbegrenzung';
 
 /**
@@ -38,9 +39,9 @@ function antwort(status: number, fehler?: string, extra: Record<string, string> 
 async function leseJson(anfrage: Request): Promise<{ ok: true; wert: unknown } | { ok: false; status: number }> {
   if (!anfrage.headers.get('content-type')?.toLowerCase().startsWith('application/json')) return { ok: false, status: 415 };
   if (Number(anfrage.headers.get('content-length') ?? '0') > HOECHSTENS_BYTES) return { ok: false, status: 413 };
-  const text = await anfrage.text().catch(() => null);
+  const text = await leseBegrenzt(anfrage, HOECHSTENS_BYTES).catch(() => null);
   if (text === null) return { ok: false, status: 400 };
-  if (new TextEncoder().encode(text).length > HOECHSTENS_BYTES) return { ok: false, status: 413 };
+  if (text === 'zuGross') return { ok: false, status: 413 };
   try {
     return { ok: true, wert: JSON.parse(text) };
   } catch {

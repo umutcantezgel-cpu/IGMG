@@ -30,6 +30,7 @@ import type { Oberflaeche } from '@/lib/lernapp/kurse';
 import { gleicherUrsprung, lernappEinwilligung } from '@/lib/lernapp/sync/server';
 import { lernTexte } from '@/lib/lernapp/texte';
 import { ladeGruppenKontext, ladeKontoMitFaktor } from '@/lib/rechte/gemeinde';
+import { leseBegrenzt } from '@/lib/validierung/koerper';
 import { pruefeRate } from '@/lib/validierung/ratenbegrenzung';
 
 /**
@@ -135,8 +136,9 @@ export async function POST(anfrage: Request) {
   if (!anfrage.headers.get('content-type')?.toLowerCase().startsWith('application/json')) return antwort(415, 'anfrage');
   let roh: unknown;
   try {
-    const koerper = await anfrage.text();
-    if (koerper.length > 1024) return antwort(413, 'anfrage');
+    const koerper = await leseBegrenzt(anfrage, 1024);
+    if (koerper === 'zuGross') return antwort(413, 'anfrage');
+    if (koerper === null) return antwort(400, 'anfrage');
     roh = JSON.parse(koerper);
   } catch {
     return antwort(400, 'anfrage');

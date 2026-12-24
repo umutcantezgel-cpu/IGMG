@@ -8,6 +8,7 @@ import { Meldung } from '@/components/verwaltung/Meldung';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { FreieSeiteInhalt } from '@/components/website/bloecke/FreieSeiteInhalt';
 import { darf, verlangeSeitenRecht } from '@/lib/rechte/pruefe';
+import { pruefStand } from '@/lib/religioes/pruefstand';
 import { entscheideFreigabe } from '@/server/actions/freigaben';
 import { seiteMitMedien } from '@/server/queries/seiten';
 import { ladeFreigabeStaende, ladeSeiteFuerVerwaltung } from '@/server/queries/verwaltung/seiten';
@@ -72,7 +73,13 @@ export default async function SeitePruefen({ params }: PageProps<'/[locale]/verw
             {t(`gruppe.${stand.art}`)}
           </h2>
           {darfEs ? (
-            <FreigabeEntscheidung aktion={entscheideFreigabe} inhaltTyp="seite" inhaltId={z.id} titel={z.titel.de} />
+            <FreigabeEntscheidung
+              aktion={entscheideFreigabe}
+              inhaltTyp="seite"
+              inhaltId={z.id}
+              stand={pruefStand('seite', z)}
+              titel={z.titel.de}
+            />
           ) : (
             <Meldung art="info">{stand.art === 'religioes' ? t('nurReligioes') : t('nurVeroeffentlichen')}</Meldung>
           )}

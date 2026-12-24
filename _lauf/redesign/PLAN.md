@@ -58,7 +58,7 @@ Nachbauten einzelner Seiten.
 | 29 | Das Handbuch zieht ein: Bände im Regal, „So geht das“ auf jeder Seite, echte Bilder mit Ziffern (`WELLE-29.md`) | fertig |
 | 30 | Die gemeinsame Tafel: Vor einem Essen decken alle den Tisch zusammen; ein leerer Teller ist ein freier Platz (`WELLE-30.md`) | fertig |
 | 31 | Große Schrift bis zur Lern-App, breite Listen mit haftenden Griffen, „Meine Gruppe“ als Schultafel | fertig |
-| 32 | Sicherheitsblick auf den eigenen Code: vertrauliche Unterlagen, Anmeldung, Mail, Freigaben an den gelesenen Stand gebunden | im Bau |
+| 32 | Sicherheitsblick auf den eigenen Code: vertrauliche Unterlagen, Anmeldung, Mail, Freigaben an den gelesenen Stand gebunden | fertig |
 | Schluss | E2E, Zugänglichkeit, Leistung, Bericht | bis 27.12.2026 |
 
 ## Verlauf

@@ -1,6 +1,7 @@
 import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { schema } from '@/lib/db';
+import { pruefStand } from '@/lib/religioes/pruefstand';
 import { angemeldetAls, aufrufe, formular, verwaltungsUmgebung } from './hilfen/verwaltung';
 
 /**
@@ -14,7 +15,7 @@ const { client, db } = await verwaltungsUmgebung();
 const aktionen = await import('@/server/actions/anzeige');
 const tagesvers = await import('@/server/actions/tagesvers');
 const { ladeAnzeige } = await import('@/server/queries/anzeige');
-const { ladeFolienListe, zaehleOffeneFolien } = await import('@/server/queries/verwaltung/anzeige');
+const { ladeFolie, ladeFolienListe, zaehleOffeneFolien } = await import('@/server/queries/verwaltung/anzeige');
 const { ladeDesTages } = await import('@/server/queries/des-tages');
 const route = await import('@/app/api/anzeige/route');
 afterAll(() => client.close());
@@ -83,6 +84,9 @@ beforeAll(async () => {
     },
   ]);
 });
+
+/** Prüfstand, den die Folienseite gerade zeigt (verborgenes Feld `stand`) */
+const stand = async (id: string) => pruefStand('anzeige_folie', (await ladeFolie(id))!);
 
 const textFolie = (extra: Record<string, string | string[]> = {}) =>
   formular({ art: 'text', titelDe: '[Hinweis]', textDe: '[Text]', wochentage: [], ...extra });
@@ -154,7 +158,9 @@ describe('Vers- und Hadith-Folien: religiöse Freigabe (Vier-Augen)', () => {
 
     const pruefer = await angemeldetAls(PRUEFUNG);
     expect(await zaehleOffeneFolien(pruefer!)).toBe(1);
-    expect(await aktionen.folienFreigabe({}, formular({ id: vers, ziel: 'geprueft' }))).toMatchObject({ freigabe: 'geprueft' });
+    expect(await aktionen.folienFreigabe({}, formular({ id: vers, ziel: 'geprueft', stand: await stand(vers) }))).toMatchObject({
+      freigabe: 'geprueft',
+    });
     const folie = (await ladeAnzeige()).folien.find((f) => f.id === vers);
     expect(folie).toMatchObject({
       art: 'vers',
@@ -177,7 +183,9 @@ describe('Vers- und Hadith-Folien: religiöse Freigabe (Vier-Augen)', () => {
     expect(await aktionen.folienFreigabe({}, formular({ id, ziel: 'geprueft' }))).toEqual({ fehler: 'vierAugen' });
     expect(await zaehleOffeneFolien(admin!)).toBe(0);
     await angemeldetAls(PRUEFUNG);
-    expect(await aktionen.folienFreigabe({}, formular({ id, ziel: 'geprueft' }))).toMatchObject({ freigabe: 'geprueft' });
+    expect(await aktionen.folienFreigabe({}, formular({ id, ziel: 'geprueft', stand: await stand(id) }))).toMatchObject({
+      freigabe: 'geprueft',
+    });
     await angemeldetAls(REDAKTION);
     await aktionen.setzeFolienStatus(formular({ id, schritt: 'veroeffentlichen' }));
     const h = (await ladeAnzeige()).folien.find((f) => f.id === id);

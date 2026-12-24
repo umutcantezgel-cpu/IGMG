@@ -1,12 +1,12 @@
 import 'server-only';
-import { and, asc, eq, gte, inArray, isNull, lte, sql } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray, lte, sql } from 'drizzle-orm';
 import { cacheLife, cacheTag } from 'next/cache';
 import { TAG } from '@/lib/cache/tags';
 import { db, schema } from '@/lib/db';
 import { datenbankVerfuegbar } from '@/lib/db/verfuegbar';
 import type { TajwidSegment } from '@/lib/db/schema/quran';
 import type { Mehrsprachig, MehrsprachigRich } from '@/lib/db/schema/typen';
-import { medienUrl } from '@/lib/medien/bild';
+import { MEDIUM_FREI, medienUrl } from '@/lib/medien/bild';
 import { sichtbareAusgaben, type SichtbareAusgabe } from '@/lib/quran/ausgaben';
 import { teileMitVersatz, type SatzTeil } from '@/lib/quran/satz';
 import { REGEL_FACHBEGRIFF, REGEL_FAMILIE, type TajwidFamilie } from '@/lib/quran/tajwid';
@@ -242,7 +242,7 @@ export async function ladeTajwidRegeln(): Promise<TajwidRegelDaten[]> {
       hoerbeispiel: schema.medium.schluessel,
     })
     .from(schema.tajwidRegel)
-    .leftJoin(schema.medium, and(eq(schema.medium.id, schema.tajwidRegel.hoerbeispielMediumId), isNull(schema.medium.imPapierkorbSeit)))
+    .leftJoin(schema.medium, and(eq(schema.medium.id, schema.tajwidRegel.hoerbeispielMediumId), MEDIUM_FREI))
     .orderBy(asc(schema.tajwidRegel.sortierung), asc(schema.tajwidRegel.schluessel));
   return zeilen.flatMap((z) => {
     // Familie aus der festen Zuordnung (Farbe und Muster); unbekannte Regeln erscheinen nicht

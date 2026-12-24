@@ -9,6 +9,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { db as appDb, type Datenbank, schema } from '@/lib/db';
 import { textHash } from '@/lib/lernapp/paket/hash';
 import type { RollenZuweisung } from '@/lib/rechte/matrix';
+import { anfrageInStuecken } from '../hilfen/strom';
 import { angemeldetAls, aufrufe, formular, verwaltungsUmgebung } from './hilfen/verwaltung';
 
 /**
@@ -349,6 +350,14 @@ describe('Meldungen: öffentliche Route und Bearbeitung', () => {
     expect(status[10]).toBe(429);
   });
 
+  it('Körper in Stücken ohne Content-Length: Abbruch nach 4 KB', async () => {
+    await angemeldetAls(null);
+    await db.delete(schema.ratenbegrenzung);
+    const { anfrage, gezogen } = anfrageInStuecken('https://example.test/api/lernapp/meldung', 'POST', { 'sec-fetch-site': 'same-origin' });
+    expect((await meldungRoute.POST(anfrage)).status).toBe(413);
+    expect(gezogen()).toBe(5);
+  });
+
   it('angemeldet ab 16: die Antwort bleibt (höchstens 200 Zeichen)', async () => {
     await db.delete(schema.ratenbegrenzung);
     await angemeldetAls(ADMIN);
@@ -662,6 +671,42 @@ describe('Audio-Studio', () => {
     expect(aufrufe.updateTag).toContain('lernapp-kurs-tr');
     await audio.stimmeWaehlen({}, formular({ eintrag: 'tr.a1.test.w001', wahl: 'mensch' }));
     expect(await stimme()).toBe(`mensch:${sprecherId}`);
+  });
+
+  it('Vereinbarung beenden: keine Aufnahmen und Clips mehr; erneutes Hochladen hebt das nicht auf, nur „Gilt wieder“', async () => {
+    await angemeldetAls(ADMIN);
+    const [lemma] = await db.select().from(schema.lernappLemma).where(eq(schema.lernappLemma.schluessel, 'tr.a1.test.w001'));
+    const stimme = async () => (await ladeBauEingaben('tr-aus-de', 'tr.a1.test'))[0]!.audio.get(textHash(lemma!.lemma))!.stimme;
+    const datei = () => new File([new Uint8Array(PDF)], 'vereinbarung.pdf', { type: 'application/pdf' });
+    const geltung = (felder: Record<string, string>) => audio.vereinbarungGeltung({}, formular({ id: sprecherId, ...felder }));
+    expect(await geltung({ gilt: '0' })).toEqual({ fehler: 'bestaetigenVereinbarung' });
+    expect(await stimme()).toBe(`mensch:${sprecherId}`);
+
+    aufrufe.updateTag.length = 0;
+    expect(await geltung({ gilt: '0', bestaetigt: '1' })).toMatchObject({ gespeichert: expect.any(Number) });
+    expect(aufrufe.updateTag).toEqual(['lernapp-kurs-tr']);
+    expect(await stimme()).toBe('test:ton');
+    const aufnahme = formular({ eintrag: 'tr.a1.test.w001', sprecher: sprecherId });
+    aufnahme.set('datei', new File([new Uint8Array(webm(300))], 'aufnahme.webm'));
+    expect(await audio.aufnahmeSpeichern({}, aufnahme)).toMatchObject({ feldFehler: { sprecher: 'ohneVereinbarung' } });
+
+    // Dieselbe Datei noch einmal: weder als neue Person noch bei einer Rezitation
+    const nochmal = formular({ name: '[Sprecherin A2]' });
+    nochmal.set('datei', datei());
+    expect(await audio.sprecherAnlegen({}, nochmal)).toMatchObject({ feldFehler: { datei: 'datei_beendet' } });
+    await db
+      .insert(schema.quranRezitation)
+      .values({ id: 'rez-beendet', name: { de: 'Testrezitation' }, rezitator: '[Rezitator]', art: 'eigen', lizenz: '[Lizenz]' });
+    const rezitation = formular({ id: 'rez-beendet' });
+    rezitation.set('datei', datei());
+    const { vereinbarungSetzen } = await import('@/server/actions/rezitationen');
+    expect(await vereinbarungSetzen({}, rezitation)).toMatchObject({ feldFehler: { datei: 'datei_beendet' } });
+    expect(await stimme()).toBe('test:ton');
+
+    expect(await geltung({ gilt: '1' })).toMatchObject({ gespeichert: expect.any(Number) });
+    expect(await stimme()).toBe(`mensch:${sprecherId}`);
+    expect(await audits('lernapp.vereinbarung_beendet')).toHaveLength(1);
+    expect(await audits('lernapp.vereinbarung_gilt_wieder')).toHaveLength(1);
   });
 
   it('kritisches Audio-Urteil (Aussprache) verbirgt den Clip im Paket sofort; die nächste Stimme greift; Übersicht zählt es', async () => {

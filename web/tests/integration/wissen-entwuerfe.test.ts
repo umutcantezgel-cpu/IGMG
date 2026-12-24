@@ -4,7 +4,7 @@ import type { Datenbank } from '@/lib/db';
 import { schema } from '@/lib/db';
 import type { Pruefung } from '@/lib/startklar/pruefungen';
 import { KI_ENTWURF_VERFASSER, KI_ENTWURF_VERMERK } from '@/lib/wissen/entwurf';
-import { angemeldetAls, aufrufe, formular, verwaltungsUmgebung } from './hilfen/verwaltung';
+import { angemeldetAls, aufrufe, formular, gezeigterStand, verwaltungsUmgebung } from './hilfen/verwaltung';
 
 /**
  * Religiöse Erklärtexte als gekennzeichneter Entwurf (Plan Marktstart P5, ADR 0047, Nutzerentscheidung E-044 Nr. 5):
@@ -35,10 +35,12 @@ const REDAKTION = [{ rolle: 'redaktion' as const }];
 const vorschauAn = () => vi.stubEnv('FUNKTION_WEBSITE_WISSEN_VORSCHAU', 'an');
 const sichtbar = async () => (await oeffentlich.ladeWissensThemen()).map((t) => t.slug);
 const zeile = async (slug: string) => (await db.select().from(schema.wissenThema).where(eq(schema.wissenThema.slug, slug)))[0]!;
-const entscheide = (id: string, entscheidung: 'freigeben' | 'zurueckweisen', kommentar = '') =>
-  entscheideFreigabe({}, formular({ inhaltTyp: 'wissen_thema', inhaltId: id, entscheidung, kommentar })).catch((e: { ziel?: string }) => ({
-    ziel: e.ziel,
-  }));
+const entscheide = async (id: string, entscheidung: 'freigeben' | 'zurueckweisen', kommentar = '') => {
+  const stand = await gezeigterStand('wissen_thema', id);
+  return entscheideFreigabe({}, formular({ inhaltTyp: 'wissen_thema', inhaltId: id, stand, entscheidung, kommentar })).catch(
+    (e: { ziel?: string }) => ({ ziel: e.ziel }),
+  );
+};
 /** Neues Thema über die Action: Weiterleitung als `{ ziel }`, sonst die Antwort als `{ wert }`. */
 async function anlegen(werte: Record<string, string>): Promise<{ ziel?: string; wert?: unknown }> {
   try {

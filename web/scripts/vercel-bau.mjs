@@ -39,6 +39,10 @@ if (process.env.DATABASE_URL) {
   console.warn('[bau] WARNUNG: DATABASE_URL fehlt – Bau mit Beispielinhalten aus einer PGlite-Bau-Datenbank (ADR 0017).');
   console.warn('[bau] Vorführung mit Testzugang (ADR 0052): Verwaltung und „Mein Bereich“ laufen auf einem Schnappschuss der');
   console.warn('[bau] Bau-Datenbank; Änderungen bleiben nicht. Echter Betrieb: docs/deploy/VERCEL.md.');
+  if (process.env.SMTP_HOST || ['blob', 's3'].includes(process.env.SPEICHER ?? '')) {
+    console.warn('[bau] WARNUNG: SMTP_HOST oder SPEICHER ist gesetzt, aber ohne Datenbank nutzt die Vorführung beides nicht.');
+    console.warn('[bau] Soll das der echte Betrieb sein, fehlt nur DATABASE_URL.');
+  }
   lauf('pnpm', ['db:bau-vorbereiten']);
   // VORFUEHRUNG=1 (ADR 0052): Vorführung mit Testzugang – next.config.ts schreibt das Kennzeichen fest in den Bau
   const bauDb = { ...process.env, BAU_PGLITE: '1', PGLITE_VERZEICHNIS: join(wurzel, '.pglite-bau'), DATABASE_URL: '', VORFUEHRUNG: '1' };

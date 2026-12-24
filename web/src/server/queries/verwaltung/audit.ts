@@ -135,6 +135,8 @@ export const AKTION_SCHLUESSEL = {
   'lernapp.stichprobe_entschieden': 'lernappStichprobeEntschieden',
   'lernapp.pruefsprachen_geaendert': 'lernappPruefsprachenGeaendert',
   'lernapp.sprecher_angelegt': 'lernappSprecherAngelegt',
+  'lernapp.vereinbarung_beendet': 'lernappVereinbarungBeendet',
+  'lernapp.vereinbarung_gilt_wieder': 'lernappVereinbarungGiltWieder',
   'lernapp.aufnahme_gespeichert': 'lernappAufnahmeGespeichert',
   'lernapp.aufnahme_verworfen': 'lernappAufnahmeVerworfen',
   'lernapp.stimme_gewaehlt': 'lernappStimmeGewaehlt',

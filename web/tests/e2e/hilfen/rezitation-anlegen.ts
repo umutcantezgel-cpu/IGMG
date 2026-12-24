@@ -170,6 +170,7 @@ async function main() {
       groesse: pdf.length,
       alt: { de: '[Test-Vereinbarung]' },
       dateiname: 'test-vereinbarung.pdf',
+      vertraulich: true,
     })
     .returning({ id: schema.medium.id });
   await db.insert(schema.quranRezitation).values({ id, name, rezitator, art: 'eigen', lizenz, vereinbarungMediumId: medium.id });

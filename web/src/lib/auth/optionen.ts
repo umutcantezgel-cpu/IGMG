@@ -27,6 +27,14 @@ export async function verifikationsKennung(kennung: string): Promise<string> {
   return `${praefix}${Buffer.from(hash).toString('base64url')}`;
 }
 
+/**
+ * Über HTTP offene Endpunkte, als Pfadmuster wie in Better Auth (`ctx.path` im Hook). Alles andere ist gesperrt, auch was ein
+ * Update neu mitbringt:
+ * - `/reset-password/:token`: Link aus der Passwort-Mail, führt zur Seite „Neues Passwort“
+ * - `/error`: dorthin leitet Better Auth, wenn dem Link das Ziel fehlt (im Betrieb weiter zur Startseite)
+ */
+export const OFFENE_ENDPUNKTE: readonly string[] = ['/reset-password/:token', '/error'];
+
 export const authOptionen = {
   appName: 'IGMG Wetzlar Verwaltung',
   baseURL: appUrl,
@@ -46,6 +54,7 @@ export const authOptionen = {
     updateAge: 60 * 30,
     cookieCache: { enabled: false },
   },
+  // Ohne Adressen (`disableIpTracking`, unten) begrenzt Better Auth nichts: Es zählt die eigene Begrenzung der Server Actions
   rateLimit: {
     enabled: true,
     storage: 'database',
@@ -77,29 +86,14 @@ export const authOptionen = {
     passkey({ rpID: new URL(appUrl).hostname, rpName: 'IGMG Wetzlar Verwaltung', origin: new URL(appUrl).origin }),
   ],
   hooks: {
-    // Über HTTP gesperrt (ctx.request vorhanden); die Server Actions rufen auth.api serverseitig ohne Request auf:
+    // Über HTTP (ctx.request vorhanden) nur die Erlaubnisliste; die Server Actions rufen auth.api serverseitig ohne Request auf:
     // - Registrierung: nur per Einladung (K-06) bzw. Gemeinde-Selbstregistrierung über die Server Action mit ALTCHA
-    // - Anmeldung und Zwei-Faktor: nur über die Server Actions mit eigener Ratenbegrenzung je IP und Konto
-    //   (Befund SP-P3 H2: auth.api umgeht die Begrenzung von Better Auth; ein offener HTTP-Weg wäre die Lücke)
-    // - Passkeys: bis zur gesicherten Einführung gesperrt (Befund SP-P3 H1)
-    // - Passwort anfordern/setzen/ändern und Kontodaten: nur über die Server Actions (Tor B/C M1)
+    // - Anmeldung, Zwei-Faktor und jede Passwortprüfung: nur über die Server Actions mit eigener Ratenbegrenzung je IP und
+    //   Konto (Befund SP-P3 H2: auth.api umgeht die Begrenzung von Better Auth; ein offener HTTP-Weg wäre die Lücke)
+    // - Passkeys, Passwort anfordern/setzen/ändern und Kontodaten: nur über die Server Actions (SP-P3 H1, Tor B/C M1)
     before: createAuthMiddleware(async (ctx) => {
-      if (!ctx.request) return;
-      if (ctx.path === '/sign-up/email') throw new APIError('FORBIDDEN', { message: 'Registrierung nur per Einladung.' });
-      if (
-        ctx.path === '/sign-in/email' ||
-        ctx.path === '/sign-in/username' ||
-        ctx.path === '/is-username-available' ||
-        ctx.path.startsWith('/two-factor/') ||
-        ctx.path.startsWith('/passkey/') ||
-        // Tor B/C M1: Passwort-Abläufe nur über die Server Actions (Begrenzung je Konto, gleiche Antwort für alle)
-        ctx.path === '/request-password-reset' ||
-        ctx.path === '/reset-password' ||
-        ctx.path === '/change-password' ||
-        ctx.path === '/update-user'
-      ) {
-        throw new APIError('FORBIDDEN', { message: 'Nur über die Anmeldeseite.' });
-      }
+      if (!ctx.request || OFFENE_ENDPUNKTE.includes(ctx.path)) return;
+      throw new APIError('FORBIDDEN', { message: 'Nur über die Anwendung.' });
     }),
   },
 } satisfies Omit<BetterAuthOptions, 'database'>;

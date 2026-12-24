@@ -10,6 +10,7 @@ import { QURAN_RECHTE, verlangeKoranZugang } from '@/components/verwaltung/koran
 import { ListenLeer } from '@/components/verwaltung/TabellenRahmen';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { ortKennung } from '@/lib/religioes/freigabe';
+import { pruefStand } from '@/lib/religioes/pruefstand';
 import { darf } from '@/lib/rechte/pruefe';
 import { cn } from '@/lib/utils';
 import { bedeutungEntfernen, bedeutungSpeichern, ortEntfernen, ortSpeichern } from '@/server/actions/koran';
@@ -96,6 +97,7 @@ export default async function WortformSeite({ params }: PageProps<'/[locale]/ver
                   <FreigabeLeiste
                     art="quran_wortbedeutung"
                     kennung={b.id}
+                    stand={pruefStand('quran_wortbedeutung', b)}
                     status={b.status}
                     verfasstVonId={b.verfasstVonId}
                     verfasstVon={b.verfasstVon}
@@ -157,6 +159,7 @@ export default async function WortformSeite({ params }: PageProps<'/[locale]/ver
                     <FreigabeLeiste
                       art="quran_wortbedeutung_ort"
                       kennung={ortKennung(o)}
+                      stand={pruefStand('quran_wortbedeutung_ort', o)}
                       status={o.status}
                       verfasstVonId={o.verfasstVonId}
                       verfasstVon={o.verfasstVon}

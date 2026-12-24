@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { pille } from '@/components/verwaltung/hatim/stil';
 import { datumKnapp, monatKurz } from '@/components/verwaltung/register/datum';
 import { FREIGABE_STERN, Statusstern } from '@/components/verwaltung/register/Statusstern';
+import { Meldung } from '@/components/verwaltung/Meldung';
 import { ListenKarte, ListenLeer, Listenreihe, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { StandReiter } from '@/components/verwaltung/brief/Faecherwand';
 import { Registerabschnitt } from '@/components/verwaltung/register/Registerabschnitt';
@@ -12,6 +13,7 @@ import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { hijriText } from '@/lib/gebetszeiten/hijri';
 import { datumLang } from '@/lib/i18n/format';
 import { darf, verlangeSeitenRecht } from '@/lib/rechte/pruefe';
+import { pruefStand } from '@/lib/religioes/pruefstand';
 import { cn } from '@/lib/utils';
 import { heuteBerlin } from '@/lib/zeit/heute';
 import { bestaetigeBesonderenTag, uebernehmeVorschlaege } from '@/server/actions/besondere-tage';
@@ -42,12 +44,15 @@ export default async function BesondereTageVerwalten({ searchParams }: PageProps
   const jahr = Number.isInteger(gewuenscht) && gewuenscht >= 2000 && gewuenscht <= 2100 ? gewuenscht : heute.jahr;
   const { eintraege, offen } = await ladeBesondereTageJahr(jahr);
   const darfFreigeben = darf(a.rollen, 'religioes.freigeben');
+  // Seit dem Ansehen geändert: Die Action hat nichts bestätigt, die Liste zeigt den neuen Stand
+  const veraltet = eintraege.find((z) => z.id === suche.veraltet && z.freigabe !== 'geprueft');
   const tk = await getTranslations({ locale: 'de', namespace: 'kalender' });
 
   const bestaetigen = (z: BesondererTagZeile) =>
     darfFreigeben && z.freigabe !== 'geprueft' ? (
       <form action={bestaetigeBesonderenTag}>
         <input type="hidden" name="id" value={z.id} />
+        <input type="hidden" name="stand" value={pruefStand('besonderer_tag', z)} />
         <Button type="submit" variant="outline">
           <Check aria-hidden />
           {t('bestaetigenKurz')}
@@ -94,6 +99,7 @@ export default async function BesondereTageVerwalten({ searchParams }: PageProps
           </Button>
         }
       />
+      {veraltet ? <Meldung art="fehler">{t('veraltet', { titel: veraltet.titel.de })}</Meldung> : null}
       <StandReiter
         titel={t('jahre')}
         reiter={[heute.jahr - 1, heute.jahr, heute.jahr + 1, heute.jahr + 2].map((j) => ({

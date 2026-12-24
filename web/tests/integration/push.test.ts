@@ -6,6 +6,7 @@ import { zeitpunkt, berlinerDatum } from '@/lib/gebetszeiten/naechstes';
 import { erzeugeVapid } from '@/lib/push/vapid';
 import { base64url } from '@/lib/push/verschluesselung';
 import { verschluessele } from '@/lib/krypto';
+import { anfrageInStuecken } from '../hilfen/strom';
 import { angemeldetAls, aufrufe, verwaltungsUmgebung } from './hilfen/verwaltung';
 
 /**
@@ -115,6 +116,23 @@ describe('Push-Abo über die API', () => {
     const r = await abo.DELETE(anfrage('DELETE', { endpoint: a.endpoint }));
     expect(r.status).toBe(204);
     expect((await abo.DELETE(anfrage('DELETE', { endpoint: a.endpoint }))).status).toBe(204);
+  });
+});
+
+describe('Push-Abo: Körper in Stücken', () => {
+  const inStuecken = (methode: 'POST' | 'DELETE') => anfrageInStuecken('https://example.test/api/push/abo', methode);
+
+  it.each(['POST', 'DELETE'] as const)('%s: liest höchstens 4 KB, und nach der Ratengrenze gar nichts', async (methode) => {
+    await db.delete(schema.ratenbegrenzung);
+    const gross = inStuecken(methode);
+    expect((await abo[methode](gross.anfrage)).status).toBe(400);
+    expect(gross.gezogen()).toBe(5);
+    // Auch abgewiesene Anfragen zählen: Nach 20 in zehn Minuten wird der Körper nicht mehr angefasst
+    for (let i = 1; i < 20; i++) expect((await abo[methode](anfrage(methode, 'x'))).status).toBe(400);
+    const danach = inStuecken(methode);
+    expect((await abo[methode](danach.anfrage)).status).toBe(429);
+    expect(danach.gezogen()).toBe(0);
+    await db.delete(schema.ratenbegrenzung);
   });
 });
 

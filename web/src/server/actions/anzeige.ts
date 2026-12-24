@@ -23,6 +23,7 @@ import {
   vierAugenErfuellt,
   type FreigabeStatus,
 } from '@/lib/religioes/freigabe';
+import { standGesehen } from '@/lib/religioes/pruefstand';
 import { folienDatensatz, folienRoh, folienSchema } from '@/lib/validierung/anzeige';
 
 /**
@@ -32,7 +33,7 @@ import { folienDatensatz, folienRoh, folienSchema } from '@/lib/validierung/anze
  * Reihenfolge je Action (MUSTER §5): Recht → Eingabe → Speichern mit Audit in derselben Transaktion → Cache-Tag
  * `anzeige`, wenn sich Öffentliches ändert. Audit ohne Inhalte (nur Art, Kennung, Schritt).
  */
-export type AnzeigeFehler = 'pruefen' | 'keinRecht' | 'nichtGefunden' | 'vierAugen' | 'uebergang' | 'grundFehlt' | 'eingabe';
+export type AnzeigeFehler = 'pruefen' | 'keinRecht' | 'nichtGefunden' | 'vierAugen' | 'uebergang' | 'grundFehlt' | 'eingabe' | 'veraltet';
 
 export type AnzeigeZustand = {
   fehler?: AnzeigeFehler;
@@ -290,7 +291,8 @@ const freigabeSchema = z
 /**
  * Religiöse Freigabe einer Vers- oder Hadith-Folie: einreichen (`anzeige.bearbeiten`), freigeben (nur
  * `religioes.freigeben` und nicht die Person, die zuletzt verfasst hat), zurückweisen bzw. Freigabe aufheben
- * (`religioes.freigeben`, mit Grund). Jeder Schritt steht im Freigabe-Verlauf und im Audit.
+ * (`religioes.freigeben`, mit Grund). Freigegeben wird nur der gesehene Stand (`religioes/pruefstand.ts`). Jeder Schritt steht
+ * im Freigabe-Verlauf und im Audit.
  */
 export async function folienFreigabe(_vorher: AnzeigeZustand, fd: FormData): Promise<AnzeigeZustand> {
   const p = freigabeSchema.safeParse({ id: fd.get('id'), ziel: fd.get('ziel'), grund: fd.get('grund') ?? '' });
@@ -301,13 +303,14 @@ export async function folienFreigabe(_vorher: AnzeigeZustand, fd: FormData): Pro
   const e = p.data;
   return mitRecht(e.ziel === 'zur_pruefung' ? 'anzeige.bearbeiten' : 'religioes.freigeben', async (a) => {
     const ergebnis = await db.transaction(async (tx): Promise<AnzeigeZustand | { vorher: boolean; nachher: boolean }> => {
-      const [alt] = await tx.select().from(f).where(eq(f.id, e.id)).limit(1);
+      const [alt] = await tx.select().from(f).where(eq(f.id, e.id)).limit(1).for('update');
       if (!alt) return { fehler: 'nichtGefunden' };
       if (!istReligioes(alt.art)) return { fehler: 'uebergang' };
       const schritt = uebergang(alt.freigabe, e.ziel);
       if (!schritt) return { fehler: 'uebergang' };
-      if (schritt === 'freigeben' && !vierAugenErfuellt(alt.verfasstVon, a.benutzerId)) return { fehler: 'vierAugen' };
       const freigeben = schritt === 'freigeben';
+      if (freigeben && !vierAugenErfuellt(alt.verfasstVon, a.benutzerId)) return { fehler: 'vierAugen' };
+      if (freigeben && !standGesehen('anzeige_folie', alt, fd.get('stand'))) return { fehler: 'veraltet' };
       await tx
         .update(f)
         .set({ freigabe: e.ziel, geprueftVon: freigeben ? a.benutzerId : null, geprueftAm: freigeben ? new Date() : null })
@@ -316,7 +319,10 @@ export async function folienFreigabe(_vorher: AnzeigeZustand, fd: FormData): Pro
       await protokolliere({ benutzerId: a.benutzerId, aktion: auditFuer(e.ziel), zielTyp: ZIEL_TYP, zielId: alt.id }, tx);
       return { vorher: oeffentlich(alt), nachher: oeffentlich({ ...alt, freigabe: e.ziel }) };
     });
-    if (!('vorher' in ergebnis)) return ergebnis;
+    if (!('vorher' in ergebnis)) {
+      if (ergebnis.fehler === 'veraltet') refresh();
+      return ergebnis;
+    }
     if (ergebnis.vorher || ergebnis.nachher) inhaltGeaendert(TAG.anzeige);
     refresh();
     return { gespeichert: Date.now(), freigabe: e.ziel };

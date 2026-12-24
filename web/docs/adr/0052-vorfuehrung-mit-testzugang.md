@@ -86,6 +86,8 @@ gehen können, sich da alles angucken können.“ Eine Datenbank in Vercel einri
 
 - Was Post, Speicher oder fremde Dienste braucht, läuft nicht: Mails (Einladung, Bestätigung, Passwort), Hochladen von
   Medien, Push, Echtzeit. Registrieren und „Passwort vergessen“ sind zu sehen, führen aber nicht zum Ziel.
+  Das gilt auch, wenn `SMTP_*` oder `SPEICHER` in der Umgebung stehen: Mailversand (`src/lib/mail/transport.ts`) und Speicher
+  (`src/lib/storage/index.ts`, `src/lib/medien/eingang.ts`, `src/lib/audio/speicher.ts`) fragen `vorfuehrung()` ab.
 - Mehrere Instanzen sehen die Änderungen der anderen nicht (Nr. 3). Für eine Vorstellung genügt das; für den Betrieb nicht.
 - Eingaben in öffentliche Formulare sind in der Vorführung für alle Testzugänge derselben Instanz lesbar (Nr. 9) – daher der
   Hinweis, nur ausgedachte Beispieldaten einzugeben.

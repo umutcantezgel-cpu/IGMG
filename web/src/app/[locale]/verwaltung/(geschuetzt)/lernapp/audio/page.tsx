@@ -14,7 +14,7 @@ import { buendelAdresse } from '@/lib/lernapp/paket/buendel';
 import { stimmenArt } from '@/lib/lernapp/verwaltung/audio';
 import { verlangeLernappSeite } from '@/lib/lernapp/verwaltung/seite';
 import { cn } from '@/lib/utils';
-import { aufnahmeVerwerfen, sprecherAnlegen, stimmeWaehlen } from '@/server/actions/lernapp-audio';
+import { aufnahmeVerwerfen, sprecherAnlegen, stimmeWaehlen, vereinbarungGeltung } from '@/server/actions/lernapp-audio';
 import { ladeSprecher, ladeStudio, STUDIO_SEITE, type StudioFilter } from '@/server/queries/lernapp/audio-studio';
 
 const LAGE_FARBE = {
@@ -215,15 +215,33 @@ export default async function AudioStudio({ searchParams }: PageProps<'/[locale]
         {sprecher.length === 0 ? (
           <p>{t('sprecherLeer')}</p>
         ) : (
-          <ul className="flex flex-col gap-1">
+          <ul className="flex flex-col gap-3">
             {sprecher.map((s) => (
-              <li key={s.id}>
-                {t('sprecherZeile', {
-                  name: s.name,
-                  vereinbarung: s.vereinbarung.imPapierkorb ? t('vereinbarungPapierkorb') : t('vereinbarungDa'),
-                  aufnahmen: s.aufnahmen,
-                })}{' '}
-                ({[s.kiSyntheseErlaubt ? t('b1') : null, s.klonenErlaubt ? t('b2') : null].filter(Boolean).join(', ') || t('nurA')})
+              <li key={s.id} className="flex flex-col gap-1">
+                <span>
+                  {t('sprecherZeile', {
+                    name: s.name,
+                    vereinbarung: s.vereinbarung.imPapierkorb ? t('vereinbarungPapierkorb') : t('vereinbarungDa'),
+                    aufnahmen: s.aufnahmen,
+                  })}{' '}
+                  ({[s.kiSyntheseErlaubt ? t('b1') : null, s.klonenErlaubt ? t('b2') : null].filter(Boolean).join(', ') || t('nurA')})
+                </span>
+                {/* Ein Knopf für beide Richtungen: So bleiben Rückmeldung und Fokus nach dem Speichern stehen */}
+                <AktionsKnopf
+                  aktion={vereinbarungGeltung}
+                  felder={{ id: s.id, gilt: s.vereinbarung.imPapierkorb ? '1' : '0' }}
+                  knopf={s.vereinbarung.imPapierkorb ? t('vereinbarungWieder') : t('vereinbarungBeenden')}
+                  label={`${s.vereinbarung.imPapierkorb ? t('vereinbarungWieder') : t('vereinbarungBeenden')}: ${s.name}`}
+                  bestaetigung={
+                    s.vereinbarung.imPapierkorb
+                      ? undefined
+                      : {
+                          frage: t('vereinbarungBeendenFrage', { name: s.name }),
+                          ja: t('vereinbarungBeendenJa'),
+                          abbrechen: t('abbrechen'),
+                        }
+                  }
+                />
               </li>
             ))}
           </ul>

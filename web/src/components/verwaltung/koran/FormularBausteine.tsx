@@ -274,6 +274,7 @@ export function FreigabeSchritte({
   aktion,
   art,
   kennung,
+  stand,
   status,
   eigen,
   darfBearbeiten,
@@ -282,6 +283,7 @@ export function FreigabeSchritte({
   aktion: KoranAktion;
   art: string;
   kennung: string;
+  stand: string;
   status: 'entwurf' | 'zur_pruefung' | 'geprueft';
   eigen: boolean;
   darfBearbeiten: boolean;
@@ -292,6 +294,7 @@ export function FreigabeSchritte({
     <>
       <input type="hidden" name="art" value={art} />
       <input type="hidden" name="kennung" value={kennung} />
+      <input type="hidden" name="stand" value={stand} />
       <input type="hidden" name="ziel" value={ziel} />
     </>
   );

@@ -19,6 +19,7 @@ type Aktion = (vorher: AnzeigeZustand, fd: FormData) => Promise<AnzeigeZustand>;
 export function FreigabeFormular({
   aktion,
   id,
+  stand,
   freigabe,
   darfEinreichen,
   darfPruefen,
@@ -26,6 +27,8 @@ export function FreigabeFormular({
 }: {
   aktion: Aktion;
   id: string;
+  /** Prüfstand des gezeigten Verweises (`religioes/pruefstand.ts`) */
+  stand: string;
   freigabe: FreigabeStatus;
   darfEinreichen: boolean;
   darfPruefen: boolean;
@@ -57,6 +60,7 @@ export function FreigabeFormular({
         ) : null}
       </div>
       <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="stand" value={stand} />
       {eigen && darfPruefen && freigabe === 'zur_pruefung' ? <p className="text-16 font-bold text-tinte-2">{t('detail.eigen')}</p> : null}
       {zurueck ? (
         <Rahmen

@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { schema } from '@/lib/db';
 import { belegHaken } from '@/lib/lernapp/freigabe';
 import type { RollenZuweisung } from '@/lib/rechte/matrix';
-import { angemeldetAls, aufrufe, formular, verwaltungsUmgebung } from './hilfen/verwaltung';
+import { angemeldetAls, aufrufe, formular, gezeigterStand, verwaltungsUmgebung } from './hilfen/verwaltung';
 
 /**
  * Zwei-Prüfer-Freigabe religiöser Bausteine (L6-02/03, ADR 0040 Nr. 3 und 5, KERN 4.0 §2.3) gegen PGlite: Rechte (nie per
@@ -478,8 +478,12 @@ describe('Freigaben-Integration', () => {
       .set({ quelle: '[Quelle]', uebersetzer: '[Übersetzer]' })
       .where(eq(schema.hadithUebersetzung.sammlungId, 'testsammlung'));
     await angemeldetAls(RELIGIOES);
+    const stand = await gezeigterStand('hadith_uebersetzung', 'testsammlung|1|de');
     expect(
-      await koran.statusSetzen({}, formular({ art: 'hadith_uebersetzung', kennung: 'testsammlung|1|de', ziel: 'geprueft', grund: '' })),
+      await koran.statusSetzen(
+        {},
+        formular({ art: 'hadith_uebersetzung', kennung: 'testsammlung|1|de', stand, ziel: 'geprueft', grund: '' }),
+      ),
     ).toMatchObject({ status: 'geprueft' });
   });
 });

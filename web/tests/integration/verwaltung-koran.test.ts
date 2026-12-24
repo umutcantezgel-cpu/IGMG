@@ -2,7 +2,8 @@ import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { schema } from '@/lib/db';
 import { darf } from '@/lib/rechte/matrix';
-import { angemeldetAls, aufrufe, formular, verwaltungsUmgebung } from './hilfen/verwaltung';
+import { pruefStand } from '@/lib/religioes/pruefstand';
+import { angemeldetAls, aufrufe, formular, gezeigterStand, verwaltungsUmgebung } from './hilfen/verwaltung';
 
 /**
  * Verwaltung „Koran & Hadith“ (H-Q03/Q04, ADR 0030): Vier-Augen-Freigabe, Rücksetzen bei jeder Änderung, öffentliche
@@ -91,7 +92,8 @@ const bedeutung = async (sprache: 'de' | 'tr' = 'de') =>
       .from(schema.quranWortbedeutung)
       .where(and(eq(schema.quranWortbedeutung.formId, formA), eq(schema.quranWortbedeutung.sprache, sprache)))
   )[0];
-const status = (art: string, kennung: string, ziel: string, grund = '') => formular({ art, kennung, ziel, grund });
+const status = async (art: string, kennung: string, ziel: string, grund = '') =>
+  formular({ art, kennung, ziel, grund, stand: await gezeigterStand(art, kennung) });
 const verlauf = async (typ: string) =>
   (await db.select().from(schema.freigabe).where(eq(schema.freigabe.inhaltTyp, typ))).map((f) => f.status);
 
@@ -109,7 +111,7 @@ describe('Rechte (Matrix: Redaktion nie, Administration ja, religiöse Prüfung 
       expect(await aktionen.bedeutungSpeichern({}, formular({ formId: String(formA), sprache: 'de', bedeutung: '[x]' }))).toEqual({
         fehler: 'keinRecht',
       });
-      expect(await aktionen.statusSetzen({}, status('tajwid_regel', 'ghunnah', 'geprueft'))).toEqual({ fehler: 'keinRecht' });
+      expect(await aktionen.statusSetzen({}, await status('tajwid_regel', 'ghunnah', 'geprueft'))).toEqual({ fehler: 'keinRecht' });
       expect(await aktionen.ausgabeFreigeben({}, formular({ id: 'test-de', bestaetigt: 'on' }))).toEqual({ fehler: 'keinRecht' });
       expect(await aktionen.listeHinzufuegen({}, formular({ liste: 'auswahl', nummer: '1' }))).toEqual({ fehler: 'keinRecht' });
       expect(
@@ -159,22 +161,24 @@ describe('Wortbedeutungen: Vier-Augen-Freigabe und Rücksetzen', () => {
   it('Einreichen; die verfassende Person darf nicht selbst freigeben (Vier-Augen)', async () => {
     const b = await bedeutung();
     await angemeldetAls(PRUEFUNG); // andere Person darf einreichen (Recht zum Bearbeiten)
-    expect(await aktionen.statusSetzen({}, status('quran_wortbedeutung', b.id, 'zur_pruefung'))).toMatchObject({ status: 'zur_pruefung' });
+    expect(await aktionen.statusSetzen({}, await status('quran_wortbedeutung', b.id, 'zur_pruefung'))).toMatchObject({
+      status: 'zur_pruefung',
+    });
     expect(await abfragen.zaehleOffeneFreigaben(hoca)).toBe(0);
     expect(await abfragen.zaehleOffeneFreigaben('jemand-anders')).toBe(1);
     // Freigeben aus dem Entwurf ist kein erlaubter Schritt; zurück zum Entwurf nur mit Grund
-    expect(await aktionen.statusSetzen({}, status('quran_wortbedeutung', b.id, 'entwurf'))).toMatchObject({ fehler: 'grundFehlt' });
+    expect(await aktionen.statusSetzen({}, await status('quran_wortbedeutung', b.id, 'entwurf'))).toMatchObject({ fehler: 'grundFehlt' });
   });
 
   it('Freigabe durch eine zweite Person: öffentlich sichtbar, Tags „quran“ und Koran-Pfad erneuert', async () => {
     const b = await bedeutung();
     const pruefer = (await angemeldetAls(PRUEFUNG))!;
-    expect(await aktionen.statusSetzen({}, status('quran_wortbedeutung', b.id, 'geprueft'))).toMatchObject({ status: 'geprueft' });
+    expect(await aktionen.statusSetzen({}, await status('quran_wortbedeutung', b.id, 'geprueft'))).toMatchObject({ status: 'geprueft' });
     expect(await bedeutung()).toMatchObject({ freigabe: 'geprueft', geprueftVon: pruefer, verfasstVon: hoca });
     expect(aufrufe.updateTag).toEqual(['quran', 'lernapp-kurs-koran']);
     expect((await quran.ladeWortDaten(1))!.bedeutungen[formA]).toEqual({ de: { b: '[Bedeutung A]', wurzel: '[W]' } });
     // Ein zweites Freigeben ist kein Übergang
-    expect(await aktionen.statusSetzen({}, status('quran_wortbedeutung', b.id, 'geprueft'))).toEqual({ fehler: 'uebergang' });
+    expect(await aktionen.statusSetzen({}, await status('quran_wortbedeutung', b.id, 'geprueft'))).toEqual({ fehler: 'uebergang' });
   });
 
   it('Vier-Augen auch beim Zurücksetzen: Wer ändert, verfasst neu und darf danach nicht selbst freigeben', async () => {
@@ -192,20 +196,20 @@ describe('Wortbedeutungen: Vier-Augen-Freigabe und Rücksetzen', () => {
     expect(aufrufe.updateTag).toEqual(['quran', 'lernapp-kurs-koran']);
     expect((await quran.ladeWortDaten(1))!.bedeutungen).toEqual({});
     const b = await bedeutung();
-    expect(await aktionen.statusSetzen({}, status('quran_wortbedeutung', b.id, 'geprueft'))).toEqual({ fehler: 'vierAugen' });
+    expect(await aktionen.statusSetzen({}, await status('quran_wortbedeutung', b.id, 'geprueft'))).toEqual({ fehler: 'vierAugen' });
   });
 
   it('Administration darf laut Matrix freigeben – ebenfalls nur fremde Einträge', async () => {
     const b = await bedeutung();
     await angemeldetAls([{ rolle: 'administration' }]);
-    expect(await aktionen.statusSetzen({}, status('quran_wortbedeutung', b.id, 'geprueft'))).toMatchObject({ status: 'geprueft' });
+    expect(await aktionen.statusSetzen({}, await status('quran_wortbedeutung', b.id, 'geprueft'))).toMatchObject({ status: 'geprueft' });
     expect((await quran.ladeWortDaten(1))!.bedeutungen[formA]).toEqual({ de: { b: '[Bedeutung A2]', wurzel: '[W]' } });
   });
 
   it('Freigabe aufheben mit Grund; Verlauf und Audit vollständig', async () => {
     const b = await bedeutung();
     await angemeldetAls(PRUEFUNG);
-    expect(await aktionen.statusSetzen({}, status('quran_wortbedeutung', b.id, 'entwurf', '[Grund der Prüfung]'))).toMatchObject({
+    expect(await aktionen.statusSetzen({}, await status('quran_wortbedeutung', b.id, 'entwurf', '[Grund der Prüfung]'))).toMatchObject({
       status: 'entwurf',
     });
     expect(aufrufe.updateTag).toEqual(['quran', 'lernapp-kurs-koran']);
@@ -230,7 +234,7 @@ describe('Wortbedeutungen: Vier-Augen-Freigabe und Rücksetzen', () => {
     });
     expect((await quran.ladeWortDaten(1))!.orte).toEqual({});
     await angemeldetAls(PRUEFUNG);
-    expect(await aktionen.statusSetzen({}, status('quran_wortbedeutung_ort', '1|2|1|tr', 'geprueft'))).toMatchObject({
+    expect(await aktionen.statusSetzen({}, await status('quran_wortbedeutung_ort', '1|2|1|tr', 'geprueft'))).toMatchObject({
       status: 'geprueft',
     });
     expect((await quran.ladeWortDaten(1))!.orte).toEqual({ '2:1': { tr: '[Ort]' } });
@@ -274,7 +278,7 @@ describe('Tajwid-Regeltexte', () => {
     const vorher = (await quran.ladeTajwidRegeln()).find((r) => r.schluessel === 'ghunnah');
     expect(vorher).toMatchObject({ name: { de: 'Ghunna' }, kurz: null, erklaerung: null });
     await angemeldetAls(PRUEFUNG);
-    expect(await aktionen.statusSetzen({}, status('tajwid_regel', 'ghunnah', 'geprueft'))).toMatchObject({ status: 'geprueft' });
+    expect(await aktionen.statusSetzen({}, await status('tajwid_regel', 'ghunnah', 'geprueft'))).toMatchObject({ status: 'geprueft' });
     expect(aufrufe.updateTag).toEqual(['tajwid']);
     const nachher = (await quran.ladeTajwidRegeln()).find((r) => r.schluessel === 'ghunnah');
     expect(nachher).toMatchObject({ name: { de: '[Name geändert]', tr: '[Ad]' }, kurz: { de: '[Kurz]' } });
@@ -319,7 +323,7 @@ describe('Hadith: Übersetzungen und kuratierte Listen', () => {
     });
     expect(aufrufe.updateTag).toEqual(['hadith']);
     expect((await hadith.ladeHadithAuswahl()).hadithe[0].uebersetzungen).toEqual([]);
-    expect(await aktionen.statusSetzen({}, status('hadith_uebersetzung', 'bukhari|1|de', 'geprueft'))).toMatchObject({
+    expect(await aktionen.statusSetzen({}, await status('hadith_uebersetzung', 'bukhari|1|de', 'geprueft'))).toMatchObject({
       status: 'geprueft',
     });
     expect((await hadith.ladeHadithAuswahl()).hadithe[0].uebersetzungen).toMatchObject([{ sprache: 'de', text: '[Übersetzung]' }]);
@@ -357,7 +361,9 @@ describe('Übersetzungsausgaben', () => {
     expect(await aktionen.ausgabeStandard({}, formular({ id: 'test-de' }))).toEqual({ fehler: 'nichtFreigegeben' });
     expect(await aktionen.ausgabeFreigeben({}, formular({ id: 'test-de' }))).toMatchObject({ fehler: 'bestaetigen' });
     expect(await aktionen.ausgabeFreigeben({}, formular({ id: 'gibt-es-nicht', bestaetigt: 'on' }))).toEqual({ fehler: 'nichtGefunden' });
-    expect(await aktionen.ausgabeFreigeben({}, formular({ id: 'test-de', bestaetigt: 'on' }))).toMatchObject({
+    const [ausgabe] = await abfragen.ladeAusgabenVerwaltung();
+    const stand = pruefStand('quran_ausgabe', ausgabe);
+    expect(await aktionen.ausgabeFreigeben({}, formular({ id: 'test-de', bestaetigt: 'on', stand }))).toMatchObject({
       gespeichert: expect.any(Number),
     });
     expect(aufrufe.updateTag).toEqual(['quran']);

@@ -7,7 +7,7 @@ import { seitenAdressen, type SeitenSlugs } from '@/lib/cms/slugs';
 import { db, schema } from '@/lib/db';
 import { datenbankVerfuegbar } from '@/lib/db/verfuegbar';
 import type { Mehrsprachig } from '@/lib/db/schema/typen';
-import { ladeBilder, medienUrl, type BildKarte } from '@/lib/medien/bild';
+import { ladeBilder, MEDIUM_FREI, medienUrl, type BildKarte } from '@/lib/medien/bild';
 import { gueltigeBloecke, medienIdsAus, type Block } from '@/lib/validierung/bloecke';
 import { vorfuehrung } from '@/lib/vorfuehrung/modus';
 
@@ -67,14 +67,14 @@ export async function zeitplanLebensdauer(jetzt: Date): Promise<void> {
   cacheLife({ stale: 60, revalidate: sekunden, expire: 86_400 });
 }
 
-/** Dateien (Download) nach Medien-ID; nur vorhandene Medien außerhalb des Papierkorbs, keine Bilder. */
+/** Dateien (Download) nach Medien-ID; nur vorhandene Medien außerhalb des Papierkorbs, keine Bilder, nichts Vertrauliches. */
 export async function ladeDateien(ids: readonly string[]): Promise<DateiKarte> {
   if (!ids.length) return {};
   const m = schema.medium;
   const zeilen = await db
     .select({ id: m.id, schluessel: m.schluessel, dateiname: m.dateiname, groesse: m.groesse, typ: m.typ })
     .from(m)
-    .where(and(inArray(m.id, [...ids]), isNull(m.imPapierkorbSeit)));
+    .where(and(inArray(m.id, [...ids]), MEDIUM_FREI));
   const karte: DateiKarte = {};
   for (const z of zeilen)
     if (!z.typ.startsWith('image/'))

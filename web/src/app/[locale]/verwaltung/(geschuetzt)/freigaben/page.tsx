@@ -167,6 +167,7 @@ export default async function Freigaben({ searchParams }: PageProps<'/[locale]/v
                 aktion={entscheideFreigabe}
                 inhaltTyp={eintrag.inhaltTyp}
                 inhaltId={eintrag.inhaltId}
+                stand={eintrag.stand}
                 titel={eintrag.titel}
                 weiter={offen[nr + 1] ? blattSchluessel(offen[nr + 1]!) : undefined}
               />

@@ -4,6 +4,7 @@ import { stat } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { Readable } from 'node:stream';
 import { pruefeSchluessel, speicher } from '@/lib/storage';
+import { vorfuehrung } from '@/lib/vorfuehrung/modus';
 import { leseBereich } from './bereich';
 
 export { leseBereich };
@@ -29,8 +30,9 @@ export function audioAdresse(schluessel: string): string {
   return `/${schluessel}`;
 }
 
+/** Token des öffentlichen Audio-Speichers; in der Vorführung (ADR 0052) nie. */
 function oeffentlicherBlob(): string | null {
-  return process.env.SPEICHER === 'blob' ? (process.env.AUDIO_BLOB_READ_WRITE_TOKEN ?? null) : null;
+  return process.env.SPEICHER === 'blob' && !vorfuehrung() ? (process.env.AUDIO_BLOB_READ_WRITE_TOKEN ?? null) : null;
 }
 
 /** Ablageort für Anzeige und Startklar: öffentlicher Audio-Speicher oder allgemeiner Speicher. */

@@ -27,6 +27,7 @@ import {
   type FreigabeStatus,
   type ReligioeseArt,
 } from '@/lib/religioes/freigabe';
+import { standGesehen } from '@/lib/religioes/pruefstand';
 import {
   ausFormular,
   ausgabeSchema,
@@ -62,7 +63,8 @@ export type KoranFehler =
   | 'bestaetigen'
   | 'vorhanden'
   | 'unbekannt'
-  | 'kiRegel';
+  | 'kiRegel'
+  | 'veraltet';
 
 export type KoranZustand = {
   fehler?: KoranFehler;
@@ -422,8 +424,6 @@ export async function hadithUebersetzungEntfernen(_: KoranZustand, fd: FormData)
 
 // ————————————————————————————————————————— Freigabe-Ablauf
 
-type Stand = { freigabe: FreigabeStatus; verfasstVon: string | null; herkunft: (string | null)[] };
-
 /** Zeile eines religiösen Inhalts über Art und Kennung finden; ungültige Kennung → null. */
 function bedingung(art: ReligioeseArt, kennung: string): SQL | null {
   switch (art) {
@@ -447,25 +447,23 @@ function bedingung(art: ReligioeseArt, kennung: string): SQL | null {
   }
 }
 
-/** Stand, verfassende Person und Herkunftsangaben (KI-Regel 2: bei Hadith-Übersetzungen auch Quelle und Übersetzer). */
-async function leseStand(tx: Transaktion, art: ReligioeseArt, wo: SQL): Promise<Stand | null> {
-  if (art === 'hadith_uebersetzung') {
-    const u = schema.hadithUebersetzung;
-    const [h] = await tx
-      .select({ freigabe: u.freigabe, verfasstVon: u.verfasstVon, quelle: u.quelle, uebersetzer: u.uebersetzer })
-      .from(u)
-      .where(wo)
-      .limit(1);
-    return h ? { freigabe: h.freigabe, verfasstVon: h.verfasstVon, herkunft: [h.verfasstVon, h.quelle, h.uebersetzer] } : null;
-  }
+/** Zeile eines Inhalts, bis zum Ende der Transaktion gesperrt (zwischen Prüfung und Freigabe ändert sie niemand). */
+async function sperreZeile(tx: Transaktion, art: ReligioeseArt, wo: SQL) {
   const tabelle = {
     quran_wortbedeutung: schema.quranWortbedeutung,
     quran_wortbedeutung_ort: schema.quranWortbedeutungOrt,
     tajwid_regel: schema.tajwidRegel,
     hadith_uebersetzung: schema.hadithUebersetzung,
   }[art] as typeof schema.tajwidRegel;
-  const [z] = await tx.select({ freigabe: tabelle.freigabe, verfasstVon: tabelle.verfasstVon }).from(tabelle).where(wo).limit(1);
-  return z ? { ...z, herkunft: [z.verfasstVon] } : null;
+  const [zeile] = await tx.select().from(tabelle).where(wo).limit(1).for('update');
+  return zeile ?? null;
+}
+
+/** Herkunftsangaben (KI-Regel 2): die verfassende Person, bei Hadith-Übersetzungen auch Quelle und Übersetzer. */
+function herkunft(art: ReligioeseArt, zeile: { verfasstVon: string | null }): (string | null)[] {
+  if (art !== 'hadith_uebersetzung') return [zeile.verfasstVon];
+  const h = zeile as typeof schema.hadithUebersetzung.$inferSelect;
+  return [h.verfasstVon, h.quelle, h.uebersetzer];
 }
 
 async function setzeStand(
@@ -494,7 +492,8 @@ async function setzeStand(
  * Statuswechsel ohne inhaltliche Änderung: einreichen (Recht zum Bearbeiten), freigeben (nur `religioes.freigeben`
  * und nicht die Person, die zuletzt verfasst hat), zurückweisen bzw. Freigabe aufheben (`religioes.freigeben`, Grund).
  * KI-Regel 2 (ADR 0040 Nr. 3): Zeigt die Herkunft auf eine KI (Verfasser `ki:…`, bei Hadith-Übersetzungen auch Quelle oder
- * Übersetzer), verweigert das Freigeben – wie `entscheideFreigabe` in „Freigaben“.
+ * Übersetzer), verweigert das Freigeben – wie `entscheideFreigabe` in „Freigaben“. Freigegeben wird nur der Stand, den die
+ * Person vor sich hatte (Feld `stand`, `religioes/pruefstand.ts`).
  */
 export async function statusSetzen(_: KoranZustand, fd: FormData): Promise<KoranZustand> {
   const p = statusSchema.safeParse(ausFormular(fd));
@@ -508,13 +507,14 @@ export async function statusSetzen(_: KoranZustand, fd: FormData): Promise<Koran
     const wo = bedingung(e.art, e.kennung);
     if (!wo) return { fehler: 'eingabe' };
     const ergebnis = await db.transaction(async (tx): Promise<KoranZustand | { vorher: FreigabeStatus }> => {
-      const stand = await leseStand(tx, e.art, wo);
-      if (!stand) return { fehler: 'nichtGefunden' };
-      const schritt = uebergang(stand.freigabe, e.ziel);
+      const zeile = await sperreZeile(tx, e.art, wo);
+      if (!zeile) return { fehler: 'nichtGefunden' };
+      const schritt = uebergang(zeile.freigabe, e.ziel);
       if (!schritt) return { fehler: 'uebergang' };
-      if (schritt === 'freigeben' && !vierAugenErfuellt(stand.verfasstVon, a.benutzerId)) return { fehler: 'vierAugen' };
-      if (schritt === 'freigeben' && kiHerkunftVerboten(e.art, stand.herkunft)) return { fehler: 'kiRegel' };
       const freigeben = schritt === 'freigeben';
+      if (freigeben && !vierAugenErfuellt(zeile.verfasstVon, a.benutzerId)) return { fehler: 'vierAugen' };
+      if (freigeben && kiHerkunftVerboten(e.art, herkunft(e.art, zeile))) return { fehler: 'kiRegel' };
+      if (freigeben && !standGesehen(e.art, zeile, fd.get('stand'))) return { fehler: 'veraltet' };
       await setzeStand(tx, e.art, wo, {
         freigabe: e.ziel,
         geprueftVon: freigeben ? a.benutzerId : null,
@@ -522,9 +522,12 @@ export async function statusSetzen(_: KoranZustand, fd: FormData): Promise<Koran
       });
       await verlauf(tx, e.art, e.kennung, e.ziel, a.benutzerId, e.grund);
       await protokolliere({ benutzerId: a.benutzerId, aktion: auditFuer(e.ziel), zielTyp: e.art, zielId: e.kennung }, tx);
-      return { vorher: stand.freigabe };
+      return { vorher: zeile.freigabe };
     });
-    if (!('vorher' in ergebnis)) return ergebnis;
+    if (!('vorher' in ergebnis)) {
+      if (ergebnis.fehler === 'veraltet') refresh();
+      return ergebnis;
+    }
     nachher(e.art, ergebnis.vorher, e.ziel);
     return { gespeichert: Date.now(), status: e.ziel };
   });
@@ -534,7 +537,8 @@ export async function statusSetzen(_: KoranZustand, fd: FormData): Promise<Koran
 
 /**
  * Ausgabe freigeben und aktivieren: gilt für die unverändert importierte Ausgabe als Ganzes (Version und SHA-256 im
- * Verlauf). Ändert ein späterer Import die Datei, setzt der Import die Freigabe zurück (scripts/inhalte-import.ts).
+ * Verlauf). Ändert ein späterer Import die Datei, setzt der Import die Freigabe zurück (scripts/inhalte-import.ts). Auch hier
+ * gilt nur der gesehene Stand (`religioes/pruefstand.ts`).
  */
 export async function ausgabeFreigeben(_: KoranZustand, fd: FormData): Promise<KoranZustand> {
   return mitRecht('religioes.freigeben', async (a) => {
@@ -542,9 +546,10 @@ export async function ausgabeFreigeben(_: KoranZustand, fd: FormData): Promise<K
     if (!p.success) return { fehler: 'eingabe' };
     if (fd.get('bestaetigt') !== 'on') return { fehler: 'bestaetigen', feldFehler: { bestaetigt: 'bestaetigen' } };
     const t = schema.quranAusgabe;
-    const ok = await db.transaction(async (tx) => {
-      const [alt] = await tx.select().from(t).where(eq(t.id, p.data.id)).limit(1);
-      if (!alt) return false;
+    const fehler = await db.transaction(async (tx): Promise<KoranFehler | null> => {
+      const [alt] = await tx.select().from(t).where(eq(t.id, p.data.id)).limit(1).for('update');
+      if (!alt) return 'nichtGefunden';
+      if (!standGesehen('quran_ausgabe', alt, fd.get('stand'))) return 'veraltet';
       await tx.update(t).set({ aktiv: true, freigegebenVon: a.benutzerId, freigegebenAm: new Date() }).where(eq(t.id, alt.id));
       await verlauf(tx, 'quran_ausgabe', alt.id, 'geprueft', a.benutzerId, `Version ${alt.version} · SHA-256 ${alt.sha256}`);
       await protokolliere(
@@ -557,9 +562,10 @@ export async function ausgabeFreigeben(_: KoranZustand, fd: FormData): Promise<K
         },
         tx,
       );
-      return true;
+      return null;
     });
-    if (!ok) return { fehler: 'nichtGefunden' };
+    if (fehler === 'veraltet') refresh();
+    if (fehler) return { fehler };
     inhaltGeaendert(TAG.quran);
     refresh();
     return { gespeichert: Date.now() };

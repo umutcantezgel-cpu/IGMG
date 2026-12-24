@@ -100,6 +100,7 @@ export function VereinbarungFormular({
         <Rahmen
           id={`${basis}-auswahl`}
           label={darfHochladen ? t('vereinbarung.oder') : t('vereinbarung.auswahl')}
+          hinweis={t('vereinbarung.auswahlHinweis')}
           kinder={(aria) => (
             <select {...aria} name="mediumId" defaultValue="" className={eingabe}>
               <option value="">{t('vereinbarung.keineAuswahl')}</option>

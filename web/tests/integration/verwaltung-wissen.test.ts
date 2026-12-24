@@ -9,7 +9,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { schema } from '@/lib/db';
 import * as schemaModul from '@/lib/db/schema';
 import { BESTAND_VERMERK } from '@/lib/validierung/wissen';
-import { angemeldetAls, aufrufe, formular, verwaltungsUmgebung } from './hilfen/verwaltung';
+import { angemeldetAls, aufrufe, formular, gezeigterStand, verwaltungsUmgebung } from './hilfen/verwaltung';
 
 /**
  * Verwaltung „Islamisches Wissen“ (F-40, Plan §3.7 und §5, ADR 0030): Anlegen, Bearbeiten, Übersetzungen, Reihenfolge,
@@ -51,8 +51,10 @@ async function anlegen(werte: Record<string, string>): Promise<string> {
   return id;
 }
 const thema = async (id: string) => (await db.select().from(schema.wissenThema).where(eq(schema.wissenThema.id, id)))[0];
-const freigeben = (id: string, entscheidung = 'freigeben', kommentar = '') =>
-  ergebnis(entscheideFreigabe({}, formular({ inhaltTyp: 'wissen_thema', inhaltId: id, entscheidung, kommentar })));
+const freigeben = async (id: string, entscheidung = 'freigeben', kommentar = '') => {
+  const stand = await gezeigterStand('wissen_thema', id);
+  return ergebnis(entscheideFreigabe({}, formular({ inhaltTyp: 'wissen_thema', inhaltId: id, stand, entscheidung, kommentar })));
+};
 const sichtbareSlugs = async () => (await oeffentlich.ladeWissensThemen()).map((t) => t.slug);
 const revisionen = (id: string) =>
   db

@@ -1,5 +1,5 @@
 import 'server-only';
-import { and, inArray, isNotNull, isNull, like } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, isNull, like } from 'drizzle-orm';
 import { db, schema } from '@/lib/db';
 import type { Mehrsprachig } from '@/lib/db/schema/typen';
 
@@ -14,6 +14,9 @@ export type BildKarte = Record<string, BildDaten>;
 
 const m = schema.medium;
 
+/** Nur diese Medien dürfen auf Seiten und in Auswahlen erscheinen: weder im Papierkorb noch vertraulich (Vereinbarungen). */
+export const MEDIUM_FREI = and(isNull(m.imPapierkorbSeit), eq(m.vertraulich, false));
+
 /** Öffentliche Adresse eines Mediums (Route `src/app/medien/[...schluessel]`). */
 export const medienUrl = (schluessel: string) => `/medien/${schluessel}`;
 
@@ -24,7 +27,7 @@ export async function ladeBilder(ids: readonly (string | null | undefined)[]): P
   const zeilen = await db
     .select({ id: m.id, schluessel: m.schluessel, breite: m.breite, hoehe: m.hoehe, alt: m.alt })
     .from(m)
-    .where(and(inArray(m.id, eindeutig), isNull(m.imPapierkorbSeit), like(m.typ, 'image/%'), isNotNull(m.breite), isNotNull(m.hoehe)));
+    .where(and(inArray(m.id, eindeutig), MEDIUM_FREI, like(m.typ, 'image/%'), isNotNull(m.breite), isNotNull(m.hoehe)));
   const karte: BildKarte = {};
   for (const z of zeilen) karte[z.id] = { id: z.id, url: medienUrl(z.schluessel), breite: z.breite!, hoehe: z.hoehe!, alt: z.alt };
   return karte;

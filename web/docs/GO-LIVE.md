@@ -93,6 +93,12 @@ Die Reihenfolge ist: A, dann B, dann C, dann D, dann E; danach G (Gemeinde-Platt
   - **Stand:** eingeschaltet (`vercel-build` → `scripts/vercel-bau.mjs`).
   - **Das siehst du, wenn es geklappt hat:** Im Build-Protokoll steht `[bau] Datenbank vorhanden`, und die Migration läuft unter Sperre.
 
+- [ ] **B8 · Ratenregel für die Suche**
+  - **Ort:** Vercel › Projekt › Firewall (Klickfolge wie in `_lernapp/GO-LIVE.md`, „Ausnahme N-4“), Pfade `/suche`, `/tr/arama` und `/en/search`; Richtwert 60 Anfragen je Minute und IP. Eigener Server: am Proxy (`docs/BETRIEB.md` § 5b, dort auch die Laufzeitgrenze für Abfragen).
+  - **Aufwand:** 10 Minuten.
+  - **Wer:** Technik.
+  - **Das siehst du, wenn es geklappt hat:** Die Firewall-Übersicht zeigt die Regel; eine gewöhnliche Suche geht weiter.
+
 ## C. Inhalte und Recht
 
 - [ ] **C1 · Hinweisfenster „Alle angezeigten Daten sind fiktiv“ abschalten (ML-03)**

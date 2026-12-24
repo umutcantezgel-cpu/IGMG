@@ -38,6 +38,7 @@ Stapel, rechts das Blatt, das gerade dran ist.
 - Mit „Nächstes“ und „Voriges“ blättern Sie. Lange Blätter: „Zur Entscheidung“ springt nach unten.
 - Was Sie selbst geschrieben oder geändert haben, gibt eine zweite Person frei. Die Website lässt es anders nicht zu.
 - Wird ein geprüfter Text später geändert, auch nur ein Wort, kommt er wieder zu Ihnen. Unter „Verlauf“ steht, wer wann entschieden hat.
+- Ändert jemand den Text, während Sie ihn lesen, wird nichts freigegeben. Die Seite sagt es Ihnen und zeigt den neuen Text.
 
 ### Blätter der Lern-App {#lern-app}
 
@@ -169,6 +170,7 @@ um dort weiterzumachen.
 **Gut zu wissen**
 
 - Vor der Freigabe muss die unterschriebene Vereinbarung über Stimme und Rechte als PDF hinterlegt sein. Fragen Sie den Vorstand danach.
+- Die Vereinbarung ist vertraulich. Unter „Medien“ taucht sie nicht auf.
 - Beginnen Sie mit Al-Fatiha, dann folgen die kurzen Suren 78 bis 114.
 
 ### Eine Sure aufnehmen {#sure-aufnehmen}

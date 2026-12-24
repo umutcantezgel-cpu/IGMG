@@ -1,14 +1,16 @@
 'use server';
 
-import { and, desc, eq, isNull, ne, or, type SQL } from 'drizzle-orm';
+import { and, desc, eq, isNull, type SQL } from 'drizzle-orm';
+import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { protokolliere } from '@/lib/audit';
 import { inhaltGeaendert } from '@/lib/cache/aktualisieren';
 import { TAG } from '@/lib/cache/tags';
-import { db, schema } from '@/lib/db';
+import { db, schema, type Transaktion } from '@/lib/db';
 import { darf, verlangeRecht, type Angemeldet } from '@/lib/rechte/pruefe';
 import { kiHerkunftVerboten, vierAugenErfuellt } from '@/lib/religioes/freigabe';
+import { standGesehen } from '@/lib/religioes/pruefstand';
 import { gueltigeBloecke, religioeseVerweise } from '@/lib/validierung/bloecke';
 import { FREIGABE_TYPEN, istLernappFreigabeTyp, type ReligioeserTyp } from '@/server/queries/verwaltung/freigaben';
 
@@ -17,7 +19,8 @@ import { FREIGABE_TYPEN, istLernappFreigabeTyp, type ReligioeserTyp } from '@/se
  * `religioese_pruefung`; Administration darf alles außer Chat-Inhalten). Redaktionelle Prüfung einer Seite mit
  * `seite.veroeffentlichen` für deren Organisation. „Freigeben“ einer Seite veröffentlicht sie (der Antrag lautete
  * „bitte prüfen und veröffentlichen“); „Zurückweisen“ braucht einen Kommentar und lässt den Inhalt im Entwurf.
- * Jeder Schritt steht im Verlauf (`freigabe`) und im Audit (ohne Inhalte).
+ * Jeder Schritt steht im Verlauf (`freigabe`) und im Audit (ohne Inhalte). Freigeben gilt nur dem Stand, den die prüfende
+ * Person vor sich hatte (Feld `stand`, `religioes/pruefstand.ts`); sonst „veraltet“ und die Seite zeigt den neuen Stand.
  *
  * KI-Regel 2 (ADR 0040 Nr. 3, L6-02): Wortbedeutungen, Tajwid-Texte und Hadith-Übersetzungen, deren Herkunft auf eine KI zeigt
  * (Verfasser `ki:…`, Quelle oder Übersetzer), gibt niemand frei. Bausteine der Lern-App (`lernapp_*`) brauchen zwei
@@ -51,8 +54,6 @@ const CACHE: Record<ReligioeserTyp, string> = {
   besonderer_tag: TAG.kalender,
   wissen_thema: TAG.wissen,
 };
-
-type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 /** Tabellen religiöser Inhalte mit eigener Freigabespalte (`freigabeSpalten`: freigabe, verfasstVon, geprüft …). */
 type FreigabeTabelle =
@@ -99,36 +100,38 @@ function zielZeile(typ: ReligioeserTyp, id: string): { t: FreigabeTabelle; wo: S
 /**
  * Status in der Tabelle des religiösen Inhalts setzen – nur, solange er „zur_pruefung“ steht. Freigeben nur im
  * Vier-Augen-Prinzip (ADR 0030, MN-24; S2/S3): Wer den Inhalt zuletzt verfasst oder geändert hat, gibt ihn nicht selbst
- * frei – dieselbe Regel wie in „Koran & Hadith“ (`statusSetzen`) und der Anzeige (`folienFreigabe`).
+ * frei – dieselbe Regel wie in „Koran & Hadith“ (`statusSetzen`) und der Anzeige (`folienFreigabe`). Die Zeile bleibt bis zum
+ * Ende der Transaktion gesperrt: Zwischen Prüfung und Freigabe ändert sie niemand.
  */
 async function setzeReligioesenStatus(
-  tx: Tx,
+  tx: Transaktion,
   typ: ReligioeserTyp,
   id: string,
   neu: 'geprueft' | 'entwurf',
   benutzerId: string,
-): Promise<'ok' | 'nichtGefunden' | 'vierAugen' | 'kiHerkunft'> {
+  gesehen: unknown,
+): Promise<'ok' | 'nichtGefunden' | 'vierAugen' | 'kiHerkunft' | 'veraltet'> {
   const ziel = zielZeile(typ, id);
   if (!ziel) return 'nichtGefunden';
-  const { t, wo } = ziel;
-  const offen = and(wo, eq(t.freigabe, 'zur_pruefung'));
-  const [stand] = await tx.select({ verfasstVon: t.verfasstVon }).from(t).where(offen).limit(1);
-  if (!stand) return 'nichtGefunden';
-  if (neu === 'geprueft' && !vierAugenErfuellt(stand.verfasstVon, benutzerId)) return 'vierAugen';
-  if (neu === 'geprueft' && kiHerkunftVerboten(typ, [stand.verfasstVon, ...(await herkunft(tx, typ, id))])) return 'kiHerkunft';
-  const werte = neu === 'geprueft' ? { freigabe: neu, geprueftVon: benutzerId, geprueftAm: new Date() } : { freigabe: neu };
-  // Dieselbe Bedingung im UPDATE: Hat sich der Inhalt seitdem geändert (neue verfassende Person), greift sie erneut
-  const bedingung = neu === 'geprueft' ? and(offen, or(isNull(t.verfasstVon), ne(t.verfasstVon, benutzerId))) : offen;
-  const geaendert = await tx
-    .update(t as typeof schema.quranWortbedeutung)
-    .set(werte)
-    .where(bedingung)
-    .returning({ freigabe: t.freigabe });
-  return geaendert.length ? 'ok' : 'nichtGefunden';
+  // Alle Tabellen tragen dieselben Freigabespalten; die geprüften Felder liest `pruefstand.ts` nach der Art
+  const t = ziel.t as typeof schema.quranWortbedeutung;
+  const offen = and(ziel.wo, eq(t.freigabe, 'zur_pruefung'));
+  const [zeile] = await tx.select().from(t).where(offen).limit(1).for('update');
+  if (!zeile) return 'nichtGefunden';
+  if (neu === 'geprueft') {
+    if (!vierAugenErfuellt(zeile.verfasstVon, benutzerId)) return 'vierAugen';
+    if (kiHerkunftVerboten(typ, [zeile.verfasstVon, ...(await herkunft(tx, typ, id))])) return 'kiHerkunft';
+    if (!standGesehen(typ, zeile, gesehen)) return 'veraltet';
+  }
+  await tx
+    .update(t)
+    .set(neu === 'geprueft' ? { freigabe: neu, geprueftVon: benutzerId, geprueftAm: new Date() } : { freigabe: neu })
+    .where(offen);
+  return 'ok';
 }
 
 /** Weitere Herkunftsangaben (KI-Regel 2): bei Hadith-Übersetzungen Quelle und Übersetzer. */
-async function herkunft(tx: Tx, typ: ReligioeserTyp, id: string): Promise<string[]> {
+async function herkunft(tx: Transaktion, typ: ReligioeserTyp, id: string): Promise<string[]> {
   if (typ !== 'hadith_uebersetzung') return [];
   const [sammlung, nummer, sprache] = id.split('|');
   const t = schema.hadithUebersetzung;
@@ -138,6 +141,74 @@ async function herkunft(tx: Tx, typ: ReligioeserTyp, id: string): Promise<string
     .where(and(eq(t.sammlungId, sammlung!), eq(t.nummer, nummer!), eq(t.sprache, sprache!)))
     .limit(1);
   return z ? [z.quelle, z.uebersetzer] : [];
+}
+
+/** Freie Seite entscheiden, alles unter einer Zeilensperre: Antrag, Recht, gesehener Stand, dann Verlauf und Audit. */
+async function entscheideSeite(
+  tx: Transaktion,
+  a: Angemeldet,
+  id: string,
+  freigeben: boolean,
+  kommentar: string | null,
+  gesehen: unknown,
+): Promise<'ok' | 'nichtMehrOffen' | 'nurReligioesePruefung' | 'keinRecht' | 'veraltet' | 'religioesePruefungNoetig'> {
+  const f = schema.freigabe;
+  const s = schema.seite;
+  const [seite] = await tx
+    .select()
+    .from(s)
+    .where(and(eq(s.id, id), isNull(s.imPapierkorbSeit)))
+    .limit(1)
+    .for('update');
+  const [letzter] = await tx
+    .select({ art: f.art, status: f.status })
+    .from(f)
+    .where(and(eq(f.inhaltTyp, 'seite'), eq(f.inhaltId, id)))
+    .orderBy(desc(f.am), desc(f.id))
+    .limit(1);
+  if (!seite || letzter?.status !== 'zur_pruefung') return 'nichtMehrOffen';
+  if (letzter.art === 'religioes' && !darf(a.rollen, 'religioes.freigeben')) return 'nurReligioesePruefung';
+  if (letzter.art === 'redaktion' && !darf(a.rollen, 'seite.veroeffentlichen', { organisation: seite.organisation })) return 'keinRecht';
+  if (freigeben && !standGesehen('seite', seite, gesehen)) return 'veraltet';
+  // S2/S3: Ein Redaktionsantrag deckt keine Verse oder Hadithe. Hat der aktuelle Stand (noch nicht veröffentlichte)
+  // religiöse Verweise, wird der Antrag zur religiösen Prüfung statt veröffentlicht.
+  if (
+    freigeben &&
+    letzter.art === 'redaktion' &&
+    seite.status !== 'veroeffentlicht' &&
+    religioeseVerweise(gueltigeBloecke(seite.bloecke)).length
+  ) {
+    await tx
+      .insert(f)
+      .values({ inhaltTyp: 'seite', inhaltId: seite.id, art: 'religioes', status: 'zur_pruefung', von: a.benutzerId, kommentar });
+    await protokolliere(
+      { benutzerId: a.benutzerId, aktion: 'inhalt.zur_pruefung', zielTyp: 'seite', zielId: seite.id, details: { art: 'religioes' } },
+      tx,
+    );
+    return 'religioesePruefungNoetig';
+  }
+  await tx.insert(f).values({
+    inhaltTyp: 'seite',
+    inhaltId: seite.id,
+    art: letzter.art,
+    status: freigeben ? 'geprueft' : 'entwurf',
+    von: a.benutzerId,
+    kommentar,
+  });
+  if (freigeben) await tx.update(s).set({ status: 'veroeffentlicht', aktualisiertVon: a.benutzerId }).where(eq(s.id, seite.id));
+  await protokolliere(
+    {
+      benutzerId: a.benutzerId,
+      aktion: freigeben ? 'freigabe.erteilt' : 'freigabe.zurueckgewiesen',
+      zielTyp: 'seite',
+      zielId: seite.id,
+      details: { art: letzter.art },
+    },
+    tx,
+  );
+  if (freigeben && seite.status !== 'veroeffentlicht')
+    await protokolliere({ benutzerId: a.benutzerId, aktion: 'inhalt.veroeffentlicht', zielTyp: 'seite', zielId: seite.id }, tx);
+  return 'ok';
 }
 
 export async function entscheideFreigabe(_vorher: FreigabeZustand, fd: FormData): Promise<FreigabeZustand> {
@@ -163,80 +234,17 @@ export async function entscheideFreigabe(_vorher: FreigabeZustand, fd: FormData)
   if (istLernappFreigabeTyp(e.inhaltTyp)) return { fehler: 'zweiPruefer' };
   const freigeben = e.entscheidung === 'freigeben';
   const kommentar = e.kommentar || null;
+  const gesehen = fd.get('stand');
   // Das nächste Blatt des Stapels, damit die Prüfung ohne Umweg weitergeht (nur Form `typ:id`, die Seite sucht es in der Liste)
   const naechstes = fd.get('weiter');
   const weiter = typeof naechstes === 'string' && /^[a-z_]+:.{1,200}$/.test(naechstes) ? `&blatt=${encodeURIComponent(naechstes)}` : '';
 
   if (e.inhaltTyp === 'seite') {
-    const f = schema.freigabe;
-    const s = schema.seite;
     if (!z.uuid().safeParse(e.inhaltId).success) return { fehler: 'nichtMehrOffen' };
-    const [seite] = await db
-      .select({ id: s.id, organisation: s.organisation, status: s.status, bloecke: s.bloecke })
-      .from(s)
-      .where(and(eq(s.id, e.inhaltId), isNull(s.imPapierkorbSeit)))
-      .limit(1);
-    const [letzter] = await db
-      .select({ art: f.art, status: f.status })
-      .from(f)
-      .where(and(eq(f.inhaltTyp, 'seite'), eq(f.inhaltId, e.inhaltId)))
-      .orderBy(desc(f.am), desc(f.id))
-      .limit(1);
-    if (!seite || letzter?.status !== 'zur_pruefung') return { fehler: 'nichtMehrOffen' };
-    const recht =
-      letzter.art === 'religioes'
-        ? darf(a.rollen, 'religioes.freigeben')
-        : darf(a.rollen, 'seite.veroeffentlichen', { organisation: seite.organisation });
-    if (!recht) return { fehler: letzter.art === 'religioes' ? 'nurReligioesePruefung' : 'keinRecht' };
-    // S2/S3: Ein Redaktionsantrag deckt keine Verse oder Hadithe. Hat der aktuelle Stand (noch nicht veröffentlichte)
-    // religiöse Verweise, wird der Antrag zur religiösen Prüfung statt veröffentlicht.
-    if (
-      freigeben &&
-      letzter.art === 'redaktion' &&
-      seite.status !== 'veroeffentlicht' &&
-      religioeseVerweise(gueltigeBloecke(seite.bloecke)).length
-    ) {
-      await db.transaction(async (tx) => {
-        await tx
-          .insert(f)
-          .values({ inhaltTyp: 'seite', inhaltId: seite.id, art: 'religioes', status: 'zur_pruefung', von: a.benutzerId, kommentar });
-        await protokolliere(
-          { benutzerId: a.benutzerId, aktion: 'inhalt.zur_pruefung', zielTyp: 'seite', zielId: seite.id, details: { art: 'religioes' } },
-          tx,
-        );
-      });
-      return { fehler: 'religioesePruefungNoetig' };
-    }
-    await db.transaction(async (tx) => {
-      await tx.insert(f).values({
-        inhaltTyp: 'seite',
-        inhaltId: seite.id,
-        art: letzter.art,
-        status: freigeben ? 'geprueft' : 'entwurf',
-        von: a.benutzerId,
-        kommentar,
-      });
-      if (freigeben) {
-        await tx.update(s).set({ status: 'veroeffentlicht', aktualisiertVon: a.benutzerId }).where(eq(s.id, seite.id));
-        await protokolliere(
-          { benutzerId: a.benutzerId, aktion: 'freigabe.erteilt', zielTyp: 'seite', zielId: seite.id, details: { art: letzter.art } },
-          tx,
-        );
-        if (seite.status !== 'veroeffentlicht')
-          await protokolliere({ benutzerId: a.benutzerId, aktion: 'inhalt.veroeffentlicht', zielTyp: 'seite', zielId: seite.id }, tx);
-      } else
-        await protokolliere(
-          {
-            benutzerId: a.benutzerId,
-            aktion: 'freigabe.zurueckgewiesen',
-            zielTyp: 'seite',
-            zielId: seite.id,
-            details: { art: letzter.art },
-          },
-          tx,
-        );
-    });
-    inhaltGeaendert(TAG.seiten, TAG.seite(seite.id));
+    const ergebnis = await db.transaction((tx) => entscheideSeite(tx, a, e.inhaltId, freigeben, kommentar, gesehen));
+    if (ergebnis === 'veraltet') refresh();
+    if (ergebnis !== 'ok') return { fehler: ergebnis };
+    inhaltGeaendert(TAG.seiten, TAG.seite(e.inhaltId));
     redirect(`/verwaltung/freigaben?erledigt=${e.entscheidung}${weiter}`);
   }
 
@@ -244,7 +252,7 @@ export async function entscheideFreigabe(_vorher: FreigabeZustand, fd: FormData)
   if (!darf(a.rollen, 'religioes.freigeben')) return { fehler: 'nurReligioesePruefung' };
   const typ = e.inhaltTyp;
   const ergebnis = await db.transaction(async (tx) => {
-    const r = await setzeReligioesenStatus(tx, typ, e.inhaltId, freigeben ? 'geprueft' : 'entwurf', a.benutzerId);
+    const r = await setzeReligioesenStatus(tx, typ, e.inhaltId, freigeben ? 'geprueft' : 'entwurf', a.benutzerId, gesehen);
     if (r !== 'ok') return r;
     await tx.insert(schema.freigabe).values({
       inhaltTyp: typ,
@@ -266,9 +274,8 @@ export async function entscheideFreigabe(_vorher: FreigabeZustand, fd: FormData)
     );
     return 'ok' as const;
   });
-  if (ergebnis === 'vierAugen') return { fehler: 'vierAugen' };
-  if (ergebnis === 'kiHerkunft') return { fehler: 'kiHerkunft' };
-  if (ergebnis !== 'ok') return { fehler: 'nichtMehrOffen' };
+  if (ergebnis === 'veraltet') refresh();
+  if (ergebnis !== 'ok') return { fehler: ergebnis === 'nichtGefunden' ? 'nichtMehrOffen' : ergebnis };
   inhaltGeaendert(CACHE[typ]);
   // Zurück zur Warteschlange mit Rückmeldung (der Inhalt steht dort nicht mehr)
   redirect(`/verwaltung/freigaben?erledigt=${e.entscheidung}${weiter}`);

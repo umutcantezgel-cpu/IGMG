@@ -8,6 +8,7 @@ import { ListenLeer } from '@/components/verwaltung/TabellenRahmen';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { BUKHARI } from '@/lib/hadith/anzeige';
 import { hadithKennung } from '@/lib/religioes/freigabe';
+import { pruefStand } from '@/lib/religioes/pruefstand';
 import { darf } from '@/lib/rechte/pruefe';
 import { hadithNummer, HADITH_SPRACHEN } from '@/lib/validierung/koran';
 import { hadithUebersetzungEntfernen, hadithUebersetzungSpeichern } from '@/server/actions/koran';
@@ -77,6 +78,7 @@ export default async function HadithDetailSeite({ params }: PageProps<'/[locale]
               <FreigabeLeiste
                 art="hadith_uebersetzung"
                 kennung={kennung}
+                stand={pruefStand('hadith_uebersetzung', u)}
                 status={u.status}
                 verfasstVonId={u.verfasstVonId}
                 verfasstVon={u.verfasstVon}

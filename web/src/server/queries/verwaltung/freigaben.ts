@@ -5,6 +5,7 @@ import { db, schema } from '@/lib/db';
 import { funktionAn } from '@/lib/funktionen';
 import { ordneWarteschlange, RELIGIOESE_BAUSTEINE, type ReligioeserBausteinTyp } from '@/lib/lernapp/freigabe';
 import type { OrganisationKuerzel } from '@/lib/rechte/matrix';
+import { pruefStand } from '@/lib/religioes/pruefstand';
 import { gueltigeBloecke } from '@/lib/validierung/bloecke';
 import { ladeReligioeseBausteine } from '@/server/queries/lernapp/religioes';
 
@@ -54,9 +55,15 @@ export type FreigabeEintrag = {
   eingereichtAm: Date | null;
   eingereichtVon: string | null;
   organisation: OrganisationKuerzel | null;
+} & (
+  | {
+      /** Prüfstand des gezeigten Inhalts (`religioes/pruefstand.ts`), geht mit der Entscheidung zurück. */
+      stand: string;
+      zweiPruefer?: undefined;
+    }
   /** Lern-App: Zwei-Prüfer-Freigabe – Stand (0/2, 1/2) und Adresse der Prüfansicht statt einer Entscheidung hier */
-  zweiPruefer?: { stand: number; href: string };
-};
+  | { stand?: undefined; zweiPruefer: { stand: number; href: string } }
+);
 
 const GRENZE = 200;
 
@@ -115,6 +122,7 @@ async function offeneSeiten(): Promise<FreigabeEintrag[]> {
         eingereichtAm: o.am,
         eingereichtVon: o.von ? (wer.get(o.von) ?? null) : null,
         organisation: s.organisation,
+        stand: pruefStand('seite', s),
       },
     ];
   });
@@ -171,6 +179,7 @@ async function offeneReligioese(): Promise<FreigabeEintrag[]> {
     ...bedeutungen.map((z): FreigabeEintrag => ({
       ...basis,
       inhaltTyp: 'quran_wortbedeutung',
+      stand: pruefStand('quran_wortbedeutung', z),
       inhaltId: z.id,
       titel: z.wort,
       angaben: [
@@ -185,6 +194,7 @@ async function offeneReligioese(): Promise<FreigabeEintrag[]> {
     ...orte.map((z): FreigabeEintrag => ({
       ...basis,
       inhaltTyp: 'quran_wortbedeutung_ort',
+      stand: pruefStand('quran_wortbedeutung_ort', z),
       inhaltId: `${z.sure}|${z.vers}|${z.pos}|${z.sprache}`,
       titel: `${z.sure}:${z.vers} · ${z.pos}`,
       angaben: [
@@ -197,6 +207,7 @@ async function offeneReligioese(): Promise<FreigabeEintrag[]> {
     ...regeln.map((z): FreigabeEintrag => ({
       ...basis,
       inhaltTyp: 'tajwid_regel',
+      stand: pruefStand('tajwid_regel', z),
       inhaltId: z.schluessel,
       titel: z.name.de,
       angaben: [{ label: 'schluessel', wert: z.schluessel }, ...(z.kurz?.de ? [{ label: 'kurz', wert: z.kurz.de }] : [])],
@@ -206,6 +217,7 @@ async function offeneReligioese(): Promise<FreigabeEintrag[]> {
     ...hadithe.map((z): FreigabeEintrag => ({
       ...basis,
       inhaltTyp: 'hadith_uebersetzung',
+      stand: pruefStand('hadith_uebersetzung', z),
       inhaltId: `${z.sammlungId}|${z.nummer}|${z.sprache}`,
       titel: `${z.sammlungId} ${z.nummer}`,
       angaben: [
@@ -219,6 +231,7 @@ async function offeneReligioese(): Promise<FreigabeEintrag[]> {
     ...lektionen.map((z): FreigabeEintrag => ({
       ...basis,
       inhaltTyp: 'elifbe_lektion',
+      stand: pruefStand('elifbe_lektion', z),
       inhaltId: z.id,
       titel: `${z.nr} · ${z.titel.de}`,
       angaben: z.ziel?.de ? [{ label: 'ziel', wert: z.ziel.de }] : [],
@@ -228,6 +241,7 @@ async function offeneReligioese(): Promise<FreigabeEintrag[]> {
     ...tage.map((z): FreigabeEintrag => ({
       ...basis,
       inhaltTyp: 'besonderer_tag',
+      stand: pruefStand('besonderer_tag', z),
       inhaltId: z.id,
       titel: z.titel.de,
       angaben: [
@@ -243,6 +257,7 @@ async function offeneReligioese(): Promise<FreigabeEintrag[]> {
       return {
         ...basis,
         inhaltTyp: 'wissen_thema',
+        stand: pruefStand('wissen_thema', z),
         inhaltId: z.id,
         titel: z.titel.de,
         angaben: [

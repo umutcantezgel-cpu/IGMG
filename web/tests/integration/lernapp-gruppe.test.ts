@@ -6,6 +6,7 @@ import { verschluessele } from '@/lib/krypto';
 import { wocheVon } from '@/lib/lernapp/gruppe/regeln';
 import type { GruppeAntwort } from '@/lib/lernapp/gruppe/protokoll';
 import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
+import { anfrageInStuecken } from '../hilfen/strom';
 import { kontoUmgebung } from './hilfen/konto';
 
 /**
@@ -407,6 +408,10 @@ describe('API /api/lernapp/gruppe: Isolation und Bestenliste', () => {
     expect((await hole('de', { 'sec-fetch-site': 'cross-site', host: 'example.test' })).status).toBe(403);
     expect((await sende('zustimmen', { 'sec-fetch-site': 'cross-site', host: 'example.test' })).status).toBe(403);
     expect((await hole('en')).status).toBe(400);
+    // Körper in Stücken ohne Content-Length: Abbruch nach 1 KB
+    const { anfrage, gezogen } = anfrageInStuecken('https://example.test/api/lernapp/gruppe', 'POST', KOPF);
+    expect((await route.POST(anfrage)).status).toBe(413);
+    expect(gezogen()).toBe(2);
     als(null);
     expect((await hole()).status).toBe(401);
   });

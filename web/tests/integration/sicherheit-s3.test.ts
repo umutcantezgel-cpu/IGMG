@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { eq, like } from 'drizzle-orm';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import { schema } from '@/lib/db';
 import { entschluessele } from '@/lib/krypto';
 import { formular, kontoUmgebung, nachDerAntwort, umleitung } from './hilfen/konto';
@@ -100,5 +100,21 @@ describe('S3: Verwaltungs-Anmeldung und -Passwortlink nur für Konten der Verwal
     const v = await konto('Testperson Verwaltung', { verwaltung: true });
     expect(await umleitung(anmeldung.anmelden({}, formular({ email: v.email, passwort: PASSWORT })))).toBe('/verwaltung/zwei-faktor');
     expect(await sitzungen(v.id)).toHaveLength(1);
+  });
+
+  it('ohne Verwaltungskonto und unbestätigt rechnet die Anmeldung trotzdem einen Hash (gleiche Antwortzeit)', async () => {
+    await db.delete(schema.ratenbegrenzung);
+    const gemeinde = await konto('Testperson Eltern Drei', { gemeinde: true });
+    const unbestaetigt = `${randomUUID().slice(0, 8)}@example.test`;
+    await auth.api.signUpEmail({ body: { email: unbestaetigt, password: PASSWORT, name: 'Testperson Offen' } });
+    const hash = vi.spyOn((await auth.$context).password, 'hash');
+    for (const email of [gemeinde.email, unbestaetigt, 'niemand@example.test']) {
+      hash.mockClear();
+      expect(await anmeldung.anmelden({}, formular({ email, passwort: 'falsches-passwort-123' }))).toMatchObject({
+        fehler: 'anmelden.fehler',
+      });
+      expect(hash, email).toHaveBeenCalledExactlyOnceWith('falsches-passwort-123');
+    }
+    hash.mockRestore();
   });
 });

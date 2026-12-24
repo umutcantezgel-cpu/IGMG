@@ -1,9 +1,13 @@
 import 'server-only';
+import { vorfuehrung } from '@/lib/vorfuehrung/modus';
 import { EINGANG_PRAEFIX } from './direkt';
 
-/** Direkt-Upload ist nur mit Vercel Blob aktiv (ADR 0020); lokal und mit S3 bleibt der Weg über die Server Action. */
+/**
+ * Direkt-Upload ist nur mit Vercel Blob aktiv (ADR 0020); lokal und mit S3 bleibt der Weg über die Server Action. In der
+ * Vorführung (ADR 0052) nie: Der Testzugang ist öffentlich.
+ */
 export function direktUploadAktiv(): boolean {
-  return process.env.SPEICHER === 'blob';
+  return process.env.SPEICHER === 'blob' && !vorfuehrung();
 }
 
 const AUFBEWAHRUNG_MS = 24 * 3_600_000;
