@@ -160,6 +160,7 @@ export function AnwesenheitErfassen({
                   className="anwesenheit-licht"
                 >
                   <span
+                    aria-hidden
                     className={klassen(
                       'anwesenheit-stern font-display text-24 leading-none font-bold sternform',
                       s === 'anwesend' ? 'bg-gold text-tinte' : s === 'verspaetet' ? 'bg-minze text-tinte' : 'bg-weiss/20 text-weiss',

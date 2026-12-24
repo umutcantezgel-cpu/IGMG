@@ -528,8 +528,8 @@ html[data-richtung] .daumenleiste {
     & .whitespace-nowrap {
       white-space: normal;
     }
-    /* Eine Uhrzeit bleibt ganz */
-    & .zeit {
+    /* Eine Uhrzeit bleibt ganz; ein Absatz mit mehreren Angaben („114 Suren · 6.236 Verse“) bricht um */
+    & .zeit:not(p) {
       overflow-wrap: normal;
       white-space: nowrap;
     }

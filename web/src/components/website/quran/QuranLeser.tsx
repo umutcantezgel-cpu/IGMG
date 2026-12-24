@@ -210,6 +210,10 @@ export function QuranLeser(props: LeserProps) {
         // Von mehreren der oberste
         let oben: Element | null = null;
         for (const li of imBlick) if (!oben || verse.get(li)! < verse.get(oben)!) oben = li;
+        // Im fortlaufenden Satz beginnt der nächste Vers oft in der Zeile, in der einer endet: Dann zählt der neue
+        for (let li = oben?.nextElementSibling; li && imBlick.has(li); li = li.nextElementSibling)
+          if (li.getBoundingClientRect().top <= LESEZEILE) oben = li;
+          else break;
         if (oben) leseVers.current = oben as HTMLElement;
         if (versZahl.current && leseVers.current) versZahl.current.textContent = leseVers.current.dataset.v ?? '';
         clearTimeout(uhr);

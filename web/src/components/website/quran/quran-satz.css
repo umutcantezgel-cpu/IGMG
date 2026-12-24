@@ -11,6 +11,9 @@
       --spiegel: 1.25rem;
       --satz: calc(var(--text-arabisch-1) * 1.02 * var(--lese-faktor));
       --je-zeichen: 0.1rem;
+      @media (width >= 48rem) {
+        --je-zeichen: 0.12rem;
+      }
     }
     & .buch-hinweis {
       margin-inline: var(--spiegel);

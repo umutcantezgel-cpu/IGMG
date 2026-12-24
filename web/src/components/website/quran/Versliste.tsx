@@ -10,6 +10,12 @@ import { mitRandrosen, type Randrose } from './randrosen';
  */
 const LAGEN_AB = 6_000;
 
+/**
+ * Platz einer Versrose in Zeichen, für die geschätzte Höhe ungesetzter Verse. Zu knapp geschätzt läge das Ende einer Sure
+ * rechnerisch unter dem Kopf der nächsten; am Rechner ist die Schrift größer als ihr Spiegel breiter (`--je-zeichen`).
+ */
+const ROSE = 8;
+
 type Props = {
   sure: number;
   verse: readonly SatzVers[];
@@ -42,7 +48,7 @@ export function Versliste({ sure, verse, mitSure = false, voll = true, rosen, sp
         data-sure={sure}
         lang={lang}
         start={von}
-        style={{ '--vor': von - 1, '--laenge': satzLaenge(lage) } as CSSProperties}
+        style={{ '--vor': von - 1, '--laenge': satzLaenge(lage) + ROSE * lage.length } as CSSProperties}
         className="verse"
         dangerouslySetInnerHTML={{
           __html: mitPausen(
