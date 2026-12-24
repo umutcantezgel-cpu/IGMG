@@ -79,6 +79,7 @@ export default async function FortschrittSeite({
     },
     zelleAria: t.raw('fortschritt.zelleAria') as string,
     gespeichert: t.raw('fortschritt.gespeichert') as string,
+    rueckgaengig: tf('rueckgaengig'),
     fehler: tf('fehler'),
     legende: tf('legende'),
   };
@@ -106,7 +107,6 @@ export default async function FortschrittSeite({
       // Ein kurzes Zwischenglied: Brotkrumen stehen auf dem Telefon in einer Zeile, nur das Endglied kürzt sich
       zwischen={[{ label: t('meta.gruppe'), ziel: { pathname: '/mein-bereich/unterricht/[gruppe]', params: { gruppe: gruppeId } } }]}
     >
-
       <nav aria-label={tf('kursartLabel')} className="relative -mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
         <ul className="flex gap-2 pb-1">
           {KURSARTEN.map((ka) => (
@@ -129,7 +129,7 @@ export default async function FortschrittSeite({
         </ul>
       </nav>
 
-      <Abschnitt id="raster" Icon={ListChecks} titel={`${tf('rasterTitel')} · ${tf(`kursart.${kursart}`)}`} text={tf('hilfe')}>
+      <Abschnitt id="raster" Icon={ListChecks} titel={tf('rasterTitel')} text={tf('hilfe')}>
         {!raster.lernende.length ? (
           <LeerHinweis text={tf('leer')} />
         ) : !raster.stufen.length ? (

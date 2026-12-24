@@ -241,6 +241,11 @@ test('Voranmeldung → Aufnahme → Eltern-Einladung → Kinderzugang → Kind s
   await lehrkraft.keyboard.press('Enter');
   await expect(gespeichert(ft.status.sicher)).toBeVisible();
   await lehrkraft.reload();
+  // Ein Tipp zu viel, und „Rückgängig“ holt den Stand zurück
+  await zelle(ft.status.sicher, ft.status.abgeschlossen).click();
+  await expect(gespeichert(ft.status.abgeschlossen)).toBeVisible();
+  await lehrkraft.getByRole('button', { name: ft.rueckgaengig }).click();
+  await expect(gespeichert(ft.status.sicher)).toBeVisible();
   await expect(zelle(ft.status.sicher, ft.status.abgeschlossen)).toBeVisible();
   await lehrkraft.context().close();
 

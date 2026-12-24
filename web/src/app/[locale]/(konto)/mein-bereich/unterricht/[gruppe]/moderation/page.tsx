@@ -95,48 +95,7 @@ export default async function ModerationSeite({
     >
       {ok ? <Meldung art="erfolg">{tm(`ok.${ok}`)}</Meldung> : null}
       {fehler ? <Meldung art="fehler">{tm(`fehler.${fehler}`)}</Meldung> : null}
-      <div className="flex max-w-text flex-col gap-2 text-pretty text-tinte-2">
-        <p>{tm('einleitung')}</p>
-        <p>{tm('eigene')}</p>
-        <p className="font-bold text-tinte">{tm('kinderschutz')}</p>
-      </div>
-
-      <Abschnitt id="kanaele" Icon={MessagesSquare} titel={tm('kanaeleTitel')}>
-        {kanaele.length ? (
-          <ul className="flex flex-col divide-y-2 divide-tinte">
-            {kanaele.map((kanal) => {
-              const pause = kanal.status === 'aktiv';
-              return (
-                <li key={kanal.id} className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 lg:flex-row lg:items-end lg:justify-between">
-                  <div className="flex items-center gap-3">
-                    <span className="text-18 font-bold">{tm(`kanal.${kanal.art}`)}</span>
-                    <Pille ton={kanal.status === 'aktiv' ? 'gruen' : 'warnung'}>{tm(`kanalStatus.${kanal.status}`)}</Pille>
-                  </div>
-                  {kanal.kinderschutzPause ? (
-                    <p className="max-w-text text-16 text-tinte-2">{tm('kinderschutzPause')}</p>
-                  ) : kanal.status !== 'archiviert' ? (
-                    <form action={kanalPauseSetzen} className="flex flex-col gap-2 sm:flex-row sm:items-end">
-                      <input type="hidden" name="sprache" value={sprache} />
-                      <input type="hidden" name="gruppeId" value={gruppeId} />
-                      <input type="hidden" name="kanalId" value={kanal.id} />
-                      <input type="hidden" name="pause" value={pause ? '1' : '0'} />
-                      <label className="flex flex-col gap-1">
-                        <span className="text-16 font-bold">{tm('pauseGrund')}</span>
-                        <input name="grund" required minLength={3} maxLength={300} className={cn(FELD, 'sm:w-72')} />
-                      </label>
-                      <button type="submit" className={pause ? KNOPF_SEKUNDAER : KNOPF_PRIMAER}>
-                        {tm(pause ? 'pausieren' : 'fortsetzen')}
-                      </button>
-                    </form>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <p className="text-tinte-2">{tm('keineKanaele')}</p>
-        )}
-      </Abschnitt>
+      <p className="max-w-text text-18 font-bold text-pretty">{tm('kinderschutz')}</p>
 
       <Abschnitt id="meldungen" Icon={Flag} titel={tm('meldungenTitel')}>
         {meldungen.length ? (
@@ -272,6 +231,59 @@ export default async function ModerationSeite({
           <LeerHinweis art="erfolg" text={tm('leer')} />
         )}
       </Abschnitt>
+
+      <Abschnitt id="kanaele" Icon={MessagesSquare} titel={tm('kanaeleTitel')}>
+        {kanaele.length ? (
+          <ul className="flex flex-col divide-y-2 divide-tinte">
+            {kanaele.map((kanal) => {
+              const pause = kanal.status === 'aktiv';
+              return (
+                <li key={kanal.id} className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 lg:flex-row lg:justify-between">
+                  <div className="flex min-h-12 items-center gap-3 self-start">
+                    <span className="text-18 font-bold">{tm(`kanal.${kanal.art}`)}</span>
+                    <Pille ton={kanal.status === 'aktiv' ? 'gruen' : 'warnung'}>{tm(`kanalStatus.${kanal.status}`)}</Pille>
+                  </div>
+                  {kanal.kinderschutzPause ? (
+                    <p className="max-w-text text-16 text-tinte-2">{tm('kinderschutzPause')}</p>
+                  ) : kanal.status !== 'archiviert' ? (
+                    <details className="group/pause flex flex-col">
+                      <summary
+                        className={cn(
+                          pause ? KNOPF_SEKUNDAER : KNOPF_PRIMAER,
+                          'w-fit cursor-pointer list-none lg:ml-auto [&::-webkit-details-marker]:hidden',
+                        )}
+                      >
+                        <span className="group-open/pause:hidden">{tm(pause ? 'pausieren' : 'fortsetzen')}</span>
+                        <span className="hidden group-open/pause:inline">{tm('abbrechen')}</span>
+                      </summary>
+                      <form action={kanalPauseSetzen} className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end">
+                        <input type="hidden" name="sprache" value={sprache} />
+                        <input type="hidden" name="gruppeId" value={gruppeId} />
+                        <input type="hidden" name="kanalId" value={kanal.id} />
+                        <input type="hidden" name="pause" value={pause ? '1' : '0'} />
+                        <label className="flex flex-col gap-1">
+                          <span className="text-16 font-bold">{tm('pauseGrund')}</span>
+                          <input name="grund" required minLength={3} maxLength={300} className={cn(FELD, 'sm:w-72')} />
+                        </label>
+                        <button type="submit" className={KNOPF_PRIMAER}>
+                          {tm(pause ? 'pausieren' : 'fortsetzen')}
+                        </button>
+                      </form>
+                    </details>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="text-tinte-2">{tm('keineKanaele')}</p>
+        )}
+      </Abschnitt>
+
+      <div className="flex max-w-text flex-col gap-2 text-pretty text-tinte-2">
+        <p>{tm('einleitung')}</p>
+        <p>{tm('eigene')}</p>
+      </div>
     </MeinBereichRahmen>
   );
 }
