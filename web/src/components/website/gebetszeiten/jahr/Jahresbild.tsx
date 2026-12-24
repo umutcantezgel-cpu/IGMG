@@ -1,11 +1,12 @@
 import '@/app/gestaltung/tageslauf.css';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import { Abschnittskopf } from '@/components/website/Abschnittskopf';
 import { Gitter } from '@/components/website/ornament/Gitter';
 import type { Locale } from '@/i18n/routing';
 import { jahresflaeche, jahreskurven, jahresminuten, tagNach, wendetage } from '@/lib/gebetszeiten/jahr';
 import { GEBETE, type Gebet } from '@/lib/gebetszeiten/typen';
 import { ladeGebetszeitenJahr } from '@/server/queries/gebetszeiten';
+import type { FreitagspauseTexte } from './freitagspause-texte';
 import { JahresreglerBeiSicht } from './JahresreglerBeiSicht';
 
 const LOCALE: Record<Locale, string> = { de: 'de-DE', tr: 'tr-TR', en: 'en-GB' };
@@ -25,7 +26,12 @@ export const GLASUR: Record<Gebet, string> = {
  * der Tag im Sommer wächst, wo die Uhr umgestellt wird und wann der Ramadan liegt. Der Server zeichnet die Flächen, der
  * Regler liest jeden Tag vor.
  */
-export async function Jahresbild() {
+export async function Jahresbild({
+  freitagszeit,
+}: {
+  /** gepflegter Beginn des Freitagsgebets in Minuten, sonst null */
+  freitagszeit: number | null;
+}) {
   const sprache = (await getLocale()) as Locale;
   const [t, tg, tl, jahr] = await Promise.all([
     getTranslations('gebetszeiten.jahr'),
@@ -33,6 +39,12 @@ export async function Jahresbild() {
     getTranslations('leiste'),
     ladeGebetszeitenJahr(),
   ]);
+  // Rohe Vorlagen: Zahlen und Uhrzeiten setzt der Browser ein (ohne next-intl)
+  const { marke, text, satzFest, hinweisFest, ...pausentexte } = (
+    (await getMessages()) as unknown as {
+      gebetszeiten: { freitagspause: FreitagspauseTexte & { marke: string; text: string; satzFest: string; hinweisFest: string } };
+    }
+  ).gebetszeiten.freitagspause;
   const kurven = jahreskurven(jahr.tage);
   const minuten = jahresminuten(kurven);
   const n = kurven.tage;
@@ -43,9 +55,20 @@ export async function Jahresbild() {
   const ramadan = jahr.ramadan;
   const { kurz, lang } = wendetage(minuten);
   return (
-    <section aria-labelledby="gz-jahr" className="bg-gruen-950 text-weiss print:hidden">
+    <section aria-labelledby="gz-jahr" className="group/jahr bg-gruen-950 text-weiss print:hidden">
       <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-6 px-4 py-abschnitt-klein md:gap-10 md:px-8 md:py-abschnitt">
-        <Abschnittskopf id="gz-jahr" titel={t('titel')} text={t('text')} ton="dunkel" />
+        <Abschnittskopf
+          id="gz-jahr"
+          titel={t('titel')}
+          text={
+            // Beide Sätze liegen im selben Feld: Beim Tausch springt nichts
+            <span className="grid *:[grid-area:1/1]">
+              <span className="group-has-[.freitag-bild]/jahr:invisible">{t('text')}</span>
+              <span className="invisible group-has-[.freitag-bild]/jahr:visible">{text}</span>
+            </span>
+          }
+          ton="dunkel"
+        />
         <JahresreglerBeiSicht
           kurven={kurven}
           heute={jahr.heute}
@@ -59,6 +82,11 @@ export async function Jahresbild() {
           ]}
           stand={jahr.vorlaeufig ? tg('berechnetVorlaeufig') : null}
           texte={{ regler: t('regler'), marken: t('marken'), dauer: t.raw('dauer') as string }}
+          freitag={{
+            marke,
+            fest: freitagszeit,
+            texte: freitagszeit === null ? pausentexte : { ...pausentexte, satz: satzFest, hinweis: hinweisFest },
+          }}
           stunden={
             <>
               {[0, 6, 12, 18, 24].map((h) => (

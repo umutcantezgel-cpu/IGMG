@@ -1,0 +1,208 @@
+/* Freitag in der Mittagspause (Welle 24): 52 Zeichen im Rahmen des Jahresbilds, darüber das Band der Pause mit zwei Griffen */
+.freitag-bild {
+  position: relative;
+  border-radius: var(--radius-sm);
+  background: color-mix(in oklab, var(--color-weiss) 7%, transparent);
+}
+.freitag-linie {
+  position: absolute;
+  inset-inline: 0;
+  block-size: 1px;
+  background: color-mix(in oklab, var(--color-weiss) 10%, transparent);
+  &[data-stunde] {
+    background: color-mix(in oklab, var(--color-weiss) 28%, transparent);
+  }
+}
+.freitag-band {
+  position: absolute;
+  inset-inline: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--color-salbei);
+  border-block: 2px solid var(--color-gold);
+  & > span {
+    background: repeating-linear-gradient(135deg, var(--color-gruen-950) 0 2px, transparent 2px 8px);
+  }
+}
+/* Stern: liegt in der Pause. Ring: liegt daneben */
+.freitag-zeichen {
+  --mass: 0.625rem;
+  inline-size: var(--mass);
+  block-size: var(--mass);
+  flex-shrink: 0;
+  border: 2px solid var(--color-weiss);
+  border-radius: var(--radius-pill);
+  &[data-passt] {
+    border: 0;
+    border-radius: 0;
+    background: var(--color-gold);
+    clip-path: var(--achtstern);
+  }
+  .freitag-bild > & {
+    position: absolute;
+    translate: -50% -50%;
+    @media (width >= 48rem) {
+      --mass: 1rem;
+    }
+    &[data-passt] {
+      scale: 1.25;
+    }
+  }
+}
+/* Griffe: gewöhnliche Schieberegler, senkrecht gestellt. Zu greifen ist nur der Knopf, daneben rollt die Seite wie immer */
+.freitag-griff {
+  position: absolute;
+  inset-block: 0;
+  inline-size: 5rem;
+  pointer-events: none;
+  &[data-kante='von'] {
+    inset-inline-start: 12%;
+  }
+  &[data-kante='bis'] {
+    inset-inline-end: 12%;
+  }
+  & > input {
+    position: absolute;
+    inset: -1.5rem 0;
+    /* Breite und Höhe statt der logischen Maße: Die Schreibrichtung ist hier gedreht */
+    width: 100%;
+    height: calc(100% + 3rem);
+    margin: 0;
+    writing-mode: vertical-lr;
+    direction: ltr;
+    appearance: none;
+    background: none;
+    outline: none;
+    touch-action: none;
+    &::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 100%;
+    }
+    &::-webkit-slider-thumb {
+      appearance: none;
+      width: 5rem;
+      height: 3rem;
+      cursor: grab;
+      pointer-events: auto;
+    }
+    &::-moz-range-thumb {
+      width: 5rem;
+      height: 3rem;
+      border: 0;
+      background: none;
+      cursor: grab;
+      pointer-events: auto;
+    }
+    &:active::-webkit-slider-thumb {
+      cursor: grabbing;
+    }
+  }
+  & > span {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: var(--ort);
+    display: grid;
+    block-size: 2.25rem;
+    place-items: center;
+    translate: 0 -50%;
+    border-radius: var(--radius-pill);
+    background: var(--color-gold);
+    color: var(--tag-tinte);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--text-18);
+    font-variant-numeric: tabular-nums;
+    @media (prefers-reduced-motion: no-preference) {
+      transition: scale var(--dauer-rueckmeldung) var(--ease-standard);
+    }
+  }
+  & > input:active + span {
+    scale: 1.12;
+  }
+  & > input:focus-visible + span {
+    outline: 3px solid var(--color-weiss);
+    outline-offset: 3px;
+  }
+}
+.freitag-stufe {
+  display: grid;
+  inline-size: 3rem;
+  block-size: 3rem;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklab, var(--color-weiss) 12%, transparent);
+  outline-color: var(--color-weiss);
+  &:hover {
+    background: var(--color-weiss);
+    color: var(--color-gruen-950);
+  }
+  &:disabled {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+}
+.freitag-raeume {
+  display: grid;
+  gap: 0.75rem 2.5rem;
+  font-size: var(--text-18);
+  line-height: 1.4;
+  @media (width >= 48rem) {
+    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  }
+  & > li {
+    display: flex;
+    gap: 0.75rem;
+    & > .freitag-zeichen {
+      --mass: 0.875rem;
+      margin-block-start: 0.35rem;
+    }
+  }
+}
+/* Blatt für das Gespräch: liegt außerhalb der Seite, gedruckt wird dann nur dieses Blatt */
+.gespraechsblatt {
+  display: none;
+}
+@media print {
+  @page gespraech {
+    size: A4;
+    margin: 22mm 20mm;
+  }
+  html[data-gespraech] body > :not(.gespraechsblatt) {
+    display: none !important;
+  }
+  html[data-gespraech] .gespraechsblatt {
+    display: flex !important;
+    flex-direction: column;
+    gap: 7mm;
+    page: gespraech;
+    font-size: 11.5pt;
+    line-height: 1.5;
+    & h1 {
+      font-size: 22pt;
+      line-height: 1.2;
+    }
+    & table {
+      inline-size: 100%;
+      border-collapse: collapse;
+    }
+    & :is(th, td) {
+      padding: 2.2mm 4mm 2.2mm 0;
+      border-block-end: 1px solid currentColor;
+      font-weight: 400;
+      text-align: start;
+      vertical-align: top;
+    }
+    & thead th {
+      font-weight: 700;
+    }
+  }
+  .gespraechsblatt-name {
+    padding-block-end: 1.5mm;
+    border-block-end: 1px solid currentColor;
+  }
+  .gespraechsblatt-stand {
+    font-size: 9.5pt;
+  }
+}

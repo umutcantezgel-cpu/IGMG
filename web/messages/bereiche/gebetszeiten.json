@@ -78,6 +78,41 @@
         "iphone2": "„Zum Home-Bildschirm“ wählen",
         "android1": "In Chrome das Menü öffnen",
         "android2": "„Zum Startbildschirm hinzufügen“ wählen"
+      },
+      "freitagspause": {
+        "marke": "Freitage",
+        "satz": "An {n} von {alle} Freitagen beginnt die Mittagszeit in Ihrer Pause.",
+        "satzFest": "An {n} von {alle} Freitagen beginnt das Freitagsgebet in Ihrer Pause.",
+        "pause": "Meine Pause",
+        "weg": "Weg je Strecke",
+        "minuten": "{n} Min.",
+        "weniger": "Weg fünf Minuten kürzer",
+        "mehr": "Weg fünf Minuten länger",
+        "bis": "{von} bis {bis}",
+        "passt": "Beginn {zeit}, passt.",
+        "vorher": "Beginn schon {zeit}.",
+        "danach": "Beginn erst {zeit}.",
+        "vorschlag": "Pause ab {zeit} würde passen.",
+        "hinweis": "Wann das Freitagsgebet beginnt, erfahren Sie in der Moschee.",
+        "hinweisFest": "Gerechnet mit der Freitagszeit der Gemeinde.",
+        "drucken": "Blatt für das Gespräch drucken",
+        "blatt": {
+          "titel": "Meine Pause am Freitag",
+          "name": "Name:",
+          "anlass": "Ich möchte freitags zum Gebet in die Moschee gehen. Der Beginn richtet sich nach dem Stand der Sonne und verschiebt sich im Lauf des Jahres.",
+          "zeitraum": "Freitage",
+          "beginn": "Beginn",
+          "wunsch": "Pause, die passt",
+          "bleibt": "wie bisher",
+          "laenger": "etwas länger",
+          "bitte": "Können wir meine Pause an diesen Freitagen verschieben? Die Länge bleibt gleich.",
+          "zeiten": "Zeiten"
+        },
+        "kanten": {
+          "von": "Beginn der Pause",
+          "bis": "Ende der Pause"
+        },
+        "text": "Jedes Zeichen ist ein Freitag. Schieben Sie die beiden goldenen Griffe auf Ihre Pause: Ein Stern liegt darin, ein Ring daneben."
       }
     },
     "gebetszeitenQibla": {
@@ -223,6 +258,17 @@
       "anzeige": {
         "frage": "Wie aktuell sind die Zeiten auf dem Bildschirm in der Moschee?",
         "antwort": "Der Bildschirm im Gebetsraum zeigt dieselben Zeiten wie diese Seite. Ändern sie sich, lädt er sie innerhalb weniger Minuten neu. Ohne Internet läuft er mit dem zuletzt geladenen Stand weiter."
+      },
+      "uhr": {
+        "frage": "Geht Ihre Uhr richtig?",
+        "antwort": "Neben großen Moscheen stand früher das Haus des Zeitmeisters (Muvakkithane). Im Vorbeigehen stellten die Menschen dort ihre Taschenuhr. Heute rechnen die Restzeit und das laufende Gebet mit der Uhr Ihres Geräts. Gold ist die genaue Zeit, Grau Ihr Gerät.",
+        "laeuft": "Die Uhr wird verglichen …",
+        "richtig": "Ihre Uhr geht richtig.",
+        "nach": "Ihr Gerät geht {dauer} nach.",
+        "vor": "Ihr Gerät geht {dauer} vor.",
+        "ohne": "Gerade nicht prüfbar.",
+        "genau": "Auf etwa eine Sekunde genau.",
+        "folge": "Um so viel stimmt auch die Restzeit oben nicht."
       }
     }
   },
@@ -305,6 +351,41 @@
         "iphone2": "“Ana Ekrana Ekle”yi seçin",
         "android1": "Chrome’da menüyü açın",
         "android2": "“Ana ekrana ekle”yi seçin"
+      },
+      "freitagspause": {
+        "marke": "Cumalar",
+        "satz": "{alle} cumanın {n} tanesinde öğle vakti molanızda giriyor.",
+        "satzFest": "{alle} cumanın {n} tanesinde cuma namazı molanızda başlıyor.",
+        "pause": "Molam",
+        "weg": "Tek yön yol",
+        "minuten": "{n} dk.",
+        "weniger": "Yolu beş dakika kısalt",
+        "mehr": "Yolu beş dakika uzat",
+        "bis": "{von} – {bis}",
+        "passt": "Başlangıç {zeit}, uyuyor.",
+        "vorher": "Molanızdan önce, {zeit}.",
+        "danach": "Molanızdan sonra, {zeit}.",
+        "vorschlag": "Uygun mola başlangıcı: {zeit}.",
+        "hinweis": "Cuma namazının başlama saatini camiden öğrenebilirsiniz.",
+        "hinweisFest": "Cemiyetin cuma saatiyle hesaplandı.",
+        "drucken": "Görüşme için kâğıdı yazdır",
+        "blatt": {
+          "titel": "Cuma günkü molam",
+          "name": "Ad:",
+          "anlass": "Cuma günleri namaz için camiye gitmek istiyorum. Başlangıç güneşin konumuna bağlıdır ve yıl içinde değişir.",
+          "zeitraum": "Cumalar",
+          "beginn": "Başlangıç",
+          "wunsch": "Uygun mola",
+          "bleibt": "şimdiki gibi",
+          "laenger": "biraz daha uzun",
+          "bitte": "Bu cumalarda molamı kaydırabilir miyiz? Süresi aynı kalır.",
+          "zeiten": "Saatler"
+        },
+        "kanten": {
+          "von": "Mola başlangıcı",
+          "bis": "Mola bitişi"
+        },
+        "text": "Her işaret bir cuma. İki altın tutamağı molanıza göre kaydırın: Yıldız molanızın içinde, halka dışında."
       }
     },
     "gebetszeitenQibla": {
@@ -450,6 +531,17 @@
       "anzeige": {
         "frage": "Camideki ekranda vakitler ne kadar güncel?",
         "antwort": "Namaz salonundaki ekran bu sayfayla aynı vakitleri gösterir. Vakitler değişirse birkaç dakika içinde kendini yeniler. İnternet bağlantısı yoksa en son yüklenen durumla çalışmaya devam eder."
+      },
+      "uhr": {
+        "frage": "Saatiniz doğru mu?",
+        "antwort": "Büyük camilerin yanında eskiden muvakkithane bulunurdu. İnsanlar geçerken cep saatlerini oradaki saate göre ayarlardı. Bugün kalan süre ve içinde bulunulan vakit cihazınızın saatine göre hesaplanıyor. Altın rengi doğru saati, gri cihazınızı gösterir.",
+        "laeuft": "Saat karşılaştırılıyor …",
+        "richtig": "Saatiniz doğru.",
+        "nach": "Cihazınızın saati {dauer} geri.",
+        "vor": "Cihazınızın saati {dauer} ileri.",
+        "ohne": "Şu anda karşılaştırılamıyor.",
+        "genau": "Yaklaşık bir saniye hassasiyetle.",
+        "folge": "Yukarıdaki kalan süre de o kadar şaşar."
       }
     }
   },
@@ -532,6 +624,41 @@
         "iphone2": "Choose “Add to Home Screen”",
         "android1": "In Chrome, open the menu",
         "android2": "Choose “Add to home screen”"
+      },
+      "freitagspause": {
+        "marke": "Fridays",
+        "satz": "On {n} of {alle} Fridays, midday prayer time begins during your break.",
+        "satzFest": "On {n} of {alle} Fridays, Friday prayer begins during your break.",
+        "pause": "My break",
+        "weg": "Travel each way",
+        "minuten": "{n} min",
+        "weniger": "Five minutes less travel",
+        "mehr": "Five minutes more travel",
+        "bis": "{von} to {bis}",
+        "passt": "Begins {zeit}, fits.",
+        "vorher": "Begins before your break, {zeit}.",
+        "danach": "Begins after your break, {zeit}.",
+        "vorschlag": "A break from {zeit} would fit.",
+        "hinweis": "Ask at the mosque when Friday prayer begins.",
+        "hinweisFest": "Based on the community’s Friday prayer time.",
+        "drucken": "Print a sheet for the conversation",
+        "blatt": {
+          "titel": "My break on Fridays",
+          "name": "Name:",
+          "anlass": "I would like to go to the mosque for prayer on Fridays. The start depends on the position of the sun and shifts over the year.",
+          "zeitraum": "Fridays",
+          "beginn": "Start",
+          "wunsch": "Break that fits",
+          "bleibt": "as now",
+          "laenger": "a little longer",
+          "bitte": "Could we move my break on these Fridays? Its length stays the same.",
+          "zeiten": "Times"
+        },
+        "kanten": {
+          "von": "Start of the break",
+          "bis": "End of the break"
+        },
+        "text": "Each mark is a Friday. Move the two gold handles to match your break: a star falls within it, a ring outside."
       }
     },
     "gebetszeitenQibla": {
@@ -677,6 +804,17 @@
       "anzeige": {
         "frage": "How current are the times on the screen in the mosque?",
         "antwort": "The screen in the prayer hall shows the same times as this page. When they change, it reloads them within a few minutes. Without an internet connection, it keeps running with the most recently loaded data."
+      },
+      "uhr": {
+        "frage": "Is your clock right?",
+        "antwort": "Large mosques once had a timekeeper’s house (muvakkithane) next to them, where people set their pocket watches as they walked by. Today the time remaining and the current prayer rely on the clock of your device. Gold is the exact time, grey is your device.",
+        "laeuft": "Comparing the clocks …",
+        "richtig": "Your clock is right.",
+        "nach": "Your device is {dauer} slow.",
+        "vor": "Your device is {dauer} fast.",
+        "ohne": "This cannot be checked right now.",
+        "genau": "Accurate to about one second.",
+        "folge": "The time remaining above is off by the same amount."
       }
     }
   }

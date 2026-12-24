@@ -16,6 +16,7 @@ const SCHLUESSEL = [
   'hinweis',
   'berechnet',
   'offline',
+  'berichtigt',
   'einheitStd',
   'einheitMin',
   'folien',

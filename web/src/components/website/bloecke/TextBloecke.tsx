@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import '@/app/gestaltung/bausteine.css';
 import { ArrowRight, Plus } from 'lucide-react';
 import NextLink from 'next/link';
@@ -84,7 +85,18 @@ export function AufrufAnsicht({ b, sprache, href }: { b: BlockVon<'aufruf'>; spr
 }
 
 /** Baustein „Fragen und Antworten“: native Aufklapper (ohne JavaScript) als große Zeilen zwischen kräftigen Linien. */
-export function FaqAnsicht({ b, sprache, zweispaltig = false }: { b: BlockVon<'faq'>; sprache: Sprache; zweispaltig?: boolean }) {
+export function FaqAnsicht({
+  b,
+  sprache,
+  zweispaltig = false,
+  zuerst,
+}: {
+  b: BlockVon<'faq'>;
+  sprache: Sprache;
+  zweispaltig?: boolean;
+  /** Eigene Frage vor den Einträgen (`Frage`) */
+  zuerst?: ReactNode;
+}) {
   const titel = tx(b.titel, sprache);
   const id = `b-${b.id}`;
   return (
@@ -95,26 +107,36 @@ export function FaqAnsicht({ b, sprache, zweispaltig = false }: { b: BlockVon<'f
     >
       {titel.text ? <BlockKopf id={id} titel={titel.text} lang={titel.lang} /> : null}
       <div className="border-b-2 border-tinte">
+        {zuerst}
         {b.eintraege.map((e, i) => {
           const frage = tx(e.frage, sprache);
           const antwort = tx(e.antwort, sprache);
           return (
-            <details key={i} className="group border-t-2 border-tinte">
-              <summary className="flex min-h-18 cursor-pointer list-none items-center justify-between gap-6 py-4 font-display text-24 leading-tight font-bold text-balance transition-colors duration-(--dauer-rueckmeldung) hover:text-gruen-700">
-                <span lang={frage.lang}>{frage.text}</span>
-                <span
-                  aria-hidden
-                  className="flex size-11 shrink-0 items-center justify-center rounded-pill border-2 border-current ease-eintritt group-open:bg-zypresse group-open:text-weiss motion-safe:transition-transform motion-safe:duration-(--dauer-wechsel) motion-safe:group-open:rotate-45"
-                >
-                  <Plus className="size-6" />
-                </span>
-              </summary>
+            <Frage key={i} frage={frage.text} lang={frage.lang}>
               <Absaetze text={antwort.text} lang={antwort.lang} className="max-w-text pb-7 text-20" />
-            </details>
+            </Frage>
           );
         })}
       </div>
     </BlockRahmen>
+  );
+}
+
+/** Eine Frage zum Aufklappen (nativ, ohne JavaScript) */
+export function Frage({ frage, lang, children }: { frage: string; lang?: string; children: ReactNode }) {
+  return (
+    <details className="group border-t-2 border-tinte">
+      <summary className="flex min-h-18 cursor-pointer list-none items-center justify-between gap-6 py-4 font-display text-24 leading-tight font-bold text-balance transition-colors duration-(--dauer-rueckmeldung) hover:text-gruen-700">
+        <span lang={lang}>{frage}</span>
+        <span
+          aria-hidden
+          className="flex size-11 shrink-0 items-center justify-center rounded-pill border-2 border-current ease-eintritt group-open:bg-zypresse group-open:text-weiss motion-safe:transition-transform motion-safe:duration-(--dauer-wechsel) motion-safe:group-open:rotate-45"
+        >
+          <Plus className="size-6" />
+        </span>
+      </summary>
+      {children}
+    </details>
   );
 }
 

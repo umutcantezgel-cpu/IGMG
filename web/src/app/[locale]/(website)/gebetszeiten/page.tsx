@@ -28,6 +28,7 @@ import { datumAnzeige, linkFuer, neuesteHutba, tagPlus } from '@/lib/dachverband
 import { netzwerkZiel } from '@/lib/dachverband/netzwerk';
 import { funktionAn } from '@/lib/funktionen';
 import { freitagsangabe } from '@/lib/gebetszeiten/freitag';
+import { beginnAus } from '@/lib/gebetszeiten/freitagspause';
 import { waehle } from '@/lib/i18n/inhalt';
 import { angabe } from '@/lib/inhalt/platzhalter';
 import { vapidAusUmgebung } from '@/lib/push/vapid';
@@ -421,7 +422,7 @@ export default async function GebetszeitenSeitePage() {
           ) : null
         }
       />
-      <Jahresbild />
+      <Jahresbild freitagszeit={beginnAus(freitag?.zeiten)} />
       <AufsTelefon />
       {/* „Woher stammen die Gebetszeiten?“ (ADR 0048): Server-Text mit nativen Aufklappern, kein JavaScript (K-12) */}
       <div className="pt-12 pb-12 md:pt-24 md:pb-24">

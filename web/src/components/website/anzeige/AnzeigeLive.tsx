@@ -2,7 +2,7 @@
 
 import { X } from 'lucide-react';
 import Link from 'next/link';
-import { type CSSProperties, lazy, type ReactNode, Suspense, useEffect, useState } from 'react';
+import { type CSSProperties, lazy, type ReactNode, Suspense, useEffect, useRef, useState } from 'react';
 import type { AnzeigeDaten } from '@/lib/anzeige/folien';
 import { anzeigeZustand, iqamaZeiten, sprachIndex, takt } from '@/lib/anzeige/plan';
 import { type Folie, runde } from '@/lib/anzeige/programm';
@@ -10,6 +10,8 @@ import { berlinerDatum, naechstesGebet, restzeit, zeitpunkt } from '@/lib/gebets
 import { useGebetstage } from '@/lib/gebetszeiten/useGebetstage';
 import { GEBETE, type Gebet, type GebetszeitTag } from '@/lib/gebetszeiten/typen';
 import { klassen } from '@/lib/klassen';
+import { halteWach } from '@/lib/pult/wach';
+import { abweichung, messeVersatz } from '@/lib/zeit/abgleich';
 import { useLicht } from '../leiste/useLicht';
 import type { FolienTexte } from './FolienAnsicht';
 import '@/app/gestaltung/anzeige.css';
@@ -33,6 +35,8 @@ export type AnzeigeTexte = FolienTexte & {
   hinweis: string;
   berechnet: string;
   offline: string;
+  /** „Uhr berichtigt: {dauer}“ */
+  berichtigt: string;
   namen: Record<Gebet, string>;
   arabisch: Record<Gebet, string>;
   einheitStd: string;
@@ -54,6 +58,8 @@ const WECHSEL = 'transition-colors duration-(--dauer-wechsel) ease-standard';
 const DAUER_WECHSEL = { '--dauer': 'var(--dauer-wechsel)' } as CSSProperties;
 /** Neue Folien holt die Anzeige alle fünf Minuten (statische JSON-Datei); ohne Netz bleibt der letzte Stand. */
 const ABRUF_MS = 5 * 60_000;
+/** Ab dieser Abweichung sagt die Anzeige, dass sie die Uhr des Geräts berichtigt: Dann soll es jemand stellen. */
+const MELDE_AB_MS = 30_000;
 
 function gueltigeDaten(d: unknown): d is AnzeigeDaten {
   const x = d as Partial<AnzeigeDaten> | null;
@@ -95,6 +101,9 @@ export function AnzeigeLive({
   // Läuft der Bildschirm länger, als die mitgebrachten Tage reichen, holt er die nächsten nach
   const { tage } = useGebetstage(mitgebracht);
   const [online, setOnline] = useState(true);
+  // Geht das Gerät falsch, rechnet die Anzeige mit der Zeit des Servers; ohne Netz gilt die letzte Messung
+  const versatz = useRef(0);
+  const [gemeldet, setGemeldet] = useState(0);
   const [daten, setDaten] = useState<AnzeigeDaten>(anzeige);
 
   // Neue Folien und Einstellungen ohne Neuladen übernehmen; Fehler (kein Netz) lassen den Stand unverändert. Haben sich die
@@ -115,7 +124,17 @@ export function AnzeigeLive({
         // ohne Netz weiter mit dem letzten Stand
       }
     };
-    const uhrwerk = window.setInterval(() => void abrufen(), ABRUF_MS);
+    const abgleichen = async () => {
+      const neu = navigator.onLine ? await messeVersatz() : null;
+      if (!aktiv || neu === null) return;
+      versatz.current = neu;
+      setGemeldet(Math.abs(neu) >= MELDE_AB_MS ? neu : 0);
+    };
+    void abgleichen();
+    const uhrwerk = window.setInterval(() => {
+      void abrufen();
+      void abgleichen();
+    }, ABRUF_MS);
     return () => {
       aktiv = false;
       window.clearInterval(uhrwerk);
@@ -124,15 +143,23 @@ export function AnzeigeLive({
 
   useEffect(() => {
     void plakate().catch(() => undefined);
+    // Der Bildschirm in der Moschee soll nicht dunkel werden
+    const wach = halteWach();
+    return () => wach.lasseLos();
   }, []);
 
   useEffect(() => {
-    const geladenAm = berlinerDatum(new Date());
+    let vorher = { datum: '', versatz: 0 };
+    let faellig = false;
     const tick = () => {
-      const n = new Date();
+      const n = new Date(Date.now() + versatz.current);
+      const neu = { datum: berlinerDatum(n), versatz: versatz.current };
+      // Springt das Datum, weil die Uhr gerade berichtigt wurde, ist kein neuer Tag: Sonst lüde die Seite endlos neu
+      faellig ||= vorher.datum !== '' && neu.versatz === vorher.versatz && neu.datum !== vorher.datum;
+      vorher = neu;
       setJetzt(n);
       // Neuer Tag und Netz vorhanden → neu laden (frische Daten); sonst offline mit dem Vorrat weiter
-      if (berlinerDatum(n) !== geladenAm && navigator.onLine) window.location.reload();
+      if (faellig && navigator.onLine) window.location.reload();
     };
     const erst = window.setTimeout(tick, 0);
     const sekunde = window.setInterval(tick, 1000);
@@ -235,6 +262,9 @@ export function AnzeigeLive({
             <div className="az-hinweise">
               {berechnet ? <span className="bg-warnung-toenung text-warnung">{t.berechnet}</span> : null}
               {!online ? <span className="bg-info-toenung text-info">{t.offline}</span> : null}
+              {gemeldet ? (
+                <span className="bg-warnung-toenung text-warnung">{t.berichtigt.replace('{dauer}', dauerText(gemeldet, sprache))}</span>
+              ) : null}
               <Link href={zurueckHref} aria-label={t.schliessen} title={t.hinweis} className="az-schliessen">
                 <X aria-hidden />
               </Link>
@@ -361,6 +391,13 @@ export function AnzeigeLive({
       </main>
     </div>
   );
+}
+
+/** „+ 2 Min.“: so viel, wie die Anzeige zur Uhr des Geräts dazurechnet */
+function dauerText(ms: number, sprache: Sprache) {
+  const { zahl, einheit } = abweichung(ms);
+  const dauer = new Intl.NumberFormat(LOCALE[sprache], { style: 'unit', unit: einheit, unitDisplay: 'short' }).format(zahl);
+  return `${ms > 0 ? '+' : '−'} ${dauer}`;
 }
 
 type Blatt = { schluessel: string; folie: Folie; sprache: Sprache };
