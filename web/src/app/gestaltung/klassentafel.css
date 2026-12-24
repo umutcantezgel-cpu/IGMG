@@ -1,0 +1,120 @@
+/*
+ * Klassentafel (Welle 31, `mein-bereich/Klassentafel.tsx`): die grüne Schultafel einer Gruppe. In der Mitte steht mit Kreide der
+ * nächste Unterricht; daneben zeichnen Zirkel und Lineal einen achtzackigen Stern um den Tag. Rechts klappt der Flügel mit den
+ * Terminen danach auf, unten liegt die Ablage mit Kreide. Tagfarben: Eine Tafel ist auch nachts grün.
+ */
+.klassentafel {
+  --kreide: rgb(from var(--tag-weiss) r g b / 0.5);
+  --holz: var(--color-gruen-800);
+  position: relative;
+}
+.klassentafel-flaechen {
+  display: grid;
+  perspective: 90rem;
+  @media (width >= 64rem) {
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  }
+}
+.klassentafel-mitte,
+.klassentafel-fluegel {
+  position: relative;
+  border: 0.5rem solid var(--holz);
+  color: var(--tag-weiss);
+  /* Wischspuren: wo zuletzt der Schwamm war, ist das Grün etwas heller */
+  background:
+    radial-gradient(60% 34% at 22% 76%, rgb(from var(--tag-weiss) r g b / 0.07), transparent 70%),
+    radial-gradient(46% 26% at 78% 24%, rgb(from var(--tag-weiss) r g b / 0.06), transparent 72%), var(--color-gruen-950);
+  outline-color: var(--tag-weiss);
+}
+.klassentafel-mitte {
+  isolation: isolate;
+  overflow: clip;
+}
+.klassentafel-fluegel {
+  border-block-start-width: 0;
+  @media (width >= 64rem) {
+    border-block-start-width: 0.5rem;
+    border-inline-start-width: 0;
+    transform-origin: left center;
+  }
+  /* Zwei Scharniere halten den Flügel */
+  &::before {
+    content: '';
+    position: absolute;
+    display: none;
+    inset-block: 14%;
+    inset-inline-start: -0.625rem;
+    inline-size: 0.75rem;
+    background:
+      linear-gradient(var(--color-gold) 0 0) top / 100% 2.5rem no-repeat,
+      linear-gradient(var(--color-gold) 0 0) bottom / 100% 2.5rem no-repeat;
+    @media (width >= 64rem) {
+      display: block;
+    }
+  }
+}
+
+/* Eine Zeile mit Kreide: darunter die Lineatur */
+.kreidezeile {
+  border-block-end: 2px dotted var(--kreide);
+}
+
+/* Zirkel und Lineal: erst die Hilfslinien, dann der Stern in kräftiger Kreide */
+.kreidestern {
+  fill: none;
+  stroke: var(--tag-weiss);
+  stroke-linecap: round;
+  stroke-width: 1;
+  & > .kreidestern-hilfe {
+    opacity: 0.34;
+  }
+  & > .kreidestern-form {
+    stroke: var(--color-gold);
+    stroke-width: 3;
+  }
+}
+
+/* Die Ablage unter der Tafel: ein Schwamm und drei Stück Kreide */
+.klassentafel-ablage {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  block-size: 1.25rem;
+  margin-inline: 0.75rem;
+  padding-inline: 1.25rem;
+  border-block-end: 0.5rem solid var(--holz);
+  & > span {
+    block-size: 0.375rem;
+    border-radius: 2px;
+    background: var(--stift);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kreidestern > * {
+    stroke-dasharray: 1;
+    animation: kreide-zieht var(--dauer-moment) var(--ease-standard) calc(var(--dauer-wechsel) + var(--nr, 0) * 110ms) backwards;
+  }
+  @media (width >= 64rem) {
+    .klassentafel-fluegel {
+      animation: tafel-klappt var(--dauer-moment) var(--ease-eintritt) var(--dauer-rueckmeldung) backwards;
+    }
+  }
+}
+@media print {
+  .klassentafel-ablage,
+  .kreidestern {
+    display: none;
+  }
+}
+@keyframes kreide-zieht {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+/* Der Flügel steht im rechten Winkel zur Tafel und klappt nach rechts auf */
+@keyframes tafel-klappt {
+  from {
+    transform: rotateY(-88deg);
+  }
+}

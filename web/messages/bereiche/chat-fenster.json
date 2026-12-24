@@ -94,7 +94,11 @@
       }
     },
     "gruppenSeite": {
-      "termineTitel": "Nächste Termine",
+      "tafelTitel": "Nächster Unterricht",
+      "danach": "Danach",
+      "heute": "Heute",
+      "morgen": "Morgen",
+      "sonst": "Sonst: {zeiten}",
       "ausgefallen": "fällt aus",
       "wann": "Wann",
       "wo": "Wo",
@@ -226,7 +230,11 @@
       }
     },
     "gruppenSeite": {
-      "termineTitel": "Sıradaki dersler",
+      "tafelTitel": "Sıradaki ders",
+      "danach": "Sonrakiler",
+      "heute": "Bugün",
+      "morgen": "Yarın",
+      "sonst": "Diğer zamanlarda: {zeiten}",
       "ausgefallen": "yapılmayacak",
       "wann": "Ne zaman",
       "wo": "Nerede",
@@ -358,7 +366,11 @@
       }
     },
     "gruppenSeite": {
-      "termineTitel": "Upcoming lessons",
+      "tafelTitel": "Next lesson",
+      "danach": "After that",
+      "heute": "Today",
+      "morgen": "Tomorrow",
+      "sonst": "Otherwise: {zeiten}",
       "ausgefallen": "cancelled",
       "wann": "When",
       "wo": "Where",

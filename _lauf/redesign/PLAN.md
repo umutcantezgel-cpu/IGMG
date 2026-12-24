@@ -57,6 +57,7 @@ Nachbauten einzelner Seiten.
 | 28 | Räume, die antworten: Sitzteppich der Gruppe, Lernweg mit Stationsbildern und eigenem Stand, das Formularblatt wandert, Hifz-Band mit „Zurücknehmen“ und Heft des Kindes, Abschluss der Stunde, Meldung als Zettel, Filter im Wochenteppich, „Alles im Lot“ und Karteikasten der Aufnahme in der Verwaltung | fertig |
 | 29 | Das Handbuch zieht ein: Bände im Regal, „So geht das“ auf jeder Seite, echte Bilder mit Ziffern (`WELLE-29.md`) | im Bau |
 | 30 | Die gemeinsame Tafel: Vor einem Essen decken alle den Tisch zusammen; ein leerer Teller ist ein freier Platz (`WELLE-30.md`) | im Bau |
+| 31 | Große Schrift bis zur Lern-App, breite Listen mit haftenden Griffen, „Meine Gruppe“ als Schultafel | im Bau |
 | Schluss | E2E, Zugänglichkeit, Leistung, Bericht | bis 27.12.2026 |
 
 ## Verlauf

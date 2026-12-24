@@ -584,6 +584,10 @@ Die sechste Jury hat keine neue Schauseite verlangt, sondern Ordnung in den vorh
   ein `<use>`. Namen stehen nie an der Wand.
   Zusagen sperren erst die Zeile und zählen dann, damit der letzte Platz nur einmal vergeben wird. Verschwindet ein Dienst, während jemand tippt, bleibt
   er stehen und sagt, was los ist.
+- **Klassentafel** (`components/mein-bereich/Klassentafel.tsx`, `klassentafel.css`, Welle 31): „Meine Gruppe“ beginnt mit der grünen
+  Schultafel. In der Mitte steht der nächste Unterricht, Zirkel und Lineal zeichnen einen achtzackigen Stern um den Tag; der Flügel mit den
+  Terminen danach klappt ab 64rem auf. Fällt vorher eine Stunde aus, steht sie durchgestrichen darüber; die üblichen Zeiten stehen nur
+  dabei, wenn der nächste Unterricht davon abweicht.
 - **Sitzteppich** (`components/verwaltung/lernen/Sitzteppich.tsx`, `sitzteppich.css`): Eine Unterrichtsgruppe ist ein Teppich mit Nischen,
   je Kind ein Platz. Wer noch nicht dabei ist, wartet daneben, zuerst alle ohne Gruppe. Ein Tipp, und das Kind gleitet auf den nächsten
   freien Platz; der Fokus geht zum nächsten in der Reihe, so füllt sich eine Klasse mit einem Tipp je Kind. Am Platz: Karteikarte oder „Aus
