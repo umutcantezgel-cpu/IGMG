@@ -265,8 +265,12 @@
   block-size: 11.875rem;
   margin: 1.375rem 1.25rem 0 0.625rem;
   /* Telefon und Tablet: Fenster neben der Begrüßung, am Telefon mit schmalem Rahmen */
-  @media (width < 64rem) {
+  @media (19rem <= width < 64rem) {
     grid-area: 1 / 2;
+  }
+  /* Große Schrift: Das Fenster rückt unter die Begrüßung */
+  @media (width < 19rem) {
+    margin: 0.75rem 1.5rem 0;
   }
   @media (width < 48rem) {
     & > .haustuer-rahmen {
@@ -707,8 +711,39 @@
     color: var(--tag-tinte);
   }
 }
+/*
+ * Große Schrift (Variante `gross:`): Fünf Wörter passen nicht mehr nebeneinander. Die Leiste steht im Textfluss und bricht um, Zeichen
+ * und Wort nebeneinander; im Seitenkopf nimmt der Titel die ganze Breite.
+ */
+@media (width < 19rem) {
+  .meine-leiste {
+    border-radius: var(--radius-lg);
+    & > ul {
+      flex-wrap: wrap;
+    }
+  }
+  .leistenfach {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 0.25rem;
+    min-block-size: 48px;
+    padding: 0.125rem 0.5rem 0.125rem 0.125rem;
+    font-size: var(--text-16);
+  }
+  .leistenzeichen {
+    inline-size: 1.625rem;
+    block-size: 1.625rem;
+    & > svg {
+      inline-size: 0.9375rem;
+      block-size: 0.9375rem;
+    }
+  }
+  .kopfmarke {
+    display: none;
+  }
+}
 /* Nur wo Höhe da ist, schwebt sie über dem Inhalt; Fuß, Hinweise und angesprungene Stellen halten Abstand */
-@media (width < 64rem) and (height >= 26.01rem) {
+@media (19rem <= width < 64rem) and (height >= 26.01rem) {
   .meine-leiste {
     position: fixed;
     z-index: var(--ebene-kopf);
@@ -1106,7 +1141,8 @@
 }
 .uebungstor-wort {
   font-family: var(--font-display);
-  font-size: max(1.125rem, 11.5cqi);
+  /* Höchstens so breit, dass das Wort auch bei doppelter Schrift zwischen die Flügel passt */
+  font-size: min(max(1.125rem, 11.5cqi), 17cqi);
   line-height: 1.2;
   font-weight: 700;
 }

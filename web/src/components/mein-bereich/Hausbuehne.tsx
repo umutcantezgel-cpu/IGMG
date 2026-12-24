@@ -35,7 +35,7 @@ export function Hausbuehne({
   fenster: ReactNode;
 }) {
   return (
-    <div className="relative isolate overflow-clip bg-papier max-lg:grid max-lg:grid-cols-[minmax(0,1fr)_10rem] md:max-lg:grid-cols-[minmax(0,1fr)_19rem]">
+    <div className="relative isolate overflow-clip bg-papier max-lg:grid max-lg:grid-cols-[minmax(0,1fr)_10rem] md:max-lg:grid-cols-[minmax(0,1fr)_19rem] gross:grid-cols-[minmax(0,1fr)]">
       <div className="mx-auto grid max-w-(--container-inhalt) gap-x-14 px-8 max-lg:contents lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] wand:grid-cols-[minmax(0,1fr)_minmax(0,33rem)] wand:gap-x-24">
         <div className="flex min-w-0 flex-col pt-12 pb-14 max-lg:contents">
           <div className="max-lg:self-end max-lg:ps-4 max-lg:pe-1 max-lg:pt-5 max-lg:pb-4 md:max-lg:ps-8 md:max-lg:pt-12 md:max-lg:pb-10">
@@ -49,7 +49,7 @@ export function Hausbuehne({
           </div>
           <section
             aria-labelledby="ansteht-titel"
-            className="mt-auto pt-12 max-lg:order-1 max-lg:col-span-2 max-lg:mt-3 max-lg:px-4 max-lg:pt-0 md:max-lg:mt-8 md:max-lg:px-8"
+            className="mt-auto pt-12 max-lg:order-1 max-lg:col-span-2 max-lg:mt-3 max-lg:px-4 max-lg:pt-0 md:max-lg:mt-8 md:max-lg:px-8 gross:col-span-1"
           >
             <h2 id="ansteht-titel" className="font-text text-20 font-bold">
               {anstehendTitel}
@@ -95,7 +95,7 @@ export function Fliesensockel({
   return (
     <figure
       className={cn(
-        'relative border-t-12 border-weiss bg-weiss shadow-s2 max-lg:col-span-2 max-md:shadow-none',
+        'relative border-t-12 border-weiss bg-weiss shadow-s2 max-lg:col-span-2 max-md:shadow-none gross:col-span-1',
         schmal ? 'max-md:border-t-4' : 'max-md:border-t-8',
       )}
     >

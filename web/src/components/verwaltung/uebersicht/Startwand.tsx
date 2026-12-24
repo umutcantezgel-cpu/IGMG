@@ -82,7 +82,7 @@ export async function Startwand({ rollen, lernplattform }: { rollen: readonly Ro
   if (!griffe.length) return null;
   return (
     <nav aria-label={t('startwand.griffe')} className="max-md:-mx-4">
-      <ul className="grid grid-cols-2 gap-1.5 menu:auto-cols-fr menu:grid-flow-col menu:grid-cols-none">
+      <ul className="grid grid-cols-2 gap-1.5 menu:auto-cols-fr menu:grid-flow-col menu:grid-cols-none gross:grid-cols-1">
         {griffe.map(({ schluessel, pfad, Icon }, i) => {
           const p = PLATTEN[i];
           return (
@@ -91,7 +91,7 @@ export async function Startwand({ rollen, lernplattform }: { rollen: readonly Ro
               className={cn(
                 'group relative isolate flex min-h-34 flex-col justify-between gap-4 overflow-clip p-4 md:min-h-40 md:p-5',
                 p.glasur,
-                griffe.length % 2 === 1 && i === 0 && 'max-menu:col-span-2',
+                griffe.length % 2 === 1 && i === 0 && 'max-menu:col-span-2 gross:col-span-1',
               )}
             >
               <Gitter

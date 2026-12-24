@@ -528,6 +528,11 @@ html[data-richtung] .daumenleiste {
     & .whitespace-nowrap {
       white-space: normal;
     }
+    /* Eine Uhrzeit bleibt ganz */
+    & .zeit {
+      overflow-wrap: normal;
+      white-space: nowrap;
+    }
     /* Was seitlich rollt, behält seine Wörter */
     & :is(table, .leser-leiste) {
       hyphens: manual;

@@ -484,7 +484,9 @@ Eine Jury ging als Familie, als Gast, als Lehrkraft und als Vorstand durch die W
   Adresse und Eltern stehen, Einwilligung und SEPA-Mandat gibt es je Kind neu.
 - **Ein Freitag sieht aus wie ein Freitag** (`gebetszeiten/`): Das Blatt nennt das Freitagsgebet und die Predigt, eine Uhrzeit nur aus gepflegten Angaben.
 - **Die Moschee in der Tasche:** Offline öffnen sich Gebetszeiten, Tesbih und Kalender; die Offline-Seite zeigt die nächsten Zeiten als Nische.
-- **Stufe „große Schrift“:** Die Variante `gross:` (Fenster unter 19 rem) ordnet Leiste, Köpfe und Tafeln neu, statt sie abzuschneiden.
+- **Stufe „große Schrift“:** Die Variante `gross:` (Fenster unter 19 rem) ordnet Leiste, Köpfe und Tafeln neu, statt sie abzuschneiden. Seit dem
+  24.12. gilt sie auch in „Mein Bereich“ und auf der Übersicht der Verwaltung: Die Bereichsleiste steht dort im Textfluss und bricht um,
+  Bühnen und Blätter ordnen sich untereinander (geprüft bei 390 px und 200 %).
 - **„Ihr Platz“ wird gewebt** (`formulare/Platzteppich.tsx`, `platz.css`, Knoten in `lib/ornament/weben.ts`): Neben dem Mitgliedsantrag steht ein
   Webstuhl. Jede Angabe webt ein Stück weiter, mit dem Absenden ist der Teppich fertig und die Ampel brennt.
 - **Mauerkopf auf `/projekte`, Poststelle auf `/newsletter`, Meldezettel auf `/meldung`:** Formulare und Köpfe tragen den Gegenstand, um den es geht.

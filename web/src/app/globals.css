@@ -1148,7 +1148,7 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
       scroll-padding-bottom: 6rem;
     }
     /* … und nicht hinter der Leiste von „Mein Bereich“, die auch am Tablet unten schwebt */
-    @media (width < 64rem) and (height >= 26.01rem) {
+    @media (19rem <= width < 64rem) and (height >= 26.01rem) {
       scroll-padding-bottom: 6.5rem;
     }
     -webkit-text-size-adjust: 100%;

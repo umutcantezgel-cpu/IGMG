@@ -101,7 +101,7 @@ export function Tagesblatt({
         </div>
         <section id={id} aria-labelledby={`${id}-titel`} className="tagesblatt scroll-mt-6 text-tinte">
           <span aria-hidden className="tagesblatt-schiene" />
-          <div className="flex items-baseline justify-between gap-3 bg-koralle px-5 pt-5 pb-2.5 font-display text-18 font-bold text-weiss md:px-8 md:pt-7 md:pb-3 md:text-24">
+          <div className="flex items-baseline justify-between gap-3 bg-koralle px-5 pt-5 pb-2.5 font-display text-18 font-bold text-weiss md:px-8 md:pt-7 md:pb-3 md:text-24 gross:flex-wrap gross:gap-y-0">
             <h2 id={`${id}-titel`} className="font-display text-20 font-bold min-[26rem]:text-24 md:text-30">
               {blattTitel}
             </h2>
@@ -110,7 +110,7 @@ export function Tagesblatt({
           <div className="grid md:grid-cols-[auto_minmax(0,1fr)]">
             <time
               dateTime={datum}
-              className="flex items-end gap-4 px-5 pt-5 pb-4 md:flex-col md:items-center md:justify-center md:gap-0 md:border-r-2 md:border-tinte md:px-10 md:py-8"
+              className="flex items-end gap-4 px-5 pt-5 pb-4 md:flex-col md:items-center md:justify-center md:gap-0 md:border-r-2 md:border-tinte md:px-10 md:py-8 gross:flex-wrap"
             >
               <span className="zeit text-anzeige-96 leading-[0.8] text-koralle md:text-anzeige-144">{tag}</span>
               <span className="flex flex-col md:mt-5 md:items-center">

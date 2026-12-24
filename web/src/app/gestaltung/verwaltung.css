@@ -1873,6 +1873,42 @@
     }
   }
 }
+/* Große Schrift (Variante `gross:`): Der Gruß nimmt die ganze Breite, das Kalenderblatt
+ * rückt darunter, die Briefe liegen untereinander */
+@media (width < 19rem) {
+  .pult {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pult-gruss {
+    padding-inline-end: 1rem;
+  }
+  .pult-wand {
+    grid-area: 1 / 1 / 4 / -1;
+  }
+  .pult-blatt {
+    grid-area: 2 / 1;
+    justify-self: start;
+    flex-flow: row wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.5rem;
+    inline-size: auto;
+    margin: 0 1rem 0.75rem;
+    padding: 0.875rem 0.5rem 0.25rem;
+  }
+  .pult-ablage {
+    grid-area: 3 / 1 / 5 / -1;
+  }
+  .pult .pult-post {
+    flex-direction: column;
+    max-inline-size: none;
+    & > li:only-child {
+      inline-size: auto;
+    }
+  }
+  .pult .pult-brett {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 @media (width >= 48rem) {
   .pult {
     column-gap: 2rem;

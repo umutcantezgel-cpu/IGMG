@@ -15,7 +15,7 @@ export async function TestBand() {
   const konto = await gewaehlterTestzugang();
   return (
     <aside className="bg-gold text-tinte">
-      <div className="mx-auto flex max-w-(--container-inhalt) items-center gap-x-4 px-4 text-16 md:gap-x-6 md:px-8 md:py-2">
+      <div className="mx-auto flex max-w-(--container-inhalt) items-center gap-x-4 px-4 text-16 md:gap-x-6 md:px-8 md:py-2 gross:flex-wrap">
         <button
           type="button"
           popoverTarget="testband-satz"
@@ -36,7 +36,7 @@ export async function TestBand() {
           {t('band')}
         </p>
         {konto ? (
-          <p className="min-w-0 truncate md:shrink-0">
+          <p className="min-w-0 truncate md:shrink-0 gross:sr-only">
             <span className="max-lg:sr-only">{t('bandAngemeldetAls')} </span>
             {t(`konten.${konto.schluessel}.name`)}
           </p>

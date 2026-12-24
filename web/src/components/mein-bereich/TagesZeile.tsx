@@ -275,13 +275,13 @@ function TagesZeile({
         <a
           href={zeile.href}
           className={klassen(
-            'group grid min-h-18 items-center py-2.5 no-underline transition-colors duration-(--dauer-rueckmeldung)',
+            'group grid min-h-18 items-center py-2.5 no-underline transition-colors duration-(--dauer-rueckmeldung) gross:grid-cols-[minmax(0,1fr)_auto]',
             kind
               ? 'grid-cols-[auto_minmax(0,1fr)_auto] gap-x-4 text-weiss outline-weiss hover:bg-gruen-800 hover:text-weiss'
               : 'grid-cols-[5.5rem_minmax(0,1fr)_auto] gap-x-3 text-tinte hover:bg-gruen-100 hover:text-tinte md:min-h-20 md:py-3 @xl:grid-cols-[12.5rem_minmax(0,1fr)_auto]',
           )}
         >
-          <span className={klassen('zeit text-30 leading-none', kind ? 'text-gold' : '@xl:text-48')}>{zeile.wann}</span>
+          <span className={klassen('zeit text-30 leading-none gross:col-span-2', kind ? 'text-gold' : '@xl:text-48')}>{zeile.wann}</span>
           <span className="flex min-w-0 flex-col">
             <span className={klassen('font-display text-20 leading-tight font-bold', !kind && 'md:text-24')}>{zeile.titel}</span>
             {einzelheit}
@@ -324,7 +324,7 @@ function Zeitansage({ z: { zeile, stand }, worte, kind }: { z: Kommend; worte: Z
   const uhr = zeile.ganztaegig ? undefined : stand === 'laeuft' ? zeile.ende : zeile.beginn;
   const wort = stand === 'spaeter' ? zeile.wochentag : uhr ? worte.stand[stand] : stand === 'heute' ? worte.heute : worte.kurz[stand];
   return (
-    <span className={klassen('flex', kind ? 'flex-col gap-0.5' : 'items-baseline gap-2.5 @xl:flex-col @xl:gap-1')}>
+    <span className={klassen('flex', kind ? 'flex-col gap-0.5' : 'items-baseline gap-2.5 @xl:flex-col @xl:gap-1 gross:flex-wrap')}>
       <span className={klassen('text-18 leading-tight font-bold', kind ? 'text-minze' : 'text-tinte-2')}>{wort} </span>
       <span className={klassen('zeit text-48 leading-none', kind ? 'text-gold' : '@xl:text-anzeige-64')}>
         {stand === 'spaeter' ? zeile.wann : (uhr ?? zeile.wann)}
