@@ -9752,7 +9752,7 @@
       "punkte": [
        {
         "text": [
-         "Jede Einheit trägt ein Kürzel. „ar.a1.e03“ heißt: Arabisch, Stufe A1, Einheit 3."
+         "Unter dem Namen jeder Einheit steht ein Kürzel. „ar.a1.e03“ heißt: Arabisch, Stufe A1, Einheit 3."
         ]
        },
        {
@@ -9775,9 +9775,14 @@
     "anker": "beurteilen",
     "bloecke": [
      {
+      "art": "bild",
+      "bild": "sprachpruefung-beurteilen",
+      "alt": "Ein türkischer Satz groß auf dem Blatt, darüber die Reihe der nummerierten Sterne, darunter die drei Urteile"
+     },
+     {
       "art": "absatz",
       "text": [
-       "Oben sehen Sie alle Einträge als Sterne mit Nummern. Darunter liegt der Eintrag, der gerade dran ist."
+       "Oben laufen alle Einträge als Sterne mit Nummern durch. Darunter liegt der Eintrag, der gerade dran ist."
       ]
      },
      {

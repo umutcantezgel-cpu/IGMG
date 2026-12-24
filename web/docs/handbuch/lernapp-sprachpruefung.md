@@ -21,7 +21,7 @@ verteilt auf mehrere. Die Texte der Prüfoberfläche auf Türkisch und Arabisch 
 überschreibt sie. Hinweis der Sicherheitsprüfung S-L3, H-8: Auch die Administration darf prüfen, wenn unter „Prüfende“ eine Sprache für sie
 eingetragen ist, und kann sich selbst eintragen. Mit dem Vorstand vereinbaren, dass sie es nicht tut; jede Änderung steht im Protokoll.
 
-Kein Bild zum Beurteilen: In der Vorführung hat kein Konto eine Prüfsprache und es gibt keine offene Stichprobe.
+Das Bild zum Beurteilen zeigt die offene Stichprobe der Vorführung (Prüfsprache Türkisch bei der Administration).
 
 <!-- /intern -->
 
@@ -35,13 +35,15 @@ Kein Bild zum Beurteilen: In der Vorführung hat kein Konto eine Prüfsprache un
 
 **Gut zu wissen**
 
-- Jede Einheit trägt ein Kürzel. „ar.a1.e03“ heißt: Arabisch, Stufe A1, Einheit 3.
+- Unter dem Namen jeder Einheit steht ein Kürzel. „ar.a1.e03“ heißt: Arabisch, Stufe A1, Einheit 3.
 - „Zieltext“ ist die Sprache, die man lernt. „Übersetzung“ ist die Erklärung dazu. „Audio“ sind Aufnahmen.
 - Sie prüfen nur einen Teil, mindestens 20 Einträge. Alles, was Lernende gemeldet haben, ist immer dabei.
 
 ## 2. Wie prüfe ich einen Eintrag? {#beurteilen}
 
-Oben sehen Sie alle Einträge als Sterne mit Nummern. Darunter liegt der Eintrag, der gerade dran ist.
+![Ein türkischer Satz groß auf dem Blatt, darüber die Reihe der nummerierten Sterne, darunter die drei Urteile](bild:sprachpruefung-beurteilen)
+
+Oben laufen alle Einträge als Sterne mit Nummern durch. Darunter liegt der Eintrag, der gerade dran ist.
 
 1. Lesen Sie den Text und die Übersetzung. Bei Audio tippen Sie auf „Anhören“.
 2. Fragen Sie sich: Stimmt das? Und würde man es im Alltag so sagen?

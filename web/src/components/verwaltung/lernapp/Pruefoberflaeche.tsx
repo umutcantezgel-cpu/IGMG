@@ -2,7 +2,7 @@
 
 import { ChevronLeft, ChevronRight, Save, Shuffle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { type KeyboardEvent, useId, useRef, useState, useSyncExternalStore, useTransition } from 'react';
+import { type KeyboardEvent, useEffect, useId, useRef, useState, useSyncExternalStore, useTransition } from 'react';
 import { Button } from '@/components/ui/button';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { FEHLER, KRITISCHE_FEHLER } from '@/lib/lernapp/freigabe';
@@ -21,7 +21,8 @@ import { ClipAnhoeren, type ClipQuelle } from './ClipAnhoeren';
  * N/P = nächster bzw. vorheriger Eintrag. Sie wirken nur, solange der Fokus im Prüfbereich liegt und nicht in einem
  * Eingabefeld, und lassen sich ausschalten (WCAG 2.1.4, KERN 4.0 §8); gehaltene Tasten und Eingaben während des Speicherns
  * zählen nicht.
- * Gestaltung (ADR 0055): Die Stichprobe ist eine Tesbih. Jeder Eintrag ist eine Perle auf der Schnur, jedes Urteil färbt eine.
+ * Gestaltung (ADR 0055): Die Stichprobe ist eine Tesbih. Jeder Eintrag ist eine Perle auf der Schnur, jedes Urteil färbt eine und zieht
+ * die Schnur um eine Perle weiter. Sie bleibt eine Zeile, damit der Eintrag darunter ohne Rollen zu sehen ist.
  */
 
 /** Schalter „Tastenkürzel“ je Gerät (Bequemlichkeit, `localStorage`; ohne Speicher gilt er für diese Sitzung). */
@@ -160,6 +161,17 @@ export function PruefOberflaeche({
   const korrekturFeld = useRef<HTMLTextAreaElement>(null);
   const kategorieGruppe = useRef<HTMLFieldSetElement>(null);
   const formular = useRef<HTMLFormElement>(null);
+  const schnur = useRef<HTMLOListElement>(null);
+  const erstesMal = useRef(true);
+  // Die Schnur läuft unter dem Finger durch: Die laufende Perle liegt in der Mitte (nur waagerecht, die Seite bleibt stehen)
+  useEffect(() => {
+    const kette = schnur.current;
+    const perle = kette?.children[nr] as HTMLElement | undefined;
+    if (!kette || !perle) return;
+    const ruhig = erstesMal.current || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    erstesMal.current = false;
+    kette.scrollTo({ left: perle.offsetLeft - (kette.clientWidth - perle.offsetWidth) / 2, behavior: ruhig ? 'auto' : 'smooth' });
+  }, [nr]);
   const e = eintraege[nr];
   const ui$ = sprachAttr(ui);
   const urteilSprache = art === 'uebersetzung' && e?.ausgangSprache ? e.ausgangSprache : (e?.zielSprache ?? ui);
@@ -245,11 +257,11 @@ export function PruefOberflaeche({
             {formatiere(texte.s.fortschritt!, { geprueft, groesse: eintraege.filter((x) => !x.fehlt).length }, ui, 'westlich')}
           </p>
         </div>
-        <ol className="flex flex-wrap gap-y-2">
+        <ol ref={schnur} className="relative isolate flex [scrollbar-width:thin] overflow-x-auto overscroll-x-contain pb-2">
           {eintraege.map((x, i) => (
             <li
               key={x.schluessel}
-              className="relative isolate before:absolute before:inset-x-0 before:top-1/2 before:-z-20 before:h-0.5 before:bg-gold"
+              className="relative isolate shrink-0 before:absolute before:inset-x-0 before:top-1/2 before:-z-20 before:h-0.5 before:bg-gold"
             >
               <button
                 type="button"

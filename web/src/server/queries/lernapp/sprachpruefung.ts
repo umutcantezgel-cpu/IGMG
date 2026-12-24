@@ -276,6 +276,8 @@ export type StichprobeKopf = {
   id: string;
   einheitId: string;
   einheit: string;
+  /** Name der Einheit je Bediensprache */
+  thema: Record<string, string>;
   kurs: string;
   sprache: Sprache;
   richtungId: RichtungId | null;
@@ -296,6 +298,7 @@ const kopfSpalten = {
   id: s.id,
   einheitId: s.einheitId,
   einheit: schema.lernappEinheit.schluessel,
+  thema: schema.lernappEinheit.thema,
   kurs: schema.lernappAbschnitt.kursId,
   sprache: s.sprache,
   richtungId: s.richtungId,

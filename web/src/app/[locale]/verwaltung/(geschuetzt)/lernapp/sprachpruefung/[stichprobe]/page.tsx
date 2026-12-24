@@ -58,12 +58,23 @@ export default async function Stichprobe({ params, searchParams }: PageProps<'/[
       </NextLink>
       <VerwaltungsKopf
         kennung={tg('gruppe.inhalte')}
-        titel={t('stichprobe.titel', { einheit: k.einheit })}
+        titel={k.thema[ui] ?? k.thema.de ?? k.einheit}
         titelLang={ui}
-        einleitung={<span {...uiAttr}>{t('stichprobe.angaben', { art, sprache: sprachName(k.sprache), groesse: k.groesse })}</span>}
+        einleitung={
+          <>
+            <span {...uiAttr} className="block">
+              {t('stichprobe.titel', { einheit: k.einheit })}.{' '}
+              {t('stichprobe.angaben', { art, sprache: sprachName(k.sprache), groesse: k.groesse })}
+            </span>
+            {k.einlauf ? (
+              <span {...uiAttr} className="block">
+                {t('stichprobe.einlauf')}
+              </span>
+            ) : null}
+          </>
+        }
       />
       <SprachWahl ui={ui} pfad={pfad} />
-      {k.einlauf ? <p {...uiAttr}>{t('stichprobe.einlauf')}</p> : null}
       {k.entscheidung !== 'offen' ? (
         <Meldung art={k.entscheidung === 'bestanden' ? 'erfolg' : 'info'}>
           <span {...uiAttr}>
