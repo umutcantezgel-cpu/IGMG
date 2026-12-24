@@ -22,6 +22,10 @@ overrides:
   # @vercel/blob 2.9 → @vercel/oidc 3.8 → @vercel/cli-config 0.3 pinnt zod 4.1.11 (GHSA-mrhx-c7xc-m3w5, behoben ab 4.6.6).
   # Gleiche Major-Version, cli-config prüft damit nur lokale CLI-Konfigurationsdateien.
   "@vercel/cli-config>zod": "^4.6.7"
+  # @react-email/render → html-to-text 10 → htmlparser2 10 verlangt domutils ^3.2.2 (GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr und
+  # vier weitere, behoben ab 4.1.0). htmlparser2 nutzt davon nur `getFeed` (RSS), das hier niemand ruft; wieder streichen, sobald
+  # html-to-text htmlparser2 12 mitbringt.
+  "htmlparser2>domutils": "^4.1.2"
 # Mindestreife 14 Tage für neue Paketversionen (L0-E10), auch für indirekte Abhängigkeiten. Ausnahme nur für
 # Sicherheitsupdates (L3-E14): Next.js 16.5.3 (Meldungen bis 16.5.1, behoben ab 16.5.2) samt eslint-config-next und
 # @next/* derselben Ausgabe. Ausnahmen nach Ablauf der 14 Tage wieder streichen.

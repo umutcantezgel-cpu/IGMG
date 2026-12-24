@@ -91,7 +91,7 @@ durchgehend weiterentwickeln. Regeln: `web/docs/adr/0055-gestaltung-licht-und-fl
 - Bewegung bevorzugt ohne Browser-Programm (`view-timeline`, `popover`, `details`); 180 kB JavaScript je öffentliche Seite.
   Inseln, die nur Fehlerseiten nutzen, gehören ins Layout, sonst liefert Turbopack gemeinsame Teile doppelt aus.
 - Nacht: `html[data-nacht]` nimmt den Nachthimmel; `.licht-der-zeit` behält das Licht der laufenden Zeit, `data-taglicht` Tagwerte.
-- Vercel baut nur `main` (Tageslimit der Deployments): je Meilenstein einmal schieben, vorher Vorführ-Bau lokal.
+- Vor jeder Lieferung nach `main` ein Vorführ-Bau lokal. Vercel baut seit dem 24.12.2026 nichts mehr von selbst (Sperre oben).
 
 ## Übergabe 27.10.2026 (alte Umgebung beendet, neue Umgebung übernimmt)
 Auf `main` (Stand dieses Commits) liegen zwei Nachträge auf Nutzerauftrag, beide schon gepusht:

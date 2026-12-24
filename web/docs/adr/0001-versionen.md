@@ -122,3 +122,10 @@ Falsch wäre die Wahl, wenn (a) das Sicherheitsupdate vom 14.10.2026 eine neue M
   löschen und neu anlegen. Vercel und Docker legen die Bau-Datenbank bei jedem Bau neu an.
 - **Lucide 1.88:** `bike` ist nur noch ein Verweis auf `person-cycling` (gleiches Motiv, neu gezeichnet); die Bildkarten der
   Lern-App sind mit `scripts/lernapp/symbole.mjs` neu erzeugt.
+
+## Fortschreibung 24.12.2026 – domutils 4.1.2
+
+Sechs Meldungen zu domutils bis 4.0.2 (zwei hoch: GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr), hier nur über
+`@react-email/render` → html-to-text → htmlparser2, also beim Textteil der eigenen Mails, nie mit fremden Eingaben. Behoben mit
+der Übersteuerung `htmlparser2>domutils` in `pnpm-workspace.yaml` (älter als 14 Tage, keine Ausnahme nötig); sie entfällt, sobald
+html-to-text htmlparser2 12 mitbringt. `pnpm audit` danach ohne Befunde.
