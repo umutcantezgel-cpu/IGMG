@@ -14,6 +14,7 @@ import { formatiere } from '@/lib/lernapp/format';
 import { InhaltText, isoliert } from '../InhaltText';
 import { richtung } from '../typen';
 import type { AufgabenProps } from '../typen';
+import { wortmass } from './optionsstil';
 import { Wahlgruppe } from './Wahlgruppe';
 
 /** Bewertung dieses Typs (lädt mit der Komponente, `lader.ts`). */
@@ -282,6 +283,7 @@ export default function LesenFragen({
                 markeRichtig={t.gemeinsam.richtigeAntwort}
                 markeFalsch={t.gemeinsam.deineAntwort}
                 zweispaltig={f.art === 'auswahl'}
+                mass={wortmass(...(f.art === 'auswahl' ? f.optionen.map((o) => o.text) : reihe.map(rfnText)))}
               />
               {ok === null ? null : (
                 <p className={`text-18 font-bold ${ok ? 'text-gruen-800' : 'text-fehler'}`}>

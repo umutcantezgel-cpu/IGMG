@@ -188,7 +188,7 @@ describe('zuordnen', () => {
 
   it('inhaltliche Frage (Wissenskurs) vor den Einträgen in der Sprache des Inhalts, auch in der arabischen Oberfläche', () => {
     const mitFrage = { ...ZO, frage: '[Ordne nach dem Maßstab – Platzhalter]' };
-    const frage = /<p lang="de" dir="ltr" class="[^"]*"><span>\[Ordne nach dem Maßstab – Platzhalter\]<\/span><\/p>/;
+    const frage = /<p lang="de" dir="ltr" class="[^"]*">\[Ordne nach dem Maßstab – Platzhalter\]<\/p>/;
     expect(html(<Zuordnen {...props(mitFrage)} />)).toMatch(frage);
     expect(html(<Zuordnen {...props(mitFrage, { sprache: 'ar', texte: TEXTE_AR.aufgaben })} />)).toMatch(frage);
     expect(html(<Zuordnen {...props(ZO)} />)).not.toContain('Maßstab');

@@ -1,7 +1,9 @@
 'use client';
 
-import { type CSSProperties, type RefObject, useEffect, useRef, useState } from 'react';
+import { ArrowUp } from 'lucide-react';
+import { type CSSProperties, Fragment, type RefObject, useEffect, useRef, useState } from 'react';
 import type { Auswertung } from '@/lib/lernapp/aufgaben/schema';
+import { abweichung } from './abweichung';
 import { isoliert } from './InhaltText';
 import { richtung, type SpielerTexte, type UiSprache } from './typen';
 
@@ -22,6 +24,10 @@ export type RueckmeldungProps = {
   texte: SpielerTexte['spieler'];
   /** Sprache der angezeigten Lösung (`lang`/`dir`, isoliert in der Zeile) */
   loesungSprache: UiSprache | null;
+  /** Geschriebene oder gelegte Antwort: In der Lösung ist unterstrichen, was daran anders war */
+  eingabe?: string | null;
+  /** Die Lösung ist die Begründung, die schon in der Aufgabe steht: Das Blatt wiederholt sie nicht und bleibt niedrig */
+  loesungOben?: boolean;
   /** die Aufgabe kommt am Ende der Lektion noch einmal */
   wirdWiederholt: boolean;
   /** Meldung während der Aufgabe (z. B. Paare), in derselben Live-Region */
@@ -51,20 +57,43 @@ export function ansage(a: Auswertung, texte: SpielerTexte['spieler'], wirdWieder
     .join(' ');
 }
 
+const RAND = 12;
+const ruhig = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rolle = (weg: number) => weg > 0 && window.scrollBy({ top: weg, behavior: ruhig() ? 'instant' : 'smooth' });
+/** Begründung der Aufgabe (Wissenskurs, `Erklaerung.tsx`); ein Fach nur mit Quelle zählt nicht */
+const begruendungVon = (blatt: HTMLElement) =>
+  blatt.closest('.spieler')?.querySelector('.erklaerung > p:not([data-strittig])')?.closest<HTMLElement>('.erklaerung') ?? null;
+
 /**
- * Was das Blatt verdeckt, muss man noch sehen: Die gewählte und die richtige Platte rücken über seine Oberkante, höchstens so
- * weit, bis die obere der beiden am oberen Rand steht. Aufgaben mit vielen Platten (Zuordnen, Lesen) bleiben liegen.
+ * Was das Blatt verdeckt, muss man noch sehen. Im Wissenskurs hat die Begründung Vorrang: Ihre ersten Zeilen rollen über die
+ * Oberkante, „Begründung lesen“ zeigt den Rest. Sonst rücken die gewählte und die richtige Platte darüber, höchstens so weit,
+ * bis die obere der beiden am oberen Rand steht. Aufgaben mit vielen Platten (Zuordnen, Lesen) bleiben liegen.
+ * Antwort: ob von der Begründung etwas verdeckt bleibt.
  */
-function zeigePlatten(blatt: HTMLElement) {
-  const platten = [...(blatt.closest('.spieler')?.querySelectorAll('.platte-richtig, .platte-daneben') ?? [])];
-  if (!platten.length || platten.length > 2) return;
-  const orte = platten.map((p) => p.getBoundingClientRect());
-  const weg = Math.min(
-    Math.max(...orte.map((o) => o.bottom)) + 12 - (window.innerHeight - blatt.offsetHeight),
-    Math.min(...orte.map((o) => o.top)) - 12,
+function gibFrei(blatt: HTMLElement): boolean {
+  const kante = window.innerHeight - blatt.offsetHeight;
+  const begruendung = begruendungVon(blatt)?.getBoundingClientRect();
+  const orte = [...(blatt.closest('.spieler')?.querySelectorAll('.platte-richtig, .platte-daneben') ?? [])].map((p) =>
+    p.getBoundingClientRect(),
   );
-  const ruhig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (weg > 0) window.scrollBy({ top: weg, behavior: ruhig ? 'instant' : 'smooth' });
+  const viele = orte.length > 2;
+  if (begruendung) {
+    if (!viele) rolle(begruendung.top + Math.min(begruendung.height, 128) - kante);
+    return begruendung.bottom > kante;
+  }
+  if (orte.length && !viele)
+    rolle(Math.min(Math.max(...orte.map((o) => o.bottom)) + RAND - kante, Math.min(...orte.map((o) => o.top)) - RAND));
+  return false;
+}
+
+/** Zur ganzen Begründung: unten bündig über dem Blatt, eine lange beginnt am oberen Rand; Vorlesehilfen lesen dort weiter */
+function zeigeBegruendung(blatt: HTMLElement) {
+  const b = begruendungVon(blatt);
+  if (!b) return;
+  const ort = b.getBoundingClientRect();
+  rolle(Math.min(ort.bottom + RAND - (window.innerHeight - blatt.offsetHeight), ort.top - RAND));
+  b.tabIndex = -1;
+  b.focus({ preventScroll: true });
 }
 
 /**
@@ -76,6 +105,8 @@ function Blatt({
   auswertung,
   texte,
   loesungSprache,
+  eingabe,
+  loesungOben,
   wirdWiederholt,
   onWeiter,
   weiterRef,
@@ -84,9 +115,13 @@ function Blatt({
   blattRef,
 }: Omit<RueckmeldungProps, 'meldung' | 'auswertung' | 'oben'> & { auswertung: Auswertung; blattRef: RefObject<HTMLDivElement | null> }) {
   const [da, setDa] = useState(false);
+  /** Von der Begründung liegt etwas unter dem Blatt */
+  const [mehr, setMehr] = useState(false);
   useEffect(() => {
-    const r = requestAnimationFrame(() => setDa(true));
-    if (blattRef.current) zeigePlatten(blattRef.current);
+    const r = requestAnimationFrame(() => {
+      setDa(true);
+      setMehr(blattRef.current ? gibFrei(blattRef.current) : false);
+    });
     return () => cancelAnimationFrame(r);
   }, [blattRef]);
   const angenommen = auswertung.urteil !== 'falsch';
@@ -99,10 +134,22 @@ function Blatt({
       className={`blatt flex flex-wrap items-end justify-between gap-x-8 gap-y-2.5 py-3 transition duration-(--dauer-wechsel) ease-eintritt sm:gap-y-4 sm:py-4 md:py-6 ${farbe} ${lage}`}
     >
       <div className="flex min-w-0 flex-1 basis-72 flex-col gap-0.5 sm:gap-2">
-        <p className="flex items-center gap-3 font-display text-24 leading-ueberschrift font-bold sm:text-30 md:text-36">
-          {angenommen ? <Stern /> : null}
-          {texte[auswertung.urteil]}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-x-6">
+          <p className="flex items-center gap-3 font-display text-24 leading-ueberschrift font-bold sm:text-30 md:text-36">
+            {angenommen ? <Stern /> : null}
+            {texte[auswertung.urteil]}
+          </p>
+          {mehr ? (
+            <button
+              type="button"
+              onClick={() => blattRef.current && zeigeBegruendung(blattRef.current)}
+              className="inline-flex min-h-12 items-center gap-2 text-18 font-bold underline underline-offset-4 outline-current"
+            >
+              {texte.begruendungLesen}
+              <ArrowUp aria-hidden className="size-5 shrink-0" strokeWidth={2.5} />
+            </button>
+          ) : null}
+        </div>
         {hinweise.length ? (
           <ul className="flex list-disc flex-col gap-1 ps-6 text-18">
             {hinweise.map((h) => (
@@ -110,11 +157,18 @@ function Blatt({
             ))}
           </ul>
         ) : null}
-        {zeigeLoesung(auswertung) ? (
+        {zeigeLoesung(auswertung) && !loesungOben ? (
           <p className="blatt-loesung text-18 md:text-20">
             {texte.loesung}{' '}
             <bdi lang={loesungSprache ?? undefined} dir={loesungSprache ? richtung(loesungSprache) : undefined} className="font-bold">
-              {auswertung.loesung}
+              {eingabe && loesungSprache
+                ? abweichung(auswertung.loesung ?? '', eingabe, loesungSprache).map(({ wort, anders }, i) => (
+                    <Fragment key={i}>
+                      {i ? ' ' : null}
+                      {anders ? <u className="decoration-3 underline-offset-4">{wort}</u> : wort}
+                    </Fragment>
+                  ))
+                : auswertung.loesung}
             </bdi>
           </p>
         ) : null}
@@ -135,7 +189,9 @@ function Blatt({
           ref={weiterRef}
           type="button"
           onClick={onWeiter}
-          className={`min-h-14 shrink-0 druck rounded-pill px-12 text-20 font-bold max-sm:flex-1 ${angenommen ? 'bg-weiss text-tinte outline-weiss hover:bg-gold' : 'bg-gruen-950 text-weiss hover:bg-gruen-800'}`}
+          className={`min-h-14 shrink-0 druck rounded-pill px-12 text-20 font-bold whitespace-nowrap max-sm:grow max-sm:px-3 ${angenommen ? 'bg-weiss text-tinte outline-weiss hover:bg-gold' : 'bg-gruen-950 text-weiss hover:bg-gruen-800'}`}
+          // Auf dem grünen Blatt bleibt der Knopf auch nachts hell
+          data-taglicht={angenommen ? '' : undefined}
         >
           {texte.weiter}
         </button>

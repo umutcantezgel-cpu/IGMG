@@ -134,6 +134,7 @@ html[data-lernstand] .lernpfad-geruest :is(.startbalken, .teppich-kopf, .teppich
 }
 .kursstart {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
   @media (width >= 64rem) {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -143,14 +144,16 @@ html[data-lernstand] .lernpfad-geruest :is(.startbalken, .teppich-kopf, .teppich
 .startbalken {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
+  /* am Telefon knapp: Auch mit großer Schrift passt ein langes Wort in die Zeile */
+  gap: 0.75rem;
   min-block-size: 9rem;
-  padding: 1rem 1.25rem;
+  padding: 1rem;
   background: var(--color-gold);
   color: var(--tag-tinte);
   text-decoration: none;
   outline-color: var(--color-weiss);
   @media (width >= 48rem) {
+    gap: 1.5rem;
     min-block-size: 10rem;
     padding: 1.25rem 2rem;
   }
@@ -282,11 +285,14 @@ html[data-lernstand] .lernpfad-geruest :is(.startbalken, .teppich-kopf, .teppich
     margin-inline-start: min(0px, calc(70cqi - var(--anfang) - var(--ab) * var(--k)));
   }
 }
-/* Vier Kennzahlen als glasierte Fliesen */
+/* Kennzahlen als glasierte Fliesen, nur was es schon gibt; bleibt eine allein in der Reihe, nimmt sie die ganze */
 .kennfeld {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 3px;
+  & > .fliese:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
   & > .fliese {
     --ecke: 1.25rem;
     flex-direction: column-reverse;
@@ -691,7 +697,8 @@ html[data-lernstand] .heute + section {
   --zelle: calc((100cqi - 2 * var(--rand-lade) - (var(--spalten) - 1) * var(--luecke)) / var(--spalten));
   display: grid;
   grid-template-columns: repeat(var(--spalten), minmax(0, 1fr));
-  grid-auto-rows: var(--zelle);
+  /* mit großer Schrift wachsen die Reihen mit dem Schild, statt den Namen der Sprache anzuschneiden */
+  grid-auto-rows: minmax(var(--zelle), auto);
   gap: var(--luecke);
   padding: var(--rand-lade);
   @container (width >= 32rem) {
@@ -1283,8 +1290,9 @@ html[data-lernstand] .heute + section {
 }
 /*
  * Eine Lektion läuft (`data-lektion`, vor dem ersten Zeichnen gesetzt): Es bleiben der Rückweg, das gewebte Band und die
- * Aufgabe; am Telefon weicht auch der Kopf der Website. Ist die Lektion geschafft, kommt der Rahmen zurück. Gibt es nichts zu
+ * Aufgabe; am Telefon weicht auch der Kopf der Website. Am Ende bleibt der Kopf, wie er war (siehe unten bei `.fertig`). Gibt es nichts zu
  * üben, nimmt `useRuhe` das Merkmal wieder weg; die Einstufung wird mit „Test beginnen“ ruhig. Auch Hinweisband und Fuß warten so lange (ADR 0050).
+ * Kopf und Bühne füllen zusammen genau den Schirm, nichts rutscht (Welle 23); mit großer Schrift oder langem Text wächst die Seite.
  */
 :is(html[data-lektion] body, body:has(#einstufung-test .spieler)):not(:has(.fertig)) {
   & :is([data-lernleiste], [data-hinweisband], .fuss-schmal) {
@@ -1294,7 +1302,7 @@ html[data-lernstand] .heute + section {
     margin-block-end: 0;
     & > .mx-auto {
       min-block-size: 3.5rem;
-      padding-block: 0;
+      padding-block: 0.25rem;
     }
     & h1 {
       font-size: var(--text-24);
@@ -1303,8 +1311,34 @@ html[data-lernstand] .heute + section {
       display: none;
     }
   }
+  & > main {
+    grid-template-rows: auto 1fr;
+    min-block-size: 100svh;
+    padding-block-end: 0;
+  }
+  & .uebung-buehne,
+  & .uebung-buehne > div,
+  & .uebung-buehne > div > :not(.spieler) {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+  }
+  & .uebung-buehne > div {
+    flex: 1;
+    inline-size: 100%;
+    & > *,
+    & > :not(.spieler) > .spieler {
+      flex: 1 0 auto;
+      min-block-size: 0;
+    }
+  }
   & .spieler {
-    min-block-size: calc(100svh - 11.5rem);
+    --rand: 1rem;
+    padding-block-end: var(--rand);
+  }
+  /* das Blatt reicht bis zur Unterkante */
+  & .meldung:has(.blatt) {
+    margin-block-end: calc(var(--rand) * -1);
   }
   @media (width < 48rem) {
     & > [data-website-rahmen]:not(main ~ *),
@@ -1318,17 +1352,25 @@ html[data-lernstand] .heute + section {
       padding-block-start: 0;
     }
     & .spieler {
-      min-block-size: calc(100svh - 3.5rem);
-      padding-block-end: 0.75rem;
-    }
-    /* das Blatt reicht bis zur Unterkante */
-    & .meldung:has(.blatt) {
-      margin-block-end: -0.75rem;
+      --rand: 0.75rem;
     }
     & .webleiste {
       inline-size: 100cqi;
       block-size: 1.25rem;
       margin-inline: calc(50% - 50cqi);
+    }
+  }
+  /* Telefon mit Leisten des Browsers: enger gesetzt, damit die Aufgabe ohne Rollen passt */
+  @media (width < 48rem) and (height < 46rem) {
+    & .spieler,
+    & form[data-aufgabe] {
+      gap: 0.75rem;
+    }
+    & .spieler {
+      --rand: 0px;
+    }
+    & .spieler > p {
+      margin-block-end: -0.5rem;
     }
   }
 }
@@ -1486,68 +1528,90 @@ html[data-lernstand] .heute + section {
   }
 }
 /*
- * Lektion geschafft: dunkle Werkstatt bis zum Rand. Oben der Teppich an der Arbeitskante, darunter Ergebnis und Weg weiter,
- * dann neue Abzeichen in ihren Nischen, Tagesziel und die Ampeln der Woche am Knüpfstuhl.
+ * Lektion geschafft: dunkle Werkstatt bis zum Rand. Oben kommt das eigene Band in den Teppich der Einheit (fertigband.css),
+ * darunter Ergebnis und Weg weiter, die Wörter der Lektion, neue Abzeichen in ihren Nischen, Tagesziel und Woche.
  */
 .fertig {
-  /* am Telefon knapper: Ergebnis und Weg zurück stehen auf dem ersten Bildschirm */
-  --k: 5px;
-  @media (width >= 48rem) {
-    /* auch der Höhe nach: Bei 1440 × 900 steht der goldene Weg weiter im ersten Bildschirm */
-    --k: min(clamp(9px, 0.75cqi, 14px), max(7px, 0.9svh));
-  }
+  --bandhoehe: 1.25rem;
+  /* Teppich, Ergebnis und Weg weiter stehen zusammen im ersten Bildschirm, auch neben der Leiste des Browsers */
+  --hoch: clamp(13rem, 100svh - 24rem, 26rem);
+  /* Zeiten der Geste: erst rollt sich das Band auf, dann legt es sich, dann knüpft sich das Motiv, dann geht das Licht an */
+  --warte: var(--dauer-auftritt);
+  --licht: calc(var(--warte) + 2 * var(--dauer-geste));
+  position: relative;
   display: grid;
   isolation: isolate;
-  grid-template: 'teppich' auto 'feld' auto 'titel' auto 'link' auto 'abzeichen' auto 'ziel' auto 'serie' auto 'spaeter' auto / minmax(
-      0,
-      1fr
-    );
-  row-gap: 0;
+  align-content: start;
+  /* was unter dem ersten Bildschirm dazukommt, schiebt nichts, was schon zu sehen ist */
+  min-block-size: calc(100svh - 3.5rem);
+  /* React nimmt das Feld der Aufgabe weiter; ohne das gleitet es bei reduzierter Bewegung ein Bild lang */
+  &,
+  & :is(h2, p) {
+    transition-property: none;
+  }
+  grid-template-areas: 'teppich' 'titel' 'link' 'entwurf' 'spaeter' 'feld' 'woerter' 'abzeichen' 'ziel' 'serie';
+  grid-template-rows: var(--hoch);
+  grid-template-columns: minmax(0, 1fr);
   color: var(--color-weiss);
   &::before {
     content: '';
-    grid-column: 1 / -1;
-    grid-row: 1 / -1;
+    position: absolute;
+    inset: 0;
     z-index: -1;
     background: var(--color-gruen-950);
     box-shadow: 0 0 0 100vmax var(--color-gruen-950);
     clip-path: inset(0 -100vmax);
   }
+  @media (width >= 48rem) {
+    --bandhoehe: 2rem;
+    --hoch: clamp(16rem, 100svh - 29rem, 36rem);
+    /* so weit unter der Kante stand das Band auch in der Lektion */
+    --luft: clamp(1.5rem, 3cqi, 2.5rem);
+    padding-block-start: var(--luft);
+  }
   @media (width >= 64rem) {
     grid-template:
-      'teppich teppich' auto
-      'titel serie' auto
-      'link serie' 1fr
+      'teppich teppich' var(--hoch)
+      'titel feld' auto
+      'link woerter' auto
+      'spaeter woerter' 1fr
       'abzeichen abzeichen' auto
-      'ziel ziel' auto
-      'spaeter spaeter' auto / minmax(0, 1fr) minmax(0, 1fr);
+      'ziel serie' auto / minmax(0, 1.5fr) minmax(0, 1fr);
     column-gap: 4rem;
   }
 }
-/* Am Telefon zählt jede Zeile: Ergebnis, nächste Lektion und Rückweg stehen ohne Rollen da, auch neben der Leiste des Browsers */
-@media (width < 48rem) {
-  main:has(.fertig) [data-kopf] > .mx-auto {
-    min-block-size: 4rem;
-    padding-block: 0 1rem;
-  }
+/*
+ * Am Ende bleibt es so ruhig wie in der Lektion (Welle 23): Der Kopf steht, wie er stand, und das Band an seinem Platz. Zurück
+ * führen der Rückweg oben und „Zum Lernpfad“; Menü und Leiste der Lern-App kommen mit der nächsten Seite wieder.
+ */
+html[data-lektion] body > :is([data-lernleiste], [data-website-rahmen]:not(main ~ *)) {
+  display: none;
 }
-@media (width < 48rem) and (height < 46rem) {
-  .fertig {
-    --k: 4px;
-    & .fertig-kopf {
-      gap: 0.5rem;
-      padding-block-start: 0.75rem;
+main:has(.fertig) [data-kopf] {
+  & > .mx-auto {
+    min-block-size: 3.5rem;
+    padding-block: 0;
+    @media (width < 48rem) {
+      justify-content: space-between;
     }
-    & .fertig-wege {
-      padding-block-start: 0.75rem;
+  }
+  & .himmel-raster {
+    @media (width < 48rem) {
+      display: none;
     }
+  }
+  & h1 {
+    font-size: var(--text-24);
+  }
+  & p {
+    display: none;
   }
 }
 /* Farbe auch an den Texten selbst, damit der Kontrast ohne die Hintergrundfläche stimmt */
 .fertig-kopf,
 .fertig-wege,
-.fertig .teppich-nah,
-.fertig .feld-nah,
+.fertig-einheit,
+.fertig-woerter,
 .fertig-abzeichen,
 .fertig-ziel,
 .fertig-spaeter {
@@ -1558,20 +1622,45 @@ html[data-lernstand] .heute + section {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.75rem;
-  padding-block-start: 1.5rem;
+  gap: 0.5rem;
+  padding-block-start: 1rem;
   @media (width >= 48rem) {
-    gap: 1.25rem;
-    padding-block-start: 3rem;
+    gap: 0.75rem;
+    padding-block-start: 1.75rem;
   }
 }
-/* XP und Ergebnis in einer Zeile: Darunter bleibt am Telefon Platz für den Knopf und die Nische */
+/* Zuerst das Ergebnis, darunter klein die XP */
 .fertig-ergebnis {
   display: flex;
-  align-items: center;
-  gap: 0.5rem 1.25rem;
+  flex-direction: column-reverse;
+  gap: 0.125rem;
   & > .zeit {
-    flex: none;
+    font-size: var(--text-18);
+    line-height: 1.4;
+  }
+}
+/* Stand der Einheit neben dem Ergebnis, am Telefon unter dem Weg weiter */
+.fertig-einheit {
+  grid-area: feld;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  padding-block: 0.5rem 1rem;
+  font-size: var(--text-18);
+  @media (width >= 48rem) {
+    padding-block: 2.25rem 1rem;
+  }
+}
+.fertig-thema {
+  flex-basis: 100%;
+  font-size: var(--text-20);
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+  @media (width >= 48rem) {
+    font-size: var(--text-30);
   }
 }
 /* Der Weg weiter steht von Anfang an an seinem Platz; „Zum Lernpfad“ folgt, sobald alles gespeichert ist */
@@ -1590,7 +1679,7 @@ html[data-lernstand] .heute + section {
 }
 .fertig-wege-zwei {
   @media (width < 40rem) {
-    min-block-size: 7.75rem;
+    min-block-size: 8.125rem;
     padding-block-end: 0;
   }
 }
@@ -1616,12 +1705,146 @@ html[data-lernstand] .heute + section {
     animation: auftritt var(--dauer-auftritt) var(--ease-eintritt) backwards;
   }
 }
-/* leise Zeile zum Schluss: Hörübungen, zu denen die Aufnahme noch fehlt */
+/* leise Zeile: Hörübungen, zu denen die Aufnahme noch fehlt */
 .fertig-spaeter {
   grid-area: spaeter;
-  padding-block: 0 2rem;
+  padding-block: 0.25rem 1rem;
   font-size: var(--text-16);
   color: var(--color-gruen-100);
+}
+/* „Entwurf zur Prüfung“ im Wissenskurs: voll unter dem Weg weiter, am Rechner daneben; dort gibt es keine Wörter */
+.fertig-entwurf {
+  grid-area: entwurf;
+  padding-block: 0.5rem 1.25rem;
+  @media (width >= 64rem) {
+    grid-area: woerter;
+    padding-block: 0 3rem;
+  }
+}
+/* Nach der ersten Aufgabe eine Zeile über die ganze Breite unter dem Kopf, darunter das Band wie immer */
+.entwurf-uebung {
+  --zu: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--zu);
+  padding-block-start: 0.75rem;
+  @media (width >= 48rem) {
+    --zu: clamp(1.5rem, 3cqi, 2.5rem);
+    padding-block-start: 0;
+  }
+  &:has(> .entwurfzeile) {
+    padding-block-start: 0;
+    @media (width < 48rem) {
+      gap: 0;
+    }
+  }
+  &:has(> .entwurfzeile):has(.fertig, .zwischenhalt) {
+    gap: 0;
+  }
+}
+.uebung-buehne:has(.entwurfzeile) {
+  padding-block-start: 0;
+}
+.entwurfzeile {
+  inline-size: 100cqi;
+  margin-inline: calc(50% - 50cqi);
+  border-block-end: 1px solid var(--border-color-warnung);
+  background: var(--color-warnung-toenung);
+  color: var(--color-tinte);
+  & > * {
+    max-inline-size: var(--container-inhalt);
+    margin-inline: auto;
+    padding-inline: 1rem;
+    @media (width >= 48rem) {
+      padding-inline: 2rem;
+    }
+  }
+  & > summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 3rem;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+    outline-offset: -0.25rem;
+    &::-webkit-details-marker {
+      display: none;
+    }
+    & > svg {
+      inline-size: 1.25rem;
+      block-size: 1.25rem;
+      flex: none;
+      color: var(--text-color-warnung);
+    }
+    & > :last-child {
+      margin-inline-start: auto;
+    }
+  }
+  &[open] > summary > :last-child {
+    rotate: 180deg;
+  }
+  & > p {
+    padding-block: 0.25rem 1rem;
+    text-wrap: pretty;
+  }
+}
+/* nachts und auf der dunklen Werkstatt Nachtgrün mit goldener Kante */
+html[data-nacht] [data-wissen-entwurf='lektion'],
+.fertig-entwurf > [data-wissen-entwurf],
+.entwurf-uebung:has(.fertig) > .entwurfzeile {
+  border-color: var(--color-gold);
+  background: var(--color-gruen-950);
+  color: var(--color-weiss);
+  & svg {
+    color: var(--color-gold);
+  }
+}
+/* Wörter der Lektion auf kleinen Schildern mit goldenem Rahmen, wie an den Fächern der Werkstatt */
+.fertig-woerter {
+  grid-area: woerter;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-block: 0.5rem 1.5rem;
+  @media (width >= 48rem) {
+    padding-block: 1.5rem 3rem;
+  }
+  @media (width >= 64rem) {
+    padding-block-start: 0;
+  }
+}
+.wortschilder {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.wortschild {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.125rem;
+  max-inline-size: 100%;
+  padding: 0.5rem 0.875rem;
+  border: 2px solid var(--color-gold);
+  border-radius: 4px;
+  background: var(--color-gruen-950);
+}
+.wortschild-wort {
+  font-size: var(--text-20);
+  line-height: 1.25;
+  &.font-arabic {
+    font-size: var(--text-24);
+    line-height: 1.6;
+  }
+}
+.wortschild-buchstabe {
+  align-items: center;
+  min-inline-size: 4rem;
+  text-align: center;
+  & > .wortschild-wort {
+    font-size: var(--text-30);
+  }
 }
 .fertig-abzeichen {
   grid-area: abzeichen;
@@ -1647,6 +1870,21 @@ html[data-lernstand] .heute + section {
   @media (width >= 64rem) {
     padding-block-start: 2.5rem;
     border-block-start: 4px solid var(--color-gold);
+  }
+}
+/* nicht neu erreicht: nur eine Zeile, am Rechner neben der Serie, deren Ampeln dann die ganze Breite haben */
+.fertig-ziel-zeile {
+  gap: 0.75rem;
+  padding-block: 0.5rem 1.5rem;
+  @media (width >= 64rem) {
+    grid-area: serie / 1 / serie / -1;
+    place-self: end;
+    z-index: 1;
+    padding-block-end: 2.5rem;
+    border-block-start: 0;
+    & + .fertig-serie {
+      grid-column: 1 / -1;
+    }
   }
 }
 .fertig-serie {
@@ -1713,211 +1951,31 @@ html[data-lernstand] .heute + section {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  /* Um das Band wird es dunkel, dann steht das Ergebnis da; bedienbar ist es vom ersten Bild an */
+  .fertig::before,
+  .fertig-spaeter,
+  .fertig-einheit,
+  .fertig-woerter {
+    animation: einblenden var(--dauer-wechsel) var(--ease-standard) backwards;
+  }
+  .fertig-spaeter,
+  .fertig-einheit,
+  .fertig-woerter {
+    animation-delay: var(--dauer-rueckmeldung);
+  }
+  .fertig-kopf,
+  .fertig-wege {
+    animation: auftritt var(--dauer-wechsel) var(--ease-eintritt) var(--dauer-rueckmeldung) backwards;
+  }
   .siegelwand .siegel-neu > span:first-child > svg {
     transform-origin: 50% 60%;
-    animation: stein-setzt var(--dauer-auftritt) var(--ease-feder) 900ms backwards;
+    animation: stein-setzt var(--dauer-auftritt) var(--ease-feder) var(--licht) backwards;
   }
   .fertig .stern-fuellt {
-    animation-delay: 1500ms;
+    animation-delay: var(--licht);
     & + .ampel-licht {
-      animation: einblenden var(--dauer-auftritt) var(--ease-standard) 1800ms backwards;
+      animation: einblenden var(--dauer-wechsel) var(--ease-standard) var(--licht) backwards;
     }
-  }
-}
-/* Beim Springen auf die Überschrift bleiben Teppich und Feld darüber im Bild */
-.fertig-teppich h2 {
-  scroll-margin-block-start: calc(24 * var(--k) + 20rem);
-}
-.fertig-teppich {
-  grid-template-rows: calc(24 * var(--k) + 1.25rem) minmax(6.5rem, auto);
-  @media (width >= 64rem) {
-    grid-template:
-      'teppich teppich' calc(24 * var(--k) + 1.25rem)
-      'titel feld' auto
-      'link feld' 1fr
-      'abzeichen abzeichen' auto
-      'ziel serie' auto
-      'spaeter spaeter' auto / minmax(0, 1fr) minmax(0, 1fr);
-    & h2 {
-      scroll-margin-block-start: calc(24 * var(--k) + 14rem);
-    }
-  }
-}
-/* Kurze Einheit (Vorkurs): statt Band und Fliesen ihr ganzer Teppich, 44 Knoten hoch, höchstens zwei Fünftel des Bildschirms */
-.fertig-kurz {
-  @media (width < 48rem) {
-    --k: min(6px, 0.65svh);
-  }
-  @media (width >= 48rem) {
-    --k: min(clamp(7.8px, 0.75cqi, 14px), 0.867svh);
-    & .fertig-kopf,
-    & .feld-nah {
-      padding-block-start: 1.75rem;
-    }
-    & .fertig-wege {
-      padding-block-start: 1.25rem;
-    }
-  }
-  grid-template-rows: calc(44 * var(--k) + 1.25rem) minmax(5rem, auto);
-  @media (width >= 64rem) {
-    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-    grid-template-rows: calc(44 * var(--k)) auto 1fr;
-  }
-  & h2 {
-    scroll-margin-block-start: calc(44 * var(--k) + 20rem);
-  }
-}
-.teppich-ganz {
-  inline-size: 100cqi;
-  margin-inline: calc(50% - 50cqi);
-  overflow: clip;
-}
-.mittelteppich {
-  position: relative;
-  display: block;
-  inline-size: max-content;
-  margin-inline: 50%;
-  translate: -50% 0;
-  &:dir(rtl) {
-    translate: 50% 0;
-  }
-  /* Fransen: die Enden der Kettfäden */
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    inset-block: 0;
-    inset-inline-end: 100%;
-    inline-size: 1.75rem;
-    background: repeating-linear-gradient(to bottom, transparent 0 2px, var(--color-minze) 2px 4px, transparent 4px 7px);
-  }
-  &::after {
-    inset-inline: 100% auto;
-  }
-}
-/* Das Feld der Einheit: am Telefon eine Reihe kleiner Fliesen, am Rechner groß neben dem Ergebnis */
-.feld-nah {
-  grid-area: feld;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  min-inline-size: 0;
-  & .feld-rahmen {
-    overflow: clip;
-  }
-  @media (width >= 64rem) {
-    gap: 1.25rem;
-    padding-block: 3rem 2.5rem;
-  }
-}
-.feld-klein {
-  position: relative;
-  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
-  @media (width >= 64rem) {
-    grid-template-columns: repeat(var(--spalten), minmax(0, 1fr));
-  }
-  & > .fliese {
-    --ecke: 0.5rem;
-    justify-content: center;
-    min-block-size: 0;
-    padding: 0;
-    @media (width >= 48rem) {
-      --ecke: 1rem;
-    }
-    @media (width >= 64rem) {
-      --ecke: 2rem;
-    }
-    aspect-ratio: 1;
-    &:not(.fliese-gesetzt) {
-      background: none;
-      color: var(--color-gruen-100);
-      box-shadow: inset 0 0 0 1px rgb(from var(--color-weiss) r g b / 0.28);
-    }
-  }
-  & .fliese:not(.fliese-gesetzt) .fliese-zeichen {
-    background: none;
-  }
-  & .fliese-zeichen {
-    inline-size: 56%;
-    max-inline-size: 4rem;
-    block-size: auto;
-    aspect-ratio: 1;
-    font-size: var(--text-16);
-    @media (width >= 64rem) {
-      font-size: var(--text-24);
-    }
-  }
-  &.feld-fertig {
-    box-shadow:
-      0 0 0 3px var(--color-gruen-950),
-      0 0 0 0.625rem var(--glasur);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .fliese-neu {
-    z-index: 1;
-    animation: fliese-setzt-sich var(--dauer-auftritt) var(--ease-austritt) 500ms both;
-  }
-  .feld-gerade::after {
-    content: '';
-    position: absolute;
-    inset: -0.625rem;
-    z-index: 2;
-    background: linear-gradient(100deg, transparent 35%, rgb(from var(--color-weiss) r g b / 0.55) 50%, transparent 65%);
-    animation: feld-glanz var(--dauer-moment) var(--ease-standard) 1200ms both;
-  }
-}
-/* Die neue Fliese kommt von oben und legt sich in ihre Lücke */
-@keyframes fliese-setzt-sich {
-  from {
-    opacity: 0;
-    translate: 0 -2rem;
-    scale: 1.35;
-  }
-}
-/* Feld fertig: ein Glanz läuft einmal über die Glasur */
-@keyframes feld-glanz {
-  from {
-    translate: -120% 0;
-  }
-  to {
-    translate: 120% 0;
-  }
-}
-/* Nahaufnahme: ein Rapport hoch; die Arbeitskante (`--ab` Reihen vom Anfang) liegt bei zwei Dritteln der Breite */
-.teppich-nah {
-  grid-area: teppich;
-  min-inline-size: 0;
-}
-.teppich-nah-bild {
-  position: relative;
-  inline-size: max-content;
-  margin-inline-start: min(0px, calc(66cqi - (100cqi - min(100cqi, 80rem)) / 2 - var(--ab) * var(--k)));
-}
-.arbeitskante {
-  position: absolute;
-  inset-block: -0.5rem;
-  inset-inline-start: calc(var(--ab) * var(--k));
-  inline-size: 4px;
-  background: var(--color-gold);
-}
-.reihe-knuepft {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: calc(var(--x) * var(--k));
-}
-/* Neue Reihen setzen sich Knoten für Knoten, eine nach der anderen */
-@media (prefers-reduced-motion: no-preference) {
-  .reihe-knuepft {
-    animation: reihe-knuepft calc(var(--dauer-moment) / var(--n)) steps(24) calc(300ms + var(--i) * var(--dauer-moment) / var(--n)) both;
-  }
-}
-@keyframes reihe-knuepft {
-  from {
-    clip-path: inset(0 0 100% 0);
-  }
-  to {
-    clip-path: inset(0);
   }
 }
 /* Licht der Ampel: ruhiger Schein auf dunklem Grund, ohne Flackern */

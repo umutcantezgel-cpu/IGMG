@@ -15,6 +15,7 @@ import {
   stabilSortiert,
 } from '@/lib/lernapp/paket/bauen';
 import { kanonisch, sha256Hex, textHash } from '@/lib/lernapp/paket/hash';
+import { PaketSchema } from '@/lib/lernapp/paket/typen';
 
 /**
  * Paketbau schneller, Bytes gleich (Stufe C N6): Der Neubau einer Richtung wurde beschleunigt (Hash je Wert einmal statt je
@@ -271,6 +272,23 @@ describe('Paketbau N6: gleiche Bytes und Hashes für eine feste Eingabe', () => 
       const mit = festeEingabe().eingaben.map((e) => baueEinheit(mitVorlage(e), optionen)?.json);
       expect(ohne.every(Boolean)).toBe(true);
       expect(mit).toEqual(ohne);
+    }
+  });
+
+  it('Artikel (Welle 23, D5): nur der, die und das stehen am Eintrag; ohne Merkmal bleiben die Bytes gleich', () => {
+    const optionen = { ungeprueftZeigen: true, formellisteFrei: false, formeln: FORMELN };
+    const mitArtikel = (artikel: (nr: number) => string | undefined) =>
+      festeEingabe().eingaben.map((e) => {
+        const eintraege = new Map([...e.eintraege].map(([k, x], i) => [k, x.art === 'lemma' ? { ...x, artikel: artikel(i) } : x]));
+        return baueEinheit({ ...e, eintraege }, optionen)!;
+      });
+    expect(mitArtikel(() => undefined).map((g) => g.hash)).toEqual(VORHER.an.einheiten);
+    // „der/die (Plural die)“ ist kein Artikel für ein Schild
+    expect(mitArtikel(() => 'der/die (Plural die)').map((g) => g.hash)).toEqual(VORHER.an.einheiten);
+    for (const g of mitArtikel((nr) => (nr % 2 ? 'die' : undefined))) {
+      const eintraege = Object.values(PaketSchema.parse(JSON.parse(g.json)).eintraege);
+      expect(eintraege.some((x) => x.artikel === 'die')).toBe(true);
+      expect(eintraege.some((x) => !('artikel' in x))).toBe(true);
     }
   });
 });

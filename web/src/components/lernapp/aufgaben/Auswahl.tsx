@@ -6,7 +6,7 @@ import { formatiere, zahl } from '@/lib/lernapp/format';
 import { InhaltText } from '../InhaltText';
 import type { AufgabenProps } from '../typen';
 import { Loesungsfach } from './Loesungsfach';
-import { OPTION, PLATTE, plattenstand, TAFELPAAR, tafelschrift } from './optionsstil';
+import { OPTION, PLATTE, plattenstand, TAFELPAAR, tafelschrift, wortmass } from './optionsstil';
 import { Plattenstern } from './Plattenstern';
 
 /** Bewertung dieses Typs (lädt mit der Komponente, `lader.ts`). */
@@ -53,7 +53,7 @@ export default function Auswahl({
       <div className={aufgabe.vorgabe ? TAFELPAAR : 'contents'}>
         {aufgabe.vorgabe ? (
           <div className="lerntafel worttafel">
-            <p className={`font-bold text-balance ${tafelschrift(aufgabe.vorgabe.text)}`}>
+            <p {...tafelschrift(aufgabe.vorgabe.text)}>
               <InhaltText inhalt={aufgabe.vorgabe} gross />
             </p>
             {kurz ? (
@@ -71,6 +71,7 @@ export default function Auswahl({
         </p>
         <div
           ref={gruppe}
+          style={wortmass(...aufgabe.optionen.map((o) => o.text))}
           className={`antwortreihe ${aufgabe.vorgabe ? '' : reihe.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}
           onKeyDown={taste}
         >

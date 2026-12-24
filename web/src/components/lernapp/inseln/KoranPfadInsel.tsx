@@ -1,6 +1,7 @@
 'use client';
 
-import { BookOpen, Volume2 } from 'lucide-react';
+import '@/app/gestaltung/lernseiten.css';
+import { BookOpen, ChevronDown, Volume2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { formatiere, zahl, type Ziffern } from '@/lib/lernapp/format';
 import { spieleAusschnitt } from '@/lib/lernapp/koran/ausschnitt';
@@ -30,7 +31,8 @@ export type KoranPfadTexte = {
   anhoeren: string;
   lektionen: string;
   lektion: string;
-  uebungenFolgen: string;
+  einheiten: string;
+  weitereEinheiten: string;
   quellen: string;
 };
 
@@ -50,9 +52,10 @@ function halteWiedergabeAn() {
 
 /**
  * Koran-Arabisch-Pfad (L6-05, PLAN §5.3, ADR 0040 Nr. 5): Stufen → Einheiten, je Stufe eine Arkade, je Einheit ein Bogen; geöffnet
- * ist er eine ruhige Papierfläche über die ganze Breite (kein Muster hinter Korantext). Je Einheit die Wortformen in der Koranschrift
- * (aus den gepinnten Koran-Daten, `lang="ar"`, `dir="rtl"`) mit Stelle und Bedeutung – die Bedeutung nur mit zwei Freigaben,
- * sonst „Bedeutung folgt“. Übungen (`koran_wort`) gibt es erst, wenn alle Bedeutungen einer Lektion freigegeben sind. Hören nur
+ * ist er eine ruhige Papierfläche über die ganze Breite (kein Muster hinter Korantext). Einheiten ohne eine geprüfte Bedeutung liegen
+ * je Stufe hinter einer zugeklappten Reihe (Welle 23), sonst führt die Seite vierzig Mal zu Wörtern, die noch nichts bedeuten dürfen.
+ * Je Einheit die Wortformen in der Koranschrift (aus den gepinnten Koran-Daten, `lang="ar"`, `dir="rtl"`) mit Stelle und Bedeutung –
+ * die Bedeutung nur mit zwei Freigaben; fehlt eine, steht über der Liste einmal „Bedeutung folgt“. Übungen (`koran_wort`) gibt es erst, wenn alle Bedeutungen einer Lektion freigegeben sind. Hören nur
  * aus geprüften Wortzeiten aktiver Rezitationen, nie eine Computerstimme (KERN 4.0 §4). Links sind einfache `<a>`.
  */
 export function KoranPfadInsel({
@@ -120,24 +123,55 @@ export function KoranPfadInsel({
 
   return (
     <>
-      {abschnitte.map((a, i) => (
-        <section
-          key={a.stufe}
-          aria-labelledby={`koran-${a.stufe}`}
-          className={`${GLASUR[i % GLASUR.length]} flex flex-col gap-6 bg-gruen-950 pt-6 pb-10 text-weiss md:gap-10 md:pb-16`}
-        >
-          <h3 id={`koran-${a.stufe}`} className={`${BREIT} text-display-1 leading-none font-bold`}>
-            {stufen[a.stufe]}
-          </h3>
+      {abschnitte.map((a, i) => {
+        const geprueft = a.einheiten.filter((e) => e.bedeutungen > 0);
+        const offen = a.einheiten.filter((e) => !e.bedeutungen);
+        const name = `koran-${a.stufe}`;
+        const arkade = (liste: KoranVerzeichnisEinheit[]) => (
           <ol className={`einheiten-arkade ${BREIT}`}>
-            {a.einheiten.map((e) => (
+            {liste.map((e) => (
               <li key={e.schluessel}>
                 <KoranEinheit e={e} sprache={sprache} adresse={adresse} texte={texte} f={f} nummer={zahl(e.reihenfolge, ui, ziffern)} />
               </li>
             ))}
           </ol>
-        </section>
-      ))}
+        );
+        return (
+          <section key={a.stufe} aria-labelledby={name} className={`${GLASUR[i % GLASUR.length]} flex flex-col bg-gruen-950 text-weiss`}>
+            {geprueft.length ? (
+              <div className="flex flex-col gap-6 pt-6 pb-10 md:gap-10 md:pb-16">
+                <h3 id={name} className={`${BREIT} text-display-1 leading-none font-bold`}>
+                  {stufen[a.stufe]}
+                </h3>
+                {arkade(geprueft)}
+              </div>
+            ) : null}
+            {offen.length ? (
+              <details className="koranreihe" data-stufe={a.stufe}>
+                <summary>
+                  <span className={`koranreihe-kopf ${BREIT}`}>
+                    <span className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
+                      {geprueft.length ? null : (
+                        <h3 id={name} className="text-[min(var(--text-36),9.5vw)] leading-none font-bold md:text-48">
+                          {stufen[a.stufe]}
+                        </h3>
+                      )}
+                      <span className="text-18">{f(geprueft.length ? texte.weitereEinheiten : texte.einheiten, { n: offen.length })}</span>
+                    </span>
+                    <ChevronDown aria-hidden className="koranreihe-pfeil size-8 shrink-0" />
+                    <span aria-hidden className="koranreihe-boegen">
+                      {offen.map((e) => (
+                        <span key={e.schluessel} />
+                      ))}
+                    </span>
+                  </span>
+                </summary>
+                <div className="pt-6 pb-10 md:pt-10 md:pb-16">{arkade(offen)}</div>
+              </details>
+            ) : null}
+          </section>
+        );
+      })}
     </>
   );
 }
@@ -199,7 +233,11 @@ function KoranEinheit({
           <>
             <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1">
               <h4 className="text-30 font-bold">{texte.liste}</h4>
-              <p className="text-16 text-tinte-2">{f(texte.bedeutungen, { n: e.bedeutungen, gesamt: e.woerter })}</p>
+              {/* einmal für die ganze Liste, nicht unter jedem Wort */}
+              <p className="flex flex-wrap gap-x-4 text-16 text-tinte-2">
+                {e.bedeutungen ? <span>{f(texte.bedeutungen, { n: e.bedeutungen, gesamt: e.woerter })}</span> : null}
+                {paket.woerter.some((w) => !w.bedeutung) ? <span data-bedeutung="folgt">{texte.bedeutungFolgt}</span> : null}
+              </p>
             </div>
             {/* von rechts nach links wie der Vers: Die Wortformen einer Einheit können aufeinander folgen (Sure 1) */}
             <ol dir="rtl" className="wortwand">
@@ -210,35 +248,34 @@ function KoranEinheit({
                       {w.text}
                     </span>
                   ) : null}
-                  <span
-                    className={w.bedeutung ? 'text-18 font-bold' : 'text-16 text-tinte-2'}
-                    data-bedeutung={w.bedeutung ? 'ja' : 'folgt'}
-                  >
-                    {w.bedeutung ?? texte.bedeutungFolgt}
-                  </span>
+                  {w.bedeutung ? (
+                    <span className="text-18 font-bold" data-bedeutung="ja">
+                      {w.bedeutung}
+                    </span>
+                  ) : null}
                   <span className="text-16 text-tinte-2">{f(texte.stelle, { stelle: w.stelle })}</span>
                   {w.zeit && w.text ? <Anhoeren zeit={w.zeit} text={texte.anhoeren} /> : null}
                 </li>
               ))}
             </ol>
-            <h4 className="text-24 font-bold">{texte.lektionen}</h4>
             {paket.lektionen.length ? (
-              <ul className="flex flex-wrap gap-3">
-                {paket.lektionen.map((l, i) => (
-                  <li key={l.schluessel}>
-                    <a
-                      href={`${adresse}/ueben?l=${encodeURIComponent(l.schluessel)}`}
-                      className="inline-flex min-h-12 druck items-center gap-2 rounded-pill border-2 border-gruen-950 px-5 text-18 font-bold text-gruen-950 no-underline hover:bg-gruen-950 hover:text-weiss"
-                    >
-                      <BookOpen aria-hidden className="size-5" />
-                      {f(texte.lektion, { n: i + 1 })}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="max-w-text text-18 text-tinte-2">{texte.uebungenFolgen}</p>
-            )}
+              <>
+                <h4 className="text-24 font-bold">{texte.lektionen}</h4>
+                <ul className="flex flex-wrap gap-3">
+                  {paket.lektionen.map((l, i) => (
+                    <li key={l.schluessel}>
+                      <a
+                        href={`${adresse}/ueben?l=${encodeURIComponent(l.schluessel)}`}
+                        className="inline-flex min-h-12 druck items-center gap-2 rounded-pill border-2 border-gruen-950 px-5 text-18 font-bold text-gruen-950 no-underline hover:bg-gruen-950 hover:text-weiss"
+                      >
+                        <BookOpen aria-hidden className="size-5" />
+                        {f(texte.lektion, { n: i + 1 })}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : null}
             <p className="text-16 text-tinte-2">
               {texte.quellen} {paket.quellen.join(' · ')}
             </p>

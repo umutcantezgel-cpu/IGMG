@@ -6,6 +6,7 @@ import { ANTWORT_MAX } from '@/lib/lernapp/aufgaben/hilfen';
 import { einfuegen, type Feldstand, loesche } from '../tastatur/einfuegen';
 import { InhaltText } from '../InhaltText';
 import { richtung, type AufgabenProps } from '../typen';
+import { TAFELPAAR, tafelschrift } from './optionsstil';
 import { feldKlasse } from './schreibmarke';
 
 /** Bewertung dieses Typs (lädt mit der Komponente, `lader.ts`). */
@@ -50,6 +51,8 @@ export default function Formen({
     () => (auswertung ? new Map(pruefeZellen(aufgabe, werte).map((z) => [z.index, z])) : null),
     [auswertung, aufgabe, werte],
   );
+
+  const titel = aufgabe.titel?.text ?? t.tabelle;
 
   const setze = (i: number, w: string) => {
     const neu = werte.map((x, j) => (j === i ? w : x));
@@ -133,14 +136,14 @@ export default function Formen({
   };
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className={`${TAFELPAAR} formenpaar`}>
+      <div className="lerntafel">
+        <p id={`${id}-titel`} {...tafelschrift(titel)}>
+          {aufgabe.titel ? <InhaltText inhalt={aufgabe.titel} /> : titel}
+        </p>
+      </div>
       <div className="formenblatt overflow-x-auto">
-        <table className="w-full border-collapse text-start">
-          <caption>
-            <span className="lerntafel text-display-1 leading-ueberschrift font-bold">
-              {aufgabe.titel ? <InhaltText inhalt={aufgabe.titel} /> : t.tabelle}
-            </span>
-          </caption>
+        <table aria-labelledby={`${id}-titel`} className="w-full border-collapse text-start">
           <thead>
             <tr>
               <td className="bg-zypresse p-2" />

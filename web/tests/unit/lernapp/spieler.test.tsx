@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { prerenderToNodeStream } from 'react-dom/static';
 import { describe, expect, it } from 'vitest';
 import Auswahl from '@/components/lernapp/aufgaben/Auswahl';
+import { abweichung, eingabeText } from '@/components/lernapp/abweichung';
 import { AUFGABEN_LADER } from '@/components/lernapp/aufgaben/lader';
 import Paare from '@/components/lernapp/aufgaben/Paare';
 import Wortbank from '@/components/lernapp/aufgaben/Wortbank';
@@ -13,6 +14,7 @@ import { isoliert } from '@/components/lernapp/InhaltText';
 import { ansage, Rueckmeldung } from '@/components/lernapp/Rueckmeldung';
 import { Spieler, spielbar } from '@/components/lernapp/Spieler';
 import { naechsterIndex, verschiebeRichtung } from '@/components/lernapp/tastatur';
+import { zifferVon } from '@/components/lernapp/tasten';
 import { type AufgabenProps, type SpielerTexte, STANDARD_OPTIONEN } from '@/components/lernapp/typen';
 import type { AuswahlAufgabe, ImplementierterTyp, PaareAufgabe, WortbankAufgabe } from '@/lib/lernapp/aufgaben/schema';
 import ar from '../../../messages/lernapp/ar.json';
@@ -81,6 +83,47 @@ describe('Spieler', () => {
     expect(anzahl(html, /<span lang="tr" dir="ltr">/g)).toBe(3);
     expect(anzahl(html, /role="status"/g)).toBe(1);
     expect(html).toMatch(/<button type="submit" disabled=""[^>]*>Prüfen<\/button>/);
+  });
+
+  it('Abweichende Wörter der Lösung sind unterstrichen: anders, fehlend, vertauscht; Satzzeichen zählen nicht', () => {
+    const anders = (loesung: string, eingabe: string, sprache: 'de' | 'tr' = 'de') =>
+      abweichung(loesung, eingabe, sprache)
+        .filter((x) => x.anders)
+        .map((x) => x.wort);
+    expect(anders('Ich trinke jeden Morgen Tee.', 'ich trinke jeden Abend Tee')).toEqual(['Morgen']);
+    expect(anders('Ich trinke jeden Morgen Tee.', 'Ich trinke Tee')).toEqual(['jeden', 'Morgen']);
+    expect(anders('Heute gehe ich nach Hause.', 'Heute ich gehe nach Hause')).toHaveLength(1);
+    expect(anders('Das ist ein Haus.', 'Das ist ein haus')).toEqual(['Haus.']);
+    // alles anders oder alles gleich: nichts hervorzuheben
+    expect(anders('Su içiyorum.', 'Ekmek', 'tr')).toEqual([]);
+    expect(anders('Su içiyorum.', 'su içiyorum', 'tr')).toEqual([]);
+    expect(abweichung('Su içiyorum.', 'Su yiyorum', 'tr').map((x) => x.wort)).toEqual(['Su', 'içiyorum.']);
+  });
+
+  it('eingabeText: gelegte Kacheln als Satz, Auswahl hat keinen; das Blatt unterstreicht nur mit Eingabe', () => {
+    expect(eingabeText(wortbank, { typ: 'wortbank', kacheln: [0, 1] })).toBe(`${wortbank.kacheln[0]} ${wortbank.kacheln[1]}`);
+    expect(eingabeText(auswahl, { typ: 'auswahl', wahl: 0 })).toBeNull();
+    const html = renderToStaticMarkup(
+      <Rueckmeldung
+        auswertung={{ urteil: 'falsch', hinweise: [], loesung: 'Su içiyorum.', karten: [] }}
+        texte={TEXTE.spieler}
+        loesungSprache="tr"
+        eingabe="Su yiyorum"
+        wirdWiederholt
+        meldung=""
+        onWeiter={nichts}
+        weiterRef={{ current: null }}
+      />,
+    );
+    expect(html).toMatch(/<bdi lang="tr" dir="ltr" class="font-bold">Su <u class="[^"]*">içiyorum\.<\/u><\/bdi>/);
+  });
+
+  it('Zifferntasten 1–6, auch auf Tastaturen mit anderer Belegung', () => {
+    expect(zifferVon({ key: '2', code: 'Digit2', shiftKey: false })).toBe(2);
+    expect(zifferVon({ key: 'é', code: 'Digit2', shiftKey: false })).toBe(2);
+    expect(zifferVon({ key: '"', code: 'Digit2', shiftKey: true })).toBe(0);
+    expect(zifferVon({ key: '7', code: 'Digit7', shiftKey: false })).toBe(0);
+    expect(zifferVon({ key: 'a', code: 'KeyA', shiftKey: false })).toBe(0);
   });
 
   it('Lektion ohne spielbare Aufgabe (Hörübungen aus): freundlicher Hinweis und Weg zurück', async () => {

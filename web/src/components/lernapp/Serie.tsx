@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import type { WochenTag } from '@/lib/lernapp/ereignisse/serie';
 import { formatiere, intlSprache, type Ziffern } from '@/lib/lernapp/format';
 import type { Oberflaeche } from '@/lib/lernapp/kurse';
-import { AMPEL, FLAMME, HAENGT, KETTEN } from './ampel';
+import { AMPEL, FLAMME, HAENGT, KETTEN, kurzerTag } from './ampel';
 
 export type SerieTexte = {
   laenge: string;
@@ -118,7 +118,7 @@ export function Serie({
                 {gefuellt ? <path d={FLAMME} className="ampel-licht fill-lampe" /> : null}
               </svg>
               <span aria-hidden className={t.tag === heute ? 'font-bold' : 'text-gruen-100'}>
-                {name}
+                {kurzerTag(name)}
               </span>
               <span className="sr-only">
                 {name}

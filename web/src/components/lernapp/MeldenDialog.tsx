@@ -18,7 +18,7 @@ export type MeldenDialogProps = {
 
 type Lage = { art: 'bereit' } | { art: 'sendet' } | { art: 'gesendet' } | { art: 'fehler'; ergebnis: MeldeErgebnis };
 
-const KNOPF = 'min-h-12 druck rounded-pill px-6 text-18 font-bold';
+const KNOPF = 'min-h-12 grow druck rounded-pill px-6 text-18 font-bold sm:grow-0';
 
 /**
  * Melde-Dialog des Spielers (ADR 0041 Nr. 9, KERN 4.0 §5/§6/§8, L3-06b): eigener Chunk, erst nach dem Klick auf „Fehler
@@ -112,9 +112,9 @@ export default function MeldenDialog({ kurs, aufgabe, texte, onSchliessen }: Mel
       onCancel={(e) => {
         if (lage.art === 'sendet') e.preventDefault();
       }}
-      className="m-auto max-h-full w-full max-w-160 overflow-y-auto bg-transparent p-4 text-tinte backdrop:bg-tinte/55"
+      className="m-auto max-h-full w-full max-w-160 overflow-y-auto bg-transparent px-2 py-4 text-tinte backdrop:bg-tinte/55 sm:px-4"
     >
-      <div className="relative flex flex-col gap-4 rounded-lg bg-weiss p-5 md:p-8">
+      <div className="relative flex flex-col gap-4 rounded-lg bg-weiss p-4 wrap-break-word hyphens-auto sm:p-5 md:p-8">
         <button
           type="button"
           aria-label={texte.schliessen}
@@ -129,12 +129,12 @@ export default function MeldenDialog({ kurs, aufgabe, texte, onSchliessen }: Mel
         {lage.art === 'gesendet' ? null : <p className="text-18">{texte.text}</p>}
         <form onSubmit={senden} noValidate className="flex flex-col gap-4">
           {lage.art === 'gesendet' ? null : (
-            <fieldset className="flex flex-col gap-2" aria-describedby={fehltWahl && !kategorie ? `${id}-wahl` : undefined}>
+            <fieldset className="flex min-w-0 flex-col gap-2" aria-describedby={fehltWahl && !kategorie ? `${id}-wahl` : undefined}>
               <legend className="mb-2 text-18 font-bold">{texte.kategorie}</legend>
               {(Object.keys(texte.kategorien) as MeldungKategorie[]).map((k, i) => (
                 <label
                   key={k}
-                  className="flex min-h-12 cursor-pointer items-center gap-3 rounded-md border-2 border-linie px-4 text-18 has-checked:border-gruen-700 has-checked:bg-gruen-50"
+                  className="flex min-h-12 cursor-pointer items-center gap-3 rounded-md border-2 border-linie px-3 py-1.5 text-18 has-checked:border-gruen-700 has-checked:bg-gruen-50 sm:px-4"
                 >
                   <input
                     ref={i === 0 ? ersteWahl : undefined}
@@ -149,7 +149,7 @@ export default function MeldenDialog({ kurs, aufgabe, texte, onSchliessen }: Mel
                     }}
                     className="size-5 shrink-0 accent-gruen-700"
                   />
-                  {texte.kategorien[k]}
+                  <span className="min-w-0">{texte.kategorien[k]}</span>
                 </label>
               ))}
               {fehltWahl && !kategorie ? (

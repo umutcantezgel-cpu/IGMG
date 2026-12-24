@@ -207,8 +207,8 @@
     --background-color-tinte: var(--nachtgruen-tief);
   }
 
-  /* Knöpfe in Tannengrün gingen im Nachtgrün unter: nachts eine Stufe heller, beim Zeigen noch eine */
-  html[data-nacht] body :is(a, button).bg-gruen-950:is(.rounded-pill, [data-slot='button']) {
+  /* Knöpfe in Tannengrün gingen im Nachtgrün unter: nachts eine Stufe heller, beim Zeigen noch eine. Gesperrte bleiben still */
+  html[data-nacht] body :is(a, button).bg-gruen-950:is(.rounded-pill, [data-slot='button']):not(:disabled) {
     background-color: var(--color-gruen-700);
     &:hover {
       background-color: color-mix(in oklab, var(--color-gruen-700), var(--color-lampe) 9%);

@@ -23,6 +23,8 @@ export type HeuteTexte = {
   zielLektionen: string;
   keinZiel: string;
   zielErreicht: string;
+  geschafftXp: string;
+  geschafftLektionen: string;
   zielAendern: string;
   weiter: string;
   weiterText: string;
@@ -96,8 +98,13 @@ export function HeuteInsel({
   const erreicht = ziel.art === 'xp' ? stand.heute.xp : ziel.art === 'lektionen' ? stand.heute.lektionen : 0;
   const anteil = ziel.art === 'kein' ? 0 : Math.min(1, erreicht / ziel.wert);
   const faellig = stand.faellig.filter((f) => f.anzahl > 0 && adressen.kurs[f.kurs]);
+  // Ist das Ziel geschafft, zählt nur noch, was heute zusammengekommen ist („2 Lektionen heute“, nicht „2 von 1“)
   const zielText =
-    ziel.art === 'kein' ? texte.keinZiel : f(ziel.art === 'xp' ? texte.zielXp : texte.zielLektionen, { erreicht, ziel: ziel.wert });
+    ziel.art === 'kein'
+      ? texte.keinZiel
+      : anteil >= 1
+        ? f(ziel.art === 'xp' ? texte.geschafftXp : texte.geschafftLektionen, { n: erreicht })
+        : f(ziel.art === 'xp' ? texte.zielXp : texte.zielLektionen, { erreicht, ziel: ziel.wert });
   const gewebt = ziel.art === 'kein' ? (stand.heute.lektionen ? 1 : 0) : anteil;
 
   if (!gelernt)
@@ -147,7 +154,8 @@ export function HeuteInsel({
             >
               <span className="flex min-w-0 flex-col gap-1">
                 <span className="font-display text-36 leading-ueberschrift font-bold md:text-48">{texte.weiter}</span>
-                <span className="text-18">{(weiter.geschafft ? undefined : weiter.titel) ?? kurse[weiter.kurs] ?? texte.weiterText}</span>
+                <span className="text-18 font-bold">{kurse[weiter.kurs] ?? texte.weiterText}</span>
+                {weiter.titel && !weiter.geschafft ? <span className="text-18 text-pretty">{weiter.titel}</span> : null}
               </span>
               <ArrowRight aria-hidden className="size-10 shrink-0 md:size-14 rtl:rotate-180" />
             </a>

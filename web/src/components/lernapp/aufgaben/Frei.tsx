@@ -34,7 +34,7 @@ export default function Frei({
   return (
     <div className={TAFELPAAR}>
       <div className="lerntafel antworttafel">
-        <p className={`font-bold text-balance ${tafelschrift(aufgabe.vorgabe.text)}`}>
+        <p {...tafelschrift(aufgabe.vorgabe.text)}>
           <InhaltText inhalt={aufgabe.vorgabe} gross />
         </p>
         {aufgabe.vorgabe.text.length <= 24 ? (

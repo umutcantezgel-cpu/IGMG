@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { EINSTUFUNG_MINDESTENS, EINSTUFUNG_TYPEN } from '@/lib/lernapp/engine/einstufung';
+import { EINSTUFUNG_TYPEN } from '@/lib/lernapp/engine/einstufung';
 
 /**
  * Mengenbericht der Lern-App (`_lernapp/werkzeuge/mengen.mjs`, Gegenprüfung L8-03-04 Mangel 6): Er deckt Z-L01 ganz ab – auch
@@ -17,7 +17,8 @@ describe('Mengenbericht', () => {
   it('zählt die Einstufungsbank mit denselben Typen wie der Einstufungstest', () => {
     const liste = /const EINSTUFUNG_TYPEN = \[([^\]]*)\];/.exec(werkzeug)?.[1] ?? '';
     expect([...liste.matchAll(/'([a-z_]+)'/g)].map((m) => m[1])).toEqual([...EINSTUFUNG_TYPEN]);
-    expect(werkzeug).toContain(`every((st) => je[st] >= ${EINSTUFUNG_MINDESTENS})`);
+    // Stand des abgeschlossenen Laufs: Der Test fragt inzwischen drei Aufgaben je Stufe (ADR 0043 Nr. 6, Welle 23)
+    expect(werkzeug).toContain('every((st) => je[st] >= 2)');
   });
 
   it('nennt Einstufungsbank (≈ 400 je Zielsprache) und Tipp-Karten (≈ 300 je Richtung) mit Bewertung, je Stand', () => {

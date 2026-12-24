@@ -117,6 +117,8 @@ function Ruhezeit({
   const tage = stand?.tage ?? [];
   const jetzt = stand?.jetzt;
   const datum = new Intl.DateTimeFormat(intlSprache(ui, ziffern), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  /** Höchstzahl der Tage in den Ziffern der Oberfläche */
+  const mitTagen = (text: string) => formatiere(text, { n: RUHEZEIT_HOECHSTENS }, ui, ziffern);
   const zeige = (tag: string) => datum.format(new Date(`${tag}T00:00:00Z`));
   const jahr = jetzt?.slice(0, 4);
   const zeitraeume = jahr ? ruhezeitraeume(tage).filter((z) => z.bis >= `${jahr}-01-01`) : [];
@@ -146,7 +148,7 @@ function Ruhezeit({
       <h3 id={`${id}-titel`} className="text-20 font-bold">
         {texte.ruhezeit}
       </h3>
-      <p className="text-16 text-tinte-2">{texte.ruhezeitText}</p>
+      <p className="text-16 text-tinte-2">{mitTagen(texte.ruhezeitText)}</p>
       <p className="min-h-6 text-16">
         {jahr ? formatiere(texte.ruhezeitFrei, { n: freieRuhetage(tage, jahr, RUHEZEIT_HOECHSTENS) }, ui, ziffern) : null}
       </p>
@@ -190,7 +192,7 @@ function Ruhezeit({
       </div>
       {fehler ? (
         <p id={`${id}-fehler`} className="text-16 font-bold text-fehler">
-          {texte.ruhezeitFehler[fehler.art]}
+          {mitTagen(texte.ruhezeitFehler[fehler.art])}
         </p>
       ) : null}
       {zeitraeume.length ? (

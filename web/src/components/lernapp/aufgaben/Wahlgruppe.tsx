@@ -1,12 +1,12 @@
 'use client';
 
-import { type KeyboardEvent, type ReactNode, useId, useRef } from 'react';
+import { type CSSProperties, type KeyboardEvent, type ReactNode, useId, useRef } from 'react';
 import { formatiere, type Ziffern, zahl } from '@/lib/lernapp/format';
 import type { UiSprache } from '../typen';
 import { OPTION, PLATTE, plattenstand } from './optionsstil';
 import { Plattenstern } from './Plattenstern';
 
-export type WahlOption = { index: number; inhalt: ReactNode };
+export type WahlOption = { index: number; inhalt: ReactNode; /** nach dem Prüfen dazu, z. B. das Zeichen zum Namen */ zusatz?: ReactNode };
 
 /**
  * Radiogruppe der Übungstypen aus L2-02 (Gesprächsantwort, Fragen zu Geschichte und Lesetext, Schrift-Vorkurse) wie
@@ -30,6 +30,7 @@ export function Wahlgruppe({
   markeFalsch,
   zweispaltig = true,
   gross = false,
+  mass,
 }: {
   /** Name der Gruppe; Inhalt in fremder Sprache als Knoten mit `lang`/`dir` */
   legende: ReactNode;
@@ -50,6 +51,8 @@ export function Wahlgruppe({
   markeFalsch: string;
   zweispaltig?: boolean;
   gross?: boolean;
+  /** längstes Wort der Platten (`wortmass`): So wird keines mitten im Wort getrennt */
+  mass?: CSSProperties;
 }) {
   const id = useId();
   const gruppe = useRef<HTMLDivElement>(null);
@@ -76,10 +79,11 @@ export function Wahlgruppe({
       </p>
       <div
         ref={gruppe}
+        style={mass}
         className={`antwortreihe ${zweispaltig ? (optionen.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2') : 'antwortreihe-fest'}`}
         onKeyDown={taste}
       >
-        {optionen.map(({ index, inhalt }, pos) => {
+        {optionen.map(({ index, inhalt, zusatz }, pos) => {
           const ist = gewaehlt === index;
           const loest = richtig !== null && index === richtig;
           const daneben = richtig !== null && ist && !loest;
@@ -90,6 +94,7 @@ export function Wahlgruppe({
               <span className={`${OPTION} ${gross ? 'font-bold' : ''} ${PLATTE[stand]}`}>
                 <Plattenstern ziffer={zahl(pos + 1, sprache, ziffern)} stand={stand} />
                 <span className="plattentext">{inhalt}</span>
+                {zusatz ? <span className="plattenzusatz">{zusatz}</span> : null}
                 {loest ? <span className="plattenmarke">{markeRichtig}</span> : null}
                 {daneben ? <span className="plattenmarke">{markeFalsch}</span> : null}
               </span>

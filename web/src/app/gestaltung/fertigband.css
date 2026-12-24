@@ -1,0 +1,232 @@
+/*
+ * Vom Band zum Webstuhl zum Teppich (Fertigband.tsx, teppich/Knuepfmoment.tsx; Welle 23): Das gewebte Band der Lektion rollt sich
+ * vom oberen Rand herunter auf, der Kamm schlägt es an und drückt es als schmalen Streifen an seinen Platz im Teppich der
+ * Einheit; darüber knüpft sich ihr Motiv eine Lektion weiter. Alles liegt in einem Feld fester Höhe (`--hoch`), nichts rutscht.
+ * Zeiten: `--warte`, bis das Band ganz aufgerollt und der Stand geladen ist (setzt `Knuepfmoment`), dann legen, knüpfen, Licht.
+ */
+.fertigband,
+.einheitsteppich {
+  grid-area: teppich;
+  position: relative;
+  block-size: var(--hoch);
+  min-inline-size: 0;
+  overflow: clip;
+  @media (width < 48rem) {
+    inline-size: 100cqi;
+    margin-inline: calc(50% - 50cqi);
+  }
+}
+/* Der leere Webstuhl: Kettfäden von oben nach unten */
+.fertigband::before,
+.einheitsteppich {
+  background:
+    repeating-linear-gradient(to right, transparent 0 6px, rgb(from var(--color-minze) r g b / 0.3) 6px 7px) 50% 0,
+    var(--color-gruen-950);
+}
+.fertigband {
+  z-index: 1;
+  pointer-events: none;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  & > span,
+  & > span > span {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+}
+.fertigband-lage {
+  transform-origin: 50% 0;
+}
+.fertigband-tuch {
+  overflow: clip;
+  transform-origin: 50% 100%;
+}
+/* Rauten in Reihen, so groß wie im Band der Lektion: 3/4 seiner Höhe, dazwischen Luft */
+.fertigband-bahn {
+  --fertig-raute: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -1.3333 10 10.6667'%3E%3Cpath d='M4 .5h2M3 1.5h4M2 2.5h2m2 0h2M1 3.5h2m1 0h2m1 0h2M1 4.5h2m1 0h2m1 0h2M2 5.5h2m2 0h2M3 6.5h4M4 7.5h2' stroke='%23000' shape-rendering='crispEdges'/%3E%3C/svg%3E");
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: 1px;
+  & > .webband {
+    flex: 1;
+    &::before {
+      mask: var(--fertig-raute) 50% 0 / auto var(--bandhoehe);
+    }
+  }
+}
+/* Weberkamm: goldener Steg, die Zinken nach unten auf das Gewebte */
+.webkamm {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  block-size: 1.25rem;
+  border-block-start: 0.5rem solid var(--color-gold);
+  background: repeating-linear-gradient(to right, var(--color-gold) 0 3px, transparent 3px 8px) 50% 0;
+}
+[data-gewebt] > .fertigband {
+  opacity: 0;
+}
+
+/* Der Teppich: unten die erste Lektion. Je Lage der glatte Streifen und darüber das Stück Motiv */
+.einheitsteppich {
+  --streifen: 0.6875rem;
+  /* unten schauen die Kettfäden heraus, die Fransen */
+  padding-block-end: 0.5rem;
+  display: flex;
+  flex-direction: column-reverse;
+  @media (width >= 48rem) {
+    --streifen: 1rem;
+  }
+}
+.lage {
+  flex: 1;
+  display: flex;
+  flex-direction: column-reverse;
+  min-block-size: 0;
+}
+.lage-streifen {
+  position: relative;
+  flex: none;
+  display: flex;
+  gap: 1px;
+  block-size: var(--streifen);
+  background: var(--color-gruen-950);
+  & > .webband {
+    flex: 1;
+  }
+  [data-lage='vorlage'] > & {
+    background: none;
+    border-block: 1px solid rgb(from var(--color-minze) r g b / 0.3);
+  }
+}
+.lage-motiv {
+  position: relative;
+  flex: 1;
+  background: var(--vorlage) 50% calc(100% * var(--versatz)) / auto calc(1600% / var(--m));
+}
+.lage-fenster,
+.lage-wolle,
+.lage-kamm {
+  position: absolute;
+  inset: 0;
+}
+.lage-fenster {
+  overflow: clip;
+}
+.lage-wolle {
+  background: var(--motiv) 50% calc(100% * var(--versatz)) / auto calc(1600% / var(--m));
+}
+/* Der Kamm ruht auf der Arbeitskante; am fertigen Teppich ist er fort */
+.lage-kamm > .webkamm {
+  inset-block: auto 100%;
+}
+.lage-kamm-geht {
+  opacity: 0;
+}
+
+/* Ohne Bewegung bleibt das Band schmal liegen, bis der Teppich da ist, und das fertige Bild löst es ab */
+@media (prefers-reduced-motion: reduce) {
+  .einheitsteppich :is(.lage-motiv, .lage-wolle) {
+    transition-property: none;
+  }
+  .fertig-teppich > .fertigband {
+    & .fertigband-tuch {
+      translate: 0 calc(var(--bandhoehe) - 100%);
+    }
+    & .fertigband-bahn {
+      translate: 0 calc(100% - var(--bandhoehe));
+    }
+    & > .fertigband-kamm {
+      opacity: 0;
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fertigband-tuch {
+    animation: band-wird-tuch var(--dauer-auftritt) var(--ease-eintritt) both;
+  }
+  .fertigband-bahn {
+    transform-origin: 50% 100%;
+    animation:
+      band-wird-tuch-gegen var(--dauer-auftritt) var(--ease-eintritt) both,
+      tuch-gibt-nach var(--dauer-geste) var(--ease-austritt) 160ms;
+  }
+  .fertigband-kamm > .webkamm {
+    animation: kamm-faellt var(--dauer-geste) var(--ease-austritt) 160ms both;
+  }
+  [data-gewebt] > .fertigband {
+    opacity: 1;
+    animation: ausblenden var(--dauer-rueckmeldung) linear calc(var(--warte) + var(--dauer-geste)) forwards;
+    &::before {
+      animation: ausblenden 1ms linear var(--warte) forwards;
+    }
+    & > .fertigband-lage {
+      animation: band-wird-streifen var(--dauer-geste) var(--ease-standard) var(--warte) both;
+    }
+    & > .fertigband-kamm {
+      animation: kamm-drueckt var(--dauer-geste) var(--ease-standard) var(--warte) both;
+    }
+  }
+  /* Reihe für Reihe, von unten nach oben; der Kamm steigt mit */
+  .lage-neu {
+    animation: reihe-steigt var(--dauer-geste) steps(var(--m)) calc(var(--warte) + var(--dauer-geste)) both;
+    & > .lage-wolle {
+      animation: reihe-steigt-gegen var(--dauer-geste) steps(var(--m)) calc(var(--warte) + var(--dauer-geste)) both;
+    }
+    & > .webkamm {
+      animation: einblenden 1ms linear calc(var(--warte) + var(--dauer-geste)) backwards;
+    }
+  }
+}
+/* Das schmale Band entrollt sich: Das Fenster wächst nach unten, das Tuch darin steht still */
+@keyframes band-wird-tuch {
+  from {
+    translate: 0 calc(var(--bandhoehe) - 100%);
+  }
+}
+@keyframes band-wird-tuch-gegen {
+  from {
+    translate: 0 calc(100% - var(--bandhoehe));
+  }
+}
+@keyframes kamm-faellt {
+  from {
+    translate: 0 -100%;
+  }
+  60% {
+    translate: 0 40%;
+    animation-timing-function: var(--ease-standard);
+  }
+}
+@keyframes tuch-gibt-nach {
+  60% {
+    scale: 1 0.97;
+    animation-timing-function: var(--ease-standard);
+  }
+}
+@keyframes band-wird-streifen {
+  to {
+    translate: 0 var(--y);
+    scale: 1 var(--s);
+  }
+}
+@keyframes kamm-drueckt {
+  to {
+    translate: 0 calc(var(--y) - 1.25rem);
+  }
+}
+@keyframes reihe-steigt {
+  from {
+    translate: 0 100%;
+  }
+}
+@keyframes reihe-steigt-gegen {
+  from {
+    translate: 0 -100%;
+  }
+}

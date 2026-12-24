@@ -5,7 +5,7 @@ import type { Inhalt } from '@/lib/lernapp/aufgaben/grundlagen';
 import { formatiere, zahl, type Ziffern } from '@/lib/lernapp/format';
 import { InhaltText } from '../InhaltText';
 import { richtung, type UiSprache } from '../typen';
-import { OPTION, PLATTE, plattenstand, TAFELPAAR } from './optionsstil';
+import { OPTION, PLATTE, plattenstand, TAFELPAAR, wortmass } from './optionsstil';
 import { Plattenstern } from './Plattenstern';
 
 /**
@@ -98,6 +98,7 @@ export function Optionsgruppe({
         </p>
         <div
           ref={gruppe}
+          style={wortmass(...optionen.map((o) => o.text))}
           className={`antwortreihe optionsreihe ${gross || (kopf && !untereinander) ? '' : reihe.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}
           onKeyDown={taste}
         >

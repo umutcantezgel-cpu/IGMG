@@ -8,3 +8,5 @@ export const KETTEN = 'M20 0v20M20 6 9 20M20 6l11 14';
 export const FLAMME = 'M20 35.5 22.5 38h3.5v3.5l2.5 2.5-2.5 2.5V50h-3.5L20 52.5 17.5 50H14v-3.5L11.5 44l2.5-2.5V38h3.5z';
 /** Länge der Schnur je Tag (rem): in der Mitte der Woche hängen die Ampeln am tiefsten */
 export const HAENGT = [0.5, 1.5, 2.25, 2.75, 2.25, 1.5, 0.5];
+/** Wochentag unter der Ampel: Arabisch kürzt nicht ab, dort fällt der Artikel weg (Alif, Lām) – so passt jeder Name unter seine Ampel */
+export const kurzerTag = (name: string) => name.replace(/^\u0627\u0644/, '');

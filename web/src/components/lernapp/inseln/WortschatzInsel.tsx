@@ -1,6 +1,7 @@
 'use client';
 
-import { ArrowRight, Eye, EyeOff, RotateCcw, Search } from 'lucide-react';
+import '@/app/gestaltung/lernseiten.css';
+import { ArrowDown, ArrowRight, Eye, EyeOff, RotateCcw, Search } from 'lucide-react';
 import { type ReactNode, useDeferredValue, useEffect, useState } from 'react';
 import { klassen } from '@/lib/klassen';
 import { formatiere, type Ziffern, zahl } from '@/lib/lernapp/format';
@@ -10,6 +11,7 @@ import { STAND_GEAENDERT } from '@/lib/lernapp/oberflaeche/geraet';
 import { ladeWortschatz, type Wort, type WortschatzKurs } from '@/lib/lernapp/oberflaeche/wortschatz';
 import type de from '../../../../messages/lernapp/de.json';
 import { LernStern } from '../Zeichen';
+import { Schriftschrank, type SchriftschrankTexte } from './Schriftschrank';
 
 type Texte = (typeof de)['wortschatz'];
 
@@ -29,19 +31,23 @@ const suchform = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowe
 
 /**
  * Insel „Wortschatz“ (PLAN §3.1, ADR 0055): die eigene Sammlung aus der lokalen Datenbank – je Sprachkurs die geübten
- * Wörter groß in ihrer Schrift, daneben ein Stern, der mit der Sicherheit Farbe bekommt. „Übersetzungen verdecken“ macht
- * aus der Liste Karten zum Selbertesten; ein Tipp zeigt das Wort. Sätze stehen zugeklappt darunter. Ohne Konto, ohne
+ * Wörter groß in ihrer Schrift, daneben ein Stern, der mit der Sicherheit Farbe bekommt. Was heute dran ist, steht als eigene
+ * Gruppe zuerst (Welle 23). „Übersetzungen verdecken“ macht aus der Liste Karten zum Selbertesten; ein Tipp zeigt das Wort. Sätze
+ * stehen zugeklappt darunter, kennengelernte arabische Buchstaben in ihrem Schrank (`Schriftschrank`). Ohne Konto, ohne
  * Vergleich, Zahlen statisch. `leer` (vom Server): Einladung mit den Kursen, solange es noch nichts gibt.
  */
 export function WortschatzInsel({
   ui,
   texte: t,
+  schrift,
   kurse,
   lernen,
   leer,
 }: {
   ui: Oberflaeche;
   texte: Texte;
+  /** Namen der arabischen Buchstaben und der Vermerk zum Schreibweg */
+  schrift: Pick<SchriftschrankTexte, 'namen' | 'vorschlag'>;
   kurse: Partial<Record<RichtungId, { titel: string; text: string; wiederholen: string; lernpfad: string }>>;
   /** „Weiter lernen“: der Weg, wenn gerade nichts zu wiederholen ist */
   lernen: string;
@@ -90,38 +96,93 @@ export function WortschatzInsel({
     );
 
   const { ziel, ausgang } = zerlegeRichtung(kurs.kurs);
-  const passt = (w: Wort) => !begriff || suchform(w.text).includes(begriff) || suchform(w.uebersetzung).includes(begriff);
+  // mit und ohne Artikel: „Generation“ und „die Generation“
+  const passt = (w: Wort) =>
+    !begriff || suchform(`${w.artikel ? `${w.artikel} ` : ''}${w.text}`).includes(begriff) || suchform(w.uebersetzung).includes(begriff);
   const woerter = kurs.woerter.filter(passt);
-  const saetze = kurs.saetze.filter(passt);
+  const dran = woerter.filter((w) => w.faellig);
+  const weitere = woerter.filter((w) => !w.faellig);
+  const saetze = kurs.saetze.filter(passt).sort((a, b) => Number(b.faellig) - Number(a.faellig));
   const alle = [...kurs.woerter, ...kurs.saetze];
   const kennzahlen = [
     [t.woerter, kurs.woerter.length],
     [t.saetze, kurs.saetze.length],
     [t.sitzt, alle.filter((w) => w.stufe === 3).length],
   ] as const;
-  const zeilen = (liste: Wort[], satz: boolean) =>
-    liste.map((w) => <Zeile key={w.karte} wort={w} satz={satz} ziel={ziel} ausgang={ausgang} verdeckt={verdeckt} texte={t} />);
+  const zeilen = (liste: Wort[], satz: boolean) => (
+    // Neuer Schlüssel beim Verdecken: aufgedeckte Karten schließen sich wieder
+    <ul
+      key={String(verdeckt)}
+      className={klassen('grid gap-x-8', satz ? 'pb-4 lg:grid-cols-2' : 'border-b-2 border-tinte sm:grid-cols-2 lg:grid-cols-3')}
+    >
+      {liste.map((w) => (
+        <Zeile key={w.karte} wort={w} satz={satz} ziel={ziel} ausgang={ausgang} verdeckt={verdeckt} texte={t} />
+      ))}
+    </ul>
+  );
+
+  const schrank = kurs.buchstaben.length ? (
+    <section id="wortschatz-schrank" aria-labelledby="wortschatz-buchstaben" className="flex scroll-mt-32 flex-col gap-4 md:gap-6">
+      <h2 id="wortschatz-buchstaben" className="text-display-2 font-bold">
+        {formatiere(t.buchstaben, { n: kurs.buchstaben.length }, ui, ziffern)}
+      </h2>
+      <div className="max-md:-mx-4">
+        <Schriftschrank
+          key={kurs.kurs}
+          ui={ui}
+          buchstaben={kurs.buchstaben}
+          ueberschriftId="wortschatz-buchstaben"
+          texte={{ ...t, ...schrift }}
+        />
+      </div>
+    </section>
+  ) : null;
+
+  const kurswahl =
+    stand.length > 1 ? (
+      <div role="group" aria-label={t.kurswahl} className="flex flex-wrap gap-2">
+        {stand.map((k) => (
+          <button
+            key={k.kurs}
+            type="button"
+            aria-pressed={k === kurs}
+            onClick={() => setWahl(k.kurs)}
+            className={klassen(
+              'inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-pill border-2 border-tinte px-5 text-18 font-bold',
+              k === kurs ? 'bg-tinte text-weiss' : 'bg-weiss text-tinte hover:bg-gruen-100',
+            )}
+          >
+            {kurse[k.kurs]?.titel}
+            <span className={klassen('font-normal', k === kurs ? 'text-gruen-100' : 'text-tinte-2')}>{kurse[k.kurs]?.text}</span>
+          </button>
+        ))}
+      </div>
+    ) : null;
+
+  // Schrift-Vorkurs: Es gibt noch keine Wörter, aber schon Buchstaben – dann ist der Schrank die Sammlung
+  if (schrank && !alle.length && !kurs.fehlt)
+    return (
+      <div className="flex flex-col gap-10">
+        {kurswahl}
+        {schrank}
+        <a href={kurse[kurs.kurs]?.lernpfad} className={WEG}>
+          {lernen}
+          <ArrowRight aria-hidden className="size-5 rtl:rotate-180" />
+        </a>
+      </div>
+    );
 
   return (
     <div className="flex flex-col gap-10">
-      {stand.length > 1 ? (
-        <div role="group" aria-label={t.kurswahl} className="flex flex-wrap gap-2">
-          {stand.map((k) => (
-            <button
-              key={k.kurs}
-              type="button"
-              aria-pressed={k === kurs}
-              onClick={() => setWahl(k.kurs)}
-              className={klassen(
-                'inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-pill border-2 border-tinte px-5 text-18 font-bold',
-                k === kurs ? 'bg-tinte text-weiss' : 'bg-weiss text-tinte hover:bg-gruen-100',
-              )}
-            >
-              {kurse[k.kurs]?.titel}
-              <span className={klassen('font-normal', k === kurs ? 'text-gruen-100' : 'text-tinte-2')}>{kurse[k.kurs]?.text}</span>
-            </button>
-          ))}
-        </div>
+      {kurswahl}
+      {schrank ? (
+        <a
+          href="#wortschatz-schrank"
+          className="inline-flex min-h-12 items-center gap-2 self-start text-20 font-bold text-gruen-800 underline decoration-2 underline-offset-6"
+        >
+          {formatiere(t.buchstaben, { n: kurs.buchstaben.length }, ui, ziffern)}
+          <ArrowDown aria-hidden className="size-5" />
+        </a>
       ) : null}
 
       <div className="grid gap-1.5 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
@@ -194,10 +255,23 @@ export function WortschatzInsel({
           ))}
         </ul>
         {woerter.length ? (
-          // Neuer Schlüssel beim Verdecken: aufgedeckte Karten schließen sich wieder
-          <ul key={String(verdeckt)} className="grid gap-x-8 border-b-2 border-tinte sm:grid-cols-2 lg:grid-cols-3">
-            {zeilen(woerter, false)}
-          </ul>
+          <>
+            {dran.length ? (
+              <div className="flex flex-col gap-3">
+                <h3 className="flex items-baseline gap-3 text-24 font-bold md:text-30">
+                  {t.heuteDran}
+                  <span className="zeit text-gruen-700">{zahl(dran.length, ui, ziffern)}</span>
+                </h3>
+                {zeilen(dran, false)}
+              </div>
+            ) : null}
+            {weitere.length ? (
+              <div className="flex flex-col gap-3">
+                {dran.length ? <h3 className="text-24 font-bold md:text-30">{t.weitereWoerter}</h3> : null}
+                {zeilen(weitere, false)}
+              </div>
+            ) : null}
+          </>
         ) : (
           <p className="text-20">{begriff ? t.nichts : t.nurSaetze}</p>
         )}
@@ -212,11 +286,11 @@ export function WortschatzInsel({
             {t.saetze}
             <span className="zeit text-gruen-700">{zahl(saetze.length, ui, ziffern)}</span>
           </summary>
-          <ul key={String(verdeckt)} className="grid gap-x-8 pb-4 lg:grid-cols-2">
-            {zeilen(saetze, true)}
-          </ul>
+          {zeilen(saetze, true)}
         </details>
       ) : null}
+
+      {schrank}
 
       <div className="flex max-w-einleitung flex-col gap-2 text-18 text-tinte-2">
         {kurs.fehlt ? <p>{formatiere(t.fehlt, { n: kurs.fehlt }, ui, ziffern)}</p> : null}
@@ -226,7 +300,10 @@ export function WortschatzInsel({
   );
 }
 
-/** Ein Wort: groß in seiner Schrift, darunter die Übersetzung – oder, verdeckt, ein Feld zum Aufdecken. */
+/**
+ * Ein Wort: groß in seiner Schrift, darunter die Übersetzung – oder, verdeckt, ein Feld zum Aufdecken. Beide beginnen an derselben
+ * Kante, der der Oberfläche; die Schrift läuft innerhalb (`bdi`) in ihrer eigenen Richtung. Ein deutscher Artikel steht leise davor.
+ */
 function Zeile({
   wort: w,
   satz,
@@ -248,15 +325,16 @@ function Zeile({
     <li className="flex items-start gap-4 border-t-2 border-tinte py-4">
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <span
-          lang={ziel}
-          dir={richtung(ziel)}
           className={klassen(
-            'block text-start font-bold wrap-break-word',
+            'font-bold wrap-break-word',
             ziel === 'ar' ? 'font-arabic leading-relaxed font-normal' : 'font-display leading-tight',
             satz ? 'text-24' : ziel === 'ar' ? 'text-36' : 'text-30',
           )}
         >
-          {w.text}
+          <bdi lang={ziel} dir={richtung(ziel)}>
+            {w.artikel ? <span className="font-normal text-tinte-2">{w.artikel} </span> : null}
+            {w.text}
+          </bdi>
         </span>
         {verdeckt && !offen ? (
           <button
@@ -271,15 +349,20 @@ function Zeile({
             </span>
           </button>
         ) : (
-          <span lang={ausgang} dir={richtung(ausgang)} className="text-start text-18 text-pretty text-tinte-2">
-            {w.uebersetzung}
+          <span className="text-18 text-pretty text-tinte-2">
+            <bdi lang={ausgang} dir={richtung(ausgang)}>
+              {w.uebersetzung}
+            </bdi>
           </span>
         )}
+        {/* Bei Wörtern sagt es die Überschrift der Gruppe */}
+        {satz && w.faellig ? (
+          <span className="mt-1 self-start rounded-pill bg-minze px-2.5 py-0.5 text-16 font-bold text-tinte">{t.dran}</span>
+        ) : null}
       </div>
-      <span className="flex shrink-0 flex-col items-end gap-1 pt-1">
+      <span className="shrink-0 pt-1">
         <LernStern linie={stern.linie} className={klassen('size-8', stern.klasse)} />
         <span className="sr-only">{t.stufe[w.stufe]}</span>
-        {w.faellig ? <span className="rounded-pill bg-minze px-2.5 py-0.5 text-16 font-bold text-tinte">{t.dran}</span> : null}
       </span>
     </li>
   );

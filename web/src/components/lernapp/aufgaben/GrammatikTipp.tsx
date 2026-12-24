@@ -4,6 +4,7 @@ import { Fragment, useId } from 'react';
 import { richtung } from '../typen';
 import { Beispieltafel, geuebteBuchstaben, kuendigtTafelAn } from '../Beispieltafel';
 import type { AufgabenProps } from '../typen';
+import { wortmass } from './optionsstil';
 
 /** Bewertung dieses Typs (lädt mit der Komponente, `lader.ts`). */
 export { bewerteGrammatikTipp as bewerte } from '@/lib/lernapp/aufgaben/auswertung/grammatik_tipp';
@@ -51,7 +52,12 @@ export default function GrammatikTipp({ aufgabe, weitere, sprache, gesperrt, ueb
         return (
           <section key={i} className={a.beispiele ? 'tipp-schritt' : 'flex max-w-einleitung flex-col gap-4'}>
             {i === 0 ? (
-              <h3 id={`${id}-titel`} {...erklaerung} className="text-30 leading-ueberschrift font-bold text-balance md:text-36">
+              <h3
+                id={`${id}-titel`}
+                {...erklaerung}
+                style={wortmass(aufgabe.titel)}
+                className="tipptitel leading-ueberschrift font-bold text-balance"
+              >
                 {aufgabe.titel}
               </h3>
             ) : null}

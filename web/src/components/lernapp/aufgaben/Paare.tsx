@@ -6,6 +6,7 @@ import { formatiere } from '@/lib/lernapp/format';
 import { InhaltText, isoliert } from '../InhaltText';
 import { naechsterIndex } from '../tastatur';
 import type { AufgabenProps } from '../typen';
+import { wortmass } from './optionsstil';
 
 /** Bewertung dieses Typs (lädt mit der Komponente, `lader.ts`). */
 export { bewertePaare as bewerte } from '@/lib/lernapp/aufgaben/paare';
@@ -108,7 +109,7 @@ export default function Paare({ aufgabe, texte, sprache, ziffern, gesperrt, gibA
                 aria-disabled={gefunden || gesperrt}
                 onClick={() => waehle(seite, i)}
                 onKeyDown={(e) => taste(e, liste, reihe, pos)}
-                className={`paarkachel border-2 text-20 font-bold transition-colors duration-(--dauer-rueckmeldung) md:text-24 ${zustand}`}
+                className={`paarkachel border-2 transition-colors duration-(--dauer-rueckmeldung) ${zustand}`}
               >
                 <InhaltText inhalt={inhalt(seite, i)} />
                 {gefunden ? (
@@ -137,14 +138,22 @@ export default function Paare({ aufgabe, texte, sprache, ziffern, gesperrt, gibA
       <p id={`${id}-tasten`} className="sr-only">
         {t.tasten}
       </p>
-      <div className="paartafel">
-        <div className="flex flex-col gap-2">
+      <div
+        className="paartafel"
+        style={
+          {
+            '--zahl': links.length,
+            ...wortmass(...links.flatMap((i) => [inhalt('links', i).text, inhalt('rechts', i).text])),
+          } as CSSProperties
+        }
+      >
+        <div className="paarspalte">
           <h3 id={`${id}-links`} className="text-16 font-bold text-tinte-2">
             {t.links}
           </h3>
           {spalte('links', links, links, links)}
         </div>
-        <div className="flex flex-col gap-2">
+        <div className="paarspalte">
           <h3 id={`${id}-rechts`} className="text-16 font-bold text-tinte-2">
             {t.rechts}
           </h3>

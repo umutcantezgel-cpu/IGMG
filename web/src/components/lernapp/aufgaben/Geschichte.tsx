@@ -6,6 +6,7 @@ import { formatiere } from '@/lib/lernapp/format';
 import { InhaltText, isoliert } from '../InhaltText';
 import type { AufgabenProps } from '../typen';
 import { Anhoeren } from '../Anhoeren';
+import { wortmass } from './optionsstil';
 import { Wahlgruppe } from './Wahlgruppe';
 
 /** Bewertung dieses Typs (lädt mit der Komponente, `lader.ts`). */
@@ -147,6 +148,7 @@ export default function Geschichte({
                   ziffern={ziffern}
                   markeRichtig={t.gemeinsam.richtigeAntwort}
                   markeFalsch={t.gemeinsam.deineAntwort}
+                  mass={wortmass(...f.optionen.map((o) => o.text))}
                 />
                 {beantwortet != null ? (
                   <p className={`text-18 font-bold ${beantwortet === f.richtig ? 'text-gruen-800' : 'text-fehler'}`}>

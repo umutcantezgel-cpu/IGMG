@@ -27,7 +27,8 @@ import { LEERWEG } from '../Leerfeld';
 import { merkeLernstand } from '../lernstand';
 import { bereiteOfflineVor, seitenStand } from '../offline';
 import { Laeuferbild, Teppich, Webrahmen } from '../teppich/Knuepfbild';
-import { type Anfang, KursTeppich, Startbalken } from '../teppich/KursTeppich';
+import { KursTeppich } from '../teppich/KursTeppich';
+import { type Anfang, Startbalken } from '../teppich/Startbalken';
 import { BAND, feldSpalten, geknuepft } from '../teppich/muster';
 import { LernStern } from '../Zeichen';
 

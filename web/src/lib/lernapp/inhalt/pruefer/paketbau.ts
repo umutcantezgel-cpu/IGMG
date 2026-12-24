@@ -149,6 +149,7 @@ export function pruefePaketbau(inhalte: Inhalte): Befunde {
         schluessel: l.schluessel,
         text: l.lemma,
         symbol: l.symbol ?? null,
+        artikel: l.merkmale?.artikel,
       });
     for (const s of d.saetze)
       m.set(s.schluessel, { ...baustein(s.schluessel), ...herkunft, art: 'satz', schluessel: s.schluessel, text: s.text });

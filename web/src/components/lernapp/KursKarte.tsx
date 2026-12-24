@@ -4,7 +4,7 @@ import { Dingnische, type DingName } from '@/components/website/ornament/Dinge';
 /**
  * Kurs als Nische in der Wand (ADR 0055, Welle 14): im Bogen sein Ding – das Buch für das Wissen, das Regal für die Wörter des
  * Korans –, daneben der Titel groß als Link über die ganze Karte, eine kurze Beschreibung und die Stufen. `hinweis` (z. B.
- * „Inhalt auf Deutsch“) steht als Plakette.
+ * „Inhalt auf Deutsch“ oder „Übungen folgen nach der Prüfung“) steht als Plakette.
  */
 export function KursKarte({
   adresse,

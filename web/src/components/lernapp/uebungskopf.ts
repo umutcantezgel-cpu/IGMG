@@ -1,3 +1,4 @@
+import { fragtZeichen } from '@/lib/lernapp/aufgaben/schau';
 import type { Aufgabe, AufgabenTyp } from '@/lib/lernapp/aufgaben/schema';
 import type { SpielerTexte, UiSprache } from './typen';
 
@@ -23,7 +24,7 @@ export function anweisung(a: Aufgabe, texte: SpielerTexte): string {
   if (a.typ === 'geschichte') return z.geschichte.anweisung;
   if (a.typ === 'lesen_fragen') return z.lesenFragen.anweisung;
   if (a.typ === 'grammatik_tipp') return z.grammatikTipp.anweisung;
-  if (a.typ === 'schrift_ar') return z.schriftAr[a.art];
+  if (a.typ === 'schrift_ar') return z.schriftAr[fragtZeichen(a) ? 'finden' : a.art];
   if (a.typ === 'schrift_tr' || a.typ === 'schrift_latein') return z.schriftWahl[a.anweisung];
   if (a.typ === 'sprechen') return texte.sprechen.anweisung;
   if (a.typ === 'schreiben') return texte.schreiben.anweisung;

@@ -102,6 +102,31 @@ export function aktuell(s: Sitzung): { index: number; aufgabe: Aufgabe; wiederho
   return { index, aufgabe, wiederholung: s.reihe.indexOf(index) < s.pos };
 }
 
+/** Stand der Zusatzrunde am Ende: die wievielte von allen Wiederholungen (kommt eine noch einmal, werden es mehr). */
+export function zusatzrunde(s: Sitzung): { nr: number; anzahl: number } | null {
+  const stellen = s.reihe.flatMap((x, i) => (s.reihe.indexOf(x) < i ? [i] : []));
+  const nr = stellen.indexOf(s.pos) + 1;
+  return nr ? { nr, anzahl: stellen.length } : null;
+}
+
+/** Hier zeigt der Schlüssel auf einen Entwurf, eine Aufnahme oder die geübten Buchstaben, gemischt wird nichts */
+const OHNE_MISCHEN: ReadonlySet<AufgabenTyp> = new Set(['sprechen', 'schreiben', 'grammatik_tipp']);
+
+/**
+ * Mischsalz der angezeigten Aufgabe (Welle 23, A3): hängt am Schlüssel (`~<zahl>`), aus dem die Übungen ihre Reihenfolge
+ * nehmen. Beim ersten Mal keines; ab dem zweiten Versuch und beim erneuten Üben liegen die Antworten anders, sonst prüfte die
+ * Wiederholung das Gedächtnis für Plätze. `tag` (der Lerntag als Zahl beim erneuten Üben, sonst 0) hält die Reihenfolge am selben
+ * Lerntag fest. Bewertung, Ereignisse und Stand kennen nur den echten Schlüssel.
+ */
+export function mischsalz(s: Sitzung, tag = 0): string {
+  const i = s.reihe[s.pos];
+  const aufgabe = i === undefined ? undefined : s.aufgaben[i];
+  if (!aufgabe || OHNE_MISCHEN.has(aufgabe.typ)) return '';
+  const vorher = s.reihe.slice(0, s.pos).filter((x) => x === i).length;
+  const zahl = tag * (WEITERE_VERSUCHE + 1) + vorher;
+  return zahl ? `~${zahl}` : '';
+}
+
 /** Antwort mit der Bewertung des Übungstyps prüfen (nur in der Phase „frage“). */
 export function pruefe(s: Sitzung, antwort: Antwort, bewerte: Bewerter): Schritt {
   const a = aktuell(s);

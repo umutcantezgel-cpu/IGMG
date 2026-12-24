@@ -8,7 +8,7 @@ import type { EreignisEntwurf } from '@/lib/lernapp/ereignisse/typen';
 import type { Ziffern } from '@/lib/lernapp/format';
 import { istRichtung, type KursSlug, type Oberflaeche } from '@/lib/lernapp/kurse';
 import { type Profil, profilBereich, type Speicher } from '@/lib/lernapp/lokal/db';
-import { ladePaketKopf, ladeVerzeichnis, nachgeben, paketKopfImVorrat } from '@/lib/lernapp/lokal/vorrat';
+import { ladePaketKopf, ladeVerzeichnis, nachgeben, type PaketKopf, paketKopfImVorrat } from '@/lib/lernapp/lokal/vorrat';
 import { beimOeffnen, nachHandlung } from '@/lib/lernapp/oberflaeche/abgleich';
 import { einstellungsSpeicher } from '@/lib/lernapp/oberflaeche/einstellungen';
 import { geraet, heute, meldeStand, merkeWeiter } from '@/lib/lernapp/oberflaeche/geraet';
@@ -56,10 +56,30 @@ export async function nachDerLektion(sp: Speicher, profil: string): Promise<Absc
     () => null,
   );
   const { leiteAbNachLektion } = await import('@/lib/lernapp/lokal/ableitung');
-  const stand = await leiteAbNachLektion(sp, profil, heute());
+  const tag = heute();
+  const schonErreicht = (await sp.alle('tage', profilBereich(profil))).some((t) => t.tag === tag && t.erreicht);
+  const stand = await leiteAbNachLektion(sp, profil, tag);
   const Anzeige = await anzeige;
-  return Anzeige ? { stand, Anzeige } : null;
+  return Anzeige ? { stand: { ...stand, zielNeu: !schonErreicht }, Anzeige } : null;
 }
+
+/**
+ * Für den Abschluss: die gespielten Aufgaben und wie viele jede Lektion der Einheit mit diesen Einstellungen hat, also Stücke ihr
+ * Streifen im Teppich. Gewählt wie im Spieler; die Lektionen neben der gespielten sind im Kopf des Pakets ungeprüft, passt eine
+ * nicht, zählt sie ein Stück.
+ */
+async function wasGespieltWird(paket: PaketKopf, lektion: Lektion, optionen: SpielerOptionen) {
+  const [{ spielbar }, { starte }] = await Promise.all([ladeSpieler(), import('@/lib/lernapp/engine/sitzung')]);
+  const aufgaben = (l: Lektion) => starte(spielbar(l, optionen).lektion).aufgaben;
+  const lektionen = paket.lektionen.map((l) => {
+    const roh = l as Partial<Lektion> & typeof l;
+    return { schluessel: l.schluessel, stuecke: Array.isArray(roh.aufgaben) ? aufgaben(roh as Lektion).length : 1 };
+  });
+  return { lektionen, aufgaben: aufgaben(lektion) };
+}
+
+const schonGeschafft = async (sp: Speicher, profil: string, lektion: string): Promise<boolean> =>
+  (await sp.alle('lektionen', profilBereich(profil))).some((x) => x.lektion === lektion);
 
 /** Fängt einen fehlgeschlagenen Abruf des Spieler-Chunks (ohne Netz und ohne Vorrat). */
 export class SpielerGrenze extends Component<{ ersatz: ReactNode; children: ReactNode }, { fehler: boolean }> {
@@ -91,11 +111,13 @@ type Bereit = {
   /** Wissenskurs: Die Lektion ist ein ungeprüfter Entwurf (Vorschau, L3-E22) – Hinweis über dem Spieler */
   entwurf?: boolean;
   /** Kursverzeichnis und Einheit der Lektion für den Teppich am Ende (nicht im Koran-Kurs) */
-  kursstand?: Pick<KursStand, 'verzeichnis' | 'einheit' | 'kurz'>;
+  kursstand?: Pick<KursStand, 'verzeichnis' | 'einheit'> & { paket: PaketKopf };
   /** folgt ohne neues Laden der Seite auf eine andere Lektion */
   folgt?: boolean;
   /** unterbrochen: Hier geht es weiter (Welle 20) */
   stand: SitzungsStand | null;
+  /** schon geschafft: Der Spieler mischt die Antworten neu */
+  geuebt: boolean;
 };
 type Zustand = { art: 'laedt' } | { art: 'ohne' } | { art: 'fehlt' } | Bereit;
 
@@ -146,6 +168,10 @@ export function UebenInsel({
   const [z, setZ] = useState<Zustand>({ art: 'laedt' });
   const kette = useRef<EreignisKette>(neueKette());
   const [ende, setEnde] = useState<Ende | null>(null);
+  /** Letzter Stand vor dem Ende: Was im ersten Versuch falsch war, steht unter den Wörtern der Lektion zuerst */
+  const letzterStand = useRef<{ lektion: string; stand: SitzungsStand } | null>(null);
+  /** Lektion, deren erste Aufgabe vorbei ist: Der Hinweis „Entwurf zur Prüfung“ wird zur Zeile */
+  const [unterwegs, setUnterwegs] = useState<string | null>(null);
   /** Speichern nach der Lektion; der Wechsel zur nächsten wartet darauf */
   const sicherung = useRef<Promise<void>>(Promise.resolve());
   /** Zuletzt gezeigte Lektion: Folgt eine andere, beginnt sie oben, mit dem Fokus auf ihrer Überschrift */
@@ -176,6 +202,7 @@ export function UebenInsel({
           ziffern: e.ziffern,
           optionen: { hoeren: e.hoeren, sprechen: e.sprechen },
           stand: liesStand(profil.id, k.lektion.schluessel),
+          geuebt: await schonGeschafft(sp, profil.id, k.lektion.schluessel),
         };
       }
       const [{ sp, profil }, e, v, { ladeLektion }] = await Promise.all([
@@ -207,7 +234,8 @@ export function UebenInsel({
         ziffern: e.ziffern,
         optionen: { hoeren: e.hoeren, sprechen: e.sprechen },
         stand: liesStand(profil.id, lektion.schluessel),
-        kursstand: { verzeichnis: v, einheit: einheit.schluessel, kurz: einheit.lektionen <= 2 },
+        geuebt: await schonGeschafft(sp, profil.id, lektion.schluessel),
+        kursstand: { verzeichnis: v, einheit: einheit.schluessel, paket },
         entwurf: Boolean(vermerk && 'entwurf' in vermerk && vermerk.entwurf),
         // die nächste Einheit automatisch speichern (ADR 0039 Nr. 12): nur im Kopf geprüft, voll erst beim Spielen
         ...(naechste ? { vorladen: () => ladePaketKopf(sp, kurs, naechste) } : {}),
@@ -259,16 +287,39 @@ export function UebenInsel({
     const naechste = await folge().catch(() => null);
     setEnde({ lektion: lektion.schluessel, naechste, abschluss: null, gesichert: false });
     await allesGeschrieben(kette.current, sp, profil);
-    // geschaffte Lektionen vor und nach der Ableitung: Was dazukommt, knüpft der Abschluss am Teppich des Kurses an
-    const geschafft = async () => new Set((await sp.alle('lektionen', profilBereich(profil.id))).map((x) => x.lektion));
-    const vorher = await geschafft();
-    const abschluss = await nachDerLektion(sp, profil.id);
-    if (abschluss && kursstand) abschluss.kurs = { ...kursstand, vorher, nachher: await geschafft() };
+    // gleich danach merken, wo es weitergeht: Ableitung und Abschluss laden eigene Chunks und können ohne Netz ausfallen
     await merkeWeiter(
       sp,
       profil.id,
       naechste ? { kurs, lektion: naechste.schluessel, ...(naechste.titel ? { titel: naechste.titel } : {}) } : null,
     );
+    // geschaffte Lektionen vor und nach der Ableitung: Was dazukommt, knüpft der Abschluss am Teppich des Kurses an
+    const geschafft = async () => new Set((await sp.alle('lektionen', profilBereich(profil.id))).map((x) => x.lektion));
+    const vorher = await geschafft();
+    const abschluss = await nachDerLektion(sp, profil.id);
+    if (abschluss && kursstand) {
+      const { paket, ...rest } = kursstand;
+      const letzter = letzterStand.current?.lektion === lektion.schluessel ? letzterStand.current.stand : z.stand;
+      // geht das schief (Chunk ohne Netz, Nachbarlektion passt nicht), fehlt nur der Teppich, nicht Tagesziel und Serie
+      const gespielt = await wasGespieltWird(paket, lektion, { ...z.optionen, spracherkennung }).catch(() => null);
+      if (gespielt)
+        abschluss.kurs = {
+          ...rest,
+          lektion: lektion.schluessel,
+          lektionen: gespielt.lektionen,
+          vorher,
+          nachher: await geschafft(),
+          gespielt: {
+            aufgaben: gespielt.aufgaben,
+            urteile: letzter?.urteile ?? [],
+            eintraege: paket.eintraege,
+            ziel: paket.zielsprache,
+            ausgang: paket.ausgangssprache,
+            namen: spielerTexte.aufgaben2.schriftAr.namen,
+          },
+          ...(z.entwurf ? { entwurf: { titel: texte.entwurfTitel, text: texte.entwurfText } } : {}),
+        };
+    }
     meldeStand();
     // Ab jetzt gehört der Start der Lern-App „Heute“, schon vor dem ersten Zeichnen
     merkeLernstand(true);
@@ -308,14 +359,27 @@ export function UebenInsel({
                 : 'offen'
           }
           folgt={z.folgt}
+          geuebt={z.geuebt}
           optionen={{ ...z.optionen, spracherkennung }}
           melden={melden ? { kurs, texte: melden } : undefined}
           abgabe={schreibabgabe && istRichtung(kurs) ? { kurs, texte: schreibabgabe } : undefined}
           abschluss={jetzt?.abschluss}
-          teppich={kursstand?.kurz ? 'kurz' : Boolean(kursstand)}
+          teppich={Boolean(kursstand)}
           merken={{
             stand: z.stand,
-            onStand: (stand) => merkeStand(profil.id, lektion.schluessel, stand),
+            onStand: (stand) => {
+              if (stand) {
+                // Mit der Rückmeldung zählt `pos` schon weiter; vorbei ist die Aufgabe erst mit „Weiter“ oder übersprungen
+                const davor = letzterStand.current;
+                if (
+                  stand.uebersprungen[stand.reihe[stand.pos - 1]!] ||
+                  (davor?.lektion === lektion.schluessel && davor.stand.pos === stand.pos)
+                )
+                  setUnterwegs(lektion.schluessel);
+                letzterStand.current = { lektion: lektion.schluessel, stand };
+              }
+              merkeStand(profil.id, lektion.schluessel, stand);
+            },
             spaeterHref: lernpfad.adresse,
           }}
         />
@@ -323,10 +387,13 @@ export function UebenInsel({
     </SpielerGrenze>
   );
   if (!z.entwurf) return spieler;
-  // Vorschau des Wissenskurses (L3-E22): deutlich als ungeprüfter Entwurf gekennzeichnet, vor der ersten Aufgabe
+  // Vorschau des Wissenskurses (L3-E22): deutlich als ungeprüfter Entwurf gekennzeichnet. Voll über der ersten Aufgabe und noch
+  // einmal unter dem Ergebnis (`AbschlussInhalt`), dazwischen als Zeile unter dem Kopf; sie bleibt stehen, damit nichts rutscht
+  const ohneAbschluss = Boolean(jetzt?.gesichert && !jetzt.abschluss?.kurs);
+  const knapp = (Boolean(z.stand) || unterwegs === lektion.schluessel) && !ohneAbschluss;
   return (
-    <div className="flex flex-col gap-8">
-      <EntwurfHinweis titel={texte.entwurfTitel} text={texte.entwurfText} kennung="lektion" />
+    <div className="entwurf-uebung">
+      <EntwurfHinweis titel={texte.entwurfTitel} text={texte.entwurfText} kennung="lektion" knapp={knapp} />
       {spieler}
     </div>
   );

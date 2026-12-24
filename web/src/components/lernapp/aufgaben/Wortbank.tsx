@@ -117,9 +117,11 @@ export default function Wortbank({
     <div className="tafelpaar wortpaar">
       {/* ohne Vorgabe nur bei `satzbau` (Satzbau.tsx nutzt diese Bedienung) */}
       {aufgabe.vorgabe ? (
-        <p className={`lerntafel leading-ueberschrift font-bold text-balance ${tafelschrift(aufgabe.vorgabe.text)}`}>
-          <InhaltText inhalt={aufgabe.vorgabe} gross />
-        </p>
+        <div className="lerntafel">
+          <p {...tafelschrift(aufgabe.vorgabe.text)}>
+            <InhaltText inhalt={aufgabe.vorgabe} gross />
+          </p>
+        </div>
       ) : null}
       <div className="wortseite">
         <p id={`${id}-tasten`} className="sr-only">

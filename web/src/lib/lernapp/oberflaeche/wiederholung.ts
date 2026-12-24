@@ -4,6 +4,7 @@ import { uebungsStufe, WIEDERHOLUNG_ANZAHL } from '../engine/kartenwahl';
 import type { KursSlug } from '../kurse';
 import type { Paket } from '../paket/typen';
 import type { Kartenstand } from '../bewertung';
+import { rundeVon } from './kursverzeichnis';
 
 /**
  * Wiederholungsrunde (PLAN §4 „Kartenwahl“, ADR 0038 Nr. 3): Aus den gewählten Karten (`waehleKarten`, fällige zuerst)
@@ -115,7 +116,7 @@ export function baueWiederholung(
   if (!gewaehlt.length || !erstes) return null;
   const lexikon = [...new Set(pakete.flatMap((p) => p.lektionen.flatMap((l) => l.lexikon ?? [])))].sort();
   return {
-    schluessel: `${kurs}.wiederholung`,
+    schluessel: rundeVon(kurs),
     kurs,
     art: 'wiederholung',
     zielsprache: erstes.zielsprache,

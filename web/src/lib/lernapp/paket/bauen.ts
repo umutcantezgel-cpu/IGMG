@@ -59,6 +59,8 @@ export type BauEintrag = Baustein & {
   text: string;
   /** Motiv der Bildkarte (nur Lemmata) */
   symbol?: string | null;
+  /** Merkmal `artikel` des Lemmas (Deutsch); ins Paket kommen nur der, die und das (Welle 23, D5) */
+  artikel?: string;
   quelle: string;
   lizenz: string;
   namensnennung: string | null;
@@ -126,6 +128,9 @@ export type BauOptionen = {
 
 export type BauErgebnis = { paket: Paket; json: string; hash: string; bytes: number; warnungen: string[] };
 
+/** Nur ein eindeutiger Artikel geht ins Paket („der/die“ bleibt weg) */
+const istArtikel = (x: string | undefined): x is 'der' | 'die' | 'das' => x === 'der' || x === 'die' || x === 'das';
+
 const verfasserVon = (b: Baustein) => [b.verfasstVon];
 
 function sicht(b: Baustein, o: BauOptionen): Sichtbarkeit {
@@ -163,6 +168,7 @@ export function stabilSortiert(werte: readonly string[], saat: string): string[]
     .map((x) => x.wert);
 }
 
+const ARABISCH = /\p{Script=Arabic}/u;
 const vergleichsform = (s: string) => s.normalize('NFC').toLocaleLowerCase();
 
 /** Satzzeichen am Rand eines Worts (bleiben beim Lückentext im Satz stehen). */
@@ -284,6 +290,7 @@ class Werkbank {
         lizenz: e.lizenz,
         ...(e.namensnennung ? { namensnennung: e.namensnennung } : {}),
         ...(clip ? { stimme: clip.stimme } : {}),
+        ...(istArtikel(e.artikel) ? { artikel: e.artikel } : {}),
         ...(s === 'mit_hinweis' ? { hinweis: true as const } : {}),
       });
       if (s === 'mit_hinweis') this.hinweise.add(schluessel);
@@ -598,7 +605,8 @@ class Werkbank {
       const kandidaten = new Set<string>();
       for (const { bezug, woerter } of this.woerterSichtbarerUebersetzungen()) {
         if (bezug === v.satz) continue;
-        for (const w of woerter) if (!vorhanden.has(w.form)) kandidaten.add(w.wort);
+        // Übersetzungen erklären manchmal ein Wort der Zielsprache („Köchin“ im Arabischen): Eine Kachel in anderer Schrift verriete sich
+        for (const w of woerter) if (!vorhanden.has(w.form) && ARABISCH.test(w.wort) === (this.ausgang === 'ar')) kandidaten.add(w.wort);
       }
       kacheln.push(...stabilSortiert([...kandidaten], v.schluessel).slice(0, 3));
       return {

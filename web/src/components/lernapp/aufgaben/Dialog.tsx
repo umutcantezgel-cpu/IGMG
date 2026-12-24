@@ -6,7 +6,7 @@ import { formatiere } from '@/lib/lernapp/format';
 import { InhaltText } from '../InhaltText';
 import { richtung, type AufgabenProps } from '../typen';
 import { Anhoeren } from '../Anhoeren';
-import { TAFELPAAR } from './optionsstil';
+import { TAFELPAAR, wortmass } from './optionsstil';
 import { Wahlgruppe } from './Wahlgruppe';
 
 /** Bewertung dieses Typs (lädt mit der Komponente, `lader.ts`). */
@@ -89,6 +89,7 @@ export default function Dialog({
           markeRichtig={t.gemeinsam.richtigeAntwort}
           markeFalsch={t.gemeinsam.deineAntwort}
           zweispaltig={false}
+          mass={wortmass(...aufgabe.optionen.map((o) => o.text))}
         />
       </div>
     </div>

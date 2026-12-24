@@ -234,6 +234,33 @@ describe('Bewertung', () => {
     expect(zellenKopf({ zeilen: ['ich'], spalten: ['Präsens', 'Präteritum'] }, { zeile: 0, spalte: 1 })).toBe('ich, Präteritum');
   });
 
+  it('formen: die Form einer anderen Person ist kein Tippfehler; die Lösung nennt nur, was abweicht (Welle 23, B4)', () => {
+    const naehen: AufgabeVon<'formen'> = {
+      typ: 'formen',
+      schluessel: 'de.b1.e01.l01.a10',
+      sprache: 'de',
+      titel: T('nähen', 'de'),
+      zeilen: ['ich', 'du', 'wir', 'ihr'],
+      spalten: ['Präteritum'],
+      zellen: [
+        { zeile: 0, spalte: 0, loesungen: ['nähte'], vorgabe: true },
+        { zeile: 1, spalte: 0, loesungen: ['nähtest'] },
+        { zeile: 2, spalte: 0, loesungen: ['nähten'] },
+        { zeile: 3, spalte: 0, loesungen: ['nähtet'] },
+      ],
+    };
+    // „ihr nähten“ ist die Form von „wir“: falsch, mit oder ohne Lexikon des Pakets
+    const daneben = { typ: 'formen' as const, werte: ['', 'nähtest', 'nähten', 'nähten'] };
+    expect(bewerteFormen(naehen, daneben)).toMatchObject({ urteil: 'falsch', loesung: 'ihr: nähtet' });
+    expect(bewerteFormen(naehen, daneben, { lexikon: bereiteLexikon(['Faden'], 'de') }).urteil).toBe('falsch');
+    expect(pruefeZellen(naehen, daneben.werte).map((z) => z.urteil)).toEqual(['richtig', 'richtig', 'falsch']);
+    // ein echter Tippfehler bleibt „fast richtig“
+    expect(bewerteFormen(naehen, { typ: 'formen', werte: ['', 'nähtset', 'nähten', 'nähtet'] })).toMatchObject({
+      urteil: 'tippfehler',
+      loesung: 'du: nähtest',
+    });
+  });
+
   it('harakat: strenger Modus – nur die genaue Vokalisierung zählt, Hinweis „harakat“', () => {
     expect(bewerteHarakat(HA, { typ: 'harakat', wahl: 0 })).toEqual({
       urteil: 'richtig',

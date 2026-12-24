@@ -20,7 +20,7 @@
    - **nie** „Serie verloren“, keine Schuld- oder Verlust-Mitteilungen; nach einer Pause ein freundlicher Wiedereinstieg („Schön, dass du da bist“)
 4. **Erinnerung:** standardmäßig keine. Auf Wunsch Web Push (ADR 0034) mit Konto und Opt-in, Thema `lernapp`, Schalter `push_lernapp`; neutraler Text ohne Bezug zur Serie. Kinder nur mit der Einwilligung `push_kind` der Eltern (Bestand).
 5. **Abzeichen** (≈ 40 Arten): Stufe je Kurs abgeschlossen (A1–C1), Lerntage gesamt (7/30/100/365, nicht in Folge), Wortschatz (100 bis 5.000), Schrift gemeistert (Arabisch, Latein, Türkisch), Geschichten, Wiederholungen, erstes Sprechen und Schreiben, Bereiche des Wissenskurses, Gruppenziel. Formen aus der Achtstern-Geometrie (Muster `website/nachrichten/KategorieMarke.tsx`). „Stufe abgeschlossen“ heißt nie „Zertifikat“.
-6. **Lernpfad:** Stationen an der Linie (B-24); ein Prüfstein ab 80 % erlaubt, eine Einheit zu überspringen; Einstufungstest mit 20 Aufgaben, adaptiv, lokal.
+6. **Lernpfad:** Stationen an der Linie (B-24); ein Prüfstein ab 80 % erlaubt, eine Einheit zu überspringen; Einstufungstest adaptiv, lokal, mit drei Aufgaben je Stufe (höchstens 15, oft weniger; Fortschreibung Welle 23, vorher 20): davon möglichst eine ohne Auswahl, „Weiß ich nicht“ zählt wie falsch und geht ohne Rückmeldeblatt weiter. Das Ergebnis nennt je geprüfter Stufe die Zahlen und bietet gleich groß an, eine Stufe leichter zu beginnen.
 7. **Gruppe:** Standard ist das **Gruppenziel**: Summe der XP gegen ein Wochenziel der Lehrkraft, ohne Namen. Eltern sehen die Lernwoche ihrer Kinder.
 8. **Bestenliste** (Ausnahme per Nutzerentscheidung):
    - nur in einer Lerngruppe oder einer Familie; die Lehrkraft schaltet sie für die Gruppe, die Eltern für die Familie ein

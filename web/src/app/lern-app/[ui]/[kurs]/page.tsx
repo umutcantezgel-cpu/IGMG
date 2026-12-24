@@ -3,11 +3,13 @@ import type { Metadata } from 'next';
 import { EntwurfHinweis } from '@/components/lernapp/EntwurfHinweis';
 import { ladeGeruest } from '@/components/lernapp/geruest';
 import { KoranPfadInsel } from '@/components/lernapp/inseln/KoranPfadInsel';
+import { KoranStart } from '@/components/lernapp/inseln/KoranStart';
 import { LernpfadInsel } from '@/components/lernapp/inseln/LernpfadInsel';
 import { LERNSTAND_SOFORT } from '@/components/lernapp/lernstand';
 import { Rahmen } from '@/components/lernapp/Rahmen';
 import { Seitenkopf } from '@/components/lernapp/Seitenkopf';
 import { LernStern } from '@/components/lernapp/Zeichen';
+import { pfadFuer } from '@/i18n/navigation';
 import { funktionAn } from '@/lib/funktionen';
 import { lernAdresse } from '@/lib/lernapp/adressen';
 import { istRichtung, zerlegeRichtung } from '@/lib/lernapp/kurse';
@@ -27,7 +29,7 @@ export async function generateMetadata({ params }: PageProps<'/lern-app/[ui]/[ku
 
 /**
  * Lernpfad eines Kurses (PLAN §3.1, AUFTRAG §6 Stationen 2, 4, 6, 7): statische Hülle mit Titel, Hinweisen (Wissen auf
- * Deutsch und nur mit zwei Prüfungen, Koran-Arabisch nur geprüfte Bedeutungen und keine Computerstimme), Wegen zu
+ * Deutsch und nur mit zwei Prüfungen; Koran-Arabisch sagt zuerst, was noch fehlt, und führt zu den Buchstaben), Wegen zu
  * Einstufung und Wiederholung und der Insel für die Stationen (`LernpfadInsel`: Kursverzeichnis, Pakete und lokaler Stand;
  * Einheit offline speichern). Stufe, Webstuhl und die ersten Stationen stehen schon in der Seite (`ladeGeruest`). Wissenskurs mit Vorschau (Schalter `lernapp_wissen_vorschau`, L3-E22): statt „erst nach zwei
  * Prüfungen“ der Hinweis „Entwurf zur Prüfung“ (ungeprüft, keine geprüfte Lehrmeinung, Quelle je Aussage).
@@ -43,7 +45,6 @@ export default async function Lernpfad({ params }: PageProps<'/lern-app/[ui]/[ku
   const hinweise = [
     ...(kurs === 'islam' && ui !== 'de' ? [{ text: t('lernpfad.aufDeutsch') }] : []),
     ...(kurs === 'islam' && !vorschau ? [{ text: t('lernpfad.pruefHinweis') }] : []),
-    ...(kurs === 'koran' ? [{ text: t('lernpfad.koranHinweis') }] : []),
   ];
   const wege = [
     ...(sprachkurs
@@ -73,6 +74,9 @@ export default async function Lernpfad({ params }: PageProps<'/lern-app/[ui]/[ku
   // kein Verzeichnis auf dem Gerät: ehrlich sagen, warum, und zu den anderen Kursen führen
   const leer = { ohneNetz: t('wiederholen.nichtVerfuegbar'), weg: { adresse: lernAdresse(ui), text: t('lernpfad.alleKurse') } };
   const koranVerzeichnis = koranpfad ? await ladeKoranVerzeichnisJson(ui) : null;
+  // Koran-Arabisch: ein Weg, der heute schon in eine Lektion führt – der Schrift-Vorkurs in derselben Ausgangssprache
+  const arabisch = ui === 'tr' ? 'ar-aus-tr' : 'ar-aus-de';
+  const vorkurs = koranpfad ? ((await ladeGeruest(arabisch, ui))?.kopf?.lektionen ?? []).filter((l) => l.art === 'schrift') : [];
   return (
     <Rahmen ui={ui} bereich={null} pfad={kurs}>
       <script dangerouslySetInnerHTML={{ __html: LERNSTAND_SOFORT }} />
@@ -108,9 +112,27 @@ export default async function Lernpfad({ params }: PageProps<'/lern-app/[ui]/[ku
       ) : null}
       {koranpfad ? (
         <section data-voll aria-labelledby="lernpfad" className="flex min-h-svh flex-col bg-gruen-950 text-weiss">
-          <h2 id="lernpfad" className="mx-auto w-full max-w-(--container-inhalt) px-4 pt-4 text-30 font-bold md:px-8 md:text-36">
+          <h2 id="lernpfad" className="sr-only">
             {t('lernpfad.einheiten')}
           </h2>
+          {/* zuerst ehrlich, was hier noch fehlt, dann der Weg, der heute schon geht (Welle 23) */}
+          <p className="mx-auto w-full max-w-(--container-inhalt) px-4 pt-1 text-18 text-pretty md:px-8 md:pt-4 md:text-24">
+            {t('koranpfad.uebungenFolgen')}
+          </p>
+          <KoranStart
+            ui={ui}
+            vorkurs={vorkurs.map((l) => ({ schluessel: l.schluessel, titel: l.titel ?? '' }))}
+            adresse={lernAdresse(ui, arabisch)}
+            elifbe={pfadFuer('/elifbe', ui)}
+            texte={{
+              zuerst: t('koranpfad.zuerst'),
+              weiterLernen: t('koranpfad.weiterLernen'),
+              elifbe: t('koranpfad.elifbe'),
+              lektion: rohTexte(ui, 'lernpfad').lektion,
+              kurs: kursTitel(ui, arabisch),
+              kursText: kursUntertitel(ui, arabisch),
+            }}
+          />
           {/* Koran-Arabisch: eigener Pfad je Sprache der Bedeutungen (L6-05); nur freigegebene Bedeutungen, sonst „Bedeutung folgt“ */}
           <KoranPfadInsel
             ui={ui}
@@ -121,6 +143,9 @@ export default async function Lernpfad({ params }: PageProps<'/lern-app/[ui]/[ku
             leer={leer}
             vorab={koranVerzeichnis ? (JSON.parse(koranVerzeichnis) as KoranVerzeichnis) : null}
           />
+          <p className="mx-auto w-full max-w-(--container-inhalt) px-4 py-6 text-16 text-gruen-100 md:px-8 md:py-10">
+            {t('lernpfad.koranHinweis')}
+          </p>
         </section>
       ) : (
         /* Werkstatt: dunkler Grund über die ganze Breite, zuerst der Startbalken, darunter der Teppich des Kurses (ADR 0055, Welle

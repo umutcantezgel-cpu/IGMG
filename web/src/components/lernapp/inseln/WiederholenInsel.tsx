@@ -11,12 +11,14 @@ import { ladeVerzeichnis } from '@/lib/lernapp/lokal/vorrat';
 import { beimOeffnen, nachHandlung } from '@/lib/lernapp/oberflaeche/abgleich';
 import { einstellungsSpeicher } from '@/lib/lernapp/oberflaeche/einstellungen';
 import { frischAbgeleitet, liesWeiter, meldeStand, STAND_GEAENDERT, vorhandenesProfil } from '@/lib/lernapp/oberflaeche/geraet';
+import { ladeNochEinmal, type NochEinmalStand } from '@/lib/lernapp/oberflaeche/nocheinmal';
 import { baueWiederholung, einheitDerKarte } from '@/lib/lernapp/oberflaeche/wiederholung';
 import type { Paket } from '@/lib/lernapp/paket/typen';
 import type { AbschlussAnzeige } from '../AbschlussInhalt';
 import { LadeTafel } from '../LadeTafel';
 import { Leerfeld } from '../Leerfeld';
 import { NaechsteRunde, Rundenkalender } from '../NaechsteRunde';
+import { NochEinmal, type NochEinmalTexte } from '../NochEinmal';
 import { type Rundentag, rundentage } from '../rundentage';
 import type { MeldenTexte, SpielerOptionen, SpielerTexte } from '../typen';
 import { allesGeschrieben, type EreignisKette, melde, neueKette, useAusgangVorladen } from './ausgang';
@@ -32,10 +34,16 @@ const Spieler = lazy(() => ladeSpieler().then((m) => ({ default: m.Spieler })));
  */
 const ladeTeile = () => import('@/lib/lernapp/lokal/pakete');
 
-export type WiederholenTexte = { leer: string; laedt: string; nichtVerfuegbar: string };
+export type WiederholenTexte = { leer: string; nochEinmal: string; nochEinmalText: string; laedt: string; nichtVerfuegbar: string };
 
-/** Nichts zu wiederholen: wann es weitergeht und welche Lektion dieses Kurses als nächste gemerkt ist */
-type Leer = { art: 'leer'; tage: Rundentag[]; weiter: { lektion: string; titel?: string } | null; ziffern: Ziffern };
+/** Keine Karte dran: wann es weitergeht, welche Lektion als nächste gemerkt ist und welche geschafften man noch einmal üben kann */
+type Leer = {
+  art: 'leer';
+  tage: Rundentag[];
+  weiter: { lektion: string; titel?: string } | null;
+  nochmal?: NochEinmalStand;
+  ziffern: Ziffern;
+};
 
 type Zustand =
   | { art: 'laedt' }
@@ -61,7 +69,9 @@ export const nachDemLesen = (alt: Zustand, neu: Zustand | null): Zustand =>
  * Wiederholen (PLAN §3.1, §4; ADR 0038 Nr. 3): Kartenwahl aus dem lokalen Stand des Kurses (fällige zuerst, dann schwache;
  * `waehleKarten`), Aufgaben dazu aus den Einheitenpaketen (`baueWiederholung`), gespielt mit dem Spieler als Lektion der Art
  * `wiederholung` (XP: 1 je 2 Karten). Ohne Karten steht der ganze Rahmen der Seite (`useRuhe`) und darin, wann wieder etwas
- * dran ist (früheste `faellig` der Karten auf dem Gerät), dazu die nächste Lektion und der Wortschatz – ohne Druck. Bis eine
+ * dran ist (früheste `faellig` der Karten auf dem Gerät). Sind Lektionen geschafft, stehen sie als „Noch einmal“ da (Welle 23) –
+ * im Wissenskurs und im Schrift-Vorkurs, die keine Karten haben, ist das die ganze Wiederholung. Dazu leise die nächste Lektion
+ * und der Wortschatz, ohne Druck. Bis eine
  * Runde läuft, liest die Insel neu, wenn der Abgleich etwas gebracht hat oder die App wieder in den Vordergrund kommt. Zod,
  * Ausgang und Spieler kommen erst, wenn Karten gewählt sind (eigene Chunks).
  */
@@ -73,6 +83,7 @@ export function WiederholenInsel({
   lernpfad,
   wortschatz,
   faelligText,
+  lektionTexte,
   einleitung,
   spracherkennung = false,
   melden,
@@ -86,6 +97,8 @@ export function WiederholenInsel({
   wortschatz: { adresse: string; text: string };
   /** „{n} Wiederholungen fällig“ (`heute.faellig`) */
   faelligText: string;
+  /** „Lektion {n}“ und die Vermerke des Wissenskurses, wie im Lernpfad */
+  lektionTexte: Omit<NochEinmalTexte, 'nochEinmal'>;
   /** was hier geübt wird (`wiederholen.text`) */
   einleitung: string;
   /** Schalter `lernapp_sprechen` (Spracherkennung im Browser) */
@@ -111,9 +124,13 @@ export function WiederholenInsel({
       const karten = (await sp.alle('karten', profilBereich(p.id))).filter((k) => k.karte.startsWith(`${kurs}:`));
       const gewaehlt = waehleKarten(karten, { jetzt: new Date() });
       if (!gewaehlt.length) {
-        const [{ ziffern }, gemerkt] = await Promise.all([einstellungsSpeicher(ui).laden(), liesWeiter(sp, p.id)]);
+        const [{ ziffern }, gemerkt, nochmal] = await Promise.all([
+          einstellungsSpeicher(ui).laden(),
+          liesWeiter(sp, p.id),
+          ladeNochEinmal(sp, p.id, kurs),
+        ]);
         const offen = gemerkt?.kurs === kurs && !(await sp.lies('lektionen', [p.id, gemerkt.lektion])) ? gemerkt : null;
-        return { art: 'leer', tage: rundentage(karten), weiter: offen, ziffern };
+        return { art: 'leer', tage: rundentage(karten), weiter: offen, ziffern, ...(nochmal.lektionen.length ? { nochmal } : {}) };
       }
       void ladeSpieler().catch(() => undefined);
       const [v, { ladePaket }, e] = await Promise.all([ladeVerzeichnis(kurs), ladeTeile(), einstellungsSpeicher(ui).laden()]);
@@ -166,38 +183,52 @@ export function WiederholenInsel({
   const fehlt = <Leerfeld lage="lose" text={texte.nichtVerfuegbar} weg={lernpfad} />;
   if (z.art === 'laedt') return <LadeTafel text={texte.laedt} />;
   if (z.art === 'leer') {
-    const { tage, weiter, ziffern } = z;
+    const { tage, weiter, nochmal, ziffern } = z;
     const { weiterMit, weiterNaechste } = spielerTexte.spieler;
     const [vorTitel, nachTitel] = weiterMit.split('{titel}');
-    return (
-      <Leerfeld
-        // neues Gerät: erst die Vorzeichnung; sonst liegt die Wand
-        lage={tage.length ? 'fertig' : 'offen'}
-        text={texte.leer}
-        weg={
-          weiter
-            ? {
-                adresse: `${lernpfad.adresse}/ueben?l=${encodeURIComponent(weiter.lektion)}`,
-                text: weiter.titel ? (
-                  <span>
-                    {vorTitel}
-                    <span lang={istRichtung(kurs) ? zerlegeRichtung(kurs).ausgang : 'de'} dir="auto">
-                      {weiter.titel}
-                    </span>
-                    {nachTitel}
-                  </span>
-                ) : (
-                  weiterNaechste
-                ),
-              }
-            : lernpfad
+    const weg = weiter
+      ? {
+          adresse: `${lernpfad.adresse}/ueben?l=${encodeURIComponent(weiter.lektion)}`,
+          text: weiter.titel ? (
+            <span>
+              {vorTitel}
+              <span lang={istRichtung(kurs) ? zerlegeRichtung(kurs).ausgang : 'de'} dir="auto">
+                {weiter.titel}
+              </span>
+              {nachTitel}
+            </span>
+          ) : (
+            weiterNaechste
+          ),
         }
-        neben={tage.length && istRichtung(kurs) ? wortschatz : undefined}
-        bild={tage.length ? <Rundenkalender tage={tage} ui={ui} ziffern={ziffern} /> : undefined}
-      >
-        {tage.length ? (
-          <NaechsteRunde tage={tage} faelligText={faelligText} ui={ui} ziffern={ziffern} />
-        ) : (
+      : lernpfad;
+    const neben = tage.length && istRichtung(kurs) ? [wortschatz] : [];
+    const runde = tage.length ? <NaechsteRunde tage={tage} faelligText={faelligText} ui={ui} ziffern={ziffern} /> : null;
+    const bild = tage.length ? <Rundenkalender tage={tage} ui={ui} ziffern={ziffern} /> : undefined;
+    if (nochmal)
+      return (
+        <Leerfeld
+          lage="fertig"
+          text={texte.nochEinmalText}
+          knopf={
+            <NochEinmal
+              stand={nochmal}
+              adresse={lernpfad.adresse}
+              texte={{ ...lektionTexte, nochEinmal: texte.nochEinmal }}
+              ui={ui}
+              ziffern={ziffern}
+            />
+          }
+          neben={[weg, ...neben]}
+          bild={bild}
+        >
+          {runde}
+        </Leerfeld>
+      );
+    return (
+      // neues Gerät: erst die Vorzeichnung; sonst liegt die Wand
+      <Leerfeld lage={tage.length ? 'fertig' : 'offen'} text={texte.leer} weg={weg} neben={neben} bild={bild}>
+        {runde ?? (
           // neues Gerät: was hier einmal steht (am Telefon trägt der kleine Kopf den Satz nur für Vorleseprogramme)
           <p aria-hidden className="text-20 leading-einleitung text-pretty text-gruen-100 lg:hidden">
             {einleitung}

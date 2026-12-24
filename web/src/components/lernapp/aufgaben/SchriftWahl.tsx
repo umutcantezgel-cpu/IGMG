@@ -7,7 +7,7 @@ import { richtung, type AufgabenProps } from '../typen';
 import { Anhoeren } from '../Anhoeren';
 import { Abspieler } from './Abspieler';
 import { Loesungsfach } from './Loesungsfach';
-import { TAFELPAAR, tafelschrift } from './optionsstil';
+import { TAFELPAAR, tafelschrift, wortmass } from './optionsstil';
 import { Wahlgruppe } from './Wahlgruppe';
 
 /** Bewertung dieses Typs (lädt mit der Komponente, `lader.ts`). */
@@ -64,7 +64,7 @@ export default function SchriftWahl({
       ) : vorgabe ? (
         <div className="lerntafel buchstabentafel">
           {stelle < 0 ? (
-            <p className={`font-bold text-balance ${tafelschrift(vorgabe.text)}`}>
+            <p {...tafelschrift(vorgabe.text)}>
               <InhaltText inhalt={vorgabe} />
             </p>
           ) : (
@@ -73,12 +73,7 @@ export default function SchriftWahl({
               <p className="sr-only">
                 <InhaltText inhalt={auswertung && wort ? { ...vorgabe, text: vorgabe.text.replace('_', wort) } : vorgabe} />
               </p>
-              <p
-                aria-hidden
-                lang={vorgabe.sprache}
-                dir={richtung(vorgabe.sprache)}
-                className={`font-bold text-balance ${tafelschrift(vorgabe.text)}`}
-              >
+              <p aria-hidden lang={vorgabe.sprache} dir={richtung(vorgabe.sprache)} {...tafelschrift(vorgabe.text)}>
                 {vorgabe.text.slice(0, stelle)}
                 <Loesungsfach
                   im="wort"
@@ -105,6 +100,7 @@ export default function SchriftWahl({
         ziffern={ziffern}
         markeRichtig={g.richtigeAntwort}
         markeFalsch={g.deineAntwort}
+        mass={wortmass(...aufgabe.optionen.map((o) => o.text))}
         gross
       />
     </div>

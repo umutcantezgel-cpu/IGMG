@@ -5,6 +5,7 @@ import { faelligeAnzahl, schwaeche, uebungsStufe, waehleKarten } from '@/lib/ler
 import {
   aktuell,
   fortschritt,
+  mischsalz,
   pruefe,
   type Sitzung,
   starte,
@@ -12,6 +13,7 @@ import {
   WEITERE_VERSUCHE,
   weiter,
   zusammenfassung,
+  zusatzrunde,
   lexikonVon,
 } from '@/lib/lernapp/engine/sitzung';
 import { xpFuer } from '@/lib/lernapp/engine/xp';
@@ -115,6 +117,36 @@ describe('Sitzung', () => {
     expect(WEITERE_VERSUCHE).toBe(2);
     expect(s.versuche[0]).toBe(3);
     expect(fortschritt(s)).toBe(1);
+  });
+
+  it('Zusatzrunde zählt sichtbar: 1 von 2, und kommt eine noch einmal, werden es mehr (Welle 23)', () => {
+    let s = starte({ ...LEKTION, aufgaben: LEKTION.aufgaben.slice(0, 2) });
+    const runden: unknown[] = [];
+    const antworten = [FALSCH.auswahl, FALSCH.wortbank, FALSCH.auswahl, RICHTIG.wortbank, RICHTIG.auswahl];
+    for (const x of antworten) {
+      runden.push(zusatzrunde(s));
+      s = weiter(pruefe(s, x as never, bewerte).sitzung).sitzung;
+    }
+    expect(runden).toEqual([null, null, { nr: 1, anzahl: 2 }, { nr: 2, anzahl: 3 }, { nr: 3, anzahl: 3 }]);
+    expect(s.phase).toBe('fertig');
+    expect(zusatzrunde(s)).toBeNull();
+  });
+
+  it('Mischsalz: beim ersten Mal keines, danach je Versuch ein anderes; erneut geübt hängt es am Lerntag', () => {
+    let s = starte({ ...LEKTION, aufgaben: LEKTION.aufgaben.slice(0, 1) });
+    const salze: string[] = [];
+    while (s.phase !== 'fertig') {
+      salze.push(mischsalz(s));
+      s = weiter(pruefe(s, FALSCH.auswahl, bewerte).sitzung).sitzung;
+    }
+    expect(salze).toEqual(['', '~1', '~2']);
+    const neu = starte(LEKTION);
+    expect(mischsalz(neu, 357)).toMatch(/^~\d+$/);
+    expect(mischsalz(neu, 357)).toBe(mischsalz(starte(LEKTION), 357));
+    expect(mischsalz(neu, 358)).not.toBe(mischsalz(neu, 357));
+    // Entwurf, Aufnahme und geübte Buchstaben hängen am echten Schlüssel
+    const tipp = { typ: 'grammatik_tipp', schluessel: 'x' } as unknown as Lektion['aufgaben'][number];
+    expect(mischsalz({ ...neu, aufgaben: [tipp], reihe: [0] }, 357)).toBe('');
   });
 
   it('Phasen: prüfen nur bei „frage“, weiter nur bei „rueckmeldung“; Fortschritt wächst', () => {

@@ -24,6 +24,7 @@ import { glosseFuer, glossenVerzeichnis, richtigJeFrage, stuecke } from '@/lib/l
 import { type Aufgabe, AufgabeSchema, type ImplementierterTyp, LektionSchema } from '@/lib/lernapp/aufgaben/schema';
 import { pruefeText, wortzahl } from '@/lib/lernapp/aufgaben/auswertung/schreiben';
 import { schriftOptionen } from '@/lib/lernapp/aufgaben/auswertung/schrift_ar';
+import { fragtZeichen, schauVor } from '@/lib/lernapp/aufgaben/schau';
 import { BUCHSTABEN, formMoeglich, SILBEN_ARTEN, silbeMoeglich } from '@/lib/lernapp/aufgaben/schrift_ar';
 import { ohneTonLoesbar } from '@/lib/lernapp/aufgaben/auswertung/schrift_wahl';
 import { pruefe, starte, ueberspringe, weiter, zusammenfassung } from '@/lib/lernapp/engine/sitzung';
@@ -373,12 +374,12 @@ describe('Komponenten (Server-Rendering, Semantik)', () => {
     expect(fremd).toMatch(/<h4[^>]*lang="tr" dir="ltr"[^>]*>Kural<\/h4>/);
     expect(fremd).toMatch(/<p lang="tr" dir="ltr"[^>]*>Almancada her isim/);
     // Beispiele auf der Tafel in der Zielsprache, wie auf der Seite „Grammatik-Tipps“ (Welle 21)
-    expect(fremd).toMatch(/<blockquote lang="de" dir="ltr"[^>]*>.*<span>das Haus<\/span>/);
+    expect(fremd).toMatch(/<blockquote lang="de" dir="ltr"[^>]*>.*<span dir="ltr">das Haus<\/span>/);
     expect(fremd).toMatch(new RegExp(`<p class="[^"]*">${de.aufgaben2.grammatikTipp.beispiele}</p>`));
     expect(fremd).toMatch(/<button type="button" class="[^"]*">Verstanden – weiter<\/button>/);
     // Oberfläche tr = Sprache der Erklärung: der Erklärtext erbt die Sprache der Seite, nur die Beispiele tragen lang
     const gleich = await vorrendern(<GrammatikTipp {...props<'grammatik_tipp'>(TIPP as Aufgabe, { sprache: 'tr' })} />);
-    expect(gleich).toMatch(/<h3 id="[^"]*" class="[^"]*">Almancada isimler/);
+    expect(gleich).toMatch(/<h3 id="[^"]*"(?![^>]*\slang=)[^>]*>Almancada isimler/);
     expect(gleich).toMatch(/<p class="[^"]*">Almancada her isim/);
     expect(anzahl(gleich, /\slang="/g)).toBe(2);
   });
@@ -388,6 +389,16 @@ describe('Komponenten (Server-Rendering, Semantik)', () => {
     expect(html).toMatch(/role="img" aria-label="Arabischer Buchstabe" lang="ar" dir="rtl"/);
     expect(html).toContain(String.fromCodePoint(0x0628));
     for (const n of ['Bā', 'Tā', 'Thā']) expect(html).toContain(n);
+  });
+
+  it('schrift_ar: gerade Aufgabennummer fragt andersherum – Name auf der Tafel, Zeichen mit eigenem Namen auf den Platten', async () => {
+    const gerade = { ...SCHRIFT_AR, schluessel: SCHRIFT_AR.schluessel.replace(/\d$/, '2') } as Aufgabe;
+    const html = await vorrendern(<SchriftAr {...props<'schrift_ar'>(gerade)} />);
+    expect(html).toMatch(/class="buchstabenname"[^>]*>Bā</);
+    expect(anzahl(html, /type="radio"/g)).toBe(3);
+    // Zeichen auf den Platten: lang="ar" (Bedienhilfen sagen den Buchstaben), auf der Tafel steht keins
+    expect(anzahl(html, /class="schriftzeichen[^>]*lang="ar"|lang="ar"[^>]*>[\u0628\u062a\u062b]/g)).toBeGreaterThanOrEqual(3);
+    expect(html).not.toContain('aria-label="Arabischer Buchstabe"');
   });
 
   it('schrift_tr: Vorgabe groß, Optionen als Radiogruppe', async () => {
@@ -532,5 +543,38 @@ describe('Komponenten (Server-Rendering, Semantik)', () => {
     );
     expect(ohne).toContain('Aufgabe 1 von 1');
     expect(ohne).toMatch(/<h2[^>]*><span>Wähle die passende Antwort\.<\/span><\/h2>/);
+  });
+});
+
+describe('Buchstabenschau (Welle 23, B3)', () => {
+  const tipp = { typ: 'grammatik_tipp' } as Aufgabe;
+  const frage = (ziel: string, art = 'erkennen', nr = 1) =>
+    ({ typ: 'schrift_ar', art, ziel, schluessel: `ar.t.l01.a0${nr}` }) as unknown as Aufgabe;
+
+  it('vor der ersten Frage nach neuen Buchstaben, je Gruppe zwischen zwei Tipps und jeden nur einmal', () => {
+    const lektion = [tipp, frage('be'), frage('te'), frage('be'), tipp, frage('te'), frage('nun'), frage('ye')];
+    expect(lektion.map((_, i) => schauVor(lektion, i))).toEqual([[], ['be', 'te'], [], [], [], [], ['nun', 'ye'], []]);
+  });
+
+  it('ein einzelner Buchstabe und andere Arten bekommen keine Schau', () => {
+    const lektion = [tipp, frage('hemze'), frage('be', 'lesen'), frage('te', 'nachspuren')];
+    expect(lektion.flatMap((_, i) => schauVor(lektion, i))).toEqual([]);
+  });
+
+  it('mehr als fünf teilen sich gleichmäßig auf; das zweite Blatt steht vor seinem ersten Buchstaben', () => {
+    const neun = BUCHSTABEN.slice(0, 9).map((b) => frage(typeof b === 'string' ? b : (b as { slug: string }).slug));
+    const blaetter = neun.map((_, i) => schauVor(neun, i).length);
+    expect(blaetter).toEqual([5, 0, 0, 0, 0, 4, 0, 0, 0]);
+  });
+
+  it('Fragerichtung aus der Aufgabennummer, das Mischsalz ändert sie nicht', () => {
+    const richtung = (schluessel: string, art = 'erkennen') => fragtZeichen({ art, schluessel });
+    expect([richtung('ar.x.l01.a02'), richtung('ar.x.l01.a03'), richtung('ar.x.l01.a02~3'), richtung('ar.x.l01.a03~4')]).toEqual([
+      true,
+      false,
+      true,
+      false,
+    ]);
+    expect(richtung('ar.x.l01.a02', 'lesen')).toBe(false);
   });
 });

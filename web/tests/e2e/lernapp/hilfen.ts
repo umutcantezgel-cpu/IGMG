@@ -195,7 +195,7 @@ export async function spieleLektion1(
   await weiter(page, art);
 
   if (ersteFalsch) {
-    await expect(page.getByText(t.nochEinmal, { exact: true })).toBeVisible();
+    await expect(page.getByText(formatiere(t.nochEinmal, { nr: 1, anzahl: 1 }, 'de'), { exact: true })).toBeVisible();
     await auswahl(page, art, 'Wasser');
     await expect(status).toHaveText(t.richtig);
     await weiter(page, art);

@@ -235,8 +235,9 @@ async function spiele(page: Page, art: Bedienung) {
 
   // Desktop: die Reihenfolge kommt noch einmal – jetzt per Tastatur sortieren
   if (art === 'tastatur') {
-    await expect(page.getByText(t.spieler.nochEinmal, { exact: true })).toBeVisible();
-    await sortiere(page, t, art, 'de');
+    await expect(page.getByText(formatiere(t.spieler.nochEinmal, { nr: 1, anzahl: 1 }, 'de'), { exact: true })).toBeVisible();
+    // beim zweiten Versuch liegt sie anders (`mischsalz`)
+    await sortiere(page, t, art, 'de', { ...RF, schluessel: `${RF.schluessel}~1` });
     await pruefen(page, t, art);
     await richtig(page, t, art);
   }
@@ -244,12 +245,10 @@ async function spiele(page: Page, art: Bedienung) {
   await expect(page.getByRole('heading', { name: t.spieler.fertigTitel })).toBeVisible();
   const imErsten = art === 'tastatur' ? 4 : 5;
   await expect(page.getByText(formatiere(t.spieler.fertigText, { richtig: imErsten, gesamt: 5 }, 'de'), { exact: true })).toBeVisible();
-  // B-30: Zeichen des Abschlusses ist der Teppich des Kurses (`Knuepfmoment`). Die Testeinheit hat nur zwei Lektionen: Statt einzelner
-  // Fliesen wächst das Mittelfeld des Teppichs, und der Stand der Einheit zählt genau eine Lektion dazu
-  await expect(page.locator('main .teppich-ganz')).toHaveCount(1);
-  await expect(page.locator('main .feld-nah figcaption')).toContainText(
-    formatiere(t.lernpfad.fortschritt, { erledigt: 1, gesamt: 2 }, 'de'),
-  );
+  // B-30: Zeichen des Abschlusses ist der Teppich der Einheit (`Knuepfmoment`): Der Streifen dieser Lektion liegt, der Stand der
+  // Einheit zählt genau eine Lektion dazu
+  await expect(page.locator('main .einheitsteppich [data-lage="hier"]')).toHaveCount(1);
+  await expect(page.locator('main .fertig-einheit')).toContainText(formatiere(t.lernpfad.fortschritt, { erledigt: 1, gesamt: 2 }, 'de'));
 }
 
 test.describe('Übungstypen aus L2-03 (Wissenskurs, Koran-Arabisch)', () => {
@@ -304,7 +303,7 @@ test.describe('Übungstypen aus L2-03 (Wissenskurs, Koran-Arabisch)', () => {
     await richtig(page, t, art);
 
     // zuordnen kommt noch einmal (ohne Strafe)
-    await expect(page.getByText(t.spieler.nochEinmal, { exact: true })).toBeVisible();
+    await expect(page.getByText(formatiere(t.spieler.nochEinmal, { nr: 1, anzahl: 1 }, 'ar'), { exact: true })).toBeVisible();
     for (const [i, e] of ZO.eintraege.entries())
       await waehle(
         page,
@@ -319,6 +318,51 @@ test.describe('Übungstypen aus L2-03 (Wissenskurs, Koran-Arabisch)', () => {
     await expect(page.getByRole('heading', { name: t.spieler.fertigTitel })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   });
+});
+
+test('Zuordnen mit fünf Kategorien am Telefon: ein Eintrag nach dem anderen, Übersicht, Ändern, Prüfen (Welle 23, B5)', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'telefon', 'am Rechner liegen alle Einträge nebeneinander');
+  const t = de;
+  const L10 = 'tr-aus-de.a1.e10.l01';
+  const viele: AufgabeVon<'zuordnen'> = {
+    ...ZO,
+    schluessel: 'tr.a1.e10.l01.a01',
+    frage: '[Ordne zu – Platzhalter]',
+    kategorien: ['A', 'B', 'C', 'D', 'E'].map((k) => `[Kategorie ${k}]`),
+    eintraege: [0, 1, 2, 3, 4].map((kategorie) => ({ text: `[Eintrag ${kategorie + 1}]`, kategorie })),
+  };
+  await bietePaketeAn(page, [
+    { schluessel: 'tr.a1.e10', stufe: 'a1', thema: '[Testeinheit Zuordnen]', lektionen: [lektion(L10, [viele])] },
+  ]);
+  await page.goto(`/lern-app/de/tr-aus-de/ueben?l=${L10}`);
+  const form = uebung(page, 'zuordnen');
+  const stelle = (nr: number) => form.getByText(formatiere(t.aufgaben.zuordnen.stelle, { nr, anzahl: 5 }, 'de'), { exact: true });
+  for (let nr = 1; nr <= 5; nr++) {
+    await expect(stelle(nr)).toBeVisible();
+    // genau eine Radiogruppe im Bild, ohne Rollen
+    await expect(form.getByRole('group')).toHaveCount(1);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
+    if (nr === 1) expect(await ernsteBefunde(page, 'zuordnen Schritt 1')).toEqual([]);
+    const eintrag = Number((await form.locator('legend:visible, .zuordnen-eintrag').last().innerText()).match(/\d/)![0]);
+    // der erste Tipp liegt absichtlich daneben und wird in der Übersicht geändert
+    const kategorie = 'ABCDE'[nr === 1 ? eintrag % 5 : eintrag - 1]!;
+    await radio(page, `[Kategorie ${kategorie}]`).locator('xpath=ancestor::label[1]').tap();
+  }
+  await expect(form.getByText(t.aufgaben.zuordnen.uebersicht, { exact: true })).toBeFocused();
+  expect(await ernsteBefunde(page, 'zuordnen Übersicht')).toEqual([]);
+  const zeile = form.locator('.zuordnen-liste button').first();
+  const eintrag = Number((await zeile.locator('strong').innerText()).match(/\d/)![0]);
+  await zeile.tap();
+  await expect(stelle(1)).toBeVisible();
+  await radio(page, `[Kategorie ${'ABCDE'[eintrag - 1]}]`)
+    .locator('xpath=ancestor::label[1]')
+    .tap();
+  await expect(form.getByText(t.aufgaben.zuordnen.uebersicht, { exact: true })).toBeVisible();
+  await pruefen(page, t, 'tippen');
+  await expect(liveRegion(page)).toContainText(t.spieler.richtig);
+  await expect(form.getByText(t.aufgaben.zuordnen.passt).filter({ visible: true })).toHaveCount(5);
 });
 
 test.describe('Wissenskurs mit echten Paketen (Testeinheit aus dem Seed, Vorführpfad Station 6)', () => {

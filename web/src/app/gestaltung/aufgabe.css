@@ -32,9 +32,6 @@
     inset-block-end: 0.5rem;
     scale: 1 -1;
   }
-  & .text-buehne {
-    font-size: clamp(4.5rem, 3.7rem + 3.2vw, 6.5rem);
-  }
   @media (width < 48rem) {
     margin-inline: calc(50% - 50cqi);
   }
@@ -43,6 +40,33 @@
     gap: 1rem;
     padding: calc(var(--band) + 1.75rem) 2.5rem;
   }
+}
+/*
+ * Vorgabe auf der Tafel: so groß wie an der Wand, aber nie größer, als das längste Wort (`--wort` Zeichen) in eine Zeile passt.
+ * Die Breite der Tafel folgt aus der Bühne: am Telefon ganz, ab 64rem halb.
+ */
+.tafelschrift {
+  --tafelbreite: calc(100cqi - 2.5rem);
+  --hoechstens: var(--text-30);
+  max-inline-size: 100%;
+  font-size: min(var(--hoechstens), var(--tafelbreite) / (var(--wort) * 0.64));
+  line-height: 1.3;
+  hyphens: manual;
+  @media (width >= 48rem) {
+    --tafelbreite: calc(100cqi - 5rem);
+    --hoechstens: var(--text-36);
+  }
+  @media (width >= 64rem) {
+    --tafelbreite: calc(50cqi - 6rem);
+  }
+}
+.tafelschrift-wort {
+  --hoechstens: var(--text-display-1);
+  line-height: 1.15;
+}
+.tafelschrift-gross {
+  --hoechstens: clamp(4.5rem, 3.7rem + 3.2vw, 6.5rem);
+  line-height: 1;
 }
 /* Text auf der Tafel: von links, mit kleiner Überschrift */
 .tafel-text {
@@ -109,6 +133,13 @@
     padding-block: 2.5rem 4rem;
   }
 }
+/* Überschrift eines Tipps: nie größer, als ihr längstes Wort in die Spalte passt (große Schrift am Telefon) */
+.tipptitel {
+  font-size: min(var(--text-30), (100vw - 2rem) / (var(--wort) * 0.62));
+  @media (width >= 48rem) {
+    font-size: var(--text-36);
+  }
+}
 .tipp-schritt {
   display: grid;
   gap: 1.25rem;
@@ -145,6 +176,10 @@
     gap: 0 1.5rem;
     padding-block: 0.625rem 0.75rem;
     text-wrap: balance;
+    /* mehrzeilig bündig an derselben Kante, auch wenn die Sprachen gegeneinander laufen */
+    [dir='rtl'] > & > * {
+      text-align: right;
+    }
     & > :nth-child(2) {
       color: var(--color-minze);
       font-size: var(--text-18);
@@ -265,6 +300,9 @@
   &.kurzwahl-drei {
     --reihe: 6.5rem;
   }
+  &.kurzwahl-zeichen {
+    --reihe: 8.25rem;
+  }
   & > .lerntafel {
     min-block-size: var(--vorgabe);
   }
@@ -303,6 +341,13 @@ form[data-aufgabe] fieldset {
   }
 }
 
+/* über die ganze Breite: Der Text sitzt auch bei großer Schrift in der Mitte */
+@media (width < 48rem) {
+  form[data-aufgabe] button.uebung-knopf {
+    padding-inline: 1rem;
+  }
+}
+
 /* Antworten: Platten aus demselben Holz wie die Tafel, mit eingelassener Nut; die Ziffer sitzt in einem eigenen Feld */
 .antwortreihe {
   display: grid;
@@ -316,6 +361,10 @@ form[data-aufgabe] fieldset {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
+}
+/* Schmale Platte (große Schrift, drei nebeneinander): Der Stern rückt zusammen, das Wort bleibt ganz */
+.antwortreihe > label {
+  container: platte / inline-size;
 }
 .holzplatte {
   --grund: var(--color-zypresse);
@@ -404,14 +453,36 @@ form[data-aufgabe] fieldset {
   box-shadow: none;
 }
 
-/* Arabisch in Amiri baut kleiner als die Lateinschrift daneben */
-.plattentext [lang='ar'],
+@container platte (width < 17rem) {
+  form:not([data-aufgabe='wahr_falsch']) .tafelpaar:not(.kurzwahl, .zuordnen-einzeln) .holzplatte:not(.schublade-fach *) {
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    font-size: min(var(--text-20), (100cqi - 3.75rem) / (var(--wort, 5) * 0.62));
+    & > .plattenfeld > .plattenstern {
+      inline-size: 1.5rem;
+    }
+    & > .plattentext {
+      padding: 0.375rem 0.625rem;
+      hyphens: manual;
+    }
+    & > .plattenmarke {
+      grid-column: 2;
+      padding: 0 0.625rem 0.375rem;
+      font-size: 0.875rem;
+    }
+  }
+}
+
+/* Arabisch in Amiri baut kleiner als die Lateinschrift daneben; `Schriftzeichen` misst selbst */
+.plattentext [lang='ar']:not(.schriftzeichen > *),
 .paarkachel [lang='ar'] {
   font-size: 1.35em;
   line-height: 1.6;
 }
 
-/* Kurze Antworten und die zwei Flügel „stimmt“ / „stimmt nicht“: Der Stern liegt als Kopfstück über dem Wort */
+/*
+ * Kurze Antworten und die zwei Flügel „stimmt“ / „stimmt nicht“: Der Stern liegt als Kopfstück über dem Wort. Die Schrift
+ * richtet sich nach der Platte und dem längsten Wort (`--wort`, `wortmass`), damit kein Name mitten im Wort bricht.
+ */
 :is(.kurzwahl, form[data-aufgabe='wahr_falsch']) {
   & .antwortreihe {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -420,16 +491,34 @@ form[data-aufgabe] fieldset {
     }
   }
   & .plattentext {
-    font-size: var(--text-30);
-    & [lang='ar'] {
+    --neben: 1.25rem;
+    font-size: min(var(--text-30), (100cqi - var(--neben)) / (var(--wort, 5) * 0.62));
+    hyphens: manual;
+    @media (width >= 64rem) {
+      --neben: 8rem;
+    }
+    & [lang='ar']:not(.schriftzeichen > *) {
       font-size: 2.75rem;
       line-height: 1.9;
     }
   }
 }
-form[data-aufgabe='schrift_ar'] .plattentext [lang='ar'] {
-  font-size: 3.5rem;
-  line-height: 1.35;
+/* Zeichen auf der Platte: ganz innerhalb des Rahmens */
+.plattentext:has(> .schriftzeichen) {
+  block-size: 5rem;
+  @media (width >= 64rem) {
+    align-self: stretch;
+    block-size: auto;
+    min-block-size: 5rem;
+  }
+}
+.plattenzusatz {
+  align-self: center;
+  font-weight: 700;
+  & > .schriftzeichen {
+    inline-size: 3.5rem;
+    block-size: 2.75rem;
+  }
 }
 .tafelpaar.kurzwahl-drei .antwortreihe {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -460,6 +549,46 @@ form[data-aufgabe='schrift_ar'] .plattentext [lang='ar'] {
     padding: 0 0.25rem 0.5rem;
     line-height: 1.2;
   }
+  /* Das Gegenstück steht oben neben dem Stern: Die Platte bleibt so hoch, wie sie war */
+  .kurzwahl .plattenzusatz {
+    grid-area: 1 / 1;
+    justify-self: end;
+    padding-inline-end: 0.625rem;
+    font-size: 1rem;
+    & > .schriftzeichen {
+      inline-size: 2.5rem;
+      block-size: 2rem;
+    }
+  }
+  .kurzwahl .holzplatte:has(.plattenzusatz) .plattenfeld {
+    grid-area: 1 / 1;
+    justify-items: start;
+    padding-inline-start: 0.5rem;
+  }
+  /* drei schmale Platten (360 px): Der Stern macht dem Namen Platz; bei großer Schrift steht das Gegenstück in eigener Zeile */
+  @container platte (width < 7.25rem) {
+    .kurzwahl .holzplatte:has(.plattenzusatz) .plattenfeld {
+      padding-inline-start: 0.3125rem;
+      & > .plattenstern {
+        inline-size: 1.625rem;
+      }
+    }
+    .kurzwahl .plattenzusatz {
+      padding-inline-end: 0.4375rem;
+      font-size: 0.9375rem;
+    }
+  }
+  @container platte (width < 5.5rem) {
+    .kurzwahl .holzplatte:has(.plattenzusatz) .plattenfeld {
+      justify-items: center;
+      padding-inline-start: 0;
+    }
+    .kurzwahl .plattenzusatz {
+      grid-area: auto;
+      justify-self: center;
+      padding: 0 0 0.375rem;
+    }
+  }
 }
 @media (width >= 64rem) {
   form .kurzwahl .antwortreihe,
@@ -469,11 +598,28 @@ form[data-aufgabe='schrift_ar'] .plattentext [lang='ar'] {
       grid-column: auto;
     }
   }
-  .kurzwahl .plattentext {
-    font-size: var(--text-36);
+  .kurzwahl .plattenzusatz {
+    padding-inline-end: 1.25rem;
+  }
+  .kurzwahl .holzplatte {
+    grid-template-columns: 4.75rem minmax(0, 1fr) auto auto;
+  }
+}
+/* Sehr große Schrift am Telefon: eine Platte je Zeile */
+@container (width < 15rem) {
+  form .kurzwahl .antwortreihe,
+  .tafelpaar.kurzwahl-drei .antwortreihe,
+  form[data-aufgabe='wahr_falsch'] .antwortreihe {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 form[data-aufgabe='wahr_falsch'] {
+  & .plattentext {
+    --neben: 2.25rem;
+    &:lang(ar) {
+      --neben: 4rem;
+    }
+  }
   & .holzplatte {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(4.5rem, 1fr);
@@ -487,20 +633,67 @@ form[data-aufgabe='wahr_falsch'] {
   }
 }
 
-/* Schrift: der Buchstabe steht groß auf der goldenen Schreiblinie */
-.buchstabenzeile {
-  display: flex;
-  align-items: baseline;
-  align-self: stretch;
-  gap: 1rem;
-  font-size: clamp(7rem, 5.6rem + 5vw, 11rem);
-  line-height: 1.5;
+/*
+ * Schrift: Das Zeichen füllt seinen Platz nach dem Maß seiner Tinte (`Schriftzeichen.tsx`: Höhe, Breite, Versatz ihrer Mitte
+ * und die Schriftlinie, alles in em), links und rechts davon läuft die goldene Schreiblinie.
+ */
+.schriftzeichen {
+  position: relative;
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  container-type: size;
+  inline-size: 100%;
+  block-size: 100%;
+  & > span {
+    --hoch: 1.05;
+    --breit: 1.1;
+    --x: 0;
+    --y: 0;
+    --linie: 0.25;
+    position: relative;
+    font-size: min(100cqb / var(--hoch), 88cqi / var(--breit));
+    line-height: 1;
+    white-space: nowrap;
+    translate: calc(var(--x) * 1em) calc(var(--y) * 1em);
+  }
+}
+.schriftzeichen-linie > span {
+  font-size: min(100cqb / var(--hoch), 72cqi / var(--breit));
   &::before,
   &::after {
     content: '';
-    flex: 1;
-    border-block-end: 2px solid var(--color-gold);
+    position: absolute;
+    inset-block-start: calc(50% + var(--linie) * 1em - 1px);
+    inline-size: calc(50cqi - (var(--breit) * 0.5em + 1rem));
+    block-size: 2px;
+    background: var(--color-gold);
   }
+  &::before {
+    left: calc(50% - var(--x) * 1em - 50cqi);
+  }
+  &::after {
+    right: calc(50% + var(--x) * 1em - 50cqi);
+  }
+}
+.zeichenplatz {
+  flex: 1;
+  align-self: stretch;
+  min-block-size: 8.5rem;
+}
+.zeichenplatz-leer .schriftzeichen {
+  border-block-end: 0.1875rem dashed var(--color-gold);
+  & > span {
+    display: none;
+  }
+}
+.zeichenplatz-geloest {
+  color: var(--color-gold);
+}
+.buchstabenname {
+  font-size: min(3.5rem, (100cqi - 2.5rem) / (var(--wort) * 0.64));
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 /* Bildkarte als Druckstock: dieselben Pfade zweimal, erst die Goldfläche, versetzt darüber die kräftige Kontur */
@@ -569,8 +762,13 @@ form[data-aufgabe='wahr_falsch'] {
     gap: 0.25rem;
     padding-block: calc(var(--band) + 0.75rem);
   }
-  .buchstabenzeile {
-    font-size: 4.5rem;
+  .kurzwahl-zeichen {
+    & .zeichenplatz {
+      min-block-size: 7rem;
+    }
+    & .buchstabenname {
+      font-size: 2.75rem;
+    }
   }
   .klangrose {
     inline-size: 6.5rem;
@@ -665,6 +863,12 @@ form[data-aufgabe] .wortzeile-geloest li .gelegt {
     color: var(--color-tinte);
   }
 }
+/* große Schrift am Telefon: „Übersetzung zeigen“ steht unter dem Satz statt neben der Person */
+@container (width < 20rem) {
+  .gespraechstafel .blase:has(> .person) summary {
+    position: static;
+  }
+}
 .antwortblase {
   min-block-size: 3.5rem;
   border: 2px dashed var(--color-gold);
@@ -682,13 +886,155 @@ form[data-aufgabe] .wortzeile-geloest li .gelegt {
   content: attr(data-wort);
 }
 
-/* Nachspuren: auf der Tafel entsteht der Buchstabe, daneben das Feld zum Nachziehen; am Ende steht er dort in Gold */
-.spurpaar {
-  display: grid;
-  gap: 1rem;
+/*
+ * Buchstabenschau: Oben schreibt sich der gewählte Buchstabe auf der Tafel, darunter liegen die Buchstaben als Lettern im
+ * Setzkasten, jeder mit seinem Namen. Am Rechner Tafel links, Kasten rechts; „Weiter“ steht immer an derselben Stelle.
+ */
+.buchstabenschau {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.875rem;
+  /* „Weiter“ steht, wo danach „Prüfen“ steht */
+  padding-block-end: 1.5rem;
+  & > .uebung-knopf {
+    align-self: stretch;
+  }
+  @media (width < 48rem) and (height < 46rem) {
+    gap: 0.75rem;
+    padding-block-end: 0.75rem;
+  }
+  @media (width >= 48rem) {
+    gap: 1.5rem;
+  }
   @media (width >= 64rem) {
+    display: grid;
+    grid-template: auto minmax(24rem, 52svh) auto / minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 2rem;
+    & > .schau-kopf {
+      grid-column: 1 / -1;
+    }
+    & > .uebung-knopf {
+      grid-column: 2;
+      align-self: start;
+      margin-block-start: 0;
+    }
+  }
+}
+.schau-kopf {
+  display: grid;
+  gap: 0.25rem;
+}
+.schautafel {
+  flex: 1;
+  gap: 0.125rem;
+  min-block-size: 13rem;
+  padding-block: calc(var(--band) + 0.875rem);
+}
+.schau-weg {
+  flex: 1;
+  contain: size;
+  min-block-size: 5rem;
+  inline-size: 100%;
+}
+.schau-name {
+  color: var(--color-gold);
+  font-size: var(--text-30);
+  font-weight: 700;
+  line-height: 1.2;
+  @media (width >= 48rem) {
+    font-size: var(--text-48);
+  }
+}
+/* niedriges Telefon: Der Name rückt neben das Zeichen, damit es groß bleibt */
+@media (width < 48rem) and (height < 46rem) {
+  .schautafel {
+    min-block-size: 11rem;
+    padding-block: calc(var(--band) + 0.625rem);
+  }
+  .schau-name {
+    position: absolute;
+    inset-block-end: calc(var(--band) + 3.5rem);
+    inset-inline-end: 1.25rem;
+  }
+}
+.schau-kasten {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.375rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-zypresse);
+  padding: 0.375rem;
+  & > li {
+    grid-column: span 2;
+  }
+  &:is([data-anzahl='2'], [data-anzahl='4']) > li,
+  &[data-anzahl='5'] > li:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  @media (width >= 48rem) {
+    gap: 0.625rem;
+    padding: 0.625rem;
+  }
+}
+.schau-letter {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 0.25rem;
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: var(--radius-sm);
+  background: var(--color-lampe);
+  color: var(--tag-tinte);
+  box-shadow: inset 0 -0.1875rem 0 rgb(from var(--tag-tinte) r g b / 0.22);
+  padding: 0.4375rem 0.5rem 0.375rem;
+  transition: background-color var(--dauer-rueckmeldung);
+  & > :first-child {
+    block-size: clamp(2.75rem, 7svh, 4.5rem);
+    @media (width >= 48rem) {
+      block-size: 5.5rem;
+    }
+    @media (width >= 64rem) {
+      block-size: 100%;
+      min-block-size: 4rem;
+    }
+  }
+  &[aria-pressed='true'] {
+    background: var(--color-gold);
+  }
+  &:focus-visible {
+    outline: 3px solid var(--color-weiss);
+    outline-offset: -5px;
+  }
+}
+.schau-schild {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  @media (width >= 48rem) {
+    font-size: var(--text-24);
+  }
+}
+
+/*
+ * Nachspuren: Am Telefon zeigt eine schmale Zeile den Schreibweg und den Auftrag, darunter liegt das Feld – so hoch, wie der
+ * Schirm es nach Kopf, Zeile und Fuß hergibt, und nie höher als breit. Am Rechner steht die Tafel daneben. Ist der Buchstabe
+ * fertig, wird das Feld zur Tafel und er steht in Gold.
+ */
+.spurpaar {
+  --feld: clamp(13rem, calc(100svh - 28.5rem), 34rem);
+  display: grid;
+  gap: 0.75rem;
+  @media (width < 48rem) {
+    --feld: clamp(13rem, calc(100svh - 26.5rem), calc(100cqi - 2rem));
+  }
+  @media (width < 48rem) and (height < 46rem) {
+    --feld: max(13rem, calc(100svh - 24.75rem));
+  }
+  @media (width >= 64rem) {
+    --feld: clamp(18rem, 52svh, 34rem);
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto;
     gap: 1rem 2rem;
     & > .spurtafel {
       grid-row: 1 / span 2;
@@ -698,52 +1044,116 @@ form[data-aufgabe] .wortzeile-geloest li .gelegt {
 .spurtafel {
   @media (width < 64rem) {
     display: grid;
-    grid-template-columns: 7rem minmax(0, 1fr);
-    justify-items: start;
-    gap: 0.25rem 1rem;
+    grid-template-columns: 5rem minmax(0, 1fr);
+    gap: 0 1rem;
+    padding: 0.5rem 1rem;
+    border-block-end: 0.1875rem solid var(--color-gold);
     text-align: start;
-    & > .spurbild {
-      grid-row: 1 / span 2;
+    &::before,
+    &::after {
+      content: none;
     }
-    & > :nth-child(2) {
-      align-self: end;
-      min-block-size: 2lh;
-    }
-    & > :nth-child(3) {
-      align-self: start;
-    }
+  }
+  & > p {
+    min-block-size: 2lh;
+    align-content: center;
   }
 }
 .spurbild {
   inline-size: 100%;
-  max-block-size: 7rem;
+  max-block-size: 4.5rem;
   @media (width >= 64rem) {
     flex: 1;
     inline-size: 80%;
-    max-block-size: 30svh;
+    max-block-size: 36svh;
   }
 }
-.spurfeld {
-  inline-size: min(100%, 52svh);
-  aspect-ratio: 1;
-  margin-inline: auto;
+/* Reduzierte Bewegung: Zugpfeile auf der Tafel in Gold; in der schmalen Zeile kräftig und ohne Nummern */
+.lerntafel :is(.schreibweg-pfeile > path, marker > path) {
+  stroke: var(--color-gold);
+}
+.lerntafel marker > path {
+  fill: var(--color-gold);
+}
+.lerntafel .schreibweg-pfeile circle {
+  fill: var(--color-gruen-950);
+  stroke: var(--color-gold);
+}
+@media (width < 64rem) {
+  .spurbild .schreibweg-pfeile {
+    & > path {
+      stroke-width: 40;
+    }
+    & > g {
+      display: none;
+    }
+  }
+}
+.spurrahmen {
+  container-type: size;
+  position: relative;
+  block-size: var(--feld);
   border: 2px solid var(--color-gruen-950);
   border-radius: var(--radius-sm);
   background: var(--background-color-weiss);
   transition: background-color var(--dauer-auftritt) var(--ease-standard);
-  @media (width >= 64rem) {
-    aspect-ratio: auto;
-    inline-size: 100%;
-    block-size: clamp(18rem, 50svh, 32rem);
-  }
 }
-.spurfeld-fertig {
+.spurrahmen-fertig {
   background: var(--color-gruen-950);
   & .fill-gruen-950 {
     fill: var(--color-gold);
   }
   & .stroke-linie {
     stroke: var(--color-salbei);
+  }
+}
+/* Ein Finger zeichnet, mit zwei Fingern rollt und vergrößert man die Seite */
+.spurfeld {
+  inline-size: 100%;
+  block-size: 100%;
+  touch-action: pinch-zoom;
+}
+/* Wohin der Punkt gehört: ein Kreis zum Antippen, an seiner Stelle im Buchstaben (`--x`, `--y` in Schrifteinheiten von der Mitte) */
+.spurstelle {
+  --mass: min(100cqi / var(--breite), 100cqb / var(--hoehe));
+  --kreis: max(3.5rem, var(--gross) * var(--mass));
+  position: absolute;
+  inset-block-start: calc(50% + var(--y) * var(--mass) - var(--kreis) / 2);
+  left: calc(50% + var(--x) * var(--mass) - var(--kreis) / 2);
+  inline-size: var(--kreis);
+  block-size: var(--kreis);
+  border: 0.1875rem dashed var(--color-gruen-700);
+  border-radius: 50%;
+  &:hover {
+    background: rgb(from var(--color-gold) r g b / 0.35);
+  }
+}
+/* Der Anfang eines Zugs ist nur für die Tastatur ein Knopf; der Finger zeichnet hindurch */
+.spurstelle-zug {
+  border-color: transparent;
+  pointer-events: none;
+}
+.spurfuss {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-block-size: 3rem;
+  & > button {
+    align-self: end;
+  }
+  @media (width < 48rem) {
+    & > button {
+      align-self: stretch;
+    }
+  }
+  @media (width >= 48rem) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    & > button {
+      flex: none;
+    }
   }
 }
 
@@ -781,13 +1191,38 @@ form[data-aufgabe] .wortzeile-geloest li .gelegt {
     }
   }
 }
-/* Formen: Das Grundwort steht auf der Tafel, die Tabelle hängt direkt daran; am Telefon läuft beides über die ganze Breite */
+/*
+ * Formen: Das Grundwort steht auf der Tafel. Am Telefon hängt die Tabelle direkt daran, beides über die ganze Breite; am
+ * Rechner steht sie daneben, darunter die Zeichenhilfe – so liegt alles in einem Blick.
+ */
 .formenblatt {
   @media (width < 48rem) {
     margin-inline: calc(50% - 50cqi);
   }
-  & .lerntafel {
-    margin-inline: 0;
+}
+.formenpaar {
+  @media (width < 64rem) {
+    gap: 0;
+    & > .lerntafel {
+      min-block-size: 0;
+      padding-block: calc(var(--band) + 0.875rem);
+    }
+    & .tafelschrift {
+      --hoechstens: 3rem;
+    }
+    & > .formenblatt {
+      margin-block-end: 1rem;
+    }
+  }
+  @media (width >= 64rem) {
+    row-gap: 1rem;
+    grid-template-rows: minmax(0, auto) minmax(2.75rem, 1fr);
+    & > .lerntafel {
+      grid-row: 1 / span 2;
+    }
+    & > :not(.lerntafel) {
+      grid-column: 2;
+    }
   }
 }
 .lesepult .antwortreihe,
@@ -844,8 +1279,9 @@ li.schublade-fach {
     flex-wrap: wrap;
     gap: 0.375rem;
     margin-block-start: auto;
+    /* mindestens so breit wie das längste Wort aller Kategorien (`--wort`), damit keins mitten im Wort bricht */
     & > label {
-      flex: 1 1 8.5rem;
+      flex: 1 1 clamp(8.5rem, var(--wort, 5) * 0.58rem + 3.75rem, 100%);
     }
   }
   & .holzplatte {
@@ -920,28 +1356,158 @@ form[data-aufgabe='dialog'] .hand {
   }
 }
 
+/*
+ * Zuordnen am Telefon, ab vier Kategorien (Zuordnen.tsx): ein Eintrag nach dem anderen, groß auf der Tafel; die Kategorien sind
+ * Platten darunter. Am Ende die Übersicht, jede Zeile zum Ändern. Ab 48rem liegen alle Schubladen nebeneinander wie immer.
+ */
+.zuordnen-eintrag,
+.zuordnen-weg,
+.zuordnen-liste {
+  display: none;
+}
+@media (width < 48rem) {
+  .zuordnen-einzeln {
+    gap: 0.75rem;
+    & :is(.schublade-zu, .schublade-schild) {
+      display: none;
+    }
+    & .zuordnen-frage {
+      font-size: var(--text-18);
+      font-weight: 400;
+    }
+    & > .lerntafel {
+      padding-block: calc(var(--band) + 0.75rem);
+    }
+    & .schublade-fach {
+      border: 0;
+      background: none;
+      padding: 0;
+    }
+    & .schublade-fach .holzplatte {
+      grid-template-columns: 2.75rem minmax(0, 1fr);
+      min-block-size: 3.25rem;
+      font-size: var(--text-18);
+      @media (height < 46rem) {
+        min-block-size: 3rem;
+      }
+    }
+  }
+  .zuordnen-lang .schublade-fach .antwortreihe > label {
+    flex-basis: 100%;
+  }
+  .zuordnen-eintrag {
+    display: block;
+    margin-block-start: 0.5rem;
+    border-block-start: 2px solid var(--color-gold);
+    padding-block-start: 0.5rem;
+    font-size: min(var(--text-30), (100cqi - 2.5rem) / (var(--wort) * 0.62));
+    font-weight: 700;
+    line-height: 1.2;
+    hyphens: manual;
+    text-wrap: balance;
+    @media (height < 46rem) {
+      font-size: min(var(--text-24), (100cqi - 2.5rem) / (var(--wort) * 0.62));
+    }
+  }
+  .zuordnen-weg {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    & > p {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    & > button {
+      min-block-size: 3rem;
+      justify-self: start;
+      font-size: var(--text-18);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+      &:last-child {
+        justify-self: end;
+      }
+      &:disabled {
+        visibility: hidden;
+      }
+    }
+  }
+  .zuordnen-uebersicht > :is(.schubladen, .lerntafel) {
+    display: none;
+  }
+  .zuordnen-liste {
+    display: grid;
+    gap: 0.75rem;
+    & li {
+      border-block-end: 1px solid var(--color-linie);
+      &:first-child {
+        border-block-start: 2px solid var(--color-tinte);
+      }
+    }
+    & li:not(:has(> button)) {
+      padding: 0.5rem 0.75rem;
+      border-inline-start: 0.3125rem solid var(--color-gruen-700);
+    }
+    & li.zeile-daneben {
+      border-inline-start: 0.3125rem dashed currentcolor;
+      border-inline-start-color: var(--text-color-fehler, var(--color-fehler));
+    }
+    & li > button {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      inline-size: 100%;
+      min-block-size: 3.25rem;
+      padding-block: 0.375rem;
+      text-align: start;
+    }
+    & [lang] {
+      min-inline-size: 0;
+      line-height: 1.35;
+    }
+    & strong {
+      display: block;
+    }
+  }
+  .zuordnen-aendern {
+    flex: none;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  /* „Prüfen“ kommt mit der Übersicht */
+  form:has(.zuordnen-laeuft) > .uebung-knopf {
+    display: none;
+  }
+}
+
 /* Paare: gleiche Reihen in beiden Spalten; was zusammengehört, rückt über die Fuge zu einer Fliese zusammen */
 .paartafel {
   --spalt: 0.75rem;
+  --fuge: 0.5rem;
+  /* sechs Paare passen samt Meldung auf den Schirm; nur eine Reihe mit langem Text wird höher, in beiden Spalten gleich */
+  --zeile: clamp(3.5rem, (100svh - 18.5rem) / 6, 6.5rem);
   display: grid;
-  flex: 1;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: var(--spalt);
+  grid-template-rows: auto repeat(var(--zahl), minmax(var(--zeile), auto));
+  gap: var(--fuge) var(--spalt);
   @media (width >= 48rem) {
     --spalt: 2rem;
+    --fuge: 0.625rem;
+    --zeile: clamp(3.5rem, (100svh - 26.5rem) / 6, 6.5rem);
   }
 }
-.paarreihe {
-  --fuge: 0.5rem;
+.paarspalte {
   display: grid;
-  flex: 1;
-  grid-auto-rows: minmax(4rem, 6.5rem);
-  align-content: start;
-  gap: var(--fuge);
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
+}
+.paarreihe {
+  display: grid;
+  grid-row: 2 / -1;
+  grid-template-rows: subgrid;
   reading-flow: grid-order;
-  @media (width >= 48rem) {
-    --fuge: 0.75rem;
-  }
 }
 .paarkachel {
   --grund: var(--color-zypresse);
@@ -955,11 +1521,14 @@ form[data-aufgabe='dialog'] .hand {
   box-shadow:
     inset 0 0 0 0.125rem var(--grund),
     inset 0 0 0 0.1875rem var(--nut);
-  padding: 0.5rem 0.875rem;
+  padding: 0.375rem 0.625rem;
+  font-size: min(var(--text-20), (50cqi - 2.75rem) / (var(--wort, 5) * 0.6));
+  font-weight: 700;
   line-height: 1.25;
   text-align: start;
   @media (width >= 48rem) {
     padding-inline: 1.5rem;
+    font-size: min(var(--text-24), (50cqi - 7rem) / (var(--wort, 5) * 0.6));
   }
 }
 .paarfliese {
@@ -995,6 +1564,56 @@ form[data-aufgabe='dialog'] .hand {
   color: var(--color-gold);
   & > svg {
     inline-size: 62%;
+  }
+}
+/* Große Schrift am Telefon: Die drei Antworten zum Text stehen untereinander, ein Schritt unter seinen Pfeilen */
+@container (width < 17rem) {
+  .lesepult .antwortreihe-fest {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .perlen::before {
+    display: none;
+  }
+  .perlen > li {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    & > :nth-child(2) {
+      order: 1;
+      flex-basis: 100%;
+    }
+    & > :nth-child(3) {
+      flex-direction: row;
+    }
+  }
+}
+/* Spalten zu schmal für ganze Wörter: die Bedeutungen unter den Wörtern */
+@container (width < 17rem) {
+  .paartafel {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+  .paarspalte {
+    grid-row: auto;
+    grid-template-rows: auto;
+    grid-auto-rows: auto;
+    row-gap: var(--fuge);
+  }
+  .paarreihe {
+    grid-row: auto;
+    grid-template-rows: none;
+    grid-auto-rows: minmax(4rem, auto);
+    row-gap: var(--fuge);
+  }
+  .paarkachel {
+    font-size: min(var(--text-20), (100cqi - 4rem) / (var(--wort, 5) * 0.6));
+  }
+  .paarfliese {
+    inline-size: 100%;
+    margin-inline-start: 0;
+    border-radius: var(--radius-sm);
+  }
+  .paarnaht {
+    display: none;
   }
 }
 
@@ -1103,7 +1722,7 @@ form[data-aufgabe='dialog'] .hand {
     & .formenblatt tbody > tr,
     & .leseblatt > :not(.lerntafel),
     & .hand > :not(fieldset),
-    & :is(.perlen, .plattenkasten, .antwortzeile, .spurfeld),
+    & :is(.perlen, .plattenkasten, .antwortzeile, .spurrahmen),
     & .lesepult > section + section,
     & .schreibpult > :not(.lerntafel) {
       animation: platte-kommt var(--dauer-wechsel) var(--ease-eintritt) calc(var(--stufe, 0) * var(--takt)) backwards;
@@ -1126,7 +1745,7 @@ form[data-aufgabe='dialog'] .hand {
         --stufe: 6;
       }
     }
-    & :is(.perlen, .hand > *, .plattenkasten, .spurfeld, .lerntafel > :nth-child(2), .gespraech > li:nth-child(2)) {
+    & :is(.perlen, .hand > *, .plattenkasten, .spurrahmen, .lerntafel > :nth-child(2), .gespraech > li:nth-child(2)) {
       --stufe: 2;
     }
     & > .uebung-knopf {
@@ -1198,16 +1817,12 @@ form[data-aufgabe='dialog'] .hand {
 
 /*
  * Während einer Lektion ist es auch am Rechner still (Telefon: `lernapp.css`): Statt des Menüs der Website bleiben der Rückweg,
- * das gewebte Band und die Aufgabe. Ist die Lektion geschafft, kommt der Rahmen zurück.
+ * das gewebte Band und die Aufgabe. So bleibt es auch am Ende; Menü und Leiste kommen mit der nächsten Seite wieder.
  */
 @media (width >= 48rem) {
   :is(html[data-lektion] body, body:has(#einstufung-test .spieler)):not(:has(.fertig)) {
     & > [data-website-rahmen]:not(main ~ *) {
       display: none;
-    }
-    & .spieler {
-      min-block-size: calc(100svh - 6rem);
-      padding-block-end: 1rem;
     }
   }
 }

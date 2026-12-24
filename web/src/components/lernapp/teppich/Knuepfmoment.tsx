@@ -1,33 +1,39 @@
-import { Check } from 'lucide-react';
-import type { CSSProperties } from 'react';
-import { formatiere, zahl, type Ziffern } from '@/lib/lernapp/format';
-import type { Verzeichnis } from '@/lib/lernapp/paket/typen';
+import '@/app/gestaltung/fertigband.css';
+import { type CSSProperties, useLayoutEffect, useRef } from 'react';
+import { formatiere, type Ziffern } from '@/lib/lernapp/format';
 import { type Oberflaeche, richtung } from '@/lib/lernapp/kurse';
-import { abschnitte, einheitDerLektion, themaVon } from '@/lib/lernapp/oberflaeche/kursverzeichnis';
-import { Knuepfbild, Mittelteppich } from './Knuepfbild';
-import { feldSpalten, geknuepft } from './muster';
+import { abschnitte, themaVon } from '@/lib/lernapp/oberflaeche/kursverzeichnis';
+import type { Verzeichnis } from '@/lib/lernapp/paket/typen';
+import { WOLLE } from '../Fortschrittsleiste';
+import { motivKachel } from './Knuepfbild';
+import { BAND, reihenJeLektion } from './muster';
 
-/** Stand des Kurses rund um die gerade geschaffte Lektion */
+/** Stand der Einheit rund um die gerade geschaffte Lektion */
 export type KursStand = {
   verzeichnis: Verzeichnis;
   einheit: string;
-  /** Einheit mit einer oder zwei Lektionen: ein ganzer Teppich statt weniger großer Fliesen */
-  kurz: boolean;
+  /** die gerade gespielte Lektion */
+  lektion: string;
+  /** Lektionen der Einheit der Reihe nach, mit der Zahl ihrer Aufgaben: So viele Stücke hat der Streifen */
+  lektionen: readonly { schluessel: string; stuecke: number }[];
   vorher: ReadonlySet<string>;
   nachher: ReadonlySet<string>;
 };
 export type KnuepfmomentTexte = { einheit: string; fortschritt: string };
 
+/** So lange wächst das Band zum Webstuhl (`band-wird-tuch`, `--dauer-auftritt`); vorher legt es sich nicht */
+const WACHSEN = 640;
+
 /**
- * Nach der Lektion in der Werkstatt (ADR 0055, B-30), im Großen und im Kleinen: oben der Teppich des Kurses an der
- * Arbeitskante; was die Lektion dazugibt, setzt sich Reihe für Reihe, Knoten für Knoten (`reihe-knuepft`, zusammen
- * `--dauer-moment`). Darunter das Feld der Einheit: Die Fliese dieser Lektion setzt sich an ihren Platz (`fliese-setzt-sich`),
- * und mit der letzten schließt sich der Rahmen und ein Glanz läuft einmal darüber (`feld-glanz`). War die Lektion schon
- * geschafft, oder bei reduzierter Bewegung, steht alles fertig da. Kurze Einheiten (Vorkurs) bekommen statt Band und Fliesen einen
- * Teppich aus ihrem Motiv, der sich von der Mitte nach außen knüpft (`Mittelteppich`). Die Bilder sind Schmuck, der Stand steht als Text am Feld.
+ * Teppich der Einheit auf dem aufrechten Webstuhl (ADR 0055, Welle 23): je Lektion ein glatt gewebter Streifen – ihr eigenes Band,
+ * je Aufgabe ein Stück – und darüber ein Stück Motiv, von unten nach oben. Frühere Lektionen liegen schon, künftige stehen als
+ * Vorlage auf den Kettfäden. Das Band der gerade geschafften kommt vom Webstuhl herunter (`Fertigband`), dann knüpft sich ihr
+ * Motiv Reihe für Reihe, und der Kamm bleibt an der Arbeitskante. Mit der letzten Lektion ist der Teppich fertig und der Kamm
+ * weg. War die Lektion schon geschafft, liegt ihr Motiv gleich da, und das Band legt sich trotzdem an seinen Platz. Bei
+ * reduzierter Bewegung steht alles fertig da. Das Bild ist Schmuck, der Stand steht als Text darunter.
  */
 export function Knuepfmoment({
-  stand: { verzeichnis: v, einheit, kurz, vorher, nachher },
+  stand: { verzeichnis: v, einheit, lektion, lektionen, vorher, nachher },
   texte,
   ui,
   ziffern,
@@ -37,79 +43,78 @@ export function Knuepfmoment({
   ui: Oberflaeche;
   ziffern: Ziffern;
 }) {
-  const alt = new Map(abschnitte(v, vorher, new Map()).flatMap((a) => a.stationen.map((s) => [s.einheit.schluessel, s.erledigt])));
-  const stufe = abschnitte(v, nachher, new Map()).find((a) => a.stationen.some((s) => s.einheit.schluessel === einheit));
-  const hier = stufe?.stationen.findIndex((s) => s.einheit.schluessel === einheit) ?? -1;
-  const station = stufe?.stationen[hier];
-  if (!stufe || !station) return null;
-  // acht Felder davor und neun danach füllen auch einen breiten, niedrigen Bildschirm (schmalere Felder, `--k`)
-  const nah = stufe.stationen.slice(Math.max(0, hier - 8), hier + 10);
-  const neu = nah.map((s) => ({ nr: s.nummer, gesamt: s.einheit.lektionen, fertig: s.erledigt }));
-  const bisher = neu.map((b, i) => ({ ...b, fertig: alt.get(nah[i]!.einheit.schluessel) ?? 0 }));
-  const feld = nah.indexOf(station);
-  const anfang = feld * 17;
-  const von = anfang + geknuepft(bisher[feld]!);
-  const bis = anfang + geknuepft(neu[feld]!) + (station.erledigt >= station.einheit.lektionen ? 1 : 0);
-  const reihen = Array.from({ length: Math.max(0, bis - von) }, (_, i) => von + i);
+  const stuhl = useRef<HTMLDivElement>(null);
+  const station = abschnitte(v, nachher, new Map())
+    .flatMap((a) => a.stationen)
+    .find((s) => s.einheit.schluessel === einheit);
+  const nr = station?.nummer;
+
+  // Vor dem ersten Bild: Motiv knüpfen und dem Band sagen, wohin es sich legt – nie, bevor es ganz aufgerollt ist
+  useLayoutEffect(() => {
+    const el = stuhl.current;
+    const ganz = el?.closest<HTMLElement>('.fertig');
+    const platz = el?.querySelector<HTMLElement>('[data-lage="hier"] > .lage-streifen');
+    if (!el || !nr || !ganz || !platz) return;
+    el.style.setProperty('--motiv', motivKachel(nr, false));
+    el.style.setProperty('--vorlage', motivKachel(nr, true));
+    const [aussen, innen] = [el.getBoundingClientRect(), platz.getBoundingClientRect()];
+    const lauf = ganz.querySelector('.fertigband-tuch')?.getAnimations()[0];
+    ganz.style.setProperty('--y', `${innen.top - aussen.top}px`);
+    ganz.style.setProperty('--s', String(innen.height / aussen.height));
+    ganz.style.setProperty('--warte', `${lauf ? Math.max(0, WACHSEN - Number(lauf.currentTime ?? 0)) : 0}ms`);
+    ganz.dataset.gewebt = '';
+  }, [nr]);
+
+  if (!station) return null;
+  const n = lektionen.length;
+  const m = reihenJeLektion(n);
   const thema = themaVon(station.einheit, ui, v.ausgangssprache);
-  // Fliesen der Einheit: Die Nummer einer Lektion steht am Ende ihres Schlüssels (`….l03`)
-  const n = station.einheit.lektionen;
-  const nummern = (menge: ReadonlySet<string>) =>
-    new Set([...menge].filter((l) => einheitDerLektion(v, l) === einheit).map((l) => Number(l.slice(-2))));
-  const [lagen, liegen] = [nummern(vorher), nummern(nachher)];
-  const gerade = station.erledigt >= n && lagen.size < n;
-  const anteil = (menge: ReadonlySet<number>) => Math.min(1, menge.size / n);
+  const fertig = lektionen.every((l) => nachher.has(l.schluessel));
+  const neu = !vorher.has(lektion);
+  /** Arbeitskante: über der neuen Lektion, sonst über der letzten, die liegt */
+  const kante = neu ? lektion : lektionen.findLast((l) => nachher.has(l.schluessel))?.schluessel;
   return (
     <>
-      {kurz ? (
-        <figure aria-hidden className="teppich-nah teppich-ganz">
-          <Mittelteppich nr={station.nummer} von={anteil(lagen)} bis={anteil(liegen)} />
-        </figure>
-      ) : (
-        <figure aria-hidden className="teppich-nah" style={{ '--ab': bis } as CSSProperties}>
-          <div className="teppich-nah-bild">
-            <Knuepfbild baender={bisher} vorlage fein={7} />
-            <Knuepfbild baender={bisher} fein={10} className="absolute start-0 top-0" />
-            {reihen.map((x, i) => (
-              <span key={x} className="reihe-knuepft" style={{ '--x': x, '--i': i, '--n': reihen.length } as CSSProperties}>
-                <Knuepfbild baender={neu} spalte={x} fein={10} />
+      <div ref={stuhl} aria-hidden className="einheitsteppich" data-fertig={fertig || undefined} style={{ '--m': m } as CSSProperties}>
+        {lektionen.map(({ schluessel, stuecke }, i) => {
+          const hier = schluessel === lektion;
+          const liegt = hier || nachher.has(schluessel);
+          const versatz = (i * m) % BAND;
+          return (
+            <span key={schluessel} className="lage" data-lage={hier ? 'hier' : liegt ? 'liegt' : 'vorlage'}>
+              <span className="lage-streifen">
+                {liegt
+                  ? Array.from({ length: stuecke }, (_, j) => <span key={j} className={`webband ${WOLLE[j % WOLLE.length]}`} />)
+                  : null}
               </span>
-            ))}
-            {reihen.length ? <span className="arbeitskante" /> : null}
-          </div>
-        </figure>
-      )}
-      <figure className={`feld-nah glasur-feld-${(station.nummer - 1) % 5}`}>
-        {kurz ? null : (
-          <div aria-hidden className="feld-rahmen">
-            <div
-              className={`feld feld-klein ${station.erledigt >= n ? 'feld-fertig' : ''} ${gerade ? 'feld-gerade' : ''}`}
-              style={{ '--spalten': feldSpalten(n), '--n': n } as CSSProperties}
-            >
-              {Array.from({ length: n }, (_, i) => (
-                <span key={i} className={`fliese ${liegen.has(i + 1) ? `fliese-gesetzt ${lagen.has(i + 1) ? '' : 'fliese-neu'}` : ''}`}>
-                  <span className="fliese-zeichen sternform">
-                    {liegen.has(i + 1) ? <Check className="size-1/2" strokeWidth={3} /> : zahl(i + 1, ui, ziffern)}
+              {/* Kachel eines Motivs: Jede Lektion knüpft da weiter, wo die vorige aufgehört hat */}
+              <span className="lage-motiv" style={{ '--versatz': versatz ? 1 + versatz / (m - BAND) : 1 } as CSSProperties}>
+                {liegt ? (
+                  <span className={`lage-fenster ${hier && neu ? 'lage-neu' : ''}`}>
+                    <span className="lage-wolle" />
                   </span>
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
-        <figcaption className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-18 text-weiss">
-          <span className="font-bold">{formatiere(texte.einheit, { n: station.nummer }, ui, ziffern)}</span>
-          <span className="text-gruen-100">{formatiere(texte.fortschritt, { erledigt: station.erledigt, gesamt: n }, ui, ziffern)}</span>
-          {thema ? (
-            <span
-              lang={thema.sprache}
-              dir={richtung(thema.sprache)}
-              className="basis-full text-20 leading-tight font-bold text-balance md:text-30"
-            >
-              {thema.text}
+                ) : null}
+                {schluessel === kante && (hier || !fertig) ? (
+                  <span className={`lage-kamm ${hier && neu ? 'lage-neu' : ''} ${fertig ? 'lage-kamm-geht' : ''}`}>
+                    <span className="webkamm" />
+                  </span>
+                ) : null}
+              </span>
             </span>
-          ) : null}
-        </figcaption>
-      </figure>
+          );
+        })}
+      </div>
+      <p className="fertig-einheit">
+        <span className="font-bold">{formatiere(texte.einheit, { n: station.nummer }, ui, ziffern)}</span>
+        <span className="text-gruen-100">
+          {formatiere(texte.fortschritt, { erledigt: station.erledigt, gesamt: station.einheit.lektionen }, ui, ziffern)}
+        </span>
+        {thema ? (
+          <span lang={thema.sprache} dir={richtung(thema.sprache)} className="fertig-thema">
+            {thema.text}
+          </span>
+        ) : null}
+      </p>
     </>
   );
 }

@@ -1,6 +1,6 @@
 import { intlSprache } from '@/lib/lernapp/format';
 import type { Oberflaeche } from '@/lib/lernapp/kurse';
-import { AMPEL, FLAMME, HAENGT, KETTEN } from './ampel';
+import { AMPEL, FLAMME, HAENGT, KETTEN, kurzerTag } from './ampel';
 
 /** Montag bis Sonntag (der 5.1.1970 war ein Montag) */
 const WOCHE = Array.from({ length: 7 }, (_, i) => new Date(Date.UTC(1970, 0, 5 + i)));
@@ -21,7 +21,7 @@ export function LeereWoche({ ui }: { ui: Oberflaeche }) {
             <path d={AMPEL} className="fill-weiss/6 stroke-gruen-100" />
             <path d={FLAMME} fill="none" className="stroke-gold" strokeWidth={0.7} />
           </svg>
-          {tagName.format(tag)}
+          {kurzerTag(tagName.format(tag))}
         </div>
       ))}
     </div>

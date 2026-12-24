@@ -265,7 +265,8 @@ describe('satzbau, formen, harakat', () => {
       ],
     };
     const h = html(<Formen {...props(fo)} />);
-    expect(h).toContain('<caption');
+    const titel = h.match(/<table aria-labelledby="([^"]+)"/)?.[1];
+    expect(h).toContain(`<p id="${titel}"`);
     expect(h).toMatch(/<th id="([^"]+)" scope="col" lang="de" dir="ltr"[^>]*>Präsens<\/th>/);
     expect(anzahl(h, /scope="row"/g)).toBe(2);
     expect(h).toMatch(/<input id="[^"]+" type="text" lang="de" dir="ltr"[^>]*aria-labelledby="[^" ]+r1 [^" ]+s0"/);

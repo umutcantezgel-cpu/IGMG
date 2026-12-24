@@ -229,6 +229,7 @@ export async function ladeBauEingaben(richtung: RichtungId, einheit?: string): P
       schluessel: l.schluessel,
       text: l.lemma,
       symbol: l.symbol,
+      artikel: l.merkmale.artikel,
       quelle: l.quelle,
       lizenz: l.lizenz,
       namensnennung: l.namensnennung,

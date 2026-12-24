@@ -39,9 +39,9 @@ export function AbschlussRing() {
 /**
  * Tagesziel als Achtstern (statisch, ohne Übergang): Sein Umriss läuft von der oberen Spitze im Uhrzeigersinn (in `rtl`
  * gespiegelt) bis zum Anteil 0–1 des Ziels, ist es erreicht, liegt das Gold auch in der Mitte. Dekorativ, der Text daneben
- * sagt dasselbe.
+ * sagt dasselbe. `klein`: vor einer Zeile.
  */
-export function ZielRing({ anteil }: { anteil: number }) {
+export function ZielRing({ anteil, klein = false }: { anteil: number; klein?: boolean }) {
   const a = Math.max(0, Math.min(1, anteil));
   return (
     <svg
@@ -51,7 +51,7 @@ export function ZielRing({ anteil }: { anteil: number }) {
       strokeLinejoin="round"
       strokeLinecap="round"
       strokeWidth={2}
-      className="size-24 shrink-0 md:size-36 rtl:-scale-x-100"
+      className={`${klein ? 'size-9' : 'size-24 md:size-36'} shrink-0 rtl:-scale-x-100`}
     >
       {a < 1 ? <path d={STERN} className="stroke-gruen-700" /> : null}
       {a > 0 ? <path d={STERN} pathLength={1} strokeDasharray={`${a} 1`} className="stroke-gold" /> : null}

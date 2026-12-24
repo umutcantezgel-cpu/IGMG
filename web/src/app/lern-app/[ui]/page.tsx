@@ -6,6 +6,7 @@ import { Seitenkopf } from '@/components/lernapp/Seitenkopf';
 import { Setzkasten } from '@/components/lernapp/Setzkasten';
 import { Kurszeilen } from '@/components/lernapp/Sprachkurse';
 import { AusgangInsel } from '@/components/lernapp/inseln/AusgangInsel';
+import { ElifbeWeg } from '@/components/lernapp/ElifbeWeg';
 import { HeuteInsel } from '@/components/lernapp/inseln/HeuteInsel';
 import { ChevronDown } from 'lucide-react';
 import { funktionAn } from '@/lib/funktionen';
@@ -117,9 +118,11 @@ export default async function LernAppStart() {
                 titel={t('kurse.koranTitel')}
                 text={t('kurse.koranText')}
                 stufen={t('kurse.eigeneStufen')}
+                hinweis={{ text: t('kurse.koranStand') }}
               />
             ) : null}
           </ul>
+          {ui === 'ar' ? null : <ElifbeWeg ui={ui} />}
         </section>
       </div>
     </Rahmen>

@@ -1,7 +1,7 @@
 'use client';
 
 import { type CSSProperties, useEffect, useRef } from 'react';
-import { BAND, type Band, BORDUERE, borduere, geknuepft, KELIM, knoten, MITTELFELDER, RAPPORT, vonDerMitte, WOLLE } from './muster';
+import { BAND, type Band, BORDUERE, borduere, geknuepft, KELIM, knoten, RAPPORT, WOLLE } from './muster';
 
 type Auftrag = {
   baender: readonly Band[];
@@ -11,8 +11,6 @@ type Auftrag = {
   rand: boolean;
   /** nur die Vorlage auf den Kettfäden (`laengs`: Fäden von oben nach unten) statt der geknüpften Wolle */
   vorlage: boolean | 'laengs';
-  /** nur diese eine Reihe (Stelle vom Anfang des Teppichs) */
-  spalte?: number;
   /** Bildpunkte je Knoten */
   fein: number;
 };
@@ -41,17 +39,10 @@ export function arbeitskante(baender: readonly Band[], rand: boolean): number {
   return i < 0 ? breiteVon(baender.length, rand) : (rand ? KELIM.length : 0) + i * (BAND + 1) + geknuepft(baender[i]!);
 }
 
-function zeichne(leinwand: HTMLCanvasElement, { baender, rapporte, rand, vorlage, spalte, fein }: Auftrag) {
-  const stift = leinwand.getContext('2d');
-  if (!stift) return;
-  const b = breiteVon(baender.length, rand);
-  const h = hoeheVon(rapporte, rand);
-  const anfang = rand ? KELIM.length : 0;
-  const oben = rand ? BORDUERE : 0;
-  const farbe = wolle();
-  const breite = spalte === undefined ? b : 1;
-  const bild = stift.createImageData(breite * fein, h * fein);
+/** Setzt einzelne Knoten in ein Bild: Stelle, Wolle, Abrasch. Alle Teppiche knüpfen mit derselben Hand. */
+function knuepferin(bild: ImageData, fein: number, vorlage: Auftrag['vorlage']) {
   const d = bild.data;
+  const farbe = wolle();
   // ein Knoten: zwei Wollschlingen, die sich nach innen neigen – unten und in der Mitte dunkler
   const relief = Array.from({ length: fein * fein }, (_, i) => {
     const u = ((i % fein) + 0.5) / fein;
@@ -63,8 +54,30 @@ function zeichne(leinwand: HTMLCanvasElement, { baender, rapporte, rand, vorlage
     { length: fein * fein },
     (_, i) => (vorlage === 'laengs' ? i % fein : Math.floor(i / fein)) === Math.floor(fein / 2),
   );
-  for (let q = 0; q < breite; q++) {
-    const x = spalte ?? q;
+  return (x: number, y: number, c: number, abrasch: number) => {
+    const ton = abrasch * (0.95 + streu(x, y) / 970);
+    for (let i = 0; i < fein * fein; i++) {
+      const o = ((y * fein + Math.floor(i / fein)) * bild.width + x * fein + (i % fein)) * 4;
+      const hell = vorlage && faden[i];
+      for (let k = 0; k < 3; k++) {
+        const w = farbe[c]![k]!;
+        d[o + k] = hell ? farbe[0]![k]! * 0.45 + w * 0.55 : vorlage ? w : w * ton * relief[i]!;
+      }
+      d[o + 3] = hell ? 120 : vorlage ? 62 : 255;
+    }
+  };
+}
+
+function zeichne(leinwand: HTMLCanvasElement, { baender, rapporte, rand, vorlage, fein }: Auftrag) {
+  const stift = leinwand.getContext('2d');
+  if (!stift) return;
+  const b = breiteVon(baender.length, rand);
+  const h = hoeheVon(rapporte, rand);
+  const anfang = rand ? KELIM.length : 0;
+  const oben = rand ? BORDUERE : 0;
+  const bild = stift.createImageData(b * fein, h * fein);
+  const setze = knuepferin(bild, fein, vorlage);
+  for (let x = 0; x < b; x++) {
     const im = x - anfang;
     const nr = Math.floor(im / (BAND + 1));
     const stelle = im - nr * (BAND + 1);
@@ -86,16 +99,7 @@ function zeichne(leinwand: HTMLCanvasElement, { baender, rapporte, rand, vorlage
               : fuge
                 ? 1
                 : knoten(band.nr, stelle, y - oben);
-      const ton = abrasch * (0.95 + streu(x, y) / 970);
-      for (let i = 0; i < fein * fein; i++) {
-        const o = ((y * fein + Math.floor(i / fein)) * breite * fein + q * fein + (i % fein)) * 4;
-        const hell = vorlage && faden[i];
-        for (let k = 0; k < 3; k++) {
-          const w = farbe[c]![k]!;
-          d[o + k] = hell ? farbe[0]![k]! * 0.45 + w * 0.55 : vorlage ? w : w * ton * relief[i]!;
-        }
-        d[o + 3] = hell ? 120 : vorlage ? 62 : 255;
-      }
+      setze(x, y, c, abrasch);
     }
   }
   stift.putImageData(bild, 0, 0);
@@ -111,18 +115,17 @@ export function Knuepfbild({
   rapporte = 1,
   rand = false,
   vorlage = false,
-  spalte,
   fein = vorlage ? 3 : 6,
   className = '',
 }: { baender: readonly Band[]; className?: string } & Partial<Omit<Auftrag, 'baender'>>) {
   const leinwand = useRef<HTMLCanvasElement>(null);
   const stand = baender.map((b) => `${b.nr}:${b.fertig}/${b.gesamt}`).join();
-  const b = spalte === undefined ? breiteVon(baender.length, rand) : 1;
+  const b = breiteVon(baender.length, rand);
   const h = hoeheVon(rapporte, rand);
   useEffect(() => {
-    if (leinwand.current) zeichne(leinwand.current, { baender, rapporte, rand, vorlage, spalte, fein });
+    if (leinwand.current) zeichne(leinwand.current, { baender, rapporte, rand, vorlage, fein });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `stand` steht für `baender`
-  }, [stand, rapporte, rand, vorlage, spalte, fein]);
+  }, [stand, rapporte, rand, vorlage, fein]);
   return (
     <canvas
       ref={leinwand}
@@ -146,6 +149,30 @@ function rapportBild(nr: number, vorlage: boolean): string {
     leinwand.width = BAND * fein;
     leinwand.height = RAPPORT * fein;
     zeichne(leinwand, { baender: [{ nr, gesamt: 1, fertig: 1 }], rapporte: 1, rand: false, vorlage: vorlage && 'laengs', fein });
+    bild = `url("${leinwand.toDataURL()}")`;
+    kacheln.set(name, bild);
+  }
+  return bild;
+}
+
+/**
+ * Dasselbe Motiv auf dem aufrechten Webstuhl (Welle 23): Die Reihen liegen waagerecht, geknüpft wird von unten nach oben. Eine
+ * Kachel, 24 Knoten breit und 16 hoch, die sich der Breite nach wiederholt.
+ */
+export function motivKachel(nr: number, vorlage: boolean): string {
+  const name = `${nr}${vorlage ? 'v' : ''}q`;
+  let bild = kacheln.get(name);
+  if (!bild) {
+    const leinwand = document.createElement('canvas');
+    const stift = leinwand.getContext('2d');
+    if (!stift) return 'none';
+    const fein = vorlage ? 5 : 12;
+    [leinwand.width, leinwand.height] = [RAPPORT * fein, BAND * fein];
+    const flaeche = stift.createImageData(leinwand.width, leinwand.height);
+    const setze = knuepferin(flaeche, fein, vorlage && 'laengs');
+    for (let y = 0; y < BAND; y++)
+      for (let x = 0; x < RAPPORT; x++) setze(x, y, knoten(nr, BAND - 1 - y, x), 1 + 0.06 * Math.sin(y * 0.9) * Math.sin(y * 0.37 + 2));
+    stift.putImageData(flaeche, 0, 0);
     bild = `url("${leinwand.toDataURL()}")`;
     kacheln.set(name, bild);
   }
@@ -183,86 +210,6 @@ export function Teppich({
     <span aria-hidden className="relative block">
       <Knuepfbild {...bild} vorlage className={waechst ? 'vorlage-kommt' : ''} />
       <Knuepfbild {...bild} fein={fein} className={`absolute start-0 top-0 ${waechst ? 'teppich-waechst' : ''}`} />
-    </span>
-  );
-}
-
-/** Dauer des Knüpfens, wie `--dauer-moment`; vorher steht kurz die Vorlage */
-const MOMENT = 1200;
-const RUHE_VORHER = 300;
-
-/**
- * Teppich einer kurzen Einheit (Welle 20): lauter Motive dieser Einheit mit Bordüre und Kelim. Er knüpft sich von der Mitte nach
- * außen, vom Anteil `von` bis `bis`; am Rand liegen die eben gesetzten Knoten für ein Bild golden. Gezeichnet wird je Bild nur, was
- * dazukommt. Bei reduzierter Bewegung und ohne neue Lektion steht er gleich da. Nur Schmuck, der Stand steht daneben als Text.
- */
-export function Mittelteppich({ nr, von, bis }: { nr: number; von: number; bis: number }) {
-  const leinwand = useRef<HTMLCanvasElement>(null);
-  const [b, h, fein] = [breiteVon(MITTELFELDER, true), hoeheVon(1, true), 9];
-  useEffect(() => {
-    const ziel = leinwand.current;
-    const stift = ziel?.getContext('2d');
-    if (!ziel || !stift) return;
-    const voll = document.createElement('canvas');
-    [voll.width, voll.height] = [ziel.width, ziel.height];
-    zeichne(voll, {
-      baender: Array.from({ length: MITTELFELDER }, () => ({ nr, gesamt: 1, fertig: 1 })),
-      rapporte: 1,
-      rand: true,
-      vorlage: false,
-      fein,
-    });
-    const knotenfolge = vonDerMitte(b, h);
-    // Maß ist, was man sieht: Am Telefon ragt der Teppich über den Rand
-    const sichtbar = Math.min(b, ((ziel.closest('figure')?.clientWidth ?? 0) / Math.max(1, ziel.clientWidth)) * b) / 2;
-    const weite = (anteil: number) => (anteil >= 1 ? Infinity : anteil * sichtbar);
-    const ort = (stelle: number) => [(stelle % b) * fein, Math.floor(stelle / b) * fein] as const;
-    let naechster = 0;
-    let frisch: number[] = [];
-    const knuepfe = (bisAbstand: number, golden: boolean) => {
-      for (const stelle of frisch) {
-        const [x, y] = ort(stelle);
-        stift.drawImage(voll, x, y, fein, fein, x, y, fein, fein);
-      }
-      frisch = [];
-      const [r, g, blau] = wolle()[WOLLE.indexOf('gold')]!;
-      stift.fillStyle = `rgb(${r} ${g} ${blau})`;
-      for (; naechster < knotenfolge.length && knotenfolge[naechster]!.abstand <= bisAbstand; naechster++) {
-        const { stelle } = knotenfolge[naechster]!;
-        const [x, y] = ort(stelle);
-        if (golden) {
-          stift.fillRect(x, y, fein, fein);
-          frisch.push(stelle);
-        } else stift.drawImage(voll, x, y, fein, fein, x, y, fein, fein);
-      }
-    };
-    stift.clearRect(0, 0, ziel.width, ziel.height);
-    if (von >= bis || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return knuepfe(weite(bis), false);
-    if (von > 0) knuepfe(weite(von), false);
-    // bis über die Ecken des sichtbaren Stücks hinaus, danach der Rest auf einmal
-    const [ab, ende] = [weite(von), bis >= 1 ? sichtbar + h / 2 : weite(bis)];
-    let beginn = 0;
-    let bild = requestAnimationFrame(function schritt(jetzt) {
-      beginn ||= jetzt + RUHE_VORHER;
-      const t = Math.min(1, Math.max(0, (jetzt - beginn) / MOMENT));
-      if (t < 1) {
-        knuepfe(ab + (ende - ab) * (1 - (1 - t) ** 2), true);
-        bild = requestAnimationFrame(schritt);
-      } else knuepfe(weite(bis), false);
-    });
-    return () => cancelAnimationFrame(bild);
-  }, [nr, von, bis, b, h, fein]);
-  return (
-    <span className="mittelteppich">
-      <Knuepfbild baender={Array.from({ length: MITTELFELDER }, () => ({ nr, gesamt: 1, fertig: 1 }))} rand vorlage fein={5} />
-      <canvas
-        ref={leinwand}
-        aria-hidden
-        width={b * fein}
-        height={h * fein}
-        className="knuepfbild absolute start-0 top-0"
-        style={{ '--b': b, '--h': h } as CSSProperties}
-      />
     </span>
   );
 }

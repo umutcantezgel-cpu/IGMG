@@ -34,6 +34,8 @@
     "zielLektionen": "{erreicht, number} / {ziel, plural, one {# ders} other {# ders}}",
     "keinZiel": "Günlük hedef yok – kendi hızında öğreniyorsun.",
     "zielErreicht": "Günlük hedefe ulaştın. Burada olman ne güzel.",
+    "geschafftXp": "Bugün {n, number} XP",
+    "geschafftLektionen": "Bugün {n, plural, one {# alıştırma} other {# alıştırma}}",
     "zielAendern": "Günlük hedefi değiştir",
     "weiter": "Öğrenmeye devam et",
     "weiterText": "Kaldığın yerden devam et.",
@@ -66,6 +68,7 @@
     "islamText": "Hanefi mezhebine göre, her ifade için bir kaynakla.",
     "koranTitel": "Kur’an Arapçasını anlamak",
     "koranText": "Kur’an’da sık geçen kelimeler ve kökleri – anlamlar ancak incelemeden sonra.",
+    "koranStand": "Alıştırmalar incelemeden sonra gelecek",
     "wissenTextVorschau": "Bilgi kursu, incelenmek üzere hazırlanmış bir taslaktır: İnceleme notu olmayan dersleri cemaatin âlimleri henüz incelemedi."
   },
   "lernpfad": {
@@ -74,7 +77,7 @@
     "leer": "Bu kursun üniteleri şu an hazırlanıyor. Yakında tekrar bak.",
     "aufDeutsch": "Bu kursun içerikleri Almancadır.",
     "pruefHinweis": "Her ders, cemaatin iki âlimi tarafından incelendikten sonra görünür. Her ifadenin yanında kaynağı yazar.",
-    "koranHinweis": "Anlamlar ancak incelemeden sonra görünür. Sadece onaylanmış kıraatler dinlenir, asla bilgisayar sesi değil.",
+    "koranHinweis": "Sadece onaylanmış kıraatler dinlenir, asla bilgisayar sesi değil.",
     "einstufung": "Seviye testi",
     "einstufungText": "Biraz biliyor musun? Nereden başlayacağını öğren.",
     "wiederholen": "Tekrar et",
@@ -146,6 +149,13 @@
     "lektionen": "Alıştırmalar",
     "lektion": "Ders {n, number}",
     "uebungenFolgen": "Alıştırmalar, bir dersteki tüm anlamlar iki kez incelendiğinde görünür.",
+    "zuerst": "Önce harfler",
+    "weiterLernen": "Arapçaya devam et",
+    "elifbe": "Elifba’daki bütün harfler",
+    "elifbeTitel": "Arap harfleri",
+    "elifbeText": "Her harf adı, biçimleri ve yazılışıyla.",
+    "einheiten": "{n, plural, one {# ünite} other {# ünite}}",
+    "weitereEinheiten": "{n, plural, one {# ünite daha} other {# ünite daha}}",
     "quellen": "Kaynaklar:"
   },
   "ueben": {
@@ -162,12 +172,14 @@
     "titel": "Tekrar et",
     "text": "Burada yakında unutacağın kelimeler ve cümleler küçük turlar hâlinde gelir.",
     "leer": "Şu an tekrar edilecek bir şey yok. Sonra yine gel.",
+    "nochEinmal": "Bir daha çalış",
+    "nochEinmalText": "Şu an sırada bir şey yok. Bildiğin bir dersi bir daha çalış.",
     "laedt": "Tekrar hazırlanıyor …",
     "nichtVerfuegbar": "Bunun alıştırmaları bağlantı olmadan henüz bu cihazda yok."
   },
   "einstufung": {
     "titel": "Seviye testi",
-    "text": "Zaman baskısı olmadan yaklaşık {anzahl, number} soru. Ardından sana nereden başlayabileceğini öneririz.",
+    "text": "Zaman baskısı olmadan en fazla {anzahl, number} soru, çoğu zaman daha az. Ardından sana nereden başlayabileceğini öneririz.",
     "bald": "Bu kursun seviye testi şu an hazırlanıyor.",
     "hinweis": "Süre sınırı ve not yok: İstediğin zaman bırakabilirsin. Test, cevaplarına göre uyarlanır.",
     "start": "Teste başla",
@@ -175,10 +187,13 @@
     "nichtVerfuegbar": "Bağlantı olmadan test görevleri henüz bu cihazda değil.",
     "fortschritt": "Testin ilerleyişi",
     "aufgabeVon": "En fazla {anzahl, number} görevden {nr, number}. görev",
+    "weissNicht": "Bilmiyorum",
     "ergebnisTitel": "Başlangıç önerin",
     "ergebnisStufe": "{stufe} seviyesinden başlamanı öneriyoruz.",
-    "ergebnisText": "{gesamt, number} görevden {richtig, number} tanesi doğru. Bu yalnızca bir öneri – istediğin yerden başlayabilirsin.",
+    "jeStufe": "{gesamt, number} sorudan {richtig, number} doğru",
+    "ergebnisText": "Bu yalnızca bir öneri – istediğin yerden başlayabilirsin.",
     "einsteigen": "Buradan başla",
+    "leichter": "Daha kolaydan başla: {stufe}",
     "gespeichert": "Öneri bu cihazda kaydedildi."
   },
   "tipps": {
@@ -194,10 +209,11 @@
     "einleitung": "Gün gün öğrendiklerin – sadece senin için, bu cihazda.",
     "leer": "Bu cihazda henüz ilerleme yok. İlk dersinden sonra burada görünür.",
     "bisher": "Şimdiye kadar",
-    "lerntage": "Öğrenme günleri",
+    "lerntage": "{n, plural, one {öğrenme günü} other {öğrenme günü}}",
     "xp": "XP",
-    "lektionen": "Tamamlanan dersler",
-    "karten": "Çalışılan kelime ve cümleler"
+    "lektionen": "{n, plural, one {tamamlanan ders} other {tamamlanan ders}}",
+    "karten": "çalışılan kelime ve cümle",
+    "buchstaben": "{n, plural, one {tanıştığın harf} other {tanıştığın harf}}"
   },
   "wortschatz": {
     "titel": "Kelimeler",
@@ -221,6 +237,12 @@
       "3": "biliyorsun"
     },
     "nichts": "Koleksiyonunda buna uyan bir kelime henüz yok.",
+    "heuteDran": "Bugün sırada",
+    "weitereWoerter": "Diğer kelimeler",
+    "buchstaben": "{n, plural, one {# harfle tanıştın} other {# harfle tanıştın}}",
+    "buchstabenText": "Açık bir çekmeceye dokun: Harfin nasıl yazıldığını görürsün.",
+    "schreibweg": "{name} böyle yazılır",
+    "nochmal": "Bir daha göster",
     "nurSaetze": "Şimdiye kadar bütün cümlelerle çalıştın. Tek tek kelimeler sonraki derslerle gelecek.",
     "treffer": "{n, plural, =0 {Sonuç yok} one {# sonuç} other {# sonuç}}",
     "fehlt": "{n, plural, one {# kayıt daha, yeniden çevrim içi olduğunda görünecek.} other {# kayıt daha, yeniden çevrim içi olduğunda görünecek.}}",
@@ -268,7 +290,7 @@
     "serieText": "Serin art arda öğrenme günlerini sayar. Mola günleri ve dinlenme zamanı, öğrenmediğin günlerde de seriyi sürdürür.",
     "pausetage": "{n, plural, =0 {Mola günü yok} one {Haftada # mola günü} other {Haftada # mola günü}}",
     "ruhezeit": "Dinlenme zamanı",
-    "ruhezeitText": "Tatil, hastalık ya da bir ara için: Yılda 30 güne kadar dinlenme zamanı serini sürdürür. Önceden ya da sonradan girebilirsin.",
+    "ruhezeitText": "Tatil, hastalık ya da bir ara için: Yılda {n, number} güne kadar dinlenme zamanı serini sürdürür. Önceden ya da sonradan girebilirsin.",
     "ruhezeitVon": "İlk gün",
     "ruhezeitBis": "Son gün",
     "ruhezeitEintragen": "Dinlenme zamanı ekle",
@@ -279,7 +301,7 @@
     "ruhezeitFehler": {
       "form": "Lütfen ilk ve son günü seç.",
       "reihenfolge": "Son gün ilk günden önce. Lütfen ikisinin yerini değiştir.",
-      "zuLang": "Dinlenme zamanı tek seferde en fazla 30 gün sürer.",
+      "zuLang": "Dinlenme zamanı tek seferde en fazla {n, number} gün sürer.",
       "zuWeit": "Lütfen bugünden itibaren bir yıl içindeki günleri seç.",
       "jahr": "Bu dönem için yıl içinde yeterince boş gün yok."
     }
@@ -357,7 +379,7 @@
   "spieler": {
     "fortschritt": "Dersin ilerlemesi",
     "aufgabeVon": "Görev {nr, number} / {anzahl, number}",
-    "nochEinmal": "Alıştırma için bir kez daha",
+    "nochEinmal": "Alıştırma için bir kez daha: {nr, number} / {anzahl, number}",
     "laedt": "Görev yükleniyor …",
     "ladefehler": "Görev yüklenemedi. Lütfen bağlantını kontrol et.",
     "erneut": "Tekrar dene",
@@ -368,6 +390,7 @@
     "falsch": "Henüz tam değil.",
     "loesung": "Doğru cevap:",
     "spaeter": "Bu görev sonda bir kez daha gelecek.",
+    "begruendungLesen": "Gerekçeyi oku",
     "hinweis": {
       "leer": "Önce bir cevap seç ya da yaz.",
       "tippfehler": "Yazılışa dikkat et.",
@@ -382,7 +405,7 @@
       "harakat": "Hareke ve hemze işaretlerine dikkat et."
     },
     "fertigTitel": "Ders tamamlandı",
-    "fertigText": "{gesamt, number} görevden {richtig, number} tanesi ilk denemede doğru.",
+    "fertigText": "{gesamt, number} sorudan {richtig, number} tanesi ilk denemede doğru.",
     "xp": "{n, number} XP",
     "zurueck": "Öğrenme yoluna dön",
     "leer": "Bu derste burada çalışılacak görev henüz yok.",
@@ -400,7 +423,9 @@
     "zielXp": "Bugün {erreicht, number} / {ziel, number} XP",
     "zielLektionen": "Bugün {erreicht, number} / {ziel, plural, one {# ders} other {# ders}}",
     "keinZiel": "Bugün {xp, number} XP – tamamen kendi temponda.",
-    "neueAbzeichen": "{n, plural, one {Yeni rozet} other {Yeni rozetler}}"
+    "neueAbzeichen": "{n, plural, one {Yeni rozet} other {Yeni rozetler}}",
+    "woerter": "Bu derste",
+    "alleWoerter": "Tümü Kelimeler’de"
   },
   "aufgaben": {
     "auswahl": {
@@ -564,7 +589,12 @@
       "kategorien": "Kategoriler",
       "tasten": "Her öğe için kategoriyi ok tuşlarıyla ya da 1 ile {n, number} arasındaki rakamlarla seç.",
       "passt": "Doğru yerleştirildi.",
-      "gehoertZu": "Ait olduğu kategori: {kategorie}"
+      "gehoertZu": "Ait olduğu kategori: {kategorie}",
+      "stelle": "{nr, number} / {anzahl, number}",
+      "zurueck": "Geri",
+      "weiter": "İleri",
+      "uebersicht": "Hepsi böyle doğru mu? Değiştirmek için bir satıra dokun.",
+      "aendern": "değiştir"
     },
     "reihenfolge": {
       "ordne": "Adımları doğru sıraya koy.",
@@ -716,7 +746,7 @@
       "uebersetzung": "Çeviriyi göster",
       "tasten": "Ok tuşlarıyla veya 1 ile {n, number} arasındaki rakamlarla seç.",
       "antworten": "Cevaplar",
-      "richtigeAntwort": "doğru",
+      "richtigeAntwort": "doğru cevap",
       "deineAntwort": "senin seçimin",
       "anhoeren": "Dinle",
       "langsam": "Yavaş dinle",
@@ -762,6 +792,9 @@
     },
     "schriftAr": {
       "erkennen": "Bu harfin adı ne?",
+      "finden": "Bu harfi bul.",
+      "schau": "Yeni harfler",
+      "schauTipp": "Dokun ve nasıl yazıldığını izle.",
       "zuordnen": "Burada hangi harf var?",
       "lesen": "Bu hece nasıl okunur?",
       "nachspuren": "Harfin üzerinden geç.",
@@ -774,6 +807,10 @@
       "formZeichen": "Arap harfi, {form}",
       "silbe": "Arapça hece",
       "zugNr": "{anzahl, number} çizgiden {nr, number}. çizgi: yeşil noktadan başlayarak üzerinden geç.",
+      "zugZeigen": "{nr, number}. çizgiyi benim için çiz",
+      "punkt": "Şimdi nokta: Dairenin içine dokun.",
+      "punktNr": "{anzahl, number} noktadan {nr, number}. nokta: Dairenin içine dokun.",
+      "zeichenSetzen": "Şimdi küçük işaret: Dairenin içine dokun.",
       "nochmal": "Az kaldı – çizginin üzerinden yeşil noktadan başlayarak bir kez daha geç.",
       "geschafft": "Başardın!",
       "papier": "Harfi kâğıda yazdım",
@@ -822,7 +859,7 @@
     "anweisung": "Cümleyi yüksek sesle söyle.",
     "ziel": "Bu cümle",
     "vorlage": "Cümleyi dinle",
-    "aufnehmen": "Kaydet",
+    "aufnehmen": "Kayda başla",
     "stopp": "Kaydı bitir",
     "nochmal": "Yeniden kaydet",
     "laeuft": "Kayıt sürüyor",

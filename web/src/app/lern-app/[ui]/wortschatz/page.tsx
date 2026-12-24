@@ -33,6 +33,7 @@ export default async function Wortschatz() {
         <WortschatzInsel
           ui={ui}
           texte={rohTexte(ui, 'wortschatz')}
+          schrift={{ namen: rohTexte(ui, 'aufgaben2').schriftAr.namen, vorschlag: rohTexte(ui, 'aufgaben2').schriftAr.vorschlag }}
           kurse={Object.fromEntries(
             RICHTUNGEN.map((r) => [
               r,

@@ -16,12 +16,12 @@ export function geuebteBuchstaben(schluessel: string, sprache: Sprache, titel = 
 export const kuendigtTafelAn = (text = ''): boolean => /:\s*$/.test(text);
 
 /** Wort mit den geübten Buchstaben in Gold; vorgelesen wird es am Stück */
-function Wort({ text, buchstaben }: { text: string; buchstaben: readonly string[] }) {
+function Wort({ text, buchstaben, dir }: { text: string; buchstaben: readonly string[]; dir: 'ltr' | 'rtl' }) {
   const zeichen = [...text];
   const gold = zeichen.map((z) => buchstaben.includes(z.toLocaleLowerCase('tr')));
-  if (!gold.includes(true)) return <span>{text}</span>;
+  if (!gold.includes(true)) return <span dir={dir}>{text}</span>;
   return (
-    <span>
+    <span dir={dir}>
       <span className="sr-only">{text}</span>
       <span aria-hidden>
         {zeichen.map((z, i) => (
@@ -36,7 +36,8 @@ function Wort({ text, buchstaben }: { text: string; buchstaben: readonly string[
 
 /**
  * Beispiele eines Grammatik-Tipps auf der Tafel, in der Übung und auf der Seite „Grammatik-Tipps“ gleich (Welle 21): je Beispiel
- * eine Zeile in der Zielsprache, daneben – bei Sätzen darunter – die Bedeutung, wenn das Paket sie mitbringt.
+ * eine Zeile in der Zielsprache, daneben – bei Sätzen darunter – die Bedeutung, wenn das Paket sie mitbringt. In der arabischen
+ * Oberfläche beginnen beide an der rechten Kante.
  */
 export function Beispieltafel({
   beispiele,
@@ -55,12 +56,12 @@ export function Beispieltafel({
   return (
     <blockquote
       lang={sprache}
-      dir={richtung(sprache)}
+      dir={ausgang === 'ar' ? 'rtl' : richtung(sprache)}
       className={`lerntafel tipptafel ${sprache === 'ar' ? 'font-arabic text-arabisch-2 md:text-arabisch-1' : 'text-24 leading-snug md:text-30'}`}
     >
       {beispiele.map((b, i) => (
         <p key={i}>
-          <Wort text={b.text} buchstaben={buchstaben} />
+          <Wort text={b.text} buchstaben={buchstaben} dir={richtung(sprache)} />
           {b.bedeutung ? (
             <span lang={ausgang} dir={richtung(ausgang)} className={ausgang === 'ar' ? 'font-arabic' : 'font-text'}>
               {b.bedeutung}

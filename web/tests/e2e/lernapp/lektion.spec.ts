@@ -136,3 +136,25 @@ for (const ui of ['de', 'tr', 'ar'] as const) {
     expect(befunde).toEqual([]);
   });
 }
+
+/** Welle 23, A1: Nichts rutscht – jede Aufgabe beginnt oben, Kopf und Bühne füllen genau den Schirm. */
+test('Jede Aufgabe beginnt oben: ab der zweiten Fokus auf der Überschrift, Band sichtbar, Seite so hoch wie der Schirm', async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await page.goto(`/lern-app/de/${KURS}/ueben?l=${LEKTION_1}`);
+  const befunde: string[] = [];
+  await spieleLektion1(page, 'tastatur', {
+    axe: async (typ) => {
+      if (typ.includes('nach der Antwort')) return;
+      if (typ !== 'auswahl') await expect(page.locator('main h2:focus')).toHaveCount(1);
+      const m = await page.evaluate(() => ({
+        oben: scrollY,
+        ueber: document.documentElement.scrollHeight - innerHeight,
+        band: document.querySelector('.webleiste')?.getBoundingClientRect().top ?? -1,
+      }));
+      if (m.oben !== 0 || m.band < 0 || (typ.startsWith('auswahl') && m.ueber > 1)) befunde.push(`${typ}: ${JSON.stringify(m)}`);
+    },
+  });
+  expect(befunde).toEqual([]);
+});

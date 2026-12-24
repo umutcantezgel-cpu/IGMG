@@ -14,8 +14,9 @@ import { ernsteBefunde } from './hilfen';
 /**
  * Koran-Arabisch-Pfad (L6-05, ADR 0040 Nr. 5, KERN 4.0 §2.3/§4) gegen die E2E-Datenbank mit dem gepinnten Tanzil-Text.
  *
- * 1. Ohne Bedeutungen oder Freigaben: Die erste Einheit zeigt ihre Wortformen (aus den gepinnten Daten, `lang="ar"`) mit
- *    „Bedeutung folgt“, keine Übungen, keine Wiedergabe und keinen Weg zur Wiederholung; axe ohne ernste Befunde.
+ * 1. Ohne Bedeutungen oder Freigaben: Oben steht, dass die Übungen noch folgen, darunter führt ein Tipp in die erste Lektion des
+ *    Schrift-Vorkurses (Welle 23). Jede Stufe ist eine zugeklappte Reihe; die erste Einheit zeigt ihre Wortformen (aus den
+ *    gepinnten Daten, `lang="ar"`) und einmal „Bedeutung folgt“, keine Übungen, keine Wiedergabe und keinen Weg zur Wiederholung; axe ohne ernste Befunde.
  * 2. Mit zwei Freigaben (Restliste L6): Für die Wortformen der ersten Lektion legt der Test Bedeutungen in der türkischen
  *    Oberfläche an – nur Platzhalter in eckigen Klammern, keine Koran-Wortbedeutungen (KI-Regel 2) – und je zwei Prüfungen
  *    „ok“ zweier Personen mit der Rolle „religiöse Prüfung“ zum aktuellen Hash, direkt in der Datenbank; danach verfällt nur
@@ -38,18 +39,24 @@ test('Koran-Kurs ohne Freigaben zeigt „Bedeutung folgt“ und keine Übungen',
   await expect(page.getByRole('heading', { level: 2, name: de.lernpfad.einheiten })).toBeVisible();
   await expect(page.locator('a[href="/lern-app/de/koran/wiederholen"]')).toHaveCount(0);
 
+  await expect(page.getByText(de.koranpfad.uebungenFolgen, { exact: true })).toBeVisible();
+  const start = page.locator('main a[data-kursstart]');
+  await expect(start).toHaveAttribute('href', `/lern-app/de/ar-aus-de/ueben?l=${encodeURIComponent('ar-aus-de.a1.e00-de.l01')}`);
+  await expect(start).toContainText(de.koranpfad.zuerst);
+  await expect(page.locator('main').getByRole('link', { name: de.koranpfad.elifbe })).toHaveAttribute('href', '/elifbe');
+
   const einheit = page.locator('details[data-einheit="koran.grund.e01"]');
+  await expect(einheit).toBeHidden();
+  await page.locator('details[data-stufe="grund"] > summary').click();
   await expect(einheit).toBeVisible();
   await einheit.locator('summary').click();
   const woerter = einheit.locator('li[data-stelle]');
   await expect(woerter.first()).toBeVisible();
-  const anzahl = await woerter.count();
-  expect(anzahl).toBeGreaterThan(0);
-  await expect(einheit.locator('[data-bedeutung="folgt"]')).toHaveCount(anzahl);
+  // einmal über der Liste, nicht unter jedem Wort
+  await expect(einheit.locator('[data-bedeutung="folgt"]')).toHaveCount(1);
   await expect(einheit.locator('[data-bedeutung="ja"]')).toHaveCount(0);
-  await expect(einheit.locator('[data-bedeutung="folgt"]').first()).toHaveText(de.koranpfad.bedeutungFolgt);
+  await expect(einheit.locator('[data-bedeutung="folgt"]')).toHaveText(de.koranpfad.bedeutungFolgt);
   await expect(woerter.first().locator('[lang="ar"][dir="rtl"]')).toBeVisible();
-  await expect(einheit.getByText(de.koranpfad.uebungenFolgen)).toBeVisible();
   await expect(einheit.locator('a[href*="/ueben?l="]')).toHaveCount(0);
   await expect(page.getByRole('button', { name: de.koranpfad.anhoeren })).toHaveCount(0);
 

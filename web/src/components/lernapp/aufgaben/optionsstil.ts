@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react';
+
 /**
  * Aussehen einer Antwort in den Radiogruppen (`Auswahl`, `Optionsgruppe`, `Wahlgruppe`): eine Platte aus demselben Holz wie
  * die Tafel (`aufgabe.css`), links bzw. oben in einem eigenen Feld der Stern mit der Ziffer (`Plattenstern`).
@@ -25,6 +27,15 @@ export const PLATTE: Readonly<Record<Plattenstand, string>> = {
 /** Bühne einer Aufgabe: ab `lg` links die Tafel, rechts gleich hoch die Antworten, darunter der Knopf (`aufgabe.css`) */
 export const TAFELPAAR = 'tafelpaar';
 
-/** Schriftgröße der Vorgabe auf der Tafel: ein Zeichen oder kurzes Wort steht groß wie an der Wand, ein Satz bleibt lesbar */
-export const tafelschrift = (text: string) =>
-  text.length <= 8 ? 'text-buehne leading-none' : text.length < 16 ? 'text-display-1' : 'text-30 md:text-36';
+/** Länge des längsten Worts für `--wort` (aufgabe.css): Danach richtet sich die Schrift, damit kein Wort getrennt wird */
+export const wortmass = (...texte: string[]): CSSProperties =>
+  ({ '--wort': Math.max(3, ...texte.flatMap((t) => t.split(/[\s-]+/)).map((w) => w.normalize('NFC').length)) }) as CSSProperties;
+
+/**
+ * Vorgabe auf der Tafel: ein Zeichen oder kurzes Wort steht groß wie an der Wand, ein Satz bleibt lesbar – und nie größer, als
+ * das längste Wort auf die Tafel passt (`.tafelschrift` in aufgabe.css).
+ */
+export const tafelschrift = (text: string) => ({
+  className: `tafelschrift ${text.length <= 8 ? 'tafelschrift-gross' : text.length < 16 ? 'tafelschrift-wort' : ''} font-bold text-balance`,
+  style: wortmass(text),
+});

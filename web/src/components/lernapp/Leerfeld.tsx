@@ -26,7 +26,7 @@ export const LEERWEG =
 
 /**
  * Leerer Zustand einer Seite: ein großer Satz im dunklen Vorhof (`.vorhof`), darunter genau ein nächster Schritt in Gold und,
- * wo es ihn gibt, leise ein zweiter Weg (`neben`); daneben das Bild (`bild`, sonst die Wand). `children`: was schon feststeht.
+ * wo es sie gibt, leise weitere Wege (`neben`); daneben das Bild (`bild`, sonst die Wand). `children`: was schon feststeht.
  */
 export function Leerfeld({
   lage,
@@ -42,7 +42,7 @@ export function Leerfeld({
   weg?: { adresse: string; text: ReactNode };
   /** statt des Wegs: ein Knopf, der hier auf der Seite etwas tut */
   knopf?: ReactNode;
-  neben?: { adresse: string; text: string };
+  neben?: readonly { adresse: string; text: ReactNode }[];
   bild?: ReactNode;
   children?: ReactNode;
 }): ReactNode {
@@ -58,14 +58,15 @@ export function Leerfeld({
               {weg.text}
             </a>
           ) : null}
-          {neben ? (
+          {neben?.map((n) => (
             <a
-              href={neben.adresse}
+              key={n.adresse}
+              href={n.adresse}
               className="inline-flex min-h-12 items-center text-18 text-weiss underline decoration-gold decoration-2 underline-offset-6 outline-weiss hover:text-gold"
             >
-              {neben.text}
+              {n.text}
             </a>
-          ) : null}
+          ))}
         </div>
       </div>
       {bild ?? <Fliesenwand lage={lage} />}

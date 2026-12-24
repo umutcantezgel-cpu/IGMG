@@ -5,15 +5,16 @@ import {
   beantworte,
   bedarf,
   beende,
-  EINSTUFUNG_ANZAHL,
+  EINSTUFUNG_MINDESTENS,
   einheitenFuer,
   einstufungsEreignis,
   ergebnis,
   gekonnt,
+  hoechstens,
   istVorkursEinheit,
   type Kandidat,
   kandidatenAus,
-  nichtGekonnt,
+  ohneWahl,
   starteEinstufung,
   stufenAus,
   waehle,
@@ -22,8 +23,7 @@ import { EreignisEntwurfSchema } from '@/lib/lernapp/ereignisse/typen';
 import type { Stufe } from '@/lib/lernapp/kurse';
 
 /**
- * Einstufungstest (ADR 0043 Nr. 6): Treppe über die Stufen, Ende nach höchstens 20 Aufgaben, Ergebnis als Ereignis
- * `einstufung`. Aufgaben neutral (Platzhalter), Bank aus Paket-Lektionen.
+ * Einstufungstest (ADR 0043 Nr. 6): Treppe über die Stufen, drei Aufgaben je Stufe, Ergebnis als Ereignis `einstufung`. Aufgaben neutral (Platzhalter), Bank aus Paket-Lektionen.
  */
 const STUFEN: Stufe[] = ['a1', 'a2', 'b1', 'b2', 'c1'];
 const EINHEITEN = STUFEN.flatMap((stufe) => [1, 2, 3].map((n) => ({ schluessel: `tr.${stufe}.e0${n}`, stufe })));
@@ -70,37 +70,80 @@ describe('Treppe über die Stufen', () => {
     expect(starteEinstufung('x', []).fertig).toBe(true);
   });
 
-  it('alles richtig → bis zur obersten Stufe, Ende dort mit drei Aufgaben; Vorschlag C1', () => {
+  it('alles richtig → bis zur obersten Stufe, je Stufe drei Aufgaben; Vorschlag C1, leichter B2', () => {
     const st = spiele(() => true);
     expect(st.fertig).toBe(true);
-    expect(st.verlauf.map((v) => v.stufe)).toEqual(['a1', 'a1', 'a2', 'a2', 'b1', 'b1', 'b2', 'b2', 'c1', 'c1', 'c1']);
-    expect(ergebnis(st, EINHEITEN)).toEqual({ stufe: 'c1', einheit: 'tr.c1.e01', richtig: 11, gesamt: 11 });
+    expect(st.verlauf.map((v) => v.stufe)).toEqual(STUFEN.flatMap((s) => [s, s, s]));
+    expect(ergebnis(st, EINHEITEN)).toEqual({
+      stufe: 'c1',
+      einheit: 'tr.c1.e01',
+      richtig: 15,
+      gesamt: 15,
+      stufen: STUFEN.map((stufe) => ({ stufe, richtig: 3, gesamt: 3 })),
+      leichter: { stufe: 'b2', einheit: 'tr.b2.e01' },
+    });
   });
 
-  it('alles falsch → nach zwei Antworten Ende; Vorschlag A1, erste Einheit', () => {
+  it('alles falsch („Weiß ich nicht“) → erst nach drei Antworten Ende; Vorschlag A1, tiefer geht es nicht', () => {
     const st = spiele(() => false);
-    expect(st.verlauf).toHaveLength(2);
-    expect(ergebnis(st, EINHEITEN)).toEqual({ stufe: 'a1', einheit: 'tr.a1.e01', richtig: 0, gesamt: 2 });
+    expect(st.verlauf).toHaveLength(3);
+    expect(ergebnis(st, EINHEITEN)).toEqual({
+      stufe: 'a1',
+      einheit: 'tr.a1.e01',
+      richtig: 0,
+      gesamt: 3,
+      stufen: [{ stufe: 'a1', richtig: 0, gesamt: 3 }],
+    });
   });
 
-  it('A1 und A2 gekonnt, B1 zweimal falsch → Einstieg B1', () => {
-    const st = spiele((k) => k.stufe !== 'b1');
-    expect(st.verlauf.map((v) => `${v.stufe}:${v.richtig ? 'r' : 'f'}`)).toEqual(['a1:r', 'a1:r', 'a2:r', 'a2:r', 'b1:f', 'b1:f']);
-    expect(gekonnt(st, 'a2')).toBe(true);
-    expect(nichtGekonnt(st, 'b1')).toBe(true);
-    expect(ergebnis(st, EINHEITEN)?.stufe).toBe('b1');
+  it('drei richtig in A1, drei „Weiß ich nicht“ in A2 → A2, nicht B1; beide Stufen mit Zahlen, leichter A1', () => {
+    const st = spiele((k) => k.stufe === 'a1');
+    const e = ergebnis(st, EINHEITEN)!;
+    expect(e.stufe).toBe('a2');
+    expect(e.stufen).toEqual([
+      { stufe: 'a1', richtig: 3, gesamt: 3 },
+      { stufe: 'a2', richtig: 0, gesamt: 3 },
+    ]);
+    expect(e.leichter).toEqual({ stufe: 'a1', einheit: 'tr.a1.e01' });
+    expect(ergebnis(st, [{ schluessel: 'tr.a1.e00-de', stufe: 'a1' }, ...EINHEITEN])?.leichter?.einheit).toBe('tr.a1.e01');
   });
 
-  it('Fehler auf einer Stufe, deren untere noch offen ist → eine Stufe tiefer; Einstieg über der gekonnten', () => {
-    // A1: r r → A2: f r f → nicht gekonnt; A1 gekonnt → Ende, Einstieg A2
-    const folge = [true, true, false, true, false];
-    const st = spiele((_k, i) => folge[i] ?? true);
-    expect(st.verlauf.map((v) => v.stufe)).toEqual(['a1', 'a1', 'a2', 'a2', 'a2']);
-    expect(ergebnis(st, EINHEITEN)?.stufe).toBe('a2');
-    // A1: f r r → A2 (Folge aus zwei richtigen) …: der erste Fehler auf A1 allein beendet nichts
-    const st2 = spiele((_k, i) => i !== 0);
-    expect(st2.verlauf[1]?.stufe).toBe('a1');
-    expect(st2.verlauf[3]?.stufe).toBe('a2');
+  it('zwei von dreien reichen, eine von dreien nicht; zweimal Glück allein hebt keine Stufe', () => {
+    const zwei = spiele((_k, i) => i !== 0 && i < 3);
+    expect(zwei.verlauf[3]?.stufe).toBe('a2');
+    expect(gekonnt(zwei, 'a1')).toBe(true);
+    const eine = spiele((_k, i) => i === 0);
+    expect(eine.verlauf).toHaveLength(3);
+    expect(ergebnis(eine, EINHEITEN)?.stufe).toBe('a1');
+    let st = starteEinstufung('x', STUFEN);
+    for (let i = 0; i < 2; i++) st = beantworte(st, waehle(st, bank())!, 'richtig');
+    expect(bedarf(st)).toBe('a1');
+  });
+
+  it('jede Stufe hat eine Aufgabe ohne Auswahl, wenn es sie gibt; die Einheiten kommen im Wechsel', () => {
+    const luecke = (schluessel: string): AufgabeVon<'luecke'> => ({
+      typ: 'luecke',
+      schluessel,
+      sprache: 'tr',
+      vor: '[vor] ',
+      nach: '',
+      loesungen: ['[x]'],
+    });
+    const b: Kandidat[] = ['a1', 'a2'].flatMap((stufe) =>
+      ['e01', 'e09'].flatMap((e) => [
+        ...[1, 2, 3].map((n) => ({ aufgabe: auswahl(`${stufe}.${e}.w${n}`), stufe: stufe as Stufe, einheit: `${stufe}.${e}` })),
+        { aufgabe: luecke(`${stufe}.${e}.l`), stufe: stufe as Stufe, einheit: `${stufe}.${e}` },
+      ]),
+    );
+    const st = spiele(() => true, b, ['a1', 'a2']);
+    for (const stufe of ['a1', 'a2']) {
+      const v = st.verlauf.filter((x) => x.stufe === stufe);
+      expect(v.some((x) => x.ohneWahl)).toBe(true);
+      expect(new Set(v.map((x) => x.einheit)).size).toBe(2);
+    }
+    expect(ohneWahl(luecke('l'))).toBe(true);
+    expect(ohneWahl({ ...luecke('l'), optionen: ['[x]', '[y]'] })).toBe(false);
+    expect(ohneWahl(auswahl('a'))).toBe(false);
   });
 
   it('ohne Aufgaben auf der aktuellen Stufe endet der Test mit dem Bisherigen', () => {
@@ -112,12 +155,13 @@ describe('Treppe über die Stufen', () => {
     expect(ergebnis(starteEinstufung('x', STUFEN), EINHEITEN)).toBeNull();
   });
 
-  it('Eigenschaft: endet nach höchstens 20 Aufgaben; Vorschlag ist eine Stufe des Kurses; „Tippfehler“ zählt richtig', () => {
+  it('Eigenschaft: endet nach höchstens drei Aufgaben je Stufe; Vorschlag ist eine Stufe des Kurses; „Tippfehler“ zählt richtig', () => {
     fc.assert(
       fc.property(fc.array(fc.boolean(), { minLength: 40, maxLength: 40 }), (antworten) => {
         const st = spiele((_k, i) => antworten[i] ?? false);
         expect(st.fertig).toBe(true);
-        expect(st.verlauf.length).toBeLessThanOrEqual(EINSTUFUNG_ANZAHL);
+        expect(st.verlauf.length).toBeLessThanOrEqual(hoechstens(STUFEN));
+        expect(st.verlauf.length % EINSTUFUNG_MINDESTENS).toBe(0);
         expect(STUFEN).toContain(ergebnis(st, EINHEITEN)?.stufe);
       }),
       { numRuns: 300 },
@@ -205,9 +249,9 @@ describe('Bank, Stufen und Ereignis', () => {
   });
 
   it('Ereignis `einstufung` gültig nach dem Schema; ohne Sprachstufe keines', () => {
-    const e = einstufungsEreignis('tr-aus-de', { stufe: 'a2', einheit: 'tr.a2.e01', richtig: 5, gesamt: 7 });
+    const e = einstufungsEreignis('tr-aus-de', { stufe: 'a2', einheit: 'tr.a2.e01', richtig: 5, gesamt: 7, stufen: [] });
     expect(EreignisEntwurfSchema.safeParse(e).success).toBe(true);
     expect(e).toEqual({ art: 'einstufung', daten: { kurs: 'tr-aus-de', stufe: 'a2', einheit: 'tr.a2.e01', richtig: 5, gesamt: 7 } });
-    expect(einstufungsEreignis('islam', { stufe: 'grund', richtig: 1, gesamt: 2 })).toBeNull();
+    expect(einstufungsEreignis('islam', { stufe: 'grund', richtig: 1, gesamt: 2, stufen: [] })).toBeNull();
   });
 });

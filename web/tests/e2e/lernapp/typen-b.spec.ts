@@ -9,6 +9,7 @@ import { LEKTIONSSTAND_SCHLUESSEL } from '../../../src/lib/lernapp/oberflaeche/s
 import { SPRECH_STAND_SCHLUESSEL } from '../../../src/lib/lernapp/sprechen/geraet';
 import { GESAMT_BYTES } from '../../../src/lib/lernapp/sprechen/modell';
 import { ernsteBefunde, ergebnisText, liveRegion } from './hilfen';
+import { bietePaketeAn, lektion } from './synthetisch';
 import { MIKROFON } from './ton';
 
 /**
@@ -509,6 +510,72 @@ test.describe('Übungstypen L2-02 – Oberfläche ar (RTL), Kurs ar-aus-de', () 
     await schreiben(page, art, t, { ui: 'ar', text: `${AR.w001} ${AR.s0001}`, woerter: 4, pflicht: AR.w001, muster: AR.s0001 });
     await expect(page.getByRole('heading', { name: t.spieler.fertigTitel })).toBeVisible();
     expect(befunde).toEqual([]);
+  });
+});
+
+test.describe('Buchstaben im Vorkurs (Welle 23, B1 und B3)', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  test('erst gezeigt, dann in beide Richtungen gefragt; Nachspuren mit Punkt passt ganz in den Schirm', async ({ page }, info) => {
+    test.setTimeout(90_000);
+    const art: Bedienung = info.project.name === 'desktop' ? 'tastatur' : 'tippen';
+    const t = de;
+    const a = t.aufgaben2.schriftAr;
+    const L = 'ar-aus-de.a1.e90.l01';
+    const nr = (n: number) => `ar.a1.e90.l01.a0${n}`;
+    await bietePaketeAn(
+      page,
+      [
+        {
+          schluessel: 'ar.a1.e90',
+          stufe: 'a1',
+          thema: '[Testeinheit Buchstaben]',
+          lektionen: [
+            lektion(
+              L,
+              [
+                { typ: 'schrift_ar', schluessel: nr(2), art: 'erkennen', ziel: 'be', ablenker: ['te', 'se'] },
+                { typ: 'schrift_ar', schluessel: nr(3), art: 'erkennen', ziel: 'te', ablenker: ['be', 'nun'] },
+                { typ: 'schrift_ar', schluessel: nr(4), art: 'nachspuren', ziel: 'be' },
+              ],
+              'ar-aus-de',
+            ),
+          ],
+        },
+      ],
+      'ar-aus-de',
+    );
+    await page.goto(`/lern-app/de/ar-aus-de/ueben?l=${L}`);
+
+    // Schau: beide neuen Buchstaben mit Namen, die Schau zählt nicht als Aufgabe
+    await ueberschrift(page, a.schau);
+    const lettern = page.locator('.buchstabenschau [aria-pressed]');
+    await expect(lettern).toHaveCount(2);
+    expect(await ernsteBefunde(page, `${art} Buchstabenschau`)).toEqual([]);
+    await druecke(page, art, lettern.nth(1));
+    await expect(lettern.nth(1)).toHaveAttribute('aria-pressed', 'true');
+    await druecke(page, art, page.locator('.buchstabenschau').getByRole('button', { name: t.spieler.weiter, exact: true }));
+
+    // gerade Nummer: Name auf der Tafel, Zeichen auf den Platten; ungerade: umgekehrt
+    await ueberschrift(page, a.finden);
+    await waehle(page, art, page.getByRole('radio', { name: '\u0628', exact: true }));
+    await pruefenUndWeiter(page, art, t);
+    await ueberschrift(page, a.erkennen);
+    await waehle(page, art, page.getByRole('radio', { name: a.namen.te, exact: true }));
+    await pruefenUndWeiter(page, art, t);
+
+    // Nachspuren: alles ohne Rollen im Bild, nach dem Zug fehlt noch der Punkt
+    await ueberschrift(page, a.nachspuren);
+    const papier = page.getByRole('button', { name: a.papier, exact: true });
+    await expect(papier).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
+    if (art === 'tastatur')
+      await druecke(page, art, page.getByRole('button', { name: formatiere(a.zugZeigen, { nr: 1 }, 'de'), exact: true }));
+    else await spureNach(page, page.getByRole('img', { name: formatiere(a.zeichenfeld, { name: a.namen.be }, 'de'), exact: true }));
+    await druecke(page, art, page.getByRole('button', { name: a.punkt, exact: true }));
+    await expect(liveRegion(page)).toHaveText(t.spieler.richtig);
+    await weiter(page, art, t);
+    await expect(page.getByRole('heading', { name: t.spieler.fertigTitel })).toBeVisible();
   });
 });
 

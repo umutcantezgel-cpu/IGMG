@@ -3,11 +3,10 @@
 import { lazy, type ReactNode, Suspense, useEffect, useState } from 'react';
 import { ABZEICHEN } from '@/lib/lernapp/ereignisse/abzeichen';
 import { formatiere, type Ziffern, zahl } from '@/lib/lernapp/format';
-import { KURS_SLUGS, type Oberflaeche } from '@/lib/lernapp/kurse';
-import { profilBereich } from '@/lib/lernapp/lokal/db';
+import type { Oberflaeche } from '@/lib/lernapp/kurse';
 import { EINSTELLUNGEN_SCHLUESSEL, einstellungsSpeicher } from '@/lib/lernapp/oberflaeche/einstellungen';
 import { LEERER_FORTSCHRITT, ladeFortschritt, type FortschrittStand } from '@/lib/lernapp/oberflaeche/fortschritt';
-import { STAND_GEAENDERT, vorhandenesProfil } from '@/lib/lernapp/oberflaeche/geraet';
+import { STAND_GEAENDERT } from '@/lib/lernapp/oberflaeche/geraet';
 import type de from '../../../../messages/lernapp/de.json';
 import { AbgeschlosseneStufen, type AbgeschlosseneStufenTexte } from '../AbgeschlosseneStufen';
 import { Abzeichen, abzeichenText, type AbzeichenTexte } from '../Abzeichen';
@@ -24,25 +23,13 @@ export type FortschrittTexte = {
   stufen: AbgeschlosseneStufenTexte;
 };
 
-type Stuecke = WerkschauProps['stuecke'];
-
-/** Geschaffte Lektionen nach Kursen, der Kurs mit den meisten zuerst (ohne Koran-Arabisch: Er hat keinen Teppich) */
-async function ladeStuecke(): Promise<Stuecke> {
-  const { sp, profil } = await vorhandenesProfil();
-  const lektionen = profil ? await sp.alle('lektionen', profilBereich(profil.id)) : [];
-  return KURS_SLUGS.filter((kurs) => kurs !== 'koran')
-    .map((kurs) => ({ kurs, lektionen: lektionen.filter((l) => l.kurs === kurs).map((l) => l.lektion) }))
-    .filter((s) => s.lektionen.length)
-    .sort((a, b) => b.lektionen.length - a.lektionen.length);
-}
-
 /** Satzspiegel innerhalb der vollen Breite (wie im Lernpfad) */
 const BREIT = 'mx-auto w-full max-w-(--container-inhalt) px-4 md:px-8';
 
 /**
  * Insel „Fortschritt“ (PLAN §3.1, ADR 0043): zuerst, was entstanden ist (die Teppiche der Kurse, `Werkschau`),
- * dann Kennzahlen (Lerntage gesamt, XP, Lektionen, geübte Wörter und Sätze) als vier Fliesen, die Serie als Wochenband und die
- * Abzeichen in ihren Nischen – alles aus den abgeleiteten Speichern der lokalen Datenbank (`ladeFortschritt`,
+ * dann Kennzahlen (Lerntage gesamt, XP, Lektionen, geübte Wörter und Sätze, kennengelernte Buchstaben) als Fliesen – jede erst,
+ * wenn es etwas zu zählen gibt, nie eine Null –, die Serie als Wochenband und die Abzeichen in ihren Nischen – alles aus den abgeleiteten Speichern der lokalen Datenbank (`ladeFortschritt`,
  * ADR 0038), ohne Konto voll nutzbar. Der Server rendert den Zustand eines neuen Geräts. Nur für die Person auf diesem
  * Gerät, ohne Vergleich mit anderen; alle Zahlen stehen statisch. Noch offene Abzeichen stehen zugeklappt darunter, mit
  * ihrer Bedingung und ohne Druck; das Gruppenziel erscheint nur, wenn es erreicht ist (Gruppen: L7-02). Darunter die
@@ -64,7 +51,6 @@ export function FortschrittInsel({
   leer?: ReactNode;
 }) {
   const [stand, setStand] = useState<FortschrittStand>(LEERER_FORTSCHRITT);
-  const [stuecke, setStuecke] = useState<Stuecke>([]);
   // Einladung mit den Kursen erst, wenn feststeht, dass es noch nichts gibt (sonst blitzt sie bei Wiederkehrenden auf)
   const [geladen, setGeladen] = useState(false);
   const [ziffern, setZiffern] = useState<Ziffern>('oestlich');
@@ -72,10 +58,9 @@ export function FortschrittInsel({
   useEffect(() => {
     let aktiv = true;
     const laden = () =>
-      void Promise.all([einstellungsSpeicher(ui).laden(), ladeFortschritt().then(async (s) => [s, await ladeStuecke()] as const)])
-        .then(([e, [s, neu]]) => {
+      void Promise.all([einstellungsSpeicher(ui).laden(), ladeFortschritt()])
+        .then(([e, s]) => {
           if (!aktiv) return;
-          setStuecke(neu);
           setZiffern(e.ziffern);
           setStand(s);
           setGeladen(true);
@@ -115,11 +100,13 @@ export function FortschrittInsel({
   const da = ABZEICHEN.filter((a) => erhalten.has(a.id)).map(mitText);
   const offen = ABZEICHEN.filter((a) => !erhalten.has(a.id) && a.gruppe !== 'gruppe').map(mitText);
   const kennzahlen = [
-    [t.lerntage, stand.lerntage],
-    [t.xp, stand.xp],
-    [t.lektionen, stand.lektionen],
-    [t.karten, stand.karten],
+    [t.lerntage, stand.lerntage, 'glasur-feld-0'],
+    [t.xp, stand.xp, 'glasur-feld-1'],
+    [t.lektionen, stand.lektionen, 'glasur-feld-2'],
+    [t.karten, stand.karten, 'glasur-feld-3'],
+    [t.buchstaben, stand.buchstaben, 'glasur-feld-4'],
   ] as const;
+  const { stuecke } = stand;
 
   // Plätze an der Wand: Die letzte Reihe ist immer voll (2, 3 oder 6 nebeneinander), leere Nischen warten auf das nächste Abzeichen
   const frei = Math.max(0, Math.ceil(Math.max(1, da.length) / 6) * 6 - da.length);
@@ -130,9 +117,7 @@ export function FortschrittInsel({
         {werkschau && stuecke.length ? (
           <div className="werkschau">
             <Suspense
-              fallback={stuecke.map((s) => (
-                <span key={s.kurs} className="werkstueck" />
-              ))}
+              fallback={stuecke.flatMap((s) => s.stufen.map((stufe) => <span key={`${s.kurs}.${stufe}`} className="werkstueck" />))}
             >
               <Werkschau stuecke={stuecke} {...werkschau} ui={ui} ziffern={ziffern} />
             </Suspense>
@@ -144,12 +129,14 @@ export function FortschrittInsel({
               {t.bisher}
             </h2>
             <dl className="kennfeld">
-              {kennzahlen.map(([name, wert], i) => (
-                <div key={name} className={`fliese fliese-gesetzt glasur-feld-${i}`}>
-                  <dt className="text-18 leading-tight">{name}</dt>
-                  <dd className="zeit text-display-1 leading-none md:text-ziffer">{zahl(wert, ui, ziffern)}</dd>
-                </div>
-              ))}
+              {kennzahlen.map(([name, wert, glasur]) =>
+                wert > 0 ? (
+                  <div key={glasur} className={`fliese fliese-gesetzt ${glasur}`}>
+                    <dt className="text-18 leading-tight">{formatiere(name, { n: wert }, ui, ziffern)}</dt>
+                    <dd className="zeit text-display-1 leading-none md:text-ziffer">{zahl(wert, ui, ziffern)}</dd>
+                  </div>
+                ) : null,
+              )}
             </dl>
           </section>
 

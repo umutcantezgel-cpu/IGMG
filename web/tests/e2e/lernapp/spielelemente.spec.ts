@@ -37,7 +37,7 @@ test('Fortschritt, Serie und Abzeichen aus dem Protokoll; Pausetage und Ruhezeit
   const stand = page.locator('#fortschritt-stand');
   await expect(stand.getByRole('heading', { name: de.fortschritt.bisher })).toBeVisible();
   const kennzahlen = stand.locator('dl > div');
-  await expect(kennzahlen.filter({ hasText: de.fortschritt.lerntage })).toContainText('1');
+  await expect(kennzahlen.filter({ hasText: formatiere(de.fortschritt.lerntage, { n: 1 }, 'de') })).toContainText('1');
   await expect(kennzahlen.filter({ hasText: de.fortschritt.xp }).first()).toContainText('10');
   await expect(stand).toContainText(formatiere(de.serie.laenge, { n: 1 }, 'de'));
   const erstes = stand.locator('[data-abzeichen="lektionen-1"]');

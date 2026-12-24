@@ -15,6 +15,9 @@ export function lektionsPraefix(v: Pick<Verzeichnis, 'kurs' | 'kursId'>, einheit
   return `${v.kurs}${einheit.slice(v.kursId.length)}.`;
 }
 
+/** Schlüssel einer Wiederholungsrunde. Jeder Kurs hat daneben eigene Lektionen der Art `wiederholung` (je Einheit eine). */
+export const rundeVon = (kurs: string): string => `${kurs}.wiederholung`;
+
 /** Einheit einer Lektion im Paket (`tr-aus-de.a1.e01.l01` → `tr.a1.e01`); `null`, wenn sie nicht zum Kurs gehört. */
 export function einheitDerLektion(v: Pick<Verzeichnis, 'kurs' | 'kursId'>, lektion: string): string | null {
   if (!lektion.startsWith(`${v.kurs}.`)) return null;
@@ -63,7 +66,7 @@ const istText = (x: unknown): x is string => typeof x === 'string' && x.length >
  * Prüfvermerk nur in gültiger Form (der Kopf aus dem Vorrat ist nicht voll geprüft): Datum oder – in der Vorschau – Entwurf,
  * nie beides; Aussagen ohne Text oder Quelle fallen weg.
  */
-function vermerkVon(roh: NonNullable<PaketInhalt['wissen']>[string] | undefined): LektionsVermerk | null {
+export function vermerkVon(roh: NonNullable<PaketInhalt['wissen']>[string] | undefined): LektionsVermerk | null {
   if (!roh) return null;
   const datum = typeof roh.geprueftAm === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(roh.geprueftAm) ? roh.geprueftAm : null;
   const entwurf = roh.entwurf === true;

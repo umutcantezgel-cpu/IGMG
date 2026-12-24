@@ -25,7 +25,8 @@ export async function generateMetadata({ params }: PageProps<'/lern-app/[ui]/[ku
 
 /**
  * Wiederholen (PLAN §3.1, FSRS-Sitzung): statische Hülle; die Insel wählt die Karten aus dem lokalen Stand (fällige
- * zuerst) und spielt sie mit dem Spieler. Ist nichts dran, bleibt der ganze Rahmen der Seite stehen. Mikrofon ist hier erlaubt (PFAD_BERECHTIGUNGEN). Wissenskurs mit Vorschau (L3-E22):
+ * zuerst) und spielt sie mit dem Spieler. Ist nichts dran, bleibt der ganze Rahmen der Seite stehen, und geschaffte Lektionen
+ * stehen als „Noch einmal“ da. Mikrofon ist hier erlaubt (PFAD_BERECHTIGUNGEN). Wissenskurs mit Vorschau (L3-E22):
  * Hinweis „Entwurf zur Prüfung“ über der Sitzung (Karten können aus ungeprüften Entwürfen stammen).
  */
 export default async function Wiederholen({ params }: PageProps<'/lern-app/[ui]/[kurs]/wiederholen'>) {
@@ -68,6 +69,11 @@ export default async function Wiederholen({ params }: PageProps<'/lern-app/[ui]/
             lernpfad={{ adresse: lernAdresse(ui, kurs), text: t('ueben.zumLernpfad') }}
             wortschatz={{ adresse: lernAdresse(ui, 'wortschatz'), text: t('rahmen.wortschatz') }}
             faelligText={rohTexte(ui, 'heute').faellig}
+            lektionTexte={{
+              lektion: rohTexte(ui, 'lernpfad').lektion,
+              entwurf: rohTexte(ui, 'lernpfad').entwurfVermerk,
+              geprueft: rohTexte(ui, 'lernpfad').pruefvermerk,
+            }}
             einleitung={t('wiederholen.text')}
           />
         </div>

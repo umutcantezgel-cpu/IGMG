@@ -59,6 +59,34 @@ describe('Wortschatz aus Karten und Paketeinträgen', () => {
     expect(k(Array.from({ length: 40 }, (_, i) => karte(`wort${i}`))).bereit).toBe(40);
   });
 
+  it('nennt den Artikel eines deutschen Nomens nur, wenn das Paket ihn hat und das Wort ihn nicht schon trägt', () => {
+    const wort = (name: string, text: string, artikel?: string) => ({
+      [`de.b1.e01.${name}`]: { ...e(text, 'de'), ...(artikel ? { artikel } : {}) },
+      [`de.b1.e01.${name}@tr`]: e(`[${name}]`, 'tr'),
+    });
+    const { woerter, buchstaben } = ordneWoerter(
+      'de-aus-tr',
+      ['alltag', 'generation', 'aufwachsen', 'leute', 'andenken'].map((n) => karte(n, { karte: `de-aus-tr:de.b1.e01.${n}` })),
+      {
+        ...wort('alltag', 'Alltag', 'der'),
+        ...wort('generation', 'Generation', 'die'),
+        ...wort('aufwachsen', 'aufwachsen'),
+        ...wort('leute', 'Leute', 'der/die'),
+        ...wort('andenken', 'das Andenken', 'das'),
+      } as Parameters<typeof ordneWoerter>[2],
+      JETZT,
+    );
+    expect(Object.fromEntries(woerter.map((w) => [w.text, w.artikel]))).toEqual({
+      Alltag: 'der',
+      Generation: 'die',
+      aufwachsen: undefined,
+      Leute: undefined,
+      'das Andenken': undefined,
+    });
+    // Buchstaben kommen aus den Lektionen, nicht aus den Karten
+    expect(buchstaben).toEqual([]);
+  });
+
   it('zählt als fehlend nur Karten, deren Paket nicht zu haben ist', () => {
     const karten = [karte('unbekannt')];
     expect(ordneWoerter('tr-aus-de', karten, EINTRAEGE, JETZT).fehlt).toBe(0);

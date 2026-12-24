@@ -30,11 +30,13 @@ import {
 } from '@/lib/lernapp/engine/einstufung';
 import { formatiere, type Werte, type Ziffern } from '@/lib/lernapp/format';
 import type { Sprache, Stufe } from '@/lib/lernapp/kurse';
+import { eingabeText } from './abweichung';
 import { anweisung, loesungSprache, mitPruefen } from './uebungskopf';
 import { AUFGABEN_LADER, bewerterFuer, fuerLazy, ladeTyp } from './aufgaben/lader';
 import { Fortschrittsleiste } from './Fortschrittsleiste';
 import { Rueckmeldung } from './Rueckmeldung';
 import { Stufentor } from './Stufentor';
+import { useAufgabenTasten } from './tasten';
 import { type AufgabenProps, type SpielerOptionen, type SpielerTexte, STANDARD_OPTIONEN, type UiSprache } from './typen';
 
 export type EinstufungTexte = {
@@ -47,10 +49,13 @@ export type EinstufungTexte = {
   nichtVerfuegbar: string;
   fortschritt: string;
   aufgabeVon: string;
+  weissNicht: string;
   ergebnisTitel: string;
   ergebnisStufe: string;
+  jeStufe: string;
   ergebnisText: string;
   einsteigen: string;
+  leichter: string;
   gespeichert: string;
 };
 
@@ -95,8 +100,11 @@ class Grenze extends Component<{ ersatz: ReactNode; children: ReactNode }, { feh
   }
 }
 
+/** Beide in einer Reihe; bei großer Schrift untereinander, nie mitten im Wort getrennt */
 const PRUEFEN =
-  'min-h-14 druck self-end rounded-pill bg-gruen-950 px-12 text-20 font-bold text-weiss hover:bg-gruen-800 disabled:bg-linie disabled:text-tinte-2 max-sm:w-full';
+  'min-h-14 druck rounded-pill bg-gruen-950 px-3 text-20 font-bold whitespace-nowrap text-weiss hover:bg-gruen-800 disabled:bg-linie disabled:text-tinte-2 sm:px-12';
+const WEISS_NICHT =
+  'min-h-14 druck rounded-pill border-2 border-gruen-950 bg-weiss px-3 text-18 font-bold whitespace-nowrap text-gruen-950 hover:bg-gruen-950 hover:text-weiss sm:px-8 sm:text-20';
 
 type Phase = 'laedt' | 'frage' | 'rueckmeldung' | 'fertig' | 'fehlt';
 
@@ -104,7 +112,8 @@ type Phase = 'laedt' | 'frage' | 'rueckmeldung' | 'fertig' | 'fehlt';
  * Einstufungstest (ADR 0043 Nr. 6, PLAN §3.1): Aufgaben aus den Paketen des Kurses, adaptiv nach `engine/einstufung.ts`,
  * ganz auf dem Gerät. Bedienung wie im Spieler – dieselben Übungs-Chunks samt Bewertung (`lader.ts`), Fokus nach dem Prüfen
  * auf „Weiter“, eine Live-Region (Rückmeldeblatt, B-29), Lektionsleiste (B-28) –, aber ohne Wiederholung falscher Aufgaben,
- * ohne Karten-Bewertung und ohne XP. Keine Zeitgrenze; abbrechen geht jederzeit über die Navigation.
+ * ohne Karten-Bewertung und ohne XP. „Weiß ich nicht“ geht ohne Rückmeldung weiter. Keine Zeitgrenze; abbrechen geht jederzeit
+ * über die Navigation.
  */
 export function Einstufung({
   kurs,
@@ -140,6 +149,8 @@ export function Einstufung({
   const woerter = useRef(new Set<string>());
   const [lexikon, setLexikon] = useState<Lexikon | undefined>(undefined);
   const titel = useRef<HTMLHeadingElement>(null);
+  const formular = useRef<HTMLFormElement>(null);
+  useAufgabenTasten(formular, phase === 'frage');
   const weiterKnopf = useRef<HTMLButtonElement>(null);
   const gemeldet = useRef(false);
   const f = (vorlage: string, werte?: Werte) => formatiere(vorlage, werte, sprache, ziffern);
@@ -188,12 +199,15 @@ export function Einstufung({
     onFertig(e);
   }, [fertig, e, onFertig]);
 
-  // Fokus: nach dem Prüfen auf „Weiter“, bei neuer Aufgabe und am Ende auf die Überschrift (nicht bei der ersten)
+  // Fokus wie im Spieler: nach dem Prüfen auf „Weiter“ (das Blatt haftet unten, also ohne Rollen); jede Aufgabe, auch die erste
+  // („Test beginnen“ ist weg), und das Ergebnis beginnen oben mit der Überschrift im Fokus
   useEffect(() => {
-    // wie im Spieler: Das Blatt haftet am unteren Rand, also ohne Rollen
     if (phase === 'rueckmeldung') weiterKnopf.current?.focus({ preventScroll: true });
-    else if ((phase === 'frage' && st.verlauf.length > 0) || phase === 'fertig') titel.current?.focus();
-  }, [phase, st.verlauf.length]);
+    else if (phase === 'frage' || phase === 'fertig') {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      titel.current?.focus({ preventScroll: true });
+    }
+  }, [phase, folge]);
 
   const gibAb = useCallback(
     (x: Antwort) => {
@@ -211,6 +225,15 @@ export function Einstufung({
   function absenden(ev: FormEvent<HTMLFormElement>) {
     ev.preventDefault();
     if (antwort) gibAb(antwort);
+  }
+
+  /** „Weiß ich nicht“: zählt wie falsch, ohne Rückmeldeblatt gleich weiter */
+  function weissNicht() {
+    if (phase !== 'frage' || !aktuell) return;
+    const neu = beantworte(st, aktuell, 'falsch');
+    setSt(neu);
+    setMeldung('');
+    setPhase(neu.fertig ? 'fertig' : 'laedt');
   }
 
   function weiter() {
@@ -260,9 +283,9 @@ export function Einstufung({
   }
 
   // Bis die nächste Aufgabe geladen ist, bleibt die gelöste (gesperrt) stehen: kein leeres Bild zwischen zwei Aufgaben
-  const hier = st.verlauf.length - (auswertung ? 1 : 0);
-  const stand = f(texte.aufgabeVon, { nr: hier + 1, anzahl: st.anzahl });
   const aufgabe = aktuell?.aufgabe;
+  const hier = st.verlauf.length - (aufgabe && st.verlauf.at(-1)?.schluessel === aufgabe.schluessel ? 1 : 0);
+  const stand = f(texte.aufgabeVon, { nr: hier + 1, anzahl: st.anzahl });
   const kopf = aufgabe ? anweisung(aufgabe, spielerTexte) : '';
   const Uebung = aufgabe ? (komponenten[aufgabe.typ as ImplementierterTyp] as ComponentType<AufgabenProps<ImplementierterTyp>>) : null;
   return (
@@ -280,6 +303,7 @@ export function Einstufung({
         </p>
       ) : (
         <form
+          ref={formular}
           onSubmit={absenden}
           noValidate
           data-aufgabe={aufgabe.typ}
@@ -319,9 +343,14 @@ export function Einstufung({
             </Suspense>
           </Grenze>
           {mitPruefen(aufgabe) && phase === 'frage' && !nurWeiter ? (
-            <button type="submit" disabled={!antwort} className={`${PRUEFEN} uebung-knopf`}>
-              {spielerTexte.spieler.pruefen}
-            </button>
+            <div className="uebung-knopf flex flex-wrap items-stretch gap-3 bg-papier *:flex-auto">
+              <button type="button" onClick={weissNicht} className={WEISS_NICHT}>
+                {texte.weissNicht}
+              </button>
+              <button type="submit" disabled={!antwort} className={PRUEFEN}>
+                {spielerTexte.spieler.pruefen}
+              </button>
+            </div>
           ) : null}
           {phase === 'laedt' ? <p className="aufgabe-wartet">{texte.laedt}</p> : null}
         </form>
@@ -330,6 +359,7 @@ export function Einstufung({
         auswertung={phase === 'rueckmeldung' ? auswertung : null}
         texte={spielerTexte.spieler}
         loesungSprache={aufgabe ? loesungSprache(aufgabe) : null}
+        eingabe={aufgabe && auswertung ? eingabeText(aufgabe, antwort) : null}
         wirdWiederholt={false}
         meldung={meldung}
         oben={meldung === sprung}

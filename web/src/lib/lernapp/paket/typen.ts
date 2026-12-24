@@ -37,6 +37,8 @@ export const EintragHerkunftSchema = z.strictObject({
   stimme: z.optional(z.string()),
   /** noch nicht von Muttersprachlern geprüft (ADR 0041 Nr. 8) */
   hinweis: z.optional(z.literal(true)),
+  /** Artikel eines deutschen Nomens (Merkmal des Lemmas, Welle 23 D5); fehlt bei allem anderen */
+  artikel: z.optional(z.enum(['der', 'die', 'das'])),
 });
 export type EintragHerkunft = z.infer<typeof EintragHerkunftSchema>;
 

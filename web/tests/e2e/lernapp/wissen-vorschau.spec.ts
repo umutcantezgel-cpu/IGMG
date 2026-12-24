@@ -73,15 +73,19 @@ test('echte Lektion spielen: Hinweis über dem Spieler, Quellenzeile nach „Que
   await expect(form).toHaveAttribute('data-aufgabe', q.typ);
   await expect(form.getByRole('radio').first()).toBeAttached({ timeout: 20_000 });
   const gruppen = form.getByRole('group');
-  const n = await gruppen.count();
+  const n = await form.locator('fieldset').count();
+  // am Telefon kommt bei vielen Kategorien ein Eintrag nach dem anderen (Welle 23, B5)
+  const einzeln = await form.locator('.zuordnen-weg').isVisible();
   if (n > 0)
-    for (let i = 0; i < n; i++)
+    for (let i = 0; i < n; i++) {
       await gruppen
-        .nth(i)
+        .nth(einzeln ? 0 : i)
         .locator('label')
         .filter({ has: page.getByRole('radio') })
         .first()
         .click();
+      if (einzeln) await expect(form.locator(`[data-stelle="${i + 1}"]`)).toBeVisible();
+    }
   else
     await form
       .locator('label')
@@ -98,6 +102,20 @@ test('echte Lektion spielen: Hinweis über dem Spieler, Quellenzeile nach „Que
   await expect(quelle).toContainText(`${werk.werk} (${werk.autor})`);
   await expect(quelle).toContainText(aussage.belege[0]!.kapitel);
   expect(await ernsteBefunde(page, 'wissen-vorschau Spieler nach der Antwort')).toEqual([]);
+
+  // Ab der zweiten Aufgabe eine Zeile, die mit der Tastatur den vollen Wortlaut zeigt; nach dem Neuladen bleibt es dabei (Welle 23, D4)
+  await expect(hinweis.locator('summary')).toHaveCount(0);
+  await page.getByRole('button', { name: de.spieler.weiter, exact: true }).click();
+  const zeile = hinweis.locator('summary');
+  await expect(zeile).toHaveText(de.ueben.entwurfTitel);
+  await expect(hinweis.locator('p')).toBeHidden();
+  await zeile.press('Enter');
+  await expect(hinweis.getByText(de.ueben.entwurfText, { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(form).toBeVisible({ timeout: 20_000 });
+  await expect(zeile).toBeVisible();
+  await expect(hinweis.locator('p')).toBeHidden();
+  expect(await ernsteBefunde(page, 'wissen-vorschau Spieler, Hinweis als Zeile')).toEqual([]);
 });
 
 for (const [ui, t] of [

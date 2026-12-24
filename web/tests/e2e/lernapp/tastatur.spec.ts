@@ -673,3 +673,17 @@ for (const ui of ['de', 'ar'] as const) {
     expect([...start.maengel, ...spieler.maengel]).toEqual([]);
   });
 }
+
+test('Ziffern wählen ohne Tab und ohne Klick, Enter prüft (Welle 23, A3)', async ({ page }, info) => {
+  nurDesktop(info.project.name);
+  await page.goto(`/lern-app/de/${KURS}/ueben?l=${LEKTION_1}`);
+  const radios = page.getByRole('radio');
+  await expect(radios.first()).toBeVisible();
+  await page.keyboard.press('2');
+  await expect(radios.nth(1)).toBeChecked();
+  // danach gilt die eigene Tastenregel der Auswahl, nicht beide
+  await page.keyboard.press('1');
+  await expect(radios.nth(0)).toBeChecked();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: de.spieler.weiter, exact: true })).toBeFocused();
+});

@@ -7,8 +7,8 @@ import { bietePaketeAn, lektion, sammleSkripte, ZOD_MARKE } from './synthetisch'
 
 /**
  * Wiederholen und Einstufung (PLAN §3.1, §14 L2-04; ADR 0043 Nr. 6; Befund TBT der L1-Gegenprüfung):
- * - Einstufung über zwei Stufen (synthetisches Paket mit Platzhaltern): A1 zweimal richtig → A2, dort zweimal falsch →
- *   Vorschlag A2 mit ihrer ersten Einheit; Ereignis `einstufung` auf dem Gerät, „Weiter lernen“ zeigt dorthin. Zod kommt
+ * - Einstufung über zwei Stufen (synthetisches Paket mit Platzhaltern): A1 dreimal richtig → A2, dort dreimal „Weiß ich nicht“
+ *   (Welle 23) → Vorschlag A2 mit ihrer ersten Einheit und beiden Stufen in Zahlen, gleich groß „Lieber leichter beginnen“; Ereignis `einstufung` auf dem Gerät, „Weiter lernen“ zeigt dorthin. Zod kommt
  *   erst mit „Test beginnen“.
  * - Wiederholen mit dem Testkurs: ohne Karten ein freundlicher Leerzustand ohne Zod; nach einer Lektion mit einem Fehler
  *   eine Runde aus den Paketen, bis zum Ende gespielt.
@@ -81,17 +81,28 @@ test('Einstufung: adaptiv über zwei Stufen, Vorschlag mit Einheit, Ereignis und
   expect(await ernsteBefunde(page, `${info.project.name} einstufung start`)).toEqual([]);
   await start.click();
 
-  // A1: richtig, richtig → A2: falsch, falsch → Ende
-  for (let n = 1; n <= 4; n++) {
-    await expect(page.getByText(formatiere(t.einstufung.aufgabeVon, { nr: n, anzahl: 20 }, 'de'), { exact: true })).toBeVisible();
+  // A1: dreimal richtig → A2: dreimal „Weiß ich nicht“ → Ende
+  for (let n = 1; n <= 6; n++) {
+    await expect(page.getByText(formatiere(t.einstufung.aufgabeVon, { nr: n, anzahl: 6 }, 'de'), { exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: t.aufgaben.auswahl.waehleAntwort })).toBeVisible();
     // die Übung lädt als eigener Chunk (kurz „Aufgabe wird geladen …“): erst lesen, wenn die Optionen stehen
     await expect(page.getByRole('radio')).toHaveCount(2);
     const namen = await page.getByRole('radio').evaluateAll((r) => r.map((x) => x.closest('label')?.textContent ?? ''));
     const stufe = /\[(?:richtig|anders) (a\d)/.exec(namen.join(' '))?.[1];
-    expect(stufe).toBe(n <= 2 ? 'a1' : 'a2');
+    expect(stufe).toBe(n <= 3 ? 'a1' : 'a2');
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    if (stufe === 'a2') {
+      const weissNicht = page.getByRole('button', { name: t.einstufung.weissNicht, exact: true });
+      if (tastatur) {
+        await weissNicht.focus();
+        await page.keyboard.press('Enter');
+      } else await weissNicht.click();
+      // kein Rückmeldeblatt
+      await expect(page.locator('.blatt')).toHaveCount(0);
+      continue;
+    }
     const wahl = namen
-      .find((x) => x.includes(stufe === 'a1' ? '[richtig' : '[anders'))!
+      .find((x) => x.includes('[richtig'))!
       .replace(/^\d+/, '')
       .trim();
     const radio = page.getByRole('radio', { name: wahl, exact: true });
@@ -103,7 +114,7 @@ test('Einstufung: adaptiv über zwei Stufen, Vorschlag mit Einheit, Ereignis und
       await page.locator('main label').filter({ has: radio }).click();
       await page.getByRole('button', { name: t.spieler.pruefen, exact: true }).click();
     }
-    await expect(liveRegion(page)).toContainText(stufe === 'a1' ? t.spieler.richtig : t.spieler.falsch);
+    await expect(liveRegion(page)).toContainText(t.spieler.richtig);
     // keine Wiederholung im Test
     await expect(liveRegion(page)).not.toContainText(t.spieler.spaeter);
     if (n === 1) expect(await ernsteBefunde(page, `${info.project.name} einstufung frage`)).toEqual([]);
@@ -117,12 +128,17 @@ test('Einstufung: adaptiv über zwei Stufen, Vorschlag mit Einheit, Ereignis und
   await expect(page.getByRole('heading', { name: t.einstufung.ergebnisTitel })).toBeVisible();
   await expect(page.getByText(formatiere(t.einstufung.ergebnisStufe, { stufe: 'A2' }, 'de'), { exact: true })).toBeVisible();
   await expect(page.getByText(`${formatiere(t.lernpfad.einheit, { n: 2 }, 'de')}: [Thema A2]`)).toBeVisible();
-  await expect(page.getByText(formatiere(t.einstufung.ergebnisText, { richtig: 2, gesamt: 4 }, 'de'), { exact: true })).toBeVisible();
+  for (const richtig of [3, 0])
+    await expect(page.getByText(formatiere(t.einstufung.jeStufe, { richtig, gesamt: 3 }, 'de'), { exact: true })).toBeVisible();
   const einsteigen = page.getByRole('link', { name: t.einstufung.einsteigen });
   await expect(einsteigen).toHaveAttribute('href', `/lern-app/de/${KURS}/ueben?l=tr-aus-de.a2.e01.l01`);
+  await expect(page.getByRole('link', { name: formatiere(t.einstufung.leichter, { stufe: 'A1' }, 'de') })).toHaveAttribute(
+    'href',
+    `/lern-app/de/${KURS}/ueben?l=tr-aus-de.a1.e01.l01`,
+  );
   expect(skripte.texte.some((s) => s.includes(ZOD_MARKE))).toBe(true);
   expect(await ereignisse(page, 'einstufung')).toEqual([
-    { daten: { kurs: KURS, stufe: 'a2', einheit: 'tr.a2.e01', richtig: 2, gesamt: 4 } },
+    { daten: { kurs: KURS, stufe: 'a2', einheit: 'tr.a2.e01', richtig: 3, gesamt: 6 } },
   ]);
   // keine Karten-Bewertung und keine XP aus dem Test
   expect(await ereignisse(page, 'bewertung')).toEqual([]);

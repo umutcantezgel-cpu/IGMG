@@ -8,6 +8,7 @@ import {
   type MouseEvent,
   lazy,
   type ReactNode,
+  type RefObject,
   Suspense,
   useCallback,
   useEffect,
@@ -16,6 +17,7 @@ import {
   useState,
 } from 'react';
 import { brauchtHoeren, HOER_TYPEN, istStumm } from '@/lib/lernapp/aufgaben/hilfen';
+import { schauVor } from '@/lib/lernapp/aufgaben/schau';
 import type { Antwort, AufgabenTyp, ImplementierterTyp, Lektion } from '@/lib/lernapp/aufgaben/schema';
 import { SELBSTBEWERTUNG } from '@/lib/lernapp/bewertung';
 import {
@@ -23,6 +25,7 @@ import {
   beende,
   fortschritt,
   haelt,
+  mischsalz,
   pruefe,
   type Schritt,
   setzeFort,
@@ -34,17 +37,21 @@ import {
   weiter,
   type Zusammenfassung,
   zusammenfassung,
+  zusatzrunde,
 } from '@/lib/lernapp/engine/sitzung';
+import { lerntagVon, tageZwischen } from '@/lib/lernapp/ereignisse/serie';
 import type { EreignisEntwurf } from '@/lib/lernapp/ereignisse/typen';
 import { formatiere, type Werte, type Ziffern } from '@/lib/lernapp/format';
 import type { KursSlug } from '@/lib/lernapp/kurse';
 import { AbschlussRing } from './Abschluss';
 import type { AbschlussAnzeige } from './AbschlussInhalt';
+import { eingabeText } from './abweichung';
 import { anweisung, loesungSprache, mitPruefen } from './uebungskopf';
 import { AUFGABEN_LADER, bewerterFuer, fuerLazy, ladeTyp } from './aufgaben/lader';
 import { Fortschrittsleiste } from './Fortschrittsleiste';
 import type { MeldenDialogProps } from './MeldenDialog';
 import { Rueckmeldung } from './Rueckmeldung';
+import { useAufgabenTasten } from './tasten';
 import {
   type AbgabeOption,
   type AufgabenProps,
@@ -54,6 +61,7 @@ import {
   STANDARD_OPTIONEN,
   type UiSprache,
 } from './typen';
+import { vorab } from './vorab';
 import { Zwischenhalt } from './Zwischenhalt';
 
 /**
@@ -97,6 +105,8 @@ export type SpielerProps = {
   naechste?: NaechsteLektion | 'offen' | null;
   /** Diese Lektion folgt ohne neues Laden der Seite auf die vorige: Der Fokus beginnt auf ihrer Überschrift */
   folgt?: boolean;
+  /** Diese Lektion ist schon geschafft: Die Antworten liegen anders als damals (`mischsalz`), am selben Lerntag gleich */
+  geuebt?: boolean;
   /** Hörübungen, Sprechübungen, Spracherkennung (Einstellungen und Schalter `lernapp_sprechen`) */
   optionen?: SpielerOptionen;
   /** „Fehler melden“ mit Kurs (Richtung) und Texten; ohne (Schalter aus, Vorschau, Einstufung) kein Knopf */
@@ -109,8 +119,8 @@ export type SpielerProps = {
    * mit `texte.abschluss` steht sie unter Ergebnis und XP (B-30, B-33, B-34).
    */
   abschluss?: AbschlussAnzeige | null;
-  /** Am Ende zeigt der Abschluss den Teppich des Kurses (`kurz`: den ganzen der Einheit): Platz dafür gleich freihalten (kein Sprung) */
-  teppich?: boolean | 'kurz';
+  /** Am Ende zeigt der Abschluss den Teppich der Einheit: Platz dafür gleich freihalten (kein Sprung) */
+  teppich?: boolean;
   /** Stand der laufenden Lektion auf dem Gerät und „Später“ am Zwischenhalt; ohne (Wiederholung, Einstufung) kein Halt */
   merken?: MerkenOption;
 };
@@ -172,6 +182,28 @@ function useErsteEingabe(): boolean {
   return da;
 }
 
+/**
+ * Eigene Chunks neben den Übungstypen, geholt ab der ersten Eingabe: die Buchstabenschau vor einer Gruppe neuer Buchstaben
+ * (fehlt sie ohne Netz, kommt gleich die Aufgabe) und das eigene Band am Ende.
+ */
+const Schau = vorab(
+  () => import('./aufgaben/Buchstabenschau'),
+  function OhneSchau({ onWeiter }) {
+    useEffect(onWeiter, [onWeiter]);
+    return null;
+  },
+);
+const Band = vorab<{ anzahl: number }>(
+  () => import('./Fertigband').then((m) => ({ default: m.Fertigband })),
+  () => null,
+);
+
+/** Neben einem Chunk in derselben `Suspense`-Grenze: Der Fokus kommt erst, wenn seine Überschrift steht */
+function Fokus({ ziel }: { ziel: RefObject<HTMLElement | null> }) {
+  useEffect(() => ziel.current?.focus({ preventScroll: true }), [ziel]);
+  return null;
+}
+
 /** Weg am Ende der Lektion: der goldene Knopf */
 const WEG =
   'fertig-weg inline-flex min-h-14 druck items-center bg-gold py-2 text-18 leading-tight md:text-20 font-bold text-tinte no-underline outline-weiss hover:bg-weiss hover:text-tinte max-sm:w-full';
@@ -187,6 +219,7 @@ export function Spieler({
   zurueckHref,
   naechste: folge = null,
   folgt = false,
+  geuebt = false,
   optionen = STANDARD_OPTIONEN,
   melden,
   abgabe,
@@ -200,8 +233,11 @@ export function Spieler({
     const frisch = starte(gespielt, { ohne: optionen.hoeren ? [] : HOER_TYPEN });
     return (merken?.stand && setzeFort(frisch, merken.stand)) || frisch;
   });
+  const [mischtag] = useState(() => (geuebt || lektion.art === 'wiederholung' ? tageZwischen('2026-01-01', lerntagVon(new Date())) : 0));
   /** Zwischenhalt: so viele Aufgaben sind durch */
   const [halt, setHalt] = useState<number | null>(null);
+  /** Aufgabe, vor der die Buchstabenschau schon stand */
+  const [geschaut, setGeschaut] = useState<number | null>(null);
   // Aufgabe, die sich nur überspringen lässt (Hörübung ohne Audio): kein „Prüfen“
   const [nurWeiterBei, setNurWeiterBei] = useState<number | null>(null);
   const [antwort, setAntwort] = useState<Antwort | null>(null);
@@ -211,30 +247,40 @@ export function Spieler({
   const [komponenten, setKomponenten] = useState(erzeugeKomponenten);
   const [ladeVersuch, setLadeVersuch] = useState(0);
   const titel = useRef<HTMLHeadingElement>(null);
+  const formular = useRef<HTMLFormElement>(null);
   const weiterKnopf = useRef<HTMLButtonElement>(null);
-  const ersterLauf = useRef(!folgt);
+  const letzterStand = useRef<string | null>(folgt ? '' : null);
   // „Fehler melden“: Dialog erst nach dem Klick (eigener Chunk), Hinweis ohne Netz, Fokus danach zurück auf den Knopf
   const [meldeDialog, setMeldeDialog] = useState<{ Dialog: ComponentType<MeldenDialogProps>; aufgabe: string } | null>(null);
   const [meldeHinweis, setMeldeHinweis] = useState('');
   const meldeKnopf = useRef<HTMLButtonElement>(null);
   const a = aktuell(s);
+  /** Buchstaben, die vor dieser Aufgabe zum ersten Mal zu sehen sind (nie bei der Wiederholung am Ende) */
+  const schau = a && !a.wiederholung && s.phase === 'frage' && halt === null && geschaut !== a.index ? schauVor(s.aufgaben, a.index) : [];
+  const zeigtSchau = schau.length > 0;
+  /** Was die Übung zeigt: dieselbe Aufgabe, neu gemischt (`mischsalz`). Bewertet, gemeldet und gemerkt wird die echte */
+  const echte = a?.aufgabe;
+  const salz = mischsalz(s, mischtag);
+  const gezeigt = echte && salz ? { ...echte, schluessel: echte.schluessel + salz } : echte;
+  useAufgabenTasten(formular, s.phase === 'frage' && !meldeDialog);
   const naechsteLektion = folge === 'offen' ? null : folge;
   const f = (vorlage: string, werte?: Werte) => formatiere(vorlage, werte, sprache, ziffern);
 
   // Fokus: nach dem Prüfen auf „Weiter“, bei neuer Aufgabe und am Ende auf die Überschrift (nicht beim ersten Anzeigen)
   useEffect(() => {
-    if (ersterLauf.current) {
-      ersterLauf.current = false;
-      return;
-    }
+    // Der Stand statt eines Schalters: So gilt „nicht beim ersten Anzeigen“ auch im doppelten Effektlauf der Entwicklung
+    const stand = [s.phase, s.pos, halt, zeigtSchau].join();
+    const vorher = letzterStand.current;
+    letzterStand.current = stand;
+    if (vorher === null || vorher === stand) return;
     // Das Blatt haftet am unteren Rand und ist schon im Bild: ohne Rollen, sonst springt die Aufgabe weg
     if (s.phase === 'rueckmeldung') weiterKnopf.current?.focus({ preventScroll: true });
-    else if (halt !== null) {
-      // Der Webstuhl beginnt oben, wo das schmale Band stand
+    else {
+      // Alles andere beginnt oben, das gewebte Band bleibt an seinem Platz
       window.scrollTo({ top: 0, behavior: 'instant' });
       titel.current?.focus({ preventScroll: true });
-    } else titel.current?.focus();
-  }, [s.phase, s.pos, halt]);
+    }
+  }, [s.phase, s.pos, halt, zeigtSchau]);
 
   // nächsten Übungstyp vorab laden (eigener Chunk mit Bewertung, KERN §9) – ab der ersten Eingabe, damit beim Öffnen nur
   // die erste Aufgabe lädt (Spieler-Route: zusätzlich zur Hülle ≤ 60 KB, TBT)
@@ -242,6 +288,11 @@ export function Spieler({
   useEffect(() => {
     const naechste = s.aufgaben[s.reihe[s.pos + 1] ?? -1];
     if (eingabe && naechste && naechste.typ in AUFGABEN_LADER) void ladeTyp(naechste.typ as ImplementierterTyp).catch(() => undefined);
+  }, [eingabe, s.aufgaben, s.reihe, s.pos]);
+  useEffect(() => {
+    if (!eingabe) return;
+    if (schauVor(s.aufgaben, s.reihe[s.pos + 1] ?? -1).length) Schau.hole();
+    if (s.pos + 2 >= s.reihe.length) Band.hole();
   }, [eingabe, s.aufgaben, s.reihe, s.pos]);
 
   /** Neuer Zustand: zuerst der Stand aufs Gerät, dann die Ereignisse (`merken`) */
@@ -349,10 +400,10 @@ export function Spieler({
     const z = zusammenfassung(s);
     const [vorTitel = '', nachTitel = ''] = texte.spieler.weiterMit.split('{titel}');
     return (
-      <section
-        aria-labelledby={`${id}-fertig`}
-        className={`fertig ${teppich ? 'fertig-teppich' : ''} ${teppich === 'kurz' ? 'fertig-kurz' : ''}`}
-      >
+      <section aria-labelledby={`${id}-fertig`} className={`fertig ${teppich ? 'fertig-teppich' : ''}`}>
+        <Suspense fallback={null}>
+          <Band.Baustein anzahl={s.aufgaben.length} />
+        </Suspense>
         <div className="fertig-kopf">
           {/* Nach einer Lektion eines Kurses ist die neue Fliese das Zeichen (`Knuepfmoment`), sonst der Stern */}
           {z.gesamt && !teppich ? <AbschlussRing /> : null}
@@ -405,11 +456,39 @@ export function Spieler({
   }
 
   const aufgabe = a.aufgabe;
-  const kopf = anweisung(aufgabe, texte);
+  const kopf = anweisung(gezeigt ?? aufgabe, texte);
+  const runde = zusatzrunde(s);
   // „Weiter“ (`aufgabe-folgt` in aufgabe.css): Band und Tafel stehen, nur der neue Inhalt kommt; die erste Aufgabe bleibt ruhig
   const vorige = s.pos > 0 ? s.aufgaben[s.reihe[s.pos - 1] ?? -1] : undefined;
   const Uebung = komponenten[aufgabe.typ as ImplementierterTyp] as ComponentType<AufgabenProps<ImplementierterTyp>>;
   const stand = f(texte.spieler.aufgabeVon, { nr: a.index + 1, anzahl: s.aufgaben.length });
+  const leiste = (
+    <Fortschrittsleiste
+      anteil={fortschritt(s)}
+      beschriftung={texte.spieler.fortschritt}
+      wertText={stand}
+      fliesen={{ gesetzt: s.aufgaben.map((_, i) => Boolean(s.abgeschlossen[i])), hier: a.index }}
+    />
+  );
+  if (zeigtSchau)
+    return (
+      <section aria-labelledby={`${id}-schau`} className="spieler mx-auto flex min-h-[70svh] w-full flex-col gap-6">
+        {leiste}
+        <Suspense fallback={null}>
+          <Schau.Baustein
+            id={`${id}-schau`}
+            titelRef={titel}
+            ziele={schau}
+            texte={texte}
+            sprache={sprache}
+            ziffern={ziffern}
+            onWeiter={() => setGeschaut(a.index)}
+          />
+          <Fokus ziel={titel} />
+        </Suspense>
+      </section>
+    );
+
   const auswertung = s.phase === 'rueckmeldung' ? s.letzte : null;
   // nur überspringen: Hörübung ohne Clip („Audio folgt“) oder Wiedergabe auf dem Gerät nicht möglich (meldet die Übung)
   const ohneAudio = istStumm(aufgabe);
@@ -420,14 +499,10 @@ export function Spieler({
       aria-labelledby={`${id}-titel`}
       className={`spieler mx-auto flex min-h-[70svh] w-full flex-col gap-6 ${folgt ? 'lektion-folgt' : ''}`}
     >
-      <Fortschrittsleiste
-        anteil={fortschritt(s)}
-        beschriftung={texte.spieler.fortschritt}
-        wertText={stand}
-        fliesen={{ gesetzt: s.aufgaben.map((_, i) => Boolean(s.abgeschlossen[i])), hier: a.index }}
-      />
-      <p className="-mb-4 text-16 font-bold text-tinte-2 md:text-18">{a.wiederholung ? texte.spieler.nochEinmal : stand}</p>
+      {leiste}
+      <p className="-mb-4 text-16 font-bold text-tinte-2 md:text-18">{runde ? f(texte.spieler.nochEinmal, runde) : stand}</p>
       <form
+        ref={formular}
         onSubmit={absenden}
         noValidate
         data-aufgabe={aufgabe.typ}
@@ -458,7 +533,7 @@ export function Spieler({
           <Suspense fallback={<p className="lerntafel tafel-laedt text-18">{texte.spieler.laedt}</p>}>
             <Uebung
               key={s.pos}
-              aufgabe={aufgabe as never}
+              aufgabe={(gezeigt ?? aufgabe) as never}
               texte={texte.aufgaben}
               sprache={sprache}
               ziffern={ziffern}
@@ -487,6 +562,8 @@ export function Spieler({
         auswertung={auswertung}
         texte={texte.spieler}
         loesungSprache={loesungSprache(aufgabe)}
+        eingabe={auswertung ? eingabeText(aufgabe, antwort) : null}
+        loesungOben={aufgabe.typ === 'wahr_falsch'}
         wirdWiederholt={auswertung !== null && !s.abgeschlossen[a.index]}
         meldung={meldung}
         oben={meldung === sprung}

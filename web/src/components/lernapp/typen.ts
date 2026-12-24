@@ -65,6 +65,7 @@ export type SpielerTexte = WeitereTexte & {
     falsch: string;
     loesung: string;
     spaeter: string;
+    begruendungLesen: string;
     hinweis: Record<HinweisSchluessel, string>;
     fertigTitel: string;
     fertigText: string;
@@ -149,7 +150,19 @@ export type SpielerTexte = WeitereTexte & {
       ergebnisWahr: string;
       ergebnisFalsch: string;
     };
-    zuordnen: { ordneZu: string; kategorien: string; tasten: string; passt: string; gehoertZu: string };
+    zuordnen: {
+      ordneZu: string;
+      kategorien: string;
+      tasten: string;
+      passt: string;
+      gehoertZu: string;
+      /** am Telefon ein Eintrag nach dem anderen: `{nr}` von `{anzahl}` */
+      stelle: string;
+      zurueck: string;
+      weiter: string;
+      uebersicht: string;
+      aendern: string;
+    };
     reihenfolge: {
       ordne: string;
       liste: string;
