@@ -89,7 +89,7 @@ export default async function Lernpfad({ params }: PageProps<'/lern-app/[ui]/[ku
         zusatz={
           // Name der Sprache in der Sprache selbst – entfällt, wenn der Titel schon so heißt
           ziel && ziel !== ui ? (
-            <p className="text-24 font-bold max-md:absolute max-md:end-4 max-md:top-2 md:text-30">
+            <p className="text-24 font-bold max-md:absolute max-md:end-4 max-md:top-2 md:text-30 gross:static">
               <bdi lang={ziel}>{lernTexte(ziel)('sprache.eigenname')}</bdi>
             </p>
           ) : null
