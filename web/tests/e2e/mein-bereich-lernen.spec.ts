@@ -218,7 +218,8 @@ test('Eltern: Kind fehlt melden → erscheint als abgemeldet; fremde Kinder und 
   await expect(termine.getByText(datum, { exact: true })).toBeVisible();
   await wahl.check();
   await fehlen.getByText(d.detail.fehlen.gruende.familie, { exact: true }).click();
-  await fehlen.getByRole('button', { name: d.detail.fehlen.senden }).click();
+  // Der Knopf nennt Kind und Tag: „{name} für {tag} abmelden“
+  await fehlen.getByRole('button', { name: new RegExp(d.detail.fehlen.senden.replace(/\{\w+\}/g, '.+')) }).click();
   await expect(fehlen.getByRole('status').filter({ hasText: d.detail.fehlen.gesendet })).toBeVisible();
   await expect(fehlen.getByText(`${datum} – ${d.detail.fehlen.gruende.familie}`)).toBeVisible();
   // Der gemeldete Termin ist danach gesperrt

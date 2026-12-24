@@ -5,6 +5,7 @@ import ar from '../../../messages/lernapp/ar.json';
 import de from '../../../messages/lernapp/de.json';
 import { entscheide } from '../../../src/lib/funktionen-regeln';
 import { formatiere } from '../../../src/lib/lernapp/format';
+import { LEKTIONSSTAND_SCHLUESSEL } from '../../../src/lib/lernapp/oberflaeche/sitzungsstand';
 import { SPRECH_STAND_SCHLUESSEL } from '../../../src/lib/lernapp/sprechen/geraet';
 import { GESAMT_BYTES } from '../../../src/lib/lernapp/sprechen/modell';
 import { ernsteBefunde, ergebnisText, liveRegion } from './hilfen';
@@ -282,6 +283,8 @@ async function ohneSprachpruefung(page: Page, art: Bedienung, t: Texte) {
 
 /** Lektion l04 (Kurs tr-aus-de, Oberfläche de) mit der Tastatur bis zur Sprechübung. */
 async function zurSprechuebung(page: Page, t: Texte) {
+  // Eine angefangene Lektion wartet an ihrer Aufgabe (Welle 20); hier beginnt sie jedes Mal von vorn
+  if (page.url().startsWith('http')) await page.evaluate((schluessel) => localStorage.removeItem(schluessel), LEKTIONSSTAND_SCHLUESSEL);
   await page.goto('/lern-app/de/tr-aus-de/ueben?l=tr-aus-de.a1.test.l04');
   await dialog(page, 'tastatur', t, 'İyiyim, teşekkürler.', false);
   await geschichte(page, 'tastatur', t, 'kitap', 'de');
