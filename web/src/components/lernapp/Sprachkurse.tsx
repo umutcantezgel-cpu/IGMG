@@ -46,7 +46,10 @@ export function Kurszeilen({ ui, richtungen }: { ui: Oberflaeche; richtungen: Ri
         const { ziel, ausgang } = zerlegeRichtung(r);
         return (
           <li key={r} className="border-t-2 border-tinte">
-            <a href={lernAdresse(ui, r)} className="group flex items-center gap-4 text-tinte no-underline hover:text-tinte md:gap-8">
+            <a
+              href={lernAdresse(ui, r)}
+              className="group flex items-center gap-4 text-tinte no-underline hover:text-tinte md:gap-8 gross:flex-wrap gross:pb-3"
+            >
               <span
                 aria-hidden
                 lang={ziel}
@@ -54,7 +57,7 @@ export function Kurszeilen({ ui, richtungen }: { ui: Oberflaeche; richtungen: Ri
               >
                 {ZEICHEN[ziel]}
               </span>
-              <span className="flex min-w-0 flex-1 flex-col gap-1 md:flex-row md:items-baseline md:gap-6">
+              <span className="flex min-w-0 flex-1 flex-col gap-1 md:flex-row md:items-baseline md:gap-6 gross:order-last gross:basis-full">
                 <span className="font-display text-30 leading-none font-bold underline-offset-6 group-hover:underline md:text-48">
                   {kursTitel(ui, r)}
                 </span>

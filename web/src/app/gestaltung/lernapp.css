@@ -865,6 +865,14 @@ html[data-lernstand] .heute + section {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 2px;
+  /* Große Schrift: fünf Fächer je Reihe, der Weg zum Kurs in seiner eigenen */
+  @media (width < 19rem) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    & > .buchschrank-weg {
+      grid-column: 1 / -1 !important;
+      min-block-size: 3rem;
+    }
+  }
 }
 .buchfach {
   display: flex;

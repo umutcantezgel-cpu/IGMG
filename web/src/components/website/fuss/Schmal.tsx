@@ -30,7 +30,7 @@ export async function FussSchmal() {
         className="inset-y-auto top-0 -z-10 h-12 md:h-16"
       />
       <div className="mx-auto flex max-w-(--container-inhalt) flex-wrap items-center justify-between gap-x-10 gap-y-1 px-4 pb-4 text-16 md:px-8 md:pb-6">
-        <ul aria-label={t('rechtliches')} className="grid grid-cols-2 gap-x-6 max-md:basis-full md:flex">
+        <ul aria-label={t('rechtliches')} className="grid grid-cols-2 gap-x-6 max-md:basis-full md:flex gross:grid-cols-1">
           {verweise.map((v) => (
             <li key={v.href}>
               <NextLink
