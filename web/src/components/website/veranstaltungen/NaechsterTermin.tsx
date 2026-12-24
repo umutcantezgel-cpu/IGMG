@@ -8,6 +8,7 @@ import { datumLang, uhrzeitNackt } from '@/lib/i18n/format';
 import type { Sprache } from '@/lib/i18n/inhalt';
 import type { VeranstaltungsDaten } from '@/server/queries/veranstaltungen';
 import { mitStrich } from '@/components/website/umbruch';
+import { Tafelzeile } from './Tafelzeile';
 
 const SIZES = '(min-width: 1024px) 42vw, 100vw';
 
@@ -15,7 +16,7 @@ const SIZES = '(min-width: 1024px) 42vw, 100vw';
  * Der nächste Termin (ADR 0055): Uhrzeit als Bild, Titel groß, daneben die Fliese (oder das Foto) randlos bis zur Kante.
  * Steht vor dem Register der übrigen Termine, solange kein Filter gewählt ist.
  */
-export async function NaechsterTermin({ v, sprache }: { v: VeranstaltungsDaten; sprache: Sprache }) {
+export async function NaechsterTermin({ v, sprache, teller }: { v: VeranstaltungsDaten; sprache: Sprache; teller?: number }) {
   const [t, tv, te] = await Promise.all([getTranslations('karten'), getTranslations('veranstaltung'), getTranslations('termine')]);
   const titel = textMitSprache(v.titel, sprache);
   const kurz = textMitSprache(v.kurztext, sprache, { platzhalter: true });
@@ -70,6 +71,7 @@ export async function NaechsterTermin({ v, sprache }: { v: VeranstaltungsDaten; 
                 </li>
               ))}
             </ul>
+            <Tafelzeile frei={teller} />
           </div>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <span

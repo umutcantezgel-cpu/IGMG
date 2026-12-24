@@ -139,10 +139,22 @@ export async function ladeTafelnFuer(benutzerId: string, jetzt: Date): Promise<T
   });
 }
 
-/** Eigene Zusagen für „Was ansteht“, ohne ausgefallene; Speisen heißen nach dem, was man mitbringt */
+/**
+ * Eigene Zusagen für „Was ansteht“, ohne ausgefallene; Speisen heißen nach dem, was man mitbringt. `mitEnde`: Der Termin der Speise hat
+ * ein Ende; sonst ist das der Zeile technisch und bleibt ungezeigt.
+ */
 export async function ladeEigeneDienste(benutzerId: string, ab: Date) {
   return db
-    .select({ id: d.id, titel: d.titel, symbol: d.symbol, beginn: d.beginn, ende: d.ende, terminId: v.id, ganztaegig: v.ganztaegig })
+    .select({
+      id: d.id,
+      titel: d.titel,
+      symbol: d.symbol,
+      beginn: d.beginn,
+      ende: d.ende,
+      terminId: v.id,
+      ganztaegig: v.ganztaegig,
+      mitEnde: sql<boolean>`coalesce(${v.ende} > ${v.beginn}, false)`,
+    })
     .from(d)
     .leftJoin(v, eq(v.id, d.veranstaltungId))
     .where(and(eq(d.status, 'veroeffentlicht'), isNull(d.abgesagtAm), gt(d.ende, ab), eigene(benutzerId)))

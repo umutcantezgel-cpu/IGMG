@@ -3,16 +3,27 @@ import { getTranslations } from 'next-intl/server';
 import { Geraet } from '@/components/ehrenamt/Geraete';
 import { ListenKarte, Listenreihe } from '@/components/verwaltung/TabellenRahmen';
 import { datumKurz, zeitspanne } from '@/lib/i18n/format';
-import type { DienstZeile } from '@/server/queries/verwaltung/ehrenamt';
+import type { DienstZeile, TafelZeile } from '@/server/queries/verwaltung/ehrenamt';
+import { Tafelzeile } from './Tafelzeile';
 
 const EINE_WOCHE = 7 * 86_400_000;
+/** In den nächsten sieben Tagen fehlt noch etwas */
+const eilig = (d: { beginn: Date; abgesagt: boolean }, offen: number, jetzt: Date) =>
+  offen > 0 && !d.abgesagt && d.beginn > jetzt && d.beginn.getTime() - jetzt.getTime() < EINE_WOCHE;
 
-/** Zeilen der Verwaltung „Ehrenamt“: das Gerät mit Füllstand, Titel, wann, wie viele. Die Zahlen stehen immer auch als Wort da. */
-export async function Dienstliste({ dienste, jetzt }: { dienste: readonly DienstZeile[]; jetzt: Date }) {
+/**
+ * Zeilen der Verwaltung „Ehrenamt“: das Gerät mit Füllstand, Titel, wann, wie viele. Die Zahlen stehen immer auch als Wort da. Eine
+ * gemeinsame Tafel ist eine Zeile zwischen den Diensten (`Tafelzeile`).
+ */
+export async function Dienstliste({ eintraege, jetzt }: { eintraege: readonly (DienstZeile | TafelZeile)[]; jetzt: Date }) {
   const t = await getTranslations('verwaltung.ehrenamt');
   return (
     <Listenreihe>
-      {dienste.map((d) => {
+      {eintraege.map((d) => {
+        if ('teller' in d)
+          return (
+            <Tafelzeile key={`${d.veranstaltungId} ${d.datum}`} tafel={d} jetzt={jetzt} eilt={eilig(d, d.teller - d.vergeben, jetzt)} />
+          );
         const offen = d.plaetze - d.belegt;
         const kommt = d.beginn > jetzt && !d.abgesagt && !d.entwurf;
         const tag = datumKurz(d.beginn, 'de');
@@ -21,7 +32,7 @@ export async function Dienstliste({ dienste, jetzt }: { dienste: readonly Dienst
             {tag}, <span className="whitespace-nowrap">{zeitspanne(d.beginn, d.ende, 'de')}</span>
           </>
         );
-        const eilt = kommt && offen > 0 && d.beginn.getTime() - jetzt.getTime() < EINE_WOCHE;
+        const eilt = !d.entwurf && eilig(d, offen, jetzt);
         return (
           <ListenKarte
             key={d.id}

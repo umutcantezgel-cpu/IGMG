@@ -11,6 +11,7 @@ import { gebetstage } from '@/lib/termine/lesen';
 import { formularWerte } from '@/lib/veranstaltung/formularwerte';
 import { speichereVeranstaltung } from '@/server/actions/veranstaltungen';
 import { ladeGebetszeitenAbHeute } from '@/server/queries/gebetszeiten';
+import { ladeTafelFuerVerwaltung, zaehleTafelPersonen } from '@/server/queries/verwaltung/ehrenamt';
 import { ladeBildAuswahl } from '@/server/queries/verwaltung/medien';
 import { ladeVeranstaltungFuerVerwaltung } from '@/server/queries/verwaltung/veranstaltungen';
 import { formularOptionen } from '../formular-optionen';
@@ -38,6 +39,14 @@ export default async function VeranstaltungBearbeiten({ params, searchParams }: 
     getTranslations('verwaltung.ehrenamt.termin'),
     darf(a.rollen, 'ehrenamt.bearbeiten') && funktionAn('ehrenamt'),
   ]);
+  // Die gemeinsame Tafel; null, wenn der Termin vorbei ist. Wer ihn verschiebt, soll vorher lesen, wer dann Bescheid bekommt
+  const [tt, tafel] = await Promise.all([
+    getTranslations('verwaltung.tafel'),
+    oeffentlich && helfende ? ladeTafelFuerVerwaltung(z.id, new Date()) : null,
+  ]);
+  const gilt = tafel && !tafel.abgesagt && !nurLesen;
+  const bringenMit = gilt ? await zaehleTafelPersonen(tafel) : 0;
+  const muendlich = gilt ? tafel.gedecke.reduce((n, g) => n + g.ohneKonto, 0) : 0;
   return (
     <>
       <NextLink
@@ -82,6 +91,15 @@ export default async function VeranstaltungBearbeiten({ params, searchParams }: 
                   <ArrowRight aria-hidden className="size-4" />
                 </NextLink>
               ) : null}
+              {tafel ? (
+                <NextLink
+                  href={`/verwaltung/ehrenamt/tafel/${z.id}`}
+                  className="inline-flex min-h-11 items-center gap-2 font-bold underline underline-offset-4"
+                >
+                  {tt(tafel.gedecke.length ? 'termin.zurTafel' : 'termin.decken')}
+                  <ArrowRight aria-hidden className="size-4" />
+                </NextLink>
+              ) : null}
               {oeffentlich ? (
                 <NextLink
                   href={`/verwaltung/aushang?termin=${z.id}`}
@@ -97,6 +115,11 @@ export default async function VeranstaltungBearbeiten({ params, searchParams }: 
       />
       {sp.angelegt ? <Meldung art="erfolg">{t('angelegt')}</Meldung> : null}
       {z.imPapierkorbSeit ? <Meldung art="info">{t('imPapierkorb')}</Meldung> : null}
+      {bringenMit || muendlich ? (
+        <Meldung art="info">
+          {tt('termin.ziehtMit', { n: bringenMit })} {muendlich ? tt('ausfall.muendlich', { n: muendlich }) : null}
+        </Meldung>
+      ) : null}
       <VeranstaltungsFormular
         aktion={speichereVeranstaltung}
         startwerte={formularWerte(z)}

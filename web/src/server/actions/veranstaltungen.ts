@@ -102,8 +102,10 @@ export async function speichereVeranstaltung(_vorher: SpeicherZustand, fd: FormD
         .update(v)
         .set({ ...daten, slug, aktualisiertVon: a.benutzerId })
         .where(eq(v.id, id));
-      // Die gemeinsame Tafel steht dort, wo der Termin steht
-      bescheid = await zieheTafelNach(tx, id);
+      // Die gemeinsame Tafel steht dort, wo der Termin steht. Als Entwurf sieht ihn niemand mehr: Dann fällt sie aus.
+      if (alt.status === 'veroeffentlicht' && daten.status !== 'veroeffentlicht')
+        ({ betroffen: bescheid } = await setzeTafelAusfall(tx, id, true));
+      bescheid += await zieheTafelNach(tx, id);
       await protokolliere({ benutzerId: a.benutzerId, aktion: 'inhalt.geaendert', zielTyp: 'veranstaltung', zielId: id }, tx);
       if (alt.status !== 'veroeffentlicht' && daten.status === 'veroeffentlicht')
         await protokolliere({ benutzerId: a.benutzerId, aktion: 'inhalt.veroeffentlicht', zielTyp: 'veranstaltung', zielId: id }, tx);

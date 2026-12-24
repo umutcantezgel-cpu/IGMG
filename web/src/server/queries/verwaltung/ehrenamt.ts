@@ -1,12 +1,13 @@
 import 'server-only';
-import { and, asc, count, eq, gt, gte, inArray, isNull, notInArray, sql } from 'drizzle-orm';
+import { and, asc, count, countDistinct, eq, gt, gte, inArray, isNull, lt, notInArray, sql } from 'drizzle-orm';
 import { protokolliere } from '@/lib/audit';
 import { db, schema } from '@/lib/db';
 import type { Mehrsprachig } from '@/lib/db/schema/typen';
 import { type DienstSymbol, istSpeise, type Speise, SPEISEN, symbolAus } from '@/lib/ehrenamt/symbole';
-import { tafelzeit, zumTag } from '@/lib/ehrenamt/tafel';
+import { gezeigtesEnde, tafelzeit, zumTag } from '@/lib/ehrenamt/tafel';
 import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
 import type { Angemeldet } from '@/lib/rechte/pruefe';
+import { naechstesVorkommen } from '@/lib/termine';
 
 /**
  * Lesemodell der Verwaltung „Ehrenamt“ (Dienstwand). Hier stehen nur Zahlen; wer zugesagt hat, liest ausschließlich
@@ -125,7 +126,10 @@ export type TafelZeile = {
   titel: string;
   datum: string;
   beginn: Date;
+  /** nur zum Einordnen: Ohne Ende im Termin ist es technisch */
   ende: Date;
+  /** Ende zum Zeigen, wenn im Termin eins steht */
+  bis: Date | null;
   ganztaegig: boolean;
   teller: number;
   /** volle Teller, mit und ohne Konto */
@@ -140,25 +144,29 @@ const gedeckAus = (zeilen: readonly { dienst: typeof d.$inferSelect; zusagen: nu
     )
     .sort((x, y) => SPEISEN.indexOf(x.speise) - SPEISEN.indexOf(y.speise));
 
-/** Alle Tafeln ab einem Zeitpunkt, je Veranstaltung und Tag eine Zeile */
+/**
+ * Alle Tafeln ab einem Zeitpunkt, je Veranstaltung und Tag eine Zeile. Liegt der Termin im Papierkorb oder nicht mehr auf der Website,
+ * fehlt seine Tafel: Sie ließe sich nicht öffnen, und kommt er zurück, steht auch sie wieder da.
+ */
 export async function ladeTafelZeilen(ab: Date): Promise<TafelZeile[]> {
   const zeilen = await db
-    .select({ dienst: d, zusagen, titel: v.titel, ganztaegig: v.ganztaegig })
+    .select({ dienst: d, zusagen, termin: { titel: v.titel, ganztaegig: v.ganztaegig, beginn: v.beginn, ende: v.ende } })
     .from(d)
-    .innerJoin(v, eq(v.id, d.veranstaltungId))
+    .innerJoin(v, and(eq(v.id, d.veranstaltungId), eq(v.status, 'veroeffentlicht'), isNull(v.imPapierkorbSeit)))
     .where(and(gte(d.ende, ab), inArray(d.symbol, [...SPEISEN])))
     .orderBy(asc(d.beginn), asc(d.id));
   const tafeln = Map.groupBy(zeilen, (z) => `${z.dienst.veranstaltungId} ${berlinerDatum(z.dienst.beginn)}`);
   return [...tafeln.values()].map((liste) => {
-    const { dienst: z, titel, ganztaegig } = liste[0]!;
+    const { dienst: z, termin } = liste[0]!;
     const gedecke = gedeckAus(liste);
     return {
       veranstaltungId: z.veranstaltungId!,
-      titel: titel.de,
+      titel: termin.titel.de,
       datum: berlinerDatum(z.beginn),
       beginn: z.beginn,
       ende: z.ende,
-      ganztaegig,
+      bis: gezeigtesEnde(termin, z.ende),
+      ganztaegig: termin.ganztaegig,
       teller: gedecke.reduce((n, g) => n + g.teller, 0),
       vergeben: gedecke.reduce((n, g) => n + Math.min(g.teller, g.zusagen + g.ohneKonto), 0),
       abgesagt: z.abgesagtAm !== null,
@@ -170,7 +178,8 @@ export type TafelEinzeln = {
   termin: { id: string; slug: string; titel: Mehrsprachig; ganztaegig: boolean; serie: boolean };
   datum: string;
   beginn: Date;
-  ende: Date;
+  /** Ende der Veranstaltung, wenn eins eingetragen ist */
+  bis: Date | null;
   gedecke: TafelGedeck[];
   hinweis: Mehrsprachig | null;
   abgesagt: boolean;
@@ -196,7 +205,9 @@ export async function ladeTafelFuerVerwaltung(veranstaltungId: string, jetzt: Da
   );
   return {
     termin: { id: t.id, slug: t.slug, titel: t.titel, ganztaegig: t.ganztaegig, serie: t.wiederholung !== null },
-    ...zeit,
+    datum: zeit.datum,
+    beginn: zeit.beginn,
+    bis: gezeigtesEnde(t, zeit.ende),
     gedecke: gedeckAus(da),
     hinweis: da[0]?.dienst.beschreibung ?? null,
     abgesagt: Boolean(da[0]?.dienst.abgesagtAm),
@@ -226,4 +237,51 @@ export async function ladeTafelNamen(tafel: TafelEinzeln, leser: Pick<Angemeldet
     zielId: tafel.termin.id,
   });
   return zeilen;
+}
+
+/** Wie viele Menschen etwas mitbringen und bei einer Änderung Bescheid bekommen. Nur die Zahl, nie Namen. */
+export async function zaehleTafelPersonen(tafel: Pick<TafelEinzeln, 'gedecke'>): Promise<number> {
+  const ids = tafel.gedecke.filter((g) => g.zusagen).map((g) => g.id);
+  if (!ids.length) return 0;
+  const [{ n }] = await db
+    .select({ n: countDistinct(e.benutzerId) })
+    .from(e)
+    .where(inArray(e.dienstId, ids));
+  return n;
+}
+
+/** Veranstaltung, zu deren Tafel diese Zeile gehört; `null`, wenn es keine Speise ist. Für alte Links auf einzelne Zeilen. */
+export async function ladeTerminDerSpeise(id: string): Promise<string | null> {
+  const [z] = await db.select({ symbol: d.symbol, veranstaltungId: d.veranstaltungId }).from(d).where(eq(d.id, id));
+  return z && istSpeise(z.symbol) ? z.veranstaltungId : null;
+}
+
+export type TafelTermin = {
+  id: string;
+  titel: string;
+  beginn: Date;
+  ende: Date | null;
+  ganztaegig: boolean;
+  /** steht schon eine Tafel, dann ihre Zahlen */
+  tafel: Pick<TafelZeile, 'teller' | 'vergeben' | 'abgesagt'> | null;
+};
+
+/** Termine auf der Website bis zu einem Zeitpunkt, je Termin der nächste Tag: die Auswahl für „Tafel decken“ */
+export async function ladeTafelTermine(jetzt: Date, bis: Date): Promise<TafelTermin[]> {
+  const [termine, tafeln] = await Promise.all([
+    db
+      .select()
+      .from(v)
+      .where(and(eq(v.status, 'veroeffentlicht'), isNull(v.imPapierkorbSeit), lt(v.beginn, bis))),
+    ladeTafelZeilen(jetzt),
+  ]);
+  return termine
+    .flatMap((t) => {
+      const naechstes = naechstesVorkommen(t, jetzt);
+      if (!naechstes || naechstes.beginn >= bis) return [];
+      const datum = berlinerDatum(naechstes.beginn);
+      const tafel = tafeln.find((x) => x.veranstaltungId === t.id && (!t.wiederholung || x.datum === datum)) ?? null;
+      return [{ id: t.id, titel: t.titel.de, ...naechstes, ganztaegig: t.ganztaegig, tafel }];
+    })
+    .sort((x, y) => x.beginn.getTime() - y.beginn.getTime());
 }

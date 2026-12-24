@@ -168,6 +168,35 @@ describe('Was ansteht: Zeiten und Rechte vom Server', () => {
       href: `/mein-bereich/ehrenamt#dienst-${id}`,
     });
     expect(JSON.stringify((await laden(k.schueler, 'schueler')).zeilen)).not.toContain('dienst-');
+
+    // Was man zur gemeinsamen Tafel mitbringt, steht eine Woche vorher auch dann da, wenn vorher schon drei Dienste kommen
+    await dienst('[Test] Tee zwei');
+    await dienst('[Test] Tee drei');
+    const [v] = await db
+      .insert(schema.veranstaltung)
+      .values({
+        slug: 'test-essen',
+        titel: { de: '[Test] Essen' },
+        kategorie: 'gemeinde',
+        status: 'veroeffentlicht',
+        beginn: zeitpunkt(tagPlus(heute, 6), '18:00'),
+      })
+      .returning({ id: schema.veranstaltung.id });
+    const suppe = await dienst('Suppe', {
+      symbol: 'suppe',
+      veranstaltungId: v.id,
+      beginn: zeitpunkt(tagPlus(heute, 6), '18:00'),
+      ende: zeitpunkt(tagPlus(heute, 6), '21:00'),
+    });
+    const mitSuppe = (await laden(wer, 'gemeinde')).zeilen;
+    expect(mitSuppe).toHaveLength(4);
+    expect(mitSuppe[3]).toMatchObject({
+      schluessel: `mitbringen-${suppe}`,
+      beginn: '18:00',
+      href: `/mein-bereich/ehrenamt#tafel-${v.id}-${tagPlus(heute, 6)}`,
+    });
+    // Der Termin hat kein Ende; das der Zeile ist technisch
+    expect(mitSuppe[3]!.ende).toBeUndefined();
     process.env.FUNKTION_EHRENAMT = 'aus';
     expect((await laden(wer, 'gemeinde')).zeilen).toEqual([]);
     delete process.env.FUNKTION_EHRENAMT;

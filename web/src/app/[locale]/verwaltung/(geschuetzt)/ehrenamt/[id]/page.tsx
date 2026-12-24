@@ -1,7 +1,7 @@
 import '@/app/gestaltung/dienstwand.css';
 import { ArrowLeft, CalendarCheck, CalendarX, Eye, EyeOff, Trash2, UserMinus } from 'lucide-react';
 import NextLink from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Geraetereihe } from '@/components/ehrenamt/Geraete';
 import { Geraetevorrat } from '@/components/ehrenamt/Geraetevorrat';
@@ -18,7 +18,7 @@ import { verlangeSeitenRecht } from '@/lib/rechte/pruefe';
 import { dienstWerte } from '@/lib/validierung/ehrenamt';
 import { vorfuehrung } from '@/lib/vorfuehrung/modus';
 import { loescheDienst, setzeAusfall, speichereDienst, trageAus } from '@/server/actions/ehrenamt';
-import { ladeDienstFuerVerwaltung, ladeDienstNamen, ladeTerminTitel } from '@/server/queries/verwaltung/ehrenamt';
+import { ladeDienstFuerVerwaltung, ladeDienstNamen, ladeTerminDerSpeise, ladeTerminTitel } from '@/server/queries/verwaltung/ehrenamt';
 import { formularAngaben } from '../formular-angaben';
 
 /**
@@ -29,8 +29,14 @@ export default async function DienstBearbeiten({ params, searchParams }: PagePro
   const a = await verlangeSeitenRecht('ehrenamt.bearbeiten');
   if (!(await funktionAn('ehrenamt'))) notFound();
   const [{ id }, suche] = await Promise.all([params, searchParams]);
-  const d = /^[0-9a-f-]{36}$/i.test(id) ? await ladeDienstFuerVerwaltung(id) : null;
-  if (!d) notFound();
+  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  const d = await ladeDienstFuerVerwaltung(id);
+  if (!d) {
+    // Eine Speise hat keine eigene Seite, sie steht auf ihrer Tafel
+    const termin = await ladeTerminDerSpeise(id);
+    if (termin) redirect(`/verwaltung/ehrenamt/tafel/${termin}`);
+    notFound();
+  }
   const jetzt = new Date();
   const mitNamen = suche.namen === '1' && d.zusagen > 0;
   const terminId = d.datensatz.veranstaltungId;

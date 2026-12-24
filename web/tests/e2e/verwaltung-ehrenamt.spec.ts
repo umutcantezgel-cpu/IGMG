@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { inTagen } from './hilfen/datum';
 import { angemeldetesKonto } from './hilfen/konto';
 
 /**
@@ -88,6 +89,46 @@ test('Reihe von Diensten anlegen, ändern, ausfallen lassen und löschen', async
   await expect(page).toHaveURL(/\/verwaltung\/ehrenamt\?geloescht=4$/);
   await expect(main.getByText('4 Entwürfe sind gelöscht.')).toBeInViewport();
   await expect(main.getByText(titel).filter({ visible: true })).toHaveCount(0);
+});
+
+test('Tafel decken: vom Termin zum Tisch, speichern, in der Liste sehen', async ({ page }) => {
+  test.setTimeout(120_000);
+  await angemeldetesKonto(page, 'redaktion');
+  const titel = `Testessen ${randomBytes(3).toString('hex')}`;
+  const main = page.locator('main').filter({ visible: true });
+  const knopf = (name: string | RegExp) => main.getByRole('button', { name, exact: true });
+
+  await page.goto('/verwaltung/veranstaltungen/neu');
+  await main.getByLabel('Titel (Pflichtfeld)', { exact: true }).fill(titel);
+  await main.getByLabel('Datum (Pflichtfeld)', { exact: true }).fill(inTagen(5));
+  await main.getByLabel('Startzeit (Pflichtfeld)', { exact: true }).fill('11:00');
+  await main.getByLabel('Ort', { exact: true }).fill('Testraum');
+  await main.getByRole('radio', { name: 'Auf der Website', exact: true }).check();
+  await knopf('Erstellen').click();
+  await expect(page).toHaveURL(/\/verwaltung\/veranstaltungen\/[0-9a-f-]{36}\?angelegt=1$/);
+  await main.getByRole('link', { name: 'Gemeinsames Essen? Tafel decken' }).click();
+
+  // Leerer Tisch → Vorschlag → ein Teller Suppe dazu, einer davon mündlich zugesagt
+  await expect(main.getByRole('heading', { level: 1, name: titel })).toBeVisible();
+  await knopf(/^Frühstück/).click();
+  await expect(main.getByRole('heading', { level: 2, name: '16 Teller, alle noch frei' })).toBeVisible();
+  await knopf('Suppe: ein Teller mehr').click();
+  await main.getByLabel('Suppe: Mündlich zugesagt').fill('1');
+  await expect(main.getByRole('heading', { level: 2, name: '17 Teller, 16 noch frei' })).toBeVisible();
+  await knopf('Suppe: ein Teller weniger').click();
+  await expect(main.getByText('1 Teller ist schon vergeben. Weniger geht nicht.')).toBeVisible();
+  expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()).violations).toEqual([]);
+  await knopf('Speichern').click();
+  await expect(main.getByText(/^Gespeichert, /).filter({ visible: true })).toBeVisible();
+
+  await page.goto('/verwaltung/ehrenamt');
+  const zeile = main.getByRole('listitem').filter({ hasText: `Tafel: ${titel}` });
+  await expect(zeile).toContainText('1 von 17 Tellern vergeben');
+  await zeile.getByRole('link').first().click();
+  await expect(main.getByLabel('Suppe, Teller')).toHaveValue('1');
+  await knopf('Tafel fällt aus').click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Ja, fällt aus' }).click();
+  await expect(knopf('Findet doch statt')).toBeVisible();
 });
 
 test('ohne das Recht gibt es keinen Weg zu den Diensten', async ({ page }) => {

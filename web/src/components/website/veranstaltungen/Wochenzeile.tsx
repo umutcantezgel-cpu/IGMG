@@ -10,6 +10,7 @@ import type { Sprache } from '@/lib/i18n/inhalt';
 import { cn } from '@/lib/utils';
 import type { VeranstaltungsDaten } from '@/server/queries/veranstaltungen';
 import { NurDeutsch } from './NurDeutsch';
+import { Tafelzeile } from './Tafelzeile';
 import { Uhrzeit } from './Uhrzeit';
 
 const LOCALE: Record<Sprache, string> = { de: 'de-DE', tr: 'tr-TR', en: 'en-GB' };
@@ -48,6 +49,7 @@ export async function Wochenzeile({
   tage,
   wiederholt,
   spaeter,
+  teller,
   sprache,
 }: {
   v: VeranstaltungsDaten;
@@ -55,6 +57,8 @@ export async function Wochenzeile({
   /** Derselbe Wochentag wie in der Zeile davor: Am Rechner steht er nur einmal groß */
   wiederholt: boolean;
   spaeter: boolean;
+  /** Leere Teller auf der gemeinsamen Tafel am nächsten Termin */
+  teller?: number;
   sprache: Sprache;
 }) {
   const [t, tv] = await Promise.all([getTranslations('karten'), getTranslations('veranstaltung')]);
@@ -69,7 +73,7 @@ export async function Wochenzeile({
     <article
       data-morph-karte={`v-${v.slug}`}
       className={cn(
-        'group relative grid grid-cols-[4.5rem_minmax(0,1fr)] items-stretch gap-x-4 border-t-2 border-tinte transition-colors duration-(--dauer-rueckmeldung) md:grid-cols-[minmax(0,4fr)_minmax(0,8fr)_auto] md:items-center md:gap-x-10 md:py-6',
+        'group relative grid grid-cols-[4.5rem_minmax(0,1fr)] items-stretch gap-x-4 border-t-2 border-tinte transition-colors duration-(--dauer-rueckmeldung) md:grid-cols-[minmax(0,4fr)_minmax(0,8fr)_auto] md:items-center md:gap-x-10 md:py-6 gross:grid-cols-[minmax(0,1fr)]',
         wiederholt && 'md:border-t md:border-linie',
         v.organisation ? TOENUNG[v.organisation] : 'hover:bg-sand',
       )}
@@ -77,7 +81,7 @@ export async function Wochenzeile({
       <p
         data-morph="feld"
         className={cn(
-          'flex flex-col max-md:items-center max-md:justify-center max-md:text-weiss md:-mx-4 md:self-start md:px-4',
+          'flex flex-col max-md:items-center max-md:justify-center max-md:text-weiss md:-mx-4 md:self-start md:px-4 gross:items-start gross:px-3 gross:py-1',
           v.organisation ? BLATT[v.organisation] : 'max-md:bg-gruen-950',
         )}
       >
@@ -105,7 +109,7 @@ export async function Wochenzeile({
       </p>
       <div className="flex min-w-0 flex-col gap-1.5 max-md:py-4">
         {zeit ? (
-          <p aria-hidden className="zeit text-18 leading-tight md:hidden">
+          <p aria-hidden className="zeit text-18 leading-tight text-pretty md:hidden">
             {zeit}
           </p>
         ) : null}
@@ -133,6 +137,7 @@ export async function Wochenzeile({
           <NurDeutsch lang={titel.lang} sprache={sprache} />
         </p>
         {spaeter ? <p className="text-18 font-bold">{tv('naechster', { datum: datumLang(new Date(v.beginn), sprache) })}</p> : null}
+        <Tafelzeile frei={teller} />
         {v.anmeldungAktiv ? (
           <Link
             href={{ ...ziel, hash: 'anmeldung' }}

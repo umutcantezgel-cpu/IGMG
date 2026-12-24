@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import type { Sprache } from '@/lib/i18n/inhalt';
 import type { VeranstaltungsDaten } from '@/server/queries/veranstaltungen';
 import { kategorienVon, teileNachRhythmus } from './gruppen';
+import type { FreieTeller } from './Tafelzeile';
 import { TerminZeile } from './TerminZeile';
 import { Wochenzeile } from './Wochenzeile';
 
@@ -19,12 +20,14 @@ export async function TerminRegister({
   liste,
   imTeppich,
   abTag,
+  teller,
   sprache,
 }: {
   liste: readonly VeranstaltungsDaten[];
   imTeppich: ReadonlySet<string>;
   /** Heutiger Wochentag (0 = Sonntag) */
   abTag: number;
+  teller: FreieTeller;
   sprache: Sprache;
 }) {
   const t = await getTranslations('terminliste');
@@ -51,6 +54,7 @@ export async function TerminRegister({
                   tage={tage}
                   wiederholt={i > 0 && jedeWoche[i - 1].tage.join() === tage.join()}
                   spaeter={!imTeppich.has(v.id)}
+                  teller={teller.get(v.id)}
                   sprache={sprache}
                 />
               </li>
@@ -67,7 +71,7 @@ export async function TerminRegister({
           <ul className="border-b-2 border-tinte">
             {termine.map((v) => (
               <li key={v.id} data-gleitet={v.id} data-kategorie={kategorienVon(v).join(' ')}>
-                <TerminZeile v={v} sprache={sprache} register />
+                <TerminZeile v={v} sprache={sprache} register teller={teller.get(v.id)} />
               </li>
             ))}
           </ul>

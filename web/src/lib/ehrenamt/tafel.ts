@@ -47,6 +47,9 @@ export function tafelzeit(t: Termin, jetzt: Date): DienstTag | null {
   return { datum, beginn, ende: ende && ende > beginn ? ende : new Date(beginn.getTime() + OHNE_ENDE) };
 }
 
+/** Das Ende, das im Termin steht. `null`: Keins eingetragen, die Zeile der Speise trägt dann nur ein technisches, das niemand sehen soll. */
+export const gezeigtesEnde = (t: Pick<Termin, 'beginn' | 'ende'>, ende: Date): Date | null => (t.ende && t.ende > t.beginn ? ende : null);
+
 /** Die Zeilen, die zur Tafel an diesem Tag gehören. Findet der Termin nur einmal statt, gehören alle dazu, auch nach einem Umzug. */
 export const zumTag = <T extends { beginn: Date }>(zeilen: readonly T[], t: Pick<Termin, 'wiederholung'>, datum: string): T[] =>
   zeilen.filter((z) => !t.wiederholung || berlinerDatum(z.beginn) === datum);

@@ -2,18 +2,16 @@ import '@/app/gestaltung/dienstwand.css';
 import { ArrowRight, ChevronDown } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Geraetevorrat } from '@/components/ehrenamt/Geraetevorrat';
-import { FachOeffner } from '@/components/mein-bereich/FachOeffner';
 import { textMitSprache } from '@/components/website/Text';
 import { Link } from '@/i18n/link';
 import { pfadFuer } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
-import { gruppiere, wocheAb, wochenanfang } from '@/lib/ehrenamt/wochen';
+import { gruppiere, wochenanfang } from '@/lib/ehrenamt/wochen';
 import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
 import { zeitspanne } from '@/lib/i18n/format';
-import { datumText, localeFuer } from '@/lib/lernen/ansicht';
-import { tagPlus } from '@/lib/lernen/termine';
 import type { WandDienst } from '@/server/queries/mein-bereich/ehrenamt';
 import { Dienstplatz, type Platzworte } from './Dienstplatz';
+import { tagesworte } from './tagesworte';
 
 const EIN_TAG = 86_400_000;
 /** So viele Wochen hängen offen; die späteren klappt man auf, sonst wäre die Wand am Telefon sieben Schirme lang */
@@ -40,21 +38,7 @@ export async function Dienstwand({ dienste, jetzt, sprache }: { dienste: readonl
       </section>
     );
 
-  const gebiet = localeFuer(sprache);
-  const heute = berlinerDatum(jetzt);
-  const gross = (s: string) => s.charAt(0).toLocaleUpperCase(gebiet) + s.slice(1);
-  const relativ = new Intl.RelativeTimeFormat(gebiet, { numeric: 'auto' });
-  const spanne = new Intl.DateTimeFormat(gebiet, { day: 'numeric', month: 'long', timeZone: 'UTC' });
-  const mittag = (d: string) => new Date(`${d}T12:00:00Z`);
-  const woche = (montag: string) => {
-    const n = Math.max(0, wocheAb(heute, montag));
-    return n < 2 ? gross(relativ.format(n, 'week')) : spanne.formatRange(mittag(montag), mittag(tagPlus(montag, 6)));
-  };
-  /** „Morgen, 25. Dezember“ statt des Wochentags, wenn es so nah ist */
-  const tag = (d: string) => {
-    const nah = [heute, tagPlus(heute, 1)].indexOf(d);
-    return nah < 0 ? datumText(d, sprache, 'tag') : `${gross(relativ.format(nah, 'day'))}, ${spanne.format(mittag(d))}`;
-  };
+  const { heute, tag, woche } = tagesworte(jetzt, sprache);
   const worte: Platzworte = {
     zusagen: t('zusagen'),
     absagen: t('absagen'),
@@ -127,8 +111,6 @@ export async function Dienstwand({ dienste, jetzt, sprache }: { dienste: readonl
   return (
     <section className="dienst-wand dienst-lochwand">
       <Geraetevorrat symbole={dienste.map((d) => d.symbol)} />
-      {/* „Was ansteht“ führt auch zu Diensten in einer zugeklappten Woche */}
-      <FachOeffner />
       <p className="text-20 leading-snug font-bold md:text-24">{t('einleitung')}</p>
       {wochen.map(([montag, liste], i) => {
         const schild = (
@@ -148,7 +130,7 @@ export async function Dienstwand({ dienste, jetzt, sprache }: { dienste: readonl
         const frei = statt.reduce((n, d) => n + (d.dabei ? 0 : d.plaetze - d.andere), 0);
         return (
           <details key={montag} className="dienst-woche">
-            <summary className="flex min-h-14 cursor-pointer items-center gap-3 md:gap-4">
+            <summary className="flex min-h-14 cursor-pointer items-center gap-3 md:gap-4 gross:flex-wrap">
               {schild}
               <span className="text-18 leading-tight font-bold print:hidden">
                 {statt.some((d) => d.dabei) ? t('dabei') : frei ? t('frei', { n: frei }) : t(statt.length ? 'voll' : 'faelltAus')}

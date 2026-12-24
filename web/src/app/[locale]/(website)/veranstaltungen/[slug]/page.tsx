@@ -1,5 +1,6 @@
 import '@/app/gestaltung/karte.css';
 import {
+  ArrowDown,
   ArrowLeft,
   ArrowRight,
   CalendarPlus,
@@ -37,6 +38,7 @@ import { AnmeldeFormular } from '@/components/website/veranstaltungen/AnmeldeFor
 import { dingFuerTermin } from '@/components/website/veranstaltungen/bildwahl';
 import { Eintrittskarte } from '@/components/website/veranstaltungen/Eintrittskarte';
 import { Mithelfen } from '@/components/website/veranstaltungen/Mithelfen';
+import { Tafel, TAFEL_ANKER } from '@/components/website/veranstaltungen/Tafel';
 import { TeilenKnopf } from '@/components/website/veranstaltungen/TeilenKnopf';
 import { Terminstand } from '@/components/website/veranstaltungen/Terminstand';
 import { TerminZeile } from '@/components/website/veranstaltungen/TerminZeile';
@@ -45,7 +47,8 @@ import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import { ohneLaufzeitDatenbank } from '@/lib/db/verfuegbar';
 import { vorfuehrung } from '@/lib/vorfuehrung/modus';
-import { bedarfZumTermin } from '@/lib/ehrenamt/oeffentlich';
+import { bedarfZumTermin, freieTeller, tafelZumTermin } from '@/lib/ehrenamt/oeffentlich';
+import { funktionAn } from '@/lib/funktionen';
 import { uhrzeitNackt } from '@/lib/i18n/format';
 import { text } from '@/lib/i18n/inhalt';
 import { angabe, ohnePlatzhalter } from '@/lib/inhalt/platzhalter';
@@ -56,7 +59,7 @@ import { ORGANISATION, veranstaltung } from '@/lib/seo/jsonld';
 import { adresse, basisUrl, metadatenFuer } from '@/lib/seo/metadaten';
 import { cn } from '@/lib/utils';
 import { meldeAn } from '@/server/actions/formulare/veranstaltungsanmeldung';
-import { ladeFreiePlaetze } from '@/server/queries/ehrenamt';
+import { ladeFreiePlaetze, ladeTafeln } from '@/server/queries/ehrenamt';
 import { ladeSeiteninhalt } from '@/server/queries/seiteninhalte';
 import {
   ladeAnmeldezahl,
@@ -143,7 +146,7 @@ export default async function VeranstaltungSeite({ params }: PageProps<'/[locale
   const sprache = locale as Locale;
   const v = await ladeVeranstaltung(slug);
   if (!v) notFound();
-  const [t, ta, tk, tp, tf, tv, tWeg, tz, kontaktSeite, alle, angemeldet] = await Promise.all([
+  const [t, ta, tk, tp, tf, tv, tWeg, tz, tt, kontaktSeite, alle, angemeldet] = await Promise.all([
     getTranslations('veranstaltung'),
     getTranslations('allgemein'),
     getTranslations('karten'),
@@ -152,12 +155,15 @@ export default async function VeranstaltungSeite({ params }: PageProps<'/[locale
     getTranslations('veranstaltungen'),
     getTranslations('kontakt'),
     getTranslations('zelt'),
+    getTranslations('tafel'),
     ladeSeiteninhalt('kontakt'),
     ladeVeranstaltungen(),
     v.anmeldungAktiv ? ladeAnmeldezahl(v.id) : Promise.resolve(0),
   ]);
   // Zum Schluss zuerst, was dieselbe Gruppe noch vorhat, dann die nächsten anderen Termine – beides chronologisch
   const kommende = alle.filter((a) => !a.vergangen && a.id !== v.id);
+  const tafel = v.vergangen || !(await funktionAn('ehrenamt')) ? null : tafelZumTermin(await ladeTafeln(), v);
+  const tellerFrei = tafel ? freieTeller(tafel.gedecke) : 0;
   const eigene = v.organisation ? kommende.filter((a) => a.organisation === v.organisation).slice(0, WEITERE) : [];
   const weitere = kommende.filter((a) => !eigene.includes(a)).slice(0, WEITERE);
   const titel = textMitSprache(v.titel, sprache);
@@ -436,6 +442,13 @@ export default async function VeranstaltungSeite({ params }: PageProps<'/[locale
                 {t('jetztAnmelden')}
               </a>
             ) : null}
+            {/* Wer den Verweis aus der Gruppe öffnet, will oft nur wissen, was noch fehlt */}
+            {tellerFrei ? (
+              <a href={`#${TAFEL_ANKER}`} className={anmeldbar ? knopfRahmen : knopfTinte}>
+                {tt('mitbringen')}
+                <ArrowDown aria-hidden className="size-5 shrink-0" />
+              </a>
+            ) : null}
             <TeilenKnopf titel={titel.text} texte={{ teilen: t('teilen'), kopiert: t('kopiert'), fehler: t('teilenFehler') }} />
           </>
         }
@@ -629,6 +642,7 @@ export default async function VeranstaltungSeite({ params }: PageProps<'/[locale
           ) : null}
         </aside>
       </div>
+      {tafel ? <Tafel tafel={tafel} /> : null}
       {programm.length >= ZELT_AB ? <Zeltwand punkte={programm} bogen={Boolean(v.bild) || !ding} /> : null}
       {eigene.length || weitere.length ? (
         <div className="bg-sand">

@@ -169,6 +169,11 @@
   font-size: var(--text-20);
   font-weight: 700;
   white-space: nowrap;
+  /* Große Schrift am Telefon: Die Spanne einer Woche bricht um, statt aus der Wand zu laufen */
+  @media (width < 19rem) {
+    flex: initial;
+    white-space: normal;
+  }
   &::before,
   &::after {
     content: '';
@@ -234,6 +239,7 @@
   font-size: var(--text-18);
   font-weight: 700;
   line-height: 1.5;
+  white-space: nowrap;
   & > .sternform {
     inline-size: 1.25rem;
     block-size: 1.25rem;
@@ -351,6 +357,16 @@
 @media (width >= 48rem) {
   .dienst-ruf:not([data-schmal]) .dienst-bedarf {
     grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  }
+}
+/* Große Schrift: ein Gerät je Zeile, damit „Aufschließen“ ganz bleibt */
+@media (width < 19rem) {
+  .dienst-bedarf,
+  .dienst-bedarf[data-zahl='4'] {
+    grid-template-columns: minmax(0, 1fr);
+    & > .dienst-platz > .dienst-geraet {
+      inline-size: 5rem;
+    }
   }
 }
 @media (hover: hover) {

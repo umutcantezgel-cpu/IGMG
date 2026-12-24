@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 import type { VeranstaltungsDaten } from '@/server/queries/veranstaltungen';
 import { mitStrich } from '@/components/website/umbruch';
 import { NurDeutsch } from './NurDeutsch';
+import { Tafelzeile } from './Tafelzeile';
 import { Uhrzeit } from './Uhrzeit';
 
 const ORG = {
@@ -49,7 +50,18 @@ function tagTeile(iso: string, sprache: Sprache) {
  * „Details ansehen: …“; die Linie ist kräftig. Am Telefon ist die Zeile ein Kalenderblatt: links Tageszahl auf Glasur und
  * die Fliese als Bahn darunter, rechts der Text.
  */
-export async function TerminZeile({ v, sprache, register = false }: { v: VeranstaltungsDaten; sprache: Sprache; register?: boolean }) {
+export async function TerminZeile({
+  v,
+  sprache,
+  register = false,
+  teller,
+}: {
+  v: VeranstaltungsDaten;
+  sprache: Sprache;
+  register?: boolean;
+  /** Leere Teller auf der gemeinsamen Tafel */
+  teller?: number;
+}) {
   const t = await getTranslations('karten');
   const titel = textMitSprache(v.titel, sprache);
   const kurz = textMitSprache(v.kurztext, sprache, { platzhalter: true });
@@ -66,8 +78,8 @@ export async function TerminZeile({ v, sprache, register = false }: { v: Veranst
       className={cn(
         'group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-2 py-6 md:gap-x-10 md:py-8',
         register
-          ? 'gap-y-3 border-t-2 border-tinte transition-colors duration-(--dauer-rueckmeldung) max-md:grid-cols-[4.5rem_minmax(0,1fr)] max-md:grid-rows-[auto_1fr] max-md:items-stretch max-md:gap-x-4 max-md:gap-y-0 max-md:py-0 md:grid-cols-[minmax(0,2fr)_minmax(0,5fr)_auto]'
-          : 'border-t-2 border-tinte md:grid-cols-[minmax(0,3fr)_minmax(0,7fr)_auto]',
+          ? 'gap-y-3 border-t-2 border-tinte transition-colors duration-(--dauer-rueckmeldung) max-md:grid-cols-[4.5rem_minmax(0,1fr)] max-md:grid-rows-[auto_1fr] max-md:items-stretch max-md:gap-x-4 max-md:gap-y-0 max-md:py-0 md:grid-cols-[minmax(0,2fr)_minmax(0,5fr)_auto] gross:grid-cols-[minmax(0,1fr)] gross:grid-rows-none'
+          : 'border-t-2 border-tinte md:grid-cols-[minmax(0,3fr)_minmax(0,7fr)_auto] gross:grid-cols-[minmax(0,1fr)]',
         register && (v.organisation ? TOENUNG[v.organisation] : 'hover:bg-sand'),
       )}
     >
@@ -76,7 +88,7 @@ export async function TerminZeile({ v, sprache, register = false }: { v: Veranst
           <span
             data-morph="feld"
             className={cn(
-              'zeit text-ziffer max-md:flex max-md:items-center max-md:justify-center max-md:py-3 max-md:text-48 max-md:text-weiss',
+              'zeit text-ziffer max-md:flex max-md:items-center max-md:justify-center max-md:py-3 max-md:text-48 max-md:text-weiss gross:justify-start gross:px-3 gross:py-1',
               v.organisation ? BLATT[v.organisation] : 'max-md:bg-gruen-950',
             )}
           >
@@ -84,9 +96,9 @@ export async function TerminZeile({ v, sprache, register = false }: { v: Veranst
               {tag.zahl}
             </span>
           </span>
-          <span className="flex flex-col max-md:self-center">
+          <span className="flex flex-col max-md:self-center gross:pt-3">
             <span className="text-20 leading-snug font-bold">{tag.wochentag}</span>
-            {zeit ? <span className="zeit text-20 leading-snug whitespace-nowrap">{zeit}</span> : null}
+            {zeit ? <span className="zeit text-20 leading-snug whitespace-nowrap gross:whitespace-normal">{zeit}</span> : null}
           </span>
         </p>
       ) : (
@@ -99,8 +111,16 @@ export async function TerminZeile({ v, sprache, register = false }: { v: Veranst
           ) : null}
         </p>
       )}
-      <div className={cn('flex min-w-0 flex-col gap-2', register ? 'max-md:col-start-2 max-md:pt-1 max-md:pb-6' : 'max-md:col-start-1')}>
-        <H lang={titel.lang} className="text-30 leading-tight font-bold text-balance max-md:wrap-break-word max-md:hyphens-auto md:text-36">
+      <div
+        className={cn(
+          'flex min-w-0 flex-col gap-2',
+          register ? 'max-md:col-start-2 max-md:pt-1 max-md:pb-6 gross:col-start-1' : 'max-md:col-start-1',
+        )}
+      >
+        <H
+          lang={titel.lang}
+          className="text-30 leading-tight font-bold text-balance max-md:wrap-break-word max-md:hyphens-auto md:text-36 gross:text-24"
+        >
           <Link
             href={ziel}
             aria-label={register ? `${t('details')}: ${titel.text}` : undefined}
@@ -121,6 +141,7 @@ export async function TerminZeile({ v, sprache, register = false }: { v: Veranst
           {ort.text ? <span lang={ort.lang}>{ort.text}</span> : null}
           <NurDeutsch lang={titel.lang} sprache={sprache} />
         </p>
+        <Tafelzeile frei={teller} />
         {register && v.anmeldungAktiv && !v.vergangen ? (
           <Link
             href={{ ...ziel, hash: 'anmeldung' }}
@@ -133,7 +154,7 @@ export async function TerminZeile({ v, sprache, register = false }: { v: Veranst
       </div>
       <div
         className={cn(
-          'relative overflow-hidden md:row-span-1 md:h-32 md:w-48 md:rounded-lg',
+          'relative overflow-hidden md:row-span-1 md:h-32 md:w-48 md:rounded-lg gross:hidden',
           register ? 'max-md:col-start-1 max-md:row-start-2' : 'row-span-2 size-24 max-md:col-start-2 max-md:row-start-1 max-md:rounded-lg',
         )}
       >

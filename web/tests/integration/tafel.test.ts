@@ -14,6 +14,7 @@ import { angemeldetAls, aufrufe, formular, verwaltungsUmgebung } from './hilfen/
 const { client, db } = await verwaltungsUmgebung();
 const { speichereTafel, schalteTafel } = await import('@/server/actions/tafel');
 const { schalteDienst } = await import('@/server/actions/dienst');
+const { speichereVeranstaltung } = await import('@/server/actions/veranstaltungen');
 const { deckeTafel, setzeTafelAusfall, zieheTafelNach } = await import('@/lib/ehrenamt/tafel');
 const { ladeDienstwand, ladeEigeneDienste, ladeTafelnFuer } = await import('@/server/queries/mein-bereich/ehrenamt');
 const { ladeFreiePlaetze, ladeTafeln } = await import('@/server/queries/ehrenamt');
@@ -207,6 +208,23 @@ describe('Der Termin ändert sich', () => {
     expect((await inTransaktion((tx) => setzeTafelAusfall(tx, id, false))).betroffen).toBe(1);
     expect(await ladeTafeln()).toHaveLength(1);
   });
+
+  it('geht der Termin zurück auf Entwurf, fällt sie aus und je Person geht ein Bescheid hinaus', async () => {
+    const id = await termin();
+    await decke(id, { suppe: 2, brot: 1 });
+    const dabei = await person();
+    await eintragen(id, 'suppe', dabei);
+    await eintragen(id, 'brot', dabei);
+    await angemeldetAls([{ rolle: 'redaktion' }]);
+    const werte = { id, titelDe: '[Test] Frühstück', kategorie: 'gemeinde', datum: berlinerDatum(in_(100)), beginnZeit: '10:00' };
+    expect(await speichereVeranstaltung({}, formular({ ...werte, status: 'entwurf' }))).toHaveProperty('gespeichert');
+    expect((await zeilen(id)).every((z) => z.abgesagtAm)).toBe(true);
+    expect(await mails()).toBe(1);
+    // Wieder öffentlich: Ob die Tafel stattfindet, entscheidet die Redaktion
+    expect(await speichereVeranstaltung({}, formular({ ...werte, status: 'veroeffentlicht' }))).toHaveProperty('gespeichert');
+    expect((await zeilen(id)).every((z) => z.abgesagtAm)).toBe(true);
+    expect(await mails()).toBe(1);
+  });
 });
 
 describe('Wo sie steht und wo nicht', () => {
@@ -226,11 +244,24 @@ describe('Wo sie steht und wo nicht', () => {
     expect(await ladeFreiePlaetze()).toEqual([]);
     expect(await ladeDienste(new Date())).toEqual([]);
     expect(await ladeDienstFuerVerwaltung((await zeileVon(id, 'suppe')).id)).toBeNull();
-    expect(await ladeTafelZeilen(new Date())).toMatchObject([{ veranstaltungId: id, teller: 3, vergeben: 1 }]);
+    expect(await ladeTafelZeilen(new Date())).toMatchObject([{ veranstaltungId: id, bis: in_(103), teller: 3, vergeben: 1 }]);
     await db
       .update(schema.veranstaltung)
       .set({ imPapierkorbSeit: new Date() })
       .where(inArray(schema.veranstaltung.id, [id]));
     expect(await ladeTafeln()).toEqual([]);
+    // Ihre Seite gibt es dann nicht mehr, also auch keine Zeile dorthin
+    expect(await ladeTafelZeilen(new Date())).toEqual([]);
+  });
+
+  it('ohne Ende im Termin zeigt niemand das technische der Zeile', async () => {
+    const id = await termin({ ende: null });
+    await decke(id, { suppe: 1 });
+    expect((await zeileVon(id, 'suppe')).ende).toEqual(in_(103));
+    expect(await ladeTafelZeilen(new Date())).toMatchObject([{ beginn: in_(100), bis: null }]);
+    expect(await ladeTafelFuerVerwaltung(id, new Date())).toMatchObject({ beginn: in_(100), bis: null });
+    const ich = await person();
+    await eintragen(id, 'suppe', ich);
+    expect(await ladeEigeneDienste(ich, new Date())).toMatchObject([{ symbol: 'suppe', mitEnde: false }]);
   });
 });

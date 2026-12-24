@@ -194,7 +194,7 @@ export async function Wochenband({
           >
             {t('kennung')}
           </H>
-          <p className="zeit text-20 md:text-24">{zeitraum}</p>
+          <p className="zeit text-20 md:text-24 gross:text-18 gross:whitespace-normal">{zeitraum}</p>
           {/* Fehlt allen Titeln die Übersetzung, steht das einmal hier statt an jedem Feld (K-02) */}
           {sprache !== 'de' && titel.length && titel.every((x) => x.lang === 'de') ? (
             <p className="basis-full text-16">{te('namenDeutsch')}</p>

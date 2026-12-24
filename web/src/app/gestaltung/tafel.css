@@ -1,0 +1,628 @@
+/*
+ * Die gemeinsame Tafel (Welle 30): ein langes Sofratuch von oben, darauf Teller. Ein leerer ist ein freier Platz, ein voller ist
+ * vergeben, der eigene trägt den goldenen Rand. Dieselben Teile zeigen Mein Bereich, die Seite des Termins und die Verwaltung
+ * (`components/ehrenamt/Tafelteile.tsx`, Zeichnungen in `Speisen.tsx`).
+ */
+
+/* Farben des Essens, aus den Tokens gemischt und tagfest: Eine Suppe ist auch nachts eine Suppe. Die Zeichnungen erben sie über <use> */
+.tafel-teller {
+  --speise-schatten: var(--tag-tinte);
+  --speise-porzellan: var(--tag-weiss);
+  --speise-porzellan-tief: color-mix(in oklab, var(--tag-weiss) 80%, var(--color-zypresse));
+  --speise-mulde: color-mix(in oklab, var(--tag-weiss) 94%, var(--color-zypresse));
+  --speise-saum: color-mix(in oklab, var(--color-minze) 82%, var(--color-salbei));
+  --speise-zeichen: var(--color-salbei);
+  --speise-glasur: var(--color-gruen-950);
+  --speise-glasur-hell: var(--color-minze);
+  --speise-kupfer: oklch(from var(--color-koralle) 0.66 0.115 50);
+  --speise-kupfer-hell: oklch(from var(--color-koralle) 0.86 0.07 62);
+  --speise-kupfer-matt: oklch(from var(--color-koralle) 0.6 0.105 48);
+  --speise-kupfer-tief: oklch(from var(--color-koralle) 0.44 0.085 44);
+  --speise-messing: var(--color-gold);
+  --speise-zinn: color-mix(in oklab, var(--tag-weiss) 82%, var(--tag-tinte));
+  --speise-tablett: color-mix(in oklab, var(--tag-weiss) 74%, var(--tag-tinte));
+  --speise-tablett-hell: color-mix(in oklab, var(--tag-weiss) 84%, var(--tag-tinte));
+  --speise-tablett-tief: color-mix(in oklab, var(--tag-weiss) 56%, var(--tag-tinte));
+  --speise-holz: oklch(from var(--color-gold) 0.68 0.085 70);
+  --speise-holz-hell: oklch(from var(--color-gold) 0.84 0.07 78);
+  --speise-holz-tief: oklch(from var(--color-gold) 0.5 0.075 62);
+  --speise-dattel: oklch(from var(--color-koralle) 0.38 0.085 42);
+  --speise-dattel-warm: oklch(from var(--color-koralle) 0.45 0.105 46);
+  --speise-dattel-hell: oklch(from var(--color-koralle) 0.7 0.11 56);
+  --speise-dattel-tief: oklch(from var(--color-koralle) 0.25 0.05 38);
+  --speise-suppe: oklch(from var(--color-gold) 0.72 0.145 62);
+  --speise-suppe-hell: oklch(from var(--color-gold) 0.78 0.14 68);
+  --speise-butter: oklch(from var(--color-gold) 0.88 0.1 88);
+  --speise-paprika: var(--color-koralle);
+  --speise-blatt: oklch(from var(--color-gruen-700) 0.5 0.12 148);
+  --speise-blatt-tief: var(--color-gruen-950);
+  --speise-salat: oklch(from var(--color-gruen-700) 0.76 0.15 128);
+  --speise-salat-tief: oklch(from var(--color-gruen-700) 0.62 0.14 136);
+  --speise-salat-ader: oklch(from var(--color-gruen-700) 0.9 0.09 122);
+  --speise-gurke: oklch(from var(--color-gruen-700) 0.92 0.07 125);
+  --speise-tomate: oklch(from var(--color-koralle) 0.57 0.19 32);
+  --speise-tomate-hell: oklch(from var(--color-koralle) 0.72 0.15 38);
+  --speise-zwiebel: oklch(from var(--color-koralle) 0.93 0.03 10);
+  --speise-olive: var(--tag-tinte);
+  --speise-sosse: oklch(from var(--color-koralle) 0.62 0.16 42);
+  --speise-sosse-tief: oklch(from var(--color-koralle) 0.42 0.12 36);
+  --speise-bohne: oklch(from var(--color-gruen-700) 0.66 0.14 136);
+  --speise-bohne-tief: oklch(from var(--color-gruen-700) 0.42 0.1 140);
+  --speise-karotte: oklch(from var(--color-gold) 0.73 0.17 56);
+  --speise-karotte-hell: oklch(from var(--color-gold) 0.82 0.14 68);
+  --speise-reis: color-mix(in oklab, var(--tag-weiss) 88%, var(--color-gold));
+  --speise-reis-tief: oklch(from var(--color-gold) 0.8 0.075 82);
+  --speise-teig: oklch(from var(--color-gold) 0.79 0.12 74);
+  --speise-kruste: oklch(from var(--color-gold) 0.67 0.13 62);
+  --speise-kruste-hell: oklch(from var(--color-gold) 0.85 0.1 78);
+  --speise-kruste-tief: oklch(from var(--color-gold) 0.57 0.12 56);
+  --speise-baklava: oklch(from var(--color-gold) 0.77 0.135 72);
+  --speise-baklava-hell: oklch(from var(--color-gold) 0.9 0.09 84);
+  --speise-baklava-tief: oklch(from var(--color-gold) 0.6 0.125 60);
+  --speise-sirup: oklch(from var(--color-gold) 0.45 0.1 54);
+  --speise-pistazie: oklch(from var(--color-gruen-700) 0.6 0.13 132);
+  --speise-pistazie-hell: oklch(from var(--color-gruen-700) 0.82 0.13 124);
+  --speise-granat: oklch(from var(--color-koralle) 0.5 0.2 22);
+  --speise-granat-tief: oklch(from var(--color-koralle) 0.42 0.16 26);
+  --speise-feige: oklch(from var(--tag-tinte) 0.33 0.05 340);
+  --speise-feige-innen: oklch(from var(--color-koralle) 0.55 0.15 22);
+  --speise-traube: oklch(from var(--color-gruen-700) 0.8 0.13 124);
+  --speise-traube-tief: oklch(from var(--color-gruen-700) 0.72 0.13 128);
+  --speise-traube-rand: oklch(from var(--color-gruen-700) 0.55 0.11 134);
+  --speise-schaum: color-mix(in oklab, var(--tag-weiss) 72%, var(--color-minze));
+  --speise-tee: oklch(from var(--color-koralle) 0.48 0.16 38);
+  --speise-tee-hell: oklch(from var(--color-koralle) 0.64 0.17 48);
+  position: relative;
+  display: block;
+  flex: none;
+  aspect-ratio: 1;
+  svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+  }
+}
+.tafel-wurf {
+  fill: var(--tag-tinte);
+  opacity: 0.26;
+  translate: calc(var(--sonne-r, -0.5) * -10px) 9px;
+}
+.tafel-leer .tafel-wurf {
+  opacity: 0.18;
+  translate: calc(var(--sonne-r, -0.5) * -6px) 6px;
+}
+.tafel-kommt {
+  position: absolute;
+  inset: 0;
+}
+/* Goldener Rand entlang des Umrisses, innen eine feine weiße Fuge: So hebt er sich auch von Kupfer und Kruste ab */
+.tafel-gold {
+  fill: none;
+  stroke: var(--color-gold);
+  stroke-width: 24;
+  stroke-linejoin: round;
+  & + & {
+    stroke: var(--tag-weiss);
+    stroke-width: 9;
+  }
+}
+/* Steht der volle, ist vom leeren darunter nichts mehr zu sehen */
+.tafel-teller:not([data-teller='leer']) > .tafel-leer {
+  visibility: hidden;
+}
+/* Leer: Der volle Teller wartet unsichtbar am Tischrand, unten, wo man selbst sitzt */
+[data-teller='leer'] > .tafel-kommt {
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 95%;
+  scale: 1.14;
+  pointer-events: none;
+}
+
+/*
+ * Die Teller einer Speise. `--reihe`: so viele liegen nebeneinander, damit nie einer allein in der letzten Reihe steht; am Telefon
+ * höchstens vier, und keiner wird kleiner als 64 px.
+ */
+.tafel-gedeck {
+  --reihe: 4;
+  --mass: 5.5rem;
+  --luecke: 0.5rem;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: end;
+  gap: 1rem var(--luecke);
+  inline-size: 100%;
+  max-inline-size: calc(var(--reihe) * (var(--mass) + var(--luecke)));
+  &:is([data-zahl='3'], [data-zahl='5'], [data-zahl='6'], [data-zahl='9']) {
+    --reihe: 3;
+    --mass: 5.75rem;
+  }
+  &:is([data-zahl='7'], [data-zahl='8'], [data-zahl='10'], [data-zahl='11'], [data-zahl='12']) {
+    --luecke: 0.25rem;
+  }
+  &:is([data-zahl='1'], [data-zahl='2']) {
+    --reihe: 2;
+    --mass: 7.5rem;
+  }
+  & > .tafel-teller {
+    inline-size: max(64px, min(var(--mass), (100% - (var(--reihe) - 1) * var(--luecke)) / var(--reihe)));
+  }
+}
+/* Das Wort am eigenen Teller, ein Zettel am Rand */
+.tafel-fahne {
+  position: absolute;
+  inset-block-end: -0.75rem;
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  padding: 0 0.5rem;
+  border-radius: 2px;
+  background: var(--color-gold);
+  color: var(--tag-tinte);
+  font-size: var(--text-16);
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+  box-shadow: 0 2px 4px color-mix(in oklab, var(--tag-tinte) 30%, transparent);
+}
+
+/*
+ * Das Tuch: grün gewebt, darin Fäden aus Leinen als weites Karo, an beiden Enden Leinenbänder und Fransen. Der Grund ist ruhig und dunkel
+ * genug, dass weißes Porzellan darauf leuchtet. Nachts dunkelt nur das Tuch ab, das Geschirr nicht.
+ */
+.tafel-tuch {
+  --grund: color-mix(in oklab, var(--color-salbei) 80%, var(--color-minze));
+  --leinen: color-mix(in oklab, var(--tag-papier) 90%, var(--color-gold));
+  --faden: color-mix(in oklab, var(--leinen) 40%, transparent);
+  /* Ein Leinenband mit zwei schmalen daneben, gemessen vom Ende des Tuchs */
+  --baender:
+    transparent 0.625rem, var(--leinen) 0 0.8125rem, transparent 0 1.0625rem, var(--leinen) 0 1.8125rem, transparent 0 2.0625rem,
+    var(--leinen) 0 2.25rem, transparent 0;
+  --anfang: 180deg;
+  --schluss: 0deg;
+  --quer: 90deg;
+  position: relative;
+  display: grid;
+  gap: 2.75rem;
+  margin: 1.5rem -0.5rem;
+  padding: 3.25rem 0.875rem;
+  list-style: none;
+  background:
+    repeating-linear-gradient(0deg, color-mix(in oklab, var(--tag-weiss) 8%, transparent) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, color-mix(in oklab, var(--tag-tinte) 9%, transparent) 0 1px, transparent 1px 3px),
+    linear-gradient(var(--anfang), var(--baender)),
+    linear-gradient(var(--schluss), var(--baender)),
+    repeating-linear-gradient(90deg, var(--faden) 0 2px, transparent 2px 6px, var(--faden) 6px 8px, transparent 8px 56px) 50% 0,
+    repeating-linear-gradient(0deg, var(--faden) 0 2px, transparent 2px 6px, var(--faden) 6px 8px, transparent 8px 56px),
+    var(--grund);
+  box-shadow:
+    0 1px 2px color-mix(in oklab, var(--tag-tinte) 24%, transparent),
+    calc(var(--sonne-r, -0.5) * -14px) 14px 30px -6px color-mix(in oklab, var(--tag-tinte) 34%, transparent);
+  html[data-nacht] & {
+    --grund: color-mix(in oklab, var(--color-salbei) 72%, var(--nachtgruen-tief));
+    --leinen: color-mix(in oklab, var(--tag-papier) 58%, var(--color-salbei));
+  }
+  /* Fransen: Büschel aus Leinen, dazwischen ein grüner Faden */
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    block-size: 1rem;
+    background: repeating-linear-gradient(
+      var(--quer),
+      var(--leinen) 0 3px,
+      transparent 3px 4px,
+      var(--leinen) 4px 7px,
+      transparent 7px 9px,
+      var(--grund) 9px 11px,
+      transparent 11px 13px
+    );
+  }
+  &::before {
+    inset-block-end: 100%;
+  }
+  &::after {
+    inset-block-start: 100%;
+  }
+}
+.tafel-platz {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.125rem;
+  min-inline-size: 0;
+}
+
+/* Tischkarte: gefaltetes Papier. Oben sieht man die Rückseite, unten steht sie auf und wirft den kurzen Schatten */
+.tafel-karte {
+  position: relative;
+  inline-size: 100%;
+  max-inline-size: 24rem;
+  padding: 0.75rem 1rem 1rem;
+  background: var(--tag-weiss);
+  color: var(--tag-tinte);
+  box-shadow:
+    0 1px 0 var(--tag-linie),
+    0 3px 5px color-mix(in oklab, var(--tag-tinte) 24%, transparent),
+    0 14px 18px -10px color-mix(in oklab, var(--tag-tinte) 45%, transparent);
+  &::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: calc(100% - 1px);
+    block-size: 0.4375rem;
+    background: color-mix(in oklab, var(--tag-weiss) 82%, var(--color-salbei));
+    clip-path: polygon(0.5rem 0, calc(100% - 0.5rem) 0, 100% 100%, 0 100%);
+  }
+  .tafel-platz:nth-child(3n + 1) > & {
+    rotate: -0.6deg;
+  }
+  .tafel-platz:nth-child(3n + 2) > & {
+    rotate: 0.5deg;
+  }
+}
+
+/* Tablet: Das Tuch bleibt hochkant, neben den Tellern steht die Karte */
+@media (width >= 48rem) {
+  .tafel-tuch {
+    margin-inline: 0;
+    padding: 4rem 2rem;
+  }
+}
+@media (width >= 48rem) and (width < 64rem) {
+  .tafel-platz {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 18rem;
+    gap: 2rem;
+    & > .tafel-gedeck {
+      justify-self: center;
+    }
+  }
+}
+/* Ab hier liegt es quer: die Speisen nebeneinander, Webkante und Fransen links und rechts */
+@media (width >= 64rem) {
+  .tafel-tuch {
+    --anfang: 90deg;
+    --schluss: 270deg;
+    --quer: 0deg;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 3rem 1.25rem;
+    margin: 0 1rem;
+    padding: 2.75rem 3.25rem;
+    &::before,
+    &::after {
+      inset: 0 auto 0 100%;
+      inline-size: 1rem;
+      block-size: auto;
+    }
+    &::before {
+      inset: 0 100% 0 auto;
+    }
+    /* Fünf und sechs Speisen liegen in zwei gleichen Reihen; „Mein Bereich“ zählt seine Reihen unten selbst */
+    &:not([data-dicht='fertig']):has(> .tafel-platz:nth-child(5):last-child, > .tafel-platz:nth-child(6):last-child) > .tafel-platz {
+      flex-basis: 30%;
+    }
+  }
+  .tafel-platz {
+    flex: 1 1 16rem;
+    max-inline-size: 24rem;
+    & > .tafel-gedeck {
+      flex: 1;
+      &[data-zahl='4'] {
+        --reihe: 2;
+        --mass: 5.75rem;
+      }
+    }
+    & > .tafel-karte {
+      min-block-size: 9.75rem;
+    }
+  }
+}
+
+/* Die Tafel fällt aus: Tuch und Teller liegen blass da */
+.tafel-tuch[data-aus] .tafel-teller {
+  opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Der volle Teller kommt vom Tischrand und setzt sich, sein Schatten federt nach. Beim Laden steht alles schon da */
+  .tafel-kommt {
+    transition:
+      translate var(--dauer-geste) var(--ease-feder),
+      scale var(--dauer-geste) var(--ease-feder),
+      opacity var(--dauer-rueckmeldung) var(--ease-standard);
+    & .tafel-wurf {
+      transition: translate var(--dauer-geste) var(--ease-feder);
+    }
+  }
+  [data-teller='leer'] > .tafel-kommt {
+    transition:
+      translate var(--dauer-wechsel) var(--ease-austritt),
+      scale var(--dauer-wechsel) var(--ease-austritt),
+      opacity var(--dauer-rueckmeldung) var(--ease-austritt) var(--dauer-rueckmeldung),
+      visibility 0s var(--dauer-wechsel);
+    & .tafel-wurf {
+      translate: calc(var(--sonne-r, -0.5) * -40px) 34px;
+    }
+  }
+  .tafel-teller:not([data-teller='leer']) > .tafel-leer {
+    transition: visibility 0s var(--dauer-geste);
+  }
+  /* Beim Decken kommen neue Teller nacheinander auf den Tisch */
+  .tafel-teller[data-neu] {
+    transition:
+      translate var(--dauer-geste) var(--ease-feder),
+      scale var(--dauer-geste) var(--ease-feder),
+      opacity var(--dauer-rueckmeldung) var(--ease-standard);
+    transition-delay: calc(var(--i) * 50ms);
+    @starting-style {
+      opacity: 0;
+      translate: 0 45%;
+      scale: 1.14;
+    }
+  }
+}
+/* Ein leerer Teller hebt sich, wenn man auf ihn zeigt; steht der Knopf darunter (`tafel-bringt`) im Fokus, der nächste freie */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  [data-teller='leer'] > .tafel-leer {
+    transition: translate var(--dauer-wechsel) var(--ease-feder);
+    & .tafel-wurf {
+      transition: translate var(--dauer-wechsel) var(--ease-feder);
+    }
+  }
+  .tafel-tuch:not([data-aus]) .tafel-teller[data-teller='leer']:hover,
+  .tafel-platz:has(.tafel-bringt:is(:hover, :focus-visible)) .tafel-teller:nth-child(1 of [data-teller='leer']) {
+    & > .tafel-leer {
+      translate: 0 -5px;
+      & .tafel-wurf {
+        translate: calc(var(--sonne-r, -0.5) * -16px) 18px;
+      }
+    }
+  }
+}
+
+/* Auf Papier: kein Tuch, die Teller als Kreise. Offen ist frei, dick ist vergeben, doppelt ist der eigene */
+@media print {
+  .tafel-tuch {
+    margin: 0;
+    padding: 0;
+    gap: 1.25rem;
+    background: none;
+    box-shadow: none;
+    &::before,
+    &::after {
+      display: none;
+    }
+  }
+  .tafel-platz {
+    break-inside: avoid;
+    gap: 0.5rem;
+  }
+  .tafel-karte {
+    rotate: none !important;
+    min-block-size: 0 !important;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    &::before {
+      display: none;
+    }
+  }
+  .tafel-gedeck {
+    justify-content: start;
+    gap: 0.375rem;
+    max-inline-size: none !important;
+    & > .tafel-teller {
+      inline-size: 1.75rem !important;
+      border: 2px solid var(--tag-tinte);
+      border-radius: 50%;
+      &[data-teller='voll'] {
+        border-width: 0.5rem;
+      }
+      &[data-teller='eigen'] {
+        border: 0.4375rem double var(--tag-tinte);
+      }
+      & > * {
+        display: none;
+      }
+    }
+  }
+}
+
+/* Der ganze Platz lässt sich antippen, die Karte liegt darüber */
+.tafel-tippen {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  cursor: pointer;
+  outline: none;
+  & ~ .tafel-karte {
+    z-index: 2;
+  }
+}
+
+/*
+ * Steht der letzte Teller, zieht einmal Licht über das Tuch. Es liegt in derselben Zelle wie das Tuch; nur der Wechsel zu `data-gedeckt`
+ * bewegt es, beim Laden bleibt es aus.
+ */
+.tafel-tisch {
+  display: grid;
+  & > * {
+    grid-area: 1 / 1;
+    min-inline-size: 0;
+  }
+}
+.tafel-glanz {
+  position: relative;
+  z-index: 3;
+  overflow: clip;
+  margin: 1.5rem -0.5rem;
+  pointer-events: none;
+  @media (width >= 48rem) {
+    margin-inline: 0;
+  }
+  @media (width >= 64rem) {
+    margin: 0 1rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &::before {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      inline-size: 70%;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        color-mix(in oklab, var(--color-lampe) 14%, transparent) 25%,
+        color-mix(in oklab, var(--color-lampe) 48%, transparent) 50%,
+        color-mix(in oklab, var(--color-lampe) 14%, transparent) 75%,
+        transparent
+      );
+      translate: -105% 0;
+    }
+    &[data-gedeckt]::before {
+      translate: 150% 0;
+      transition: translate var(--dauer-moment) linear var(--dauer-wechsel);
+    }
+  }
+  @media print {
+    display: none;
+  }
+}
+
+/* Zusammengelegt: eine Tafel, die ausfällt, oder eine spätere, die man erst ausbreitet. Unten liegen die Lagen des Tuchs übereinander */
+.tafel-falte {
+  --anfang: var(--schluss);
+  --lage: color-mix(in oklab, var(--grund) 78%, var(--color-gruen-950));
+  display: flex;
+  align-items: center;
+  max-inline-size: 34rem;
+  margin: 1.25rem 0 2.25rem;
+  padding: 1.75rem 1rem 3.25rem;
+  border-radius: 0.25rem;
+  box-shadow:
+    0 0.25rem 0 -1px var(--lage),
+    0 0.375rem 0 -1px var(--grund),
+    0 0.625rem 0 -2px var(--lage),
+    0 0.75rem 0 -2px var(--grund),
+    0 1rem 0 -3px var(--lage),
+    0 1.75rem 1.5rem -0.5rem color-mix(in oklab, var(--tag-tinte) 34%, transparent);
+  &::before,
+  &::after {
+    display: none;
+  }
+}
+
+/* Ausgebreitet: Von der Falte bleibt die Karte als Überschrift */
+/* Bei großer Schrift braucht ein langes Wort im Titel die ganze Breite */
+@media (width < 19rem) {
+  .tafel-falte {
+    padding-inline: 0.375rem;
+    & > .tafel-karte {
+      padding-inline: 0.375rem;
+    }
+  }
+}
+.tafel-spaeter[open] > .tafel-falte {
+  justify-content: flex-start;
+  margin-block: 0 0.5rem;
+  padding: 0.5rem 0 0;
+  background: none;
+  box-shadow: none;
+  & .tafel-pfeil {
+    rotate: 180deg;
+  }
+}
+.tafel-pfeil {
+  transition: rotate var(--dauer-wechsel) var(--ease-standard);
+}
+/* Der Satz der Gemeinde darf breiter laufen als eine Tischkarte */
+.tafel-satz {
+  max-inline-size: 42rem;
+}
+
+/* Fertig: Die Karte ist nur so groß wie ihre Zeile und steht trotzdem auf einer Höhe mit den anderen */
+@media (width >= 64rem) {
+  .tafel-fertig > .tafel-karte {
+    min-block-size: 0;
+    margin-block-end: 6rem;
+  }
+}
+/*
+ * „Mein Bereich“: zwei je Reihe, auf breiten Schirmen drei. Beginnt eine Reihe mit etwas Vergebenem, folgt nur noch Vergebenes: Dann
+ * braucht niemand den Abstand unter der Karte.
+ */
+@media (64rem <= width < 80rem) {
+  .tafel-tuch[data-dicht='fertig'] {
+    & > .tafel-platz {
+      flex-basis: 45%;
+    }
+    & > .tafel-fertig:nth-child(2n + 1) > .tafel-karte,
+    & > .tafel-fertig:nth-child(2n + 1) ~ .tafel-fertig > .tafel-karte {
+      margin-block-end: 0;
+    }
+  }
+}
+@media (width >= 80rem) {
+  .tafel-tuch[data-dicht='fertig'] {
+    & > .tafel-platz {
+      flex-basis: 30%;
+    }
+    & > .tafel-fertig:nth-child(3n + 1) > .tafel-karte,
+    & > .tafel-fertig:nth-child(3n + 1) ~ .tafel-fertig > .tafel-karte {
+      margin-block-end: 0;
+    }
+  }
+}
+
+/*
+ * Speisen ohne Knopf rücken am Telefon zu zweit nebeneinander: auf der Seite des Termins alle (`alle`), so passt der ganze Tisch fast auf
+ * einen Blick, in „Mein Bereich“ nur die vergebenen (`fertig`). Bei großer Schrift bleibt es bei einer Spalte.
+ */
+.tafel-tuch[data-dicht='alle'] .tafel-karte {
+  min-block-size: 0;
+}
+@media (19rem <= width < 48rem) {
+  .tafel-tuch[data-dicht] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.25rem 0.875rem;
+    & > .tafel-platz {
+      grid-column: 1 / -1;
+    }
+    &[data-dicht='alle'] > .tafel-platz,
+    & > .tafel-fertig {
+      /* Karten einer Zeile sind gleich hoch, auch wenn ein Name umbricht */
+      display: grid;
+      grid-column: auto;
+      grid-row: span 2;
+      grid-template-rows: subgrid;
+      align-items: stretch;
+      justify-items: center;
+      row-gap: 1.125rem;
+      & > .tafel-gedeck {
+        --reihe: 2;
+        --mass: 5rem;
+        --luecke: 0.375rem;
+        row-gap: 0.5rem;
+      }
+      & > .tafel-karte {
+        padding: 0.5rem 0.625rem 0.75rem;
+      }
+    }
+    /* Bleibt am Ende eine allein, liegt sie in der Mitte */
+    &[data-dicht='alle'] > .tafel-platz:last-child:nth-child(odd),
+    & > .tafel-fertig:last-child:nth-child(odd of .tafel-fertig) {
+      grid-column: 1 / -1;
+      justify-self: center;
+      inline-size: calc(50% - 0.4375rem);
+    }
+  }
+}

@@ -18,10 +18,11 @@ import { textMitSprache } from '@/components/website/Text';
 import { mitStrich } from '@/components/website/umbruch';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
-import { bedarfOhneTermin } from '@/lib/ehrenamt/oeffentlich';
+import { bedarfOhneTermin, freieTeller, tafelZumTermin } from '@/lib/ehrenamt/oeffentlich';
+import { funktionAn } from '@/lib/funktionen';
 import { metadatenFuer } from '@/lib/seo/metadaten';
 import { heuteBerlin } from '@/lib/zeit/heute';
-import { ladeFreiePlaetze } from '@/server/queries/ehrenamt';
+import { ladeFreiePlaetze, ladeTafeln } from '@/server/queries/ehrenamt';
 import { ladeVeranstaltungen } from '@/server/queries/veranstaltungen';
 
 export const ensureStatic = 'navigation';
@@ -50,8 +51,15 @@ export default async function VeranstaltungenSeite() {
   const ts = await getTranslations('start');
   const tv = await getTranslations('veranstaltung');
   const tw = await getTranslations('wochenband');
-  const [alle, heute, freiePlaetze] = await Promise.all([ladeVeranstaltungen(), heuteBerlin(), ladeFreiePlaetze()]);
+  const [alle, heute, freiePlaetze, tafeln] = await Promise.all([
+    ladeVeranstaltungen(),
+    heuteBerlin(),
+    ladeFreiePlaetze(),
+    funktionAn('ehrenamt').then((an) => (an ? ladeTafeln() : [])),
+  ]);
   const liste = alle.filter((v) => !v.vergangen);
+  // „Noch 14 Teller sind frei.“ in der Zeile eines Termins mit gemeinsamer Tafel
+  const teller = new Map(liste.map((v) => [v.id, freieTeller(tafelZumTermin(tafeln, v)?.gedecke ?? [])]));
   // Trefferzahl je Filter („5 Veranstaltungen“), neben den Knöpfen als Live-Region
   const filter = filterFuer(liste);
   const inFilter = (k: (typeof KATEGORIEN)[number]) => liste.filter((v) => kategorienVon(v).includes(k));
@@ -110,10 +118,12 @@ export default async function VeranstaltungenSeite() {
             <div className="flex flex-col gap-14 md:gap-20">
               {naechster ? (
                 <div data-gleitet="naechster" data-kategorie={kategorienVon(naechster).join(' ')} className="bg-sand">
-                  <NaechsterTermin v={naechster} sprache={sprache} />
+                  <NaechsterTermin v={naechster} sprache={sprache} teller={teller.get(naechster.id)} />
                 </div>
               ) : null}
-              {weitere.length ? <TerminRegister liste={weitere} imTeppich={imTeppich} abTag={abTag} sprache={sprache} /> : null}
+              {weitere.length ? (
+                <TerminRegister liste={weitere} imTeppich={imTeppich} abTag={abTag} teller={teller} sprache={sprache} />
+              ) : null}
             </div>
           ) : (
             <div className="mx-auto max-w-(--container-inhalt) px-4 md:px-8">
@@ -122,7 +132,10 @@ export default async function VeranstaltungenSeite() {
           )
         }
         kinderGefiltert={Object.fromEntries(
-          filter.map((k) => [k, <TerminRegister key={k} liste={inFilter(k)} imTeppich={imTeppich} abTag={abTag} sprache={sprache} />]),
+          filter.map((k) => [
+            k,
+            <TerminRegister key={k} liste={inFilter(k)} imTeppich={imTeppich} abTag={abTag} teller={teller} sprache={sprache} />,
+          ]),
         )}
       />
       <Mithelfen bedarf={bedarfOhneTermin(freiePlaetze, heute.datum)} />

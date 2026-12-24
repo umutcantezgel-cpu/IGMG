@@ -156,6 +156,12 @@
     display: none;
   }
 }
+/* Große Schrift: Die Uhrzeit passt in das Feld */
+@media (width < 19rem) {
+  .woche-zeit {
+    font-size: var(--text-24);
+  }
+}
 @media (19rem <= width < 48rem) {
   .wochenbild {
     --datum: 3.5rem;

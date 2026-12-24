@@ -1,0 +1,103 @@
+{
+  "tafel": {
+    "titel": "Tafel decken",
+    "wann": "Gemeinsame Tafel am {tag}",
+    "wannMitZeit": "Gemeinsame Tafel am {tag}, {zeit}",
+    "serie": "Das gilt nur für diesen Tag. Danach decken Sie neu.",
+    "ansehen": "Auf der Website ansehen",
+    "drucken": "Tischliste drucken",
+    "stand": "{vergeben} von {teller} Tellern vergeben",
+    "faelltAus": "Fällt aus",
+    "anzahl": "{n, plural, one {1 Tafel} other {# Tafeln}}",
+    "nochFrei": "{frei, plural, one {Auf der gemeinsamen Tafel ist noch 1 Teller frei.} other {Auf der gemeinsamen Tafel sind noch # Teller frei.}}",
+    "liste": {
+      "oeffnen": "Tafel ansehen und decken: {titel}, {tag}",
+      "zeile": "Tafel: {titel}"
+    },
+    "wahl": {
+      "frage": "Zu welchem Termin essen Sie zusammen?",
+      "leer": "In den nächsten 60 Tagen steht kein Termin auf der Website.",
+      "termine": "Zu den Veranstaltungen",
+      "oeffnen": "Tafel decken: {titel}, {tag}",
+      "wann": "Wann",
+      "stand": "Stand"
+    },
+    "termin": {
+      "decken": "Gemeinsames Essen? Tafel decken",
+      "zurTafel": "Zur gemeinsamen Tafel",
+      "ziehtMit": "Zu diesem Termin gehört eine gemeinsame Tafel. Verschieben Sie ihn, zieht sie mit um. {n, plural, =0 {} one {1 Person bekommt dann eine E-Mail. } other {# Personen bekommen dann eine E-Mail. }}Im Papierkorb und als Entwurf fällt sie aus."
+    },
+    "tisch": {
+      "leer": "Der Tisch ist noch leer",
+      "stand": "{teller, plural, one {1 Teller} other {# Teller}}, {frei, plural, =0 {alle vergeben} other {# noch frei}}",
+      "standFrei": "{teller, plural, one {1 Teller, noch frei} other {# Teller, alle noch frei}}",
+      "erklaerung": "Ein Teller heißt: Das bringt jemand mit.",
+      "antippen": "Hat jemand mündlich zugesagt? Dann tippen Sie einen leeren Teller an.",
+      "womit": "Womit möchten Sie anfangen?",
+      "teller": "{n} Teller",
+      "abraeumen": "Wieder abräumen",
+      "vorschlag": {
+        "klein": "Kleine Runde",
+        "fruehstueck": "Frühstück",
+        "gross": "Großer Abend"
+      }
+    },
+    "karte": {
+      "teller": "Teller",
+      "mehr": "{speise}: ein Teller mehr",
+      "weniger": "{speise}: ein Teller weniger",
+      "nichts": "Kein Teller",
+      "frei": "{n, plural, one {1 frei} other {# frei}}",
+      "vergeben": "{n, plural, one {1 vergeben} other {# vergeben}}",
+      "alle": "Alles vergeben",
+      "muendlich": "Mündlich zugesagt",
+      "wenigerGehtNicht": "{n, plural, one {1 Teller ist} other {# Teller sind}} schon vergeben. Weniger geht nicht.",
+      "mehrGehtNicht": "Mehr als {n} Teller gehen nicht.",
+      "nichtsFrei": "So viele leere Teller stehen hier nicht."
+    },
+    "satz": {
+      "titel": "Ein Satz für alle, die mitbringen",
+      "feld": "Hinweis",
+      "hinweis": "Sehen alle mit Konto unter „Mithelfen“, nicht auf der Website. Zum Beispiel, wo man das Essen abgibt. Bitte keine Namen und Telefonnummern.",
+      "uebersetzungen": "Übersetzungen",
+      "sprache": {
+        "Tr": "Hinweis (Türkisch)",
+        "En": "Hinweis (Englisch)"
+      }
+    },
+    "speichern": "Speichern",
+    "gespeichert": "Die Tafel ist gespeichert.",
+    "wer": {
+      "titel": "Wer bringt was mit",
+      "niemand": "Noch hat niemand zugesagt.",
+      "stand": "{n, plural, one {1 Teller ist} other {# Teller sind}} vergeben{mund, plural, =0 {} other {, # davon mündlich}}.",
+      "muendlich": "{n, plural, one {1 mündliche Zusage} other {# mündliche Zusagen}}",
+      "austragenText": "Nur, wenn die Person selbst abgesagt hat. Der Teller ist dann wieder frei."
+    },
+    "ausfall": {
+      "titel": "Fällt die Tafel aus?",
+      "text": "Die Tafel bleibt stehen, mit dem Vermerk „Fällt aus“. Wer mit Konto zugesagt hat, bekommt eine E-Mail.",
+      "textDoch": "Alle Zusagen stehen noch. Wer mit Konto zugesagt hat, bekommt wieder eine E-Mail.",
+      "niemand": "Noch hat niemand zugesagt.",
+      "mitKonto": "{n, plural, one {1 Person hat mit Konto zugesagt und bekommt eine E-Mail.} other {# Personen haben mit Konto zugesagt und bekommen eine E-Mail.}}",
+      "muendlich": "{n, plural, one {1 Teller ist mündlich zugesagt. Diese Person bekommt keine E-Mail. Bitte sagen Sie ihr selbst Bescheid.} other {# Teller sind mündlich zugesagt. Diese Personen bekommen keine E-Mail. Bitte sagen Sie ihnen selbst Bescheid.}}",
+      "titelDoch": "Findet sie doch statt?",
+      "aus": "Tafel fällt aus",
+      "frage": "Fällt die Tafel aus?",
+      "doch": "Findet doch statt"
+    },
+    "blatt": {
+      "titel": "Wer bringt was mit?"
+    },
+    "fehler": {
+      "keinRecht": "Dafür fehlt Ihnen das Recht.",
+      "pruefen": "Bitte prüfen Sie die Zahlen und den Hinweis. Eine Übersetzung braucht auch den deutschen Satz.",
+      "zuLang": "Der Hinweis ist zu lang. Es passen 200 Zeichen.",
+      "nichtGefunden": "Diesen Termin gibt es nicht mehr auf der Website.",
+      "vorbei": "Dieser Termin ist schon vorbei.",
+      "leer": "Der Tisch ist leer. Stellen Sie mindestens einen Teller hin.",
+      "leerSchonDa": "Ganz abräumen geht nicht. Fällt das Essen aus, tippen Sie unten auf „Tafel fällt aus“.",
+      "wenigerAlsZugesagt": "Hier haben inzwischen mehr zugesagt. Bitte stellen Sie mehr Teller hin."
+    }
+  }
+}

@@ -13,6 +13,7 @@ import { text } from '@/lib/i18n/inhalt';
 import { angabe } from '@/lib/inhalt/platzhalter';
 import { vornameAus } from '@/lib/konto/regeln';
 import { localeFuer, zeitspanne } from '@/lib/lernen/ansicht';
+import { tagPlus } from '@/lib/lernen/termine';
 import { ladeGruppenKontext, type Konto } from '@/lib/rechte/gemeinde';
 import { darfInGruppe } from '@/lib/rechte/gruppen';
 import type { Zeitraum } from '@/lib/termine/stand';
@@ -33,6 +34,10 @@ import {
 
 /** So viele Zeilen stehen höchstens an; was heute schon vorbei ist, zählt nicht mit */
 const ZEILEN = 4;
+
+/** Schlüssel einer Speise für die gemeinsame Tafel, und so viele Tage vorher steht sie sicher da: Einkaufen und kochen braucht Zeit */
+const MITBRINGEN = 'mitbringen-';
+const MITBRINGEN_TAGE = 7;
 
 type Roh = Omit<Anstehend, 'wann' | 'wochentag' | 'einzelheit'> & { zeit: string; zusatz?: string };
 type Stunde = Awaited<ReturnType<typeof unterrichtAb>>[number];
@@ -102,13 +107,18 @@ async function eigeneDienste(k: Konto, sprache: Locale, heute: string): Promise<
   return dienste.map((d) => {
     const [beginn, ende] = [uhrzeitBerlin(d.beginn), uhrzeitBerlin(d.ende)];
     const datum = berlinerDatum(d.beginn);
-    // Was man zur gemeinsamen Tafel mitbringt; bei einem ganztägigen Termin ist die Uhrzeit der Zeile nur technisch
+    // Was man zur gemeinsamen Tafel mitbringt; ganztägig ist die Uhrzeit der Zeile nur technisch, ohne Ende im Termin das Ende
     if (istSpeise(d.symbol) && d.terminId) {
       const zeit = d.ganztaegig
         ? { zeit: '', zeitraum: null }
-        : { zeit: beginn, zeitraum: { von: d.beginn.getTime(), bis: d.ende.getTime() }, beginn, ende };
+        : {
+            zeit: beginn,
+            zeitraum: { von: d.beginn.getTime(), bis: d.mitEnde ? d.ende.getTime() : null },
+            beginn,
+            ende: d.mitEnde ? ende : undefined,
+          };
       return {
-        schluessel: `dienst-${d.id}`,
+        schluessel: `${MITBRINGEN}${d.id}`,
         datum,
         ...zeit,
         titel: tt('stehtAn', { speise: tt(`speise.${d.symbol}`) }),
@@ -320,7 +330,11 @@ export async function ladeAnstehendes(k: Konto, sprache: Locale, heute: string, 
     ),
     ...dienste,
   ].sort((a, b) => (a.datum + a.zeit).localeCompare(b.datum + b.zeit));
-  const eigene = ausschnitt(alleEigenen, jetzt, ZEILEN - 1);
+  const naechste = new Set(ausschnitt(alleEigenen, jetzt, ZEILEN - 1));
+  // Die nächste Speise, die man mitbringt, fällt nie hinter Stunden und Dienste zurück; dafür weicht ein Termin der Gemeinde
+  const speise = alleEigenen.find((z) => z.schluessel.startsWith(MITBRINGEN) && z.datum >= heute && istOffen(z, jetzt));
+  if (speise && speise.datum <= tagPlus(heute, MITBRINGEN_TAGE)) naechste.add(speise);
+  const eigene = alleEigenen.filter((z) => naechste.has(z));
   const termine: Roh[] = veranstaltungen
     .filter((v) => !v.vergangen)
     .slice(0, ZEILEN - eigene.filter((z) => istOffen(z, jetzt)).length)
