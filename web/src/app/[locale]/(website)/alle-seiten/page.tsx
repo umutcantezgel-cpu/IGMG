@@ -108,6 +108,7 @@ export default async function AlleSeiten() {
                 links={[
                   weg(tk('startseite'), '/'),
                   weg(ts('titel'), '/suche'),
+                  weg(ts('todesfall'), '/todesfall'),
                   ...freie,
                   weg(tf('impressum'), '/impressum'),
                   weg(tf('datenschutz'), '/datenschutz'),

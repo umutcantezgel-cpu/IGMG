@@ -1,0 +1,96 @@
+/* Die leise Seite (/todesfall, Welle 24): Papier und Schrift, sonst nichts. Kein Übergang, auch der Pfeil springt einfach um. */
+.trauer-blatt[open] .trauer-pfeil {
+  rotate: 180deg;
+}
+.trauer-blatt::details-content {
+  transition: none;
+}
+
+/* Ein Blatt A4: alle drei Blätter offen, darunter Zeilen für die eigenen Nummern */
+@media print {
+  .trauer {
+    display: block;
+    padding: 0;
+  }
+  .trauer > div:first-child {
+    display: grid;
+    gap: 2mm;
+    margin-block-end: 3mm;
+  }
+  .trauer h1 {
+    font-size: 19pt;
+  }
+  .trauer h1 + p {
+    max-inline-size: none;
+    font-size: 11pt;
+  }
+  .trauer :is(p, li) {
+    max-inline-size: none;
+    text-wrap: wrap;
+  }
+  .trauer section > :is(h2, a, div) {
+    padding-block: 1mm;
+    border-block-width: 0;
+  }
+  .trauer section :is(h2, p, a, span) {
+    font-size: 10pt;
+    line-height: 1.35;
+  }
+  .trauer-blatt {
+    border-block-width: 1px 0;
+  }
+  .trauer-blatt::details-content {
+    display: block;
+    block-size: auto;
+    content-visibility: visible;
+  }
+  .trauer-blatt > summary {
+    min-block-size: 0;
+    padding-block: 1.5mm 1mm;
+  }
+  .trauer-blatt > summary > h2 {
+    font-size: 13pt;
+  }
+  .trauer-pfeil,
+  .trauer-gesetz {
+    display: none;
+  }
+  .trauer-blatt > ul {
+    display: block;
+    columns: 2;
+    column-gap: 8mm;
+    padding-block: 0 1mm;
+  }
+  .trauer-blatt li {
+    display: block;
+    break-inside: avoid;
+    padding-block-end: 1.5mm;
+  }
+  .trauer-blatt li > :is(h3, p) {
+    font-size: 9.5pt;
+    line-height: 1.35;
+  }
+  .trauer p.trauer-stand {
+    padding-block-start: 2mm;
+    font-size: 8pt;
+    line-height: 1.35;
+  }
+  .trauer-notizen {
+    display: block;
+    margin-block-start: 3mm;
+    break-inside: avoid;
+  }
+  .trauer-notizen > p {
+    font-weight: 700;
+  }
+  .trauer-notizen > ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 8mm;
+  }
+  .trauer-notizen li {
+    padding-block-start: 5mm;
+    border-block-end: 1px solid;
+    font-size: 9.5pt;
+  }
+}

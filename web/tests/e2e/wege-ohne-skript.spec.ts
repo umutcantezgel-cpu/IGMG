@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import korankurse from '../../messages/bereiche/korankurse.json';
+import todesfall from '../../messages/bereiche/todesfall.json';
 
 /**
  * Wege ohne JavaScript (Welle 20): Von der Übersicht „Islamisches Wissen“ ist es ein Klick zum Thema, und das Thema steht da
@@ -38,3 +39,20 @@ for (const [liste, pfad] of [
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.locator('[hidden][id^="S:"]')).toHaveCount(0);
   });
+
+test('Todesfall: Anrufweg zuerst, alle drei Blätter gehen auf, für Suchmaschinen gesperrt bis zur Freigabe', async ({ page }) => {
+  const texte = todesfall.de.todesfall;
+  await page.goto('/todesfall');
+  await expect(page.getByRole('heading', { level: 1, name: texte.titel })).toBeInViewport();
+  await expect(page.locator('a[href^="mailto:"][href*="subject="], .trauer-weg[href^="tel:"]').first()).toBeInViewport();
+  await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute('content', /noindex/);
+  await expect(page.locator('main')).not.toContainText('[');
+  for (const [blatt, punkt] of [
+    ['tage', texte.blaetter.tage.frist.titel],
+    ['spaeter', texte.blaetter.spaeter.bescheid.titel],
+  ] as const) {
+    await expect(page.getByRole('heading', { name: punkt })).toBeHidden();
+    await page.locator('summary', { hasText: texte.blaetter[blatt].titel }).click();
+    await expect(page.getByRole('heading', { name: punkt })).toBeVisible();
+  }
+});

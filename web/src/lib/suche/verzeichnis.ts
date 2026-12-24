@@ -29,11 +29,12 @@ export async function suchVerzeichnis(sprache: Locale): Promise<VerzeichnisEintr
   cacheLife('hours');
   cacheTag(TAG.nachrichten, TAG.veranstaltungen, TAG.wissen, TAG.einstellungen, TAG.menue, TAG.seiteninhalt('igmg'));
   const raum = <
-    N extends 'kopf' | 'suche' | 'alleSeiten' | 'grusskarte' | 'urkunde' | 'meldung' | 'mitglied' | 'quranSeite' | 'dachverband',
+    N extends
+      'kopf' | 'suche' | 'alleSeiten' | 'grusskarte' | 'urkunde' | 'meldung' | 'mitglied' | 'quranSeite' | 'dachverband' | 'todesfall',
   >(
     namespace: N,
   ) => getTranslations({ locale: sprache, namespace });
-  const [tk, ts, ta, tg, tu, tme, tm, tq, td] = await Promise.all([
+  const [tk, ts, ta, tg, tu, tme, tm, tq, td, tt] = await Promise.all([
     raum('kopf'),
     raum('suche'),
     raum('alleSeiten'),
@@ -43,6 +44,7 @@ export async function suchVerzeichnis(sprache: Locale): Promise<VerzeichnisEintr
     raum('mitglied'),
     raum('quranSeite'),
     raum('dachverband'),
+    raum('todesfall'),
   ]);
   const [ausDb, { suren }, termine, nachrichten, themen, igmg] = await Promise.all([
     ladeKopfMenue(sprache),
@@ -60,16 +62,24 @@ export async function suchVerzeichnis(sprache: Locale): Promise<VerzeichnisEintr
   });
   // `bereich` bestimmt die Glasur der Platte auf der Trefferseite, `schluessel` ihre Fliese
   const aus = (menues: Menue[]) => menues.flatMap((m) => m.punkte.map((p) => ({ ...p, bereich: m.schluessel as string })));
-  // Wer jemanden verloren hat, soll nicht auf der Seite des Dachverbands suchen: Der Treffer führt zur Zeile der Bestattungshilfe
+  // Wer jemanden verloren hat, findet zuerst die leise Seite, danach die Bestattungshilfe für Mitglieder
   const todesfall = {
     schluessel: 'todesfall',
     label: ts('todesfall'),
-    beschreibung: td('ziele.ukba.titel'),
+    beschreibung: tt('titel'),
+    href: weg('/todesfall'),
+    bereich: 'moschee',
+  };
+  const ukba = {
+    schluessel: 'ukba',
+    label: td('ziele.ukba.titel'),
+    beschreibung: td('ziele.ukba.beschreibung'),
     href: weg({ pathname: '/igmg', hash: 'struktur-ukba' }),
     bereich: 'moschee',
   };
   const punkte = [
-    ...(igmg.struktur.fachvereine.some((v) => v.name === 'UKBA') ? [todesfall] : []),
+    todesfall,
+    ...(igmg.struktur.fachvereine.some((v) => v.name === 'UKBA') ? [ukba] : []),
     ...aus(bestand),
     ...(ausDb ? aus(menuesAusDb(ausDb, bestand)) : []),
     ...(

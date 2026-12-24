@@ -20,6 +20,7 @@ import moscheeAnfrage from './moschee-anfrage.json';
 import astrolabium from './astrolabium.json';
 import muster from './muster.json';
 import tesbih from './tesbih.json';
+import todesfall from './todesfall.json';
 import bord from './bord.json';
 import gestaltung from './gestaltung.json';
 import raum from './raum.json';
@@ -90,6 +91,7 @@ export const BEREICHE: Record<string, BereichsDatei> = {
   astrolabium,
   muster,
   tesbih,
+  todesfall,
   bord,
   gestaltung,
   raum,

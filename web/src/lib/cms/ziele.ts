@@ -39,6 +39,7 @@ export const ZIEL_VORSCHLAEGE = [
   '/mitglied-werden',
   '/webseite-fuer-moscheen',
   '/meldung',
+  '/todesfall',
   '/suche',
   '/impressum',
   '/datenschutz',

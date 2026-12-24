@@ -49,6 +49,8 @@ Nachbauten einzelner Seiten.
 | 20 | Vier Menschen gehen ihre Wege: Alter des Kindes, Kinder abmelden, „Nächster Unterricht“, Anwesenheit am Telefon, Modellwerkstatt (`WELLE-20.md`) | fertig |
 | 21 | Weglassen: Auskunft zuerst, jede Sache einmal, ein Knopf, ein Seitenende (`WELLE-21.md`) | fertig |
 | 22 | Zuerst die Auskunft: Licht aus dem Keller, Ramadan und Wochenteppich am Telefon, große kurze Titel, Kalender, Kontakt, Mein Bereich, „Es hängt.“ (`WELLE-22.md`) | fertig |
+| 23 | Lern-App: erst zeigen, dann fragen; Nachspuren passt aufs Telefon; das eigene Band kommt in den Teppich (`WELLE-23.md`) | im Bau |
+| 24 | Kleine Dienste zum Weitererzählen: Koran-Pult, Verslineal, Koffer, Führung, Freitagspause, Buchstabenschloss, leise Seite (`WELLE-24.md`) | im Bau |
 | Schluss | E2E, Zugänglichkeit, Leistung, Bericht | bis 27.12.2026 |
 
 ## Verlauf
@@ -113,3 +115,8 @@ Nachbauten einzelner Seiten.
   holt sich die Seite die Zeiten des laufenden Monats selbst, und Seiten mit Datum erneuern sich stündlich (ADR 0052 Nr. 10).
 - 24.12.2026: Sechste Jury, daraus Welle 22 mit vier Blöcken: Dopplungen weg, Auskunft nach vorn, eine große Geste auf „Über uns“. Der Seitenwechsel lädt
   seither erst nach der Seite.
+- 24.12.2026: Siebte Lieferung (`76233af1`, Wellen 19 bis 21) und achte Lieferung (`da8d925a`, Welle 22) sind live und auf der Testadresse
+  stichprobenartig geprüft. Musterkatalog 4 (22 Muster aus Museen, Handwerk und Hilfsdiensten), daraus acht Ideen als Welle 24. Drei Juroren haben
+  Lektionen der Lern-App durchgespielt, daraus Welle 23.
+- 24.12.2026: Leise Seite `/todesfall` (Welle 24, Block O): Beileid und Kontakt zuerst, drei Blätter, ein Blatt A4 im Druck. Fristen am Gesetzestext
+  nachgelesen, bis zur Freigabe als Entwurf gekennzeichnet und für Suchmaschinen gesperrt (M-167).

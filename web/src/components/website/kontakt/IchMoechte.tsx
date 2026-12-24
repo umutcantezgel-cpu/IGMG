@@ -95,6 +95,14 @@ export async function IchMoechte({ mitWeg }: { mitWeg: boolean }) {
           </summary>
           <ul className="wegweiser-schilder">{anliegen.filter((a) => !ZUERST.includes(a)).map((a, i) => schild(a, i))}</ul>
         </details>
+        {/* Kein Schild, eine stille Zeile: Wer trauert, soll nicht zwischen bunten Tafeln suchen (Welle 24) */}
+        <Link
+          href="/todesfall"
+          className="relative mt-6 ml-12 inline-flex min-h-12 items-center gap-2 text-18 font-bold text-gruen-800 underline decoration-minze decoration-2 underline-offset-6 md:absolute md:right-8 md:bottom-12 md:mt-0 md:ml-0"
+        >
+          {t('trauer')}
+          <ArrowRight aria-hidden className="size-5 shrink-0" />
+        </Link>
       </div>
     </nav>
   );

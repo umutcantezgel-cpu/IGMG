@@ -58,6 +58,7 @@ const ROUTEN: Route[] = [
   { name: 'Vorstand', pfad: { de: '/vorstand', tr: '/tr/yonetim', en: '/en/board' } },
   { name: 'Projekte', pfad: { de: '/projekte', tr: '/tr/projeler', en: '/en/projects' } },
   { name: 'Kontakt', pfad: { de: '/kontakt', tr: '/tr/iletisim', en: '/en/contact' } },
+  { name: 'Todesfall', pfad: { de: '/todesfall', tr: '/tr/vefat', en: '/en/bereavement' } },
   { name: 'IGMG', pfad: { de: '/igmg', tr: '/tr/igmg', en: '/en/igmg' } },
   {
     name: 'Organisation (Ana Teşkilatı)',
