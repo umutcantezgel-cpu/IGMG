@@ -130,7 +130,7 @@ export async function FormWizard({
         className={cn(
           'grid items-center gap-x-3 gap-y-3 lg:flex lg:flex-col lg:items-stretch',
           begleiter ? 'grid-cols-[minmax(0,1fr)_auto]' : 'grid-cols-1',
-          seitenleiste && 'lg:sticky lg:top-6',
+          seitenleiste && 'lg:haftet-6',
         )}
       >
         {/* Schrittwechsel ohne Fehler: Fokus auf die Schrittzeile (data-fokus), damit Lesende den neuen Schritt hören */}

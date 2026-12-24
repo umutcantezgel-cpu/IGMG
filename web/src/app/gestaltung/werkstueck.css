@@ -19,6 +19,11 @@
   margin: 0 calc(var(--spacing) * -4);
   padding: 0.75rem calc(var(--spacing) * 4);
   background: var(--color-papier);
+  transition: inset-block-start var(--dauer-wechsel) var(--ease-standard);
+  html[data-kopfband='da'] & {
+    inset-block-start: var(--kopf-hoehe);
+    transition-timing-function: var(--ease-eintritt);
+  }
   /* Der Text taucht weich unter den Rahmen */
   &::after {
     content: '';

@@ -333,7 +333,7 @@ export function QuranLeser(props: LeserProps) {
           ansichtKnopf()?.focus();
         }
       }}
-      className="leser-leiste nur-mit-skript sticky top-0 z-(--ebene-kopf) bg-zypresse text-weiss"
+      className="leser-leiste nur-mit-skript haftet-0 z-(--ebene-kopf) bg-zypresse text-weiss"
     >
       <div
         role="group"

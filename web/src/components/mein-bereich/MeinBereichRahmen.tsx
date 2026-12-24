@@ -132,7 +132,7 @@ export async function MeinBereichRahmen({
         />
       )}
       <div className="hb-weiche mx-auto grid max-w-(--container-inhalt) grid-cols-[minmax(0,1fr)] gap-6 px-4 pt-6 pb-abschnitt md:gap-8 md:px-8 md:pt-10 lg:raster-seitenleiste lg:gap-12 print:block">
-        <aside className="hb-weicht max-lg:contents lg:sticky lg:top-6 lg:flex lg:min-w-0 lg:flex-col lg:gap-4 lg:self-start print:hidden">
+        <aside className="hb-weicht max-lg:contents lg:haftet-6 lg:flex lg:min-w-0 lg:flex-col lg:gap-4 lg:self-start print:hidden">
           <div className="hidden items-center gap-3 pb-2 lg:flex">
             <Sternmarke name={konto.anzeigename} className="size-16 text-24" />
             <span className="flex min-w-0 flex-col">

@@ -64,6 +64,11 @@
     inset-block-start: calc(var(--spacing) * 6);
     grid-area: 1 / 2;
     align-self: start;
+    transition: inset-block-start var(--dauer-wechsel) var(--ease-standard);
+    html[data-kopfband='da'] & {
+      inset-block-start: calc(var(--kopf-hoehe) + var(--spacing) * 6);
+      transition-timing-function: var(--ease-eintritt);
+    }
   }
   .mushaf > .leser {
     grid-area: 1 / 1;

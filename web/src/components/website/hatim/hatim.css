@@ -304,6 +304,11 @@
     top: 0;
     block-size: 45svh;
     border-block-end: 4px solid var(--color-gold);
+    transition: top var(--dauer-wechsel) var(--ease-standard);
+    html[data-kopfband='da'] & {
+      top: var(--kopf-hoehe);
+      transition-timing-function: var(--ease-eintritt);
+    }
   }
   .cuz-schritte {
     padding: 0 1rem 2rem;

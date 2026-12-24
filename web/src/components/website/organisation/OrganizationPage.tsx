@@ -167,7 +167,7 @@ export async function OrganizationPage({ org, inhalt, veranstaltungen, nachricht
                     style={werkzeit(1 + i)}
                     className={cn(
                       'werkgang-station werkgang-satz flex flex-col gap-3 px-4 py-12 md:justify-center md:p-10',
-                      i ? cn('relative', s.voll) : cn('max-md:sticky max-md:top-0', s.tint),
+                      i ? cn('relative', s.voll) : cn('max-md:haftet-0', s.tint),
                     )}
                   >
                     <h3 className={cn('text-24 leading-tight font-bold', !i && s.ink)}>{titel}</h3>
@@ -296,7 +296,7 @@ export async function OrganizationPage({ org, inhalt, veranstaltungen, nachricht
       <div className="bg-papier pt-abschnitt empty:hidden">
         {meldungen.length ? (
           <section aria-labelledby={`${org}-news`} className={cn(SPIEGEL, 'pb-abschnitt lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]')}>
-            <div className="flex flex-col gap-4 lg:sticky lg:top-10 lg:self-start">
+            <div className="flex flex-col gap-4 lg:haftet-10 lg:self-start">
               <h2 id={`${org}-news`} className="text-display-2 font-bold text-balance">
                 {t('news.title')}
               </h2>

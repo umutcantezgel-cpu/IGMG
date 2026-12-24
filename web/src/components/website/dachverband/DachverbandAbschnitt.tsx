@@ -74,7 +74,7 @@ export async function DachverbandAbschnitt(props: Variante) {
         aria-labelledby="dachverband-titel"
         className="haus-wisch-rahmen mb-10 grid gap-x-16 gap-y-5 md:mb-14 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]"
       >
-        <div className="flex flex-col gap-2 lg:sticky lg:top-8 lg:self-start">
+        <div className="flex flex-col gap-2 lg:haftet-8 lg:self-start">
           <h2 id="dachverband-titel" className="text-display-2 font-bold text-balance">
             {t('abschnitt.kennung')}
           </h2>

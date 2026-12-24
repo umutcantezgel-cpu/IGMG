@@ -1,0 +1,13 @@
+# Netlify zeigt die Vorführung mit Beispieldaten (ADR 0057, web/docs/adr/0057-netlify-vorfuehrung.md).
+# Jeder Push auf `main` stellt sie live, jeder Pull Request bekommt eine eigene Vorschau.
+[build]
+  base = "web"
+  command = "node scripts/netlify-bau.mjs"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "24"
+  NEXT_TELEMETRY_DISABLED = "1"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

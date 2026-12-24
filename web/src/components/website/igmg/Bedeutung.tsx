@@ -12,7 +12,7 @@ export async function Bedeutung({ inhalt, sprache }: { inhalt: IgmgInhalt; sprac
   return (
     <section aria-labelledby="igmg-bedeutung" className="bg-zypresse text-weiss">
       <div className="mx-auto grid max-w-(--container-inhalt) items-start gap-x-16 gap-y-10 px-4 py-abschnitt md:px-8 lg:grid-cols-2">
-        <h2 id="igmg-bedeutung" className="text-display-1 font-bold text-balance lg:sticky lg:top-10">
+        <h2 id="igmg-bedeutung" className="text-display-1 font-bold text-balance lg:haftet-10">
           {t('bedeutungTitel')}
         </h2>
         <div className="flex flex-col gap-6 text-20 leading-einleitung text-pretty">

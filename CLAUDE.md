@@ -93,6 +93,14 @@ durchgehend weiterentwickeln. Regeln: `web/docs/adr/0055-gestaltung-licht-und-fl
 - Nacht: `html[data-nacht]` nimmt den Nachthimmel; `.licht-der-zeit` behält das Licht der laufenden Zeit, `data-taglicht` Tagwerte.
 - Vor jeder Lieferung nach `main` ein Vorführ-Bau lokal. Vercel baut seit dem 24.12.2026 nichts mehr von selbst (Sperre oben).
 
+## Nachtrag 24.12.2026: Vorführung auf Netlify, Kopf kommt beim Hochrollen wieder
+Auftrag des Nutzers („erstelle einen netlify live link“; „der Header beim wieder hoch scrollen“). Entscheidungen: `web/docs/adr/0057-netlify-vorfuehrung.md`,
+ADR 0055 „Flüssig“ Nr. 42.
+- Netlify baut jeden Push auf `main` (15 von 300 kostenlosen Punkten im Monat, harte Grenze) und je Pull Request eine Vorschau (kostenlos).
+  Bau: `netlify.toml`, `web/scripts/netlify-bau.mjs`. Nur die Vorführung mit Beispieldaten; dort nie `DATABASE_URL` setzen. Die Sperre für
+  Vercel oben gilt unverändert.
+- Was oben haftet, nimmt `haftet-*` statt `sticky top-*`, sonst liegt es beim Hochrollen unter dem Kopf.
+
 ## Übergabe 27.10.2026 (alte Umgebung beendet, neue Umgebung übernimmt)
 Auf `main` (Stand dieses Commits) liegen zwei Nachträge auf Nutzerauftrag, beide schon gepusht:
 - **L3-E22** Wissenskurs als „Entwurf zur Prüfung“ auf der Testdomain (live geprüft, fertig).

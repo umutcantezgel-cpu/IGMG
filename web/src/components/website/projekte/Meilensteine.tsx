@@ -65,7 +65,7 @@ export async function Meilensteine({ inhalt, sprache }: { inhalt: ProjekteInhalt
         {rueckfall ? <p className="text-18 text-gruen-100">{tAllg('nurDeutsch')}</p> : null}
       </div>
       <div className="bau mx-auto grid max-w-(--container-inhalt) grid-cols-1 gap-x-16 px-4 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-x-6 md:px-8 lg:grid-cols-2 lg:gap-x-16">
-        <div className="bau-buehne sticky top-0 z-10 flex h-[46svh] items-end justify-center self-start bg-gruen-950 max-md:-mx-4 max-md:border-b-4 max-md:border-gold md:h-svh md:items-center">
+        <div className="bau-buehne z-10 flex h-[46svh] items-end justify-center self-start bg-gruen-950 max-md:haftet-0 max-md:-mx-4 max-md:border-b-4 max-md:border-gold md:sticky md:top-0 md:h-svh md:items-center">
           <Bogenbau
             zuordnung={zuordnung}
             erledigt={liste.map((m) => m.erledigt)}

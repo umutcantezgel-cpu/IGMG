@@ -60,7 +60,7 @@ export function MonatsTabelle({
   return (
     <section className="druckblatt grid break-inside-avoid grid-cols-1 items-start gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] print:gap-y-2">
       <DruckBand titel={name ?? ''} jahr={jahr} zeile={`IGMG Wetzlar · ${texte.titel.split(' – ').at(-1)}`} ton="zypresse" />
-      <div className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-[calc(var(--reiterzeile,0px)+1.5rem)] print:gap-2">
+      <div className="flex min-w-0 flex-col gap-5 lg:haftet-[calc(var(--reiterzeile,0px)+1.5rem)] print:gap-2">
         <div className="@container relative isolate overflow-clip rounded-lg bg-zypresse p-6 text-weiss md:p-8 lg:min-h-[22rem] print:hidden">
           <Gitter
             art="acht"
@@ -88,7 +88,7 @@ export function MonatsTabelle({
       <div role="region" aria-label={texte.titel} tabIndex={0} className="monatsrolle -mx-2 min-w-0 max-[23rem]:overflow-x-auto md:mx-0">
         <table className="w-full border-collapse text-18 md:text-20 print:[&_:is(td,th,span)]:leading-none">
           <caption className="sr-only">{texte.titel}</caption>
-          <thead className="sticky top-(--reiterzeile,0px) z-10 bg-papier max-[23rem]:top-0 print:static">
+          <thead className="z-10 bg-papier max-[23rem]:sticky max-[23rem]:top-0 min-[23rem]:haftet-[calc(var(--reiterzeile,0px)+0px)] print:static">
             <tr className="border-b-4 border-tinte text-left align-bottom">
               <th scope="col" className="monatstag py-3 pr-1 pl-2 text-16 md:px-3 md:text-18">
                 {texte.datum}

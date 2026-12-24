@@ -96,7 +96,7 @@ export function SurenSuche({
         <label htmlFor={id} className="sr-only">
           {texte.label}
         </label>
-        <div className="sticky top-0 z-2 -mx-4 bg-papier px-4 pt-2 md:mt-10 md:pt-3">
+        <div className="haftet-0 z-2 -mx-4 bg-papier px-4 pt-2 md:mt-10 md:pt-3">
           <div className="relative">
             <Search aria-hidden className="pointer-events-none absolute top-1/2 left-0 size-7 -translate-y-1/2 text-gruen-700" />
             <input

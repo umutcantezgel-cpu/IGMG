@@ -921,6 +921,18 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
  * Verwaltung (ADR 0055): Arbeitsflächen sind weiße Bögen unter einem 2-px-Strich statt gerahmter Karten, Tabellen haben
  * einen Kopf ohne Fläche mit kräftigem Strich darunter.
  */
+/* Haftet oben wie `sticky top-*` und rückt unter den Kopf, solange er beim Hochrollen da ist (`kopf/Kopfband.tsx`) */
+@utility haftet-* {
+  position: sticky;
+  top: --spacing(--value(integer));
+  top: --value([length]);
+  transition: top var(--dauer-wechsel) var(--ease-standard);
+  html[data-kopfband='da'] & {
+    top: calc(var(--kopf-hoehe) + --spacing(--value(integer)));
+    top: calc(var(--kopf-hoehe) + --value([length]));
+    transition-timing-function: var(--ease-eintritt);
+  }
+}
 /* Daumenleiste am Telefon: schwebt über dem unteren Rand; `data-da`, sobald der Seitenkopf aus dem Bild ist */
 @utility daumenleiste {
   position: fixed;
@@ -1028,6 +1040,14 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
   --dauer-auftritt: 640ms; /* Abschnitte erscheinen */
   --dauer-moment: 1200ms; /* die großen Momente (Tagesbogen, Weg, Meilensteine, Familie) */
   --staffel: 80ms; /* Versatz je Element bei gestaffeltem Auftritt (Register B-06: ≤ 6 × 80 ms) */
+  /* Höhe des Kopfs (`Header.tsx`, samt Linie): So weit rücken haftende Leisten, wenn er beim Hochrollen wiederkommt (`haftet-*`) */
+  --kopf-hoehe: calc(4rem + 1px);
+  @media (width >= 48rem) {
+    --kopf-hoehe: calc(4.5rem + 1px);
+  }
+  @media (width >= 77.5rem) {
+    --kopf-hoehe: calc(5rem + 1px);
+  }
   /* Ebenen (statt z-50/z-60/z-[100]): als z-(--ebene-kopf) usw. */
   --ebene-kopf: 40;
   --ebene-player: 45; /* Koran-Player am unteren Rand: über dem Inhalt, unter Overlay und Dialogen */

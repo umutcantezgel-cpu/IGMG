@@ -130,6 +130,11 @@
   .plattenfaecher > li {
     position: sticky;
     top: calc(var(--platz) * var(--streifen, 3.5rem));
+    transition: top var(--dauer-wechsel) var(--ease-standard);
+    html[data-kopfband='da'] & {
+      top: calc(var(--kopf-hoehe) + var(--platz) * var(--streifen, 3.5rem));
+      transition-timing-function: var(--ease-eintritt);
+    }
   }
 }
 @media (width < 48rem) {

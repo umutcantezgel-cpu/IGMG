@@ -72,7 +72,8 @@ export async function Rahmen({
       >
         {t('rahmen.zumInhalt')}
       </a>
-      <div data-website-rahmen {...website}>
+      {/* Ohne eigenen Kasten: Der Kopf haftet beim Hochrollen an der ganzen Seite (`kopf/Kopfband.tsx`) */}
+      <div data-website-rahmen className="contents" {...website}>
         <Header
           aktiv="bildung"
           aktuell="lern-app"

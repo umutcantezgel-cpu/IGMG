@@ -335,6 +335,12 @@ Der Türbogen wuchs über `clip-path`, also wurde der ganze Raum bei jedem Bild 
     rutscht in das, was neben dem Formular mitwächst (Schultasche, Webstuhl, Fliesenwand), sonst auf die Marke seines Schritts; „Zurück“ holt es wieder
     heraus. Das Blatt ist gezeichnet: Striche an den Stellen der Felder, nie eine Angabe. Der neue Schritt steht vor dem nächsten Bild und ist sofort zu
     bedienen; bei Fehlern bewegt sich nichts. Der Teil lädt mit dem ersten berührten Feld.
+42. **Der Kopf kommt beim Hochrollen wieder** (`kopf/Kopfband.tsx`, `data-kopfband` an `<html>`, Welle 34): von überall, am Telefon mit dem Finger,
+    am Rechner mit Rad oder Tasten. Beim Hinunterrollen macht er Platz. Er haftet dafür erst, wenn er aus dem Bild ist; sein Platz oben auf der Seite
+    bleibt frei, nichts rutscht. Die Richtung sagt die Hand, nicht der Rollstand: Rollt die Seite nach einem Klick von selbst, geht der Kopf weg,
+    ebenso wenn der Fokus der Tastatur in den Inhalt geht. Gelesen wird der Rollstand höchstens alle 90 ms, nach dem Bild. Was sonst oben haftet,
+    nimmt `haftet-*` statt `sticky top-*` (in CSS-Dateien eine Regel `html[data-kopfband='da'] &`) und rückt darunter. Szenen, die das ganze Fenster
+    füllen, bleiben stehen. In der Selbstvorstellung (Rahmen) bleibt der Kopf im Fluss.
 
 ## Fortschreibung 23.12.2026: Bilder, die etwas sagen (Welle 16)
 

@@ -194,7 +194,7 @@ export async function Ueberblick({ inhalt, sprache }: { inhalt: IgmgInhalt; spra
       </section>
       {inhalt.leitbild.punkte.length ? (
         <section aria-labelledby="igmg-leitbild" className={cn(SPIEGEL, 'py-abschnitt')}>
-          <h2 id="igmg-leitbild" className="text-display-2 font-bold text-balance lg:sticky lg:top-10 lg:self-start">
+          <h2 id="igmg-leitbild" className="text-display-2 font-bold text-balance lg:haftet-10 lg:self-start">
             {t('leitbildTitel')}
           </h2>
           <div className="flex flex-col gap-4">

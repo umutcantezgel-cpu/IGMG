@@ -69,7 +69,7 @@ export async function HadithListe({
             className={klassen(
               'flex flex-wrap items-baseline gap-x-3 text-24 leading-tight font-bold',
               !album &&
-                'max-md:sticky max-md:top-0 max-md:z-1 max-md:-mx-4 max-md:justify-between max-md:bg-papier max-md:px-4 max-md:py-2.5 max-md:text-20',
+                'max-md:haftet-0 max-md:z-1 max-md:-mx-4 max-md:justify-between max-md:bg-papier max-md:px-4 max-md:py-2.5 max-md:text-20',
             )}
           >
             {bezug}{' '}

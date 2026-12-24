@@ -20,7 +20,7 @@ export async function Buecherregal({ buecher }: { buecher: HadithBuchKurz[] }) {
   return (
     <>
       {/* Telefon: haftende Zählleiste, jeder Stapel hat zehn Bücher */}
-      <ol className="wischreihe sticky top-0 z-2 bg-gruen-950 py-1 [--wischbreite:4.75rem] md:hidden">
+      <ol className="wischreihe haftet-0 z-2 bg-gruen-950 py-1 [--wischbreite:4.75rem] md:hidden">
         {buecher
           .filter((_, i) => i % 10 === 0)
           .map((b, i) => (

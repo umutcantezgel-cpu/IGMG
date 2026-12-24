@@ -139,7 +139,7 @@ export function Grusskarte({ gruesse, texte, sprache }: { gruesse: readonly Grus
 
   return (
     <div className="gap-x-16 gap-y-5 max-lg:flex max-lg:flex-col md:gap-y-10 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-start">
-      <div className="max-md:sticky max-md:top-0 max-md:z-1 max-md:-mx-4 max-md:bg-papier max-md:px-4 max-md:py-2 lg:sticky lg:top-24">
+      <div className="max-md:haftet-0 max-md:z-1 max-md:-mx-4 max-md:bg-papier max-md:px-4 max-md:py-2 lg:sticky lg:top-24">
         <div
           data-licht={himmel}
           data-druckbild="karte"

@@ -642,3 +642,28 @@ html[data-richtung] .daumenleiste {
     }
   }
 }
+
+/*
+ * Der Kopf kommt beim Hochrollen wieder (`kopf/Kopfband.tsx`): Oben steht er im Fluss. Ist er aus dem Bild, wartet er haftend über
+ * dem Rand (`fort`, ohne Weg dorthin), gleitet herein (`da`) und wieder hinaus (`geht`). Sein Platz oben auf der Seite bleibt immer frei,
+ * nichts rutscht. Bewegt wird nur die Ebene.
+ */
+@media screen {
+  html[data-kopfband] .kopfband {
+    position: sticky;
+    inset-block-start: 0;
+    translate: 0 -100%;
+    background: var(--licht-1);
+  }
+  /* Der Schatten fällt erst weg, wenn der Kopf draußen ist */
+  html[data-kopfband='geht'] .kopfband {
+    transition:
+      translate var(--dauer-wechsel) var(--ease-standard),
+      box-shadow 0s var(--dauer-wechsel);
+  }
+  html[data-kopfband='da'] .kopfband {
+    translate: none;
+    box-shadow: var(--shadow-s2);
+    transition: translate var(--dauer-wechsel) var(--ease-eintritt);
+  }
+}

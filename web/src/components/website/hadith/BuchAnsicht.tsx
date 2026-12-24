@@ -138,7 +138,7 @@ export async function BuchAnsicht({ daten }: { daten: HadithBuch }) {
           ) : null}
         </div>
         {/* Begleitspalte: ab lg mitlaufend neben dem Lesetext, auf dem Telefon nach der Liste */}
-        <aside aria-label={t('dieserBand')} className="flex min-w-0 flex-col gap-8 lg:sticky lg:top-8">
+        <aside aria-label={t('dieserBand')} className="flex min-w-0 flex-col gap-8 lg:haftet-8">
           {hadithe.length ? (
             <dl
               data-taglicht

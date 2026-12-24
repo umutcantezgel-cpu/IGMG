@@ -249,6 +249,11 @@
       position: sticky;
       inset-block-start: 2rem;
       align-self: start;
+      transition: inset-block-start var(--dauer-wechsel) var(--ease-standard);
+      html[data-kopfband='da'] & {
+        inset-block-start: calc(var(--kopf-hoehe) + 2rem);
+        transition-timing-function: var(--ease-eintritt);
+      }
     }
   }
 }

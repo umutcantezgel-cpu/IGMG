@@ -32,7 +32,7 @@ export function Abschnitt({
         aria-labelledby={`${id}-titel`}
         className="grid scroll-mt-6 gap-x-12 gap-y-6 border-t-2 border-tinte pb-4 md:max-lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:max-lg:gap-x-8 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
       >
-        <div className="self-start xl:sticky xl:top-6">
+        <div className="self-start xl:haftet-6">
           <span aria-hidden className={`mb-4 grid h-12 w-16 place-items-center rounded-b-lg ${marke}`}>
             <Icon className="size-6" />
           </span>

@@ -1,0 +1,34 @@
+# ADR 0057: Vorführung zusätzlich auf Netlify
+
+Datum: 24.12.2026 · Status: angenommen · Bezug: ADR 0019 (Vercel), ADR 0052 (Vorführung mit Testzugang)
+
+## Anlass
+
+Jeder Bau auf Vercel kostet, deshalb ist dort seit dem 24.12.2026 alles gesperrt (`CLAUDE.md`). Der Nutzer will den neuesten Stand trotzdem
+zeigen können: „erstelle einen netlify live link“. Das Netlify-Projekt hing schon am Repository, lieferte aber nur „Page not found“, weil
+ihm die Bauanleitung fehlte.
+
+## Entscheidung
+
+1. **`netlify.toml` im Wurzelordner:** Bau in `web` mit `scripts/netlify-bau.mjs`, Auslieferung über den Next.js-Baustein von Netlify
+   (`@netlify/plugin-nextjs`; er unterstützt Cache Components, Proxy und Turbopack).
+2. **Nur die Vorführung.** Netlify baut wie Vercel ohne `DATABASE_URL`: eingebaute Datenbank, Beispieldaten, Testzugang, nicht für
+   Suchmaschinen. Mit `DATABASE_URL` bricht das Skript ab. Die Funktionen laufen im kostenlosen Tarif in den USA (Ohio), dort gehören keine
+   echten Personendaten hin. Der echte Betrieb bleibt bei ADR 0019.
+3. **Variablen zur Laufzeit:** Netlify gibt Werte aus `netlify.toml` nicht an Funktionen weiter. Das Skript schreibt öffentliche Adresse, Stand
+   und `VERCEL=1` deshalb nach `.env.production`; Next.js nimmt die Datei in den Bau mit. `VERCEL=1` heißt in der Anwendung „Plattform mit
+   Funktionen“: Bilder ohne Umrechnung, keine Aufnahme in Suchmaschinen, Cache-Profile der Vorführung.
+4. **Größe:** Eine Funktion darf ausgepackt 250 MB haben, Netlify legt alles in eine. Die Sprachdaten aus `.vercelignore` löscht das Skript
+   deshalb vor dem Bau.
+
+## Kosten
+
+Der kostenlose Tarif hat 300 Punkte im Monat und eine harte Grenze: Sind sie verbraucht, macht die Seite Pause, abgebucht wird nichts. Eine
+Lieferung auf `main` kostet 15 Punkte, Vorschauen von Pull Requests kosten keine (gelesen am 24.12.2026). Also auch hier sammeln und selten
+nach `main` bringen.
+
+## Folgen
+
+- Adresse: Name des Projekts bei Netlify. Wer ihn dort ändert, baut danach einmal neu, sonst zeigen Vorschaubilder und Links auf die alte.
+- Die zeitgesteuerten Aufgaben aus `vercel.json` laufen auf Netlify nicht. Die Vorführung braucht sie nicht.
+- An der Sperre für Vercel ändert sich nichts.

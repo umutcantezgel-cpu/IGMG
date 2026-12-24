@@ -84,7 +84,7 @@ export const RUECKWEG =
 export function Formularblatt({ links, danach, children }: { links: ReactNode; danach?: ReactNode; children: ReactNode }) {
   return (
     <div className="mx-auto grid max-w-(--container-inhalt) gap-x-16 gap-y-12 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:grid-rows-[auto_1fr]">
-      <div className={cn('flex min-w-0 flex-col gap-5', !danach && 'lg:sticky lg:top-10 lg:row-span-2 lg:self-start')}>{links}</div>
+      <div className={cn('flex min-w-0 flex-col gap-5', !danach && 'lg:haftet-10 lg:row-span-2 lg:self-start')}>{links}</div>
       <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">{children}</div>
       {danach ? <div className="min-w-0 max-lg:pt-8 lg:col-start-1 lg:row-start-2">{danach}</div> : null}
     </div>

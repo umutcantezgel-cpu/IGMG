@@ -12,6 +12,7 @@ import { Bild, bildAttribute } from './Bild';
 import { MoscheeOffen } from './gebetszeiten/MoscheeOffen';
 import { Klappglasur } from './kopf/Klappglasur';
 import { Nachtschalter } from './Nachtschalter';
+import { Kopfband } from './kopf/Kopfband';
 import { KopfMenues } from './kopf/KopfMenues';
 import { Himmel } from './ornament/Himmel';
 import { Tuerfluegel } from './ornament/Tuerfluegel';
@@ -112,7 +113,10 @@ export async function Header({
   return (
     <header
       data-stil="buehne"
-      className={cn('group/kopf relative z-(--ebene-kopf) border-b border-licht-text/20 text-licht-text', stil === 'licht' && 'bg-licht-1')}
+      className={cn(
+        'kopfband group/kopf relative z-(--ebene-kopf) border-b border-licht-text/20 text-licht-text',
+        stil === 'licht' && 'bg-licht-1',
+      )}
       style={{ viewTransitionName: 'kopf' }}
     >
       <div className="mx-auto flex h-16 max-w-(--container-inhalt) items-center gap-2 px-4 sm:gap-4 md:h-18 md:px-8 menu:h-20">
@@ -232,6 +236,7 @@ export async function Header({
           />
         </div>
       </div>
+      <Kopfband />
     </header>
   );
 }

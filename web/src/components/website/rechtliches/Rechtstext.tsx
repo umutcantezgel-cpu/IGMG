@@ -82,7 +82,7 @@ export function Rechtsgliederung({
         <Inhaltsverzeichnis
           punkte={punkte}
           titel={titel}
-          className="max-md:sticky max-md:top-0 max-md:z-10 lg:sticky lg:top-8 lg:col-start-1 lg:row-span-2 lg:row-start-1"
+          className="max-md:haftet-0 max-md:z-10 lg:haftet-8 lg:col-start-1 lg:row-span-2 lg:row-start-1"
         />
         <div className="rechts-abschnitte flex max-w-seitenkopf min-w-0 flex-col gap-14 md:gap-20 lg:col-span-3 lg:col-start-2">
           {children}

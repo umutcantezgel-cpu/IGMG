@@ -370,7 +370,8 @@ describe('ADR 0055 „Flüssig“: teure Selektoren und Zuhörer', () => {
   });
 
   it('niemand hört am Fenster auf jedes Rollbild; Auskunft gibt `beobachteRollstand` (lib/rollstand.ts)', () => {
-    const erlaubt = ['components/website/quran/Wortkarte.tsx'];
+    // Wortkarte schließt beim Rollen; der Kopf liest den Stand höchstens alle 90 ms und nach dem Bild (`Kopfband.tsx`)
+    const erlaubt = ['components/website/kopf/Kopfband.tsx', 'components/website/quran/Wortkarte.tsx'];
     const funde = quellen
       .filter(({ name, text }) => /(?:window|document)\.addEventListener\('scroll'/.test(text) && !erlaubt.includes(name))
       .map((q) => q.name);

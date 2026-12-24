@@ -119,7 +119,7 @@ export function IGMGTabs({ reiter, standard, beschriftung }: { reiter: Reiter[];
   return (
     <div ref={huelle} className="flex flex-col overflow-x-clip">
       {/* Am Telefon bleibt die Leiste oben stehen; die Linie liegt außen, damit sie beim Wischen stillhält */}
-      <div className="relative mx-auto w-full max-w-(--container-inhalt) max-md:sticky max-md:top-0 max-md:z-10 max-md:bg-papier md:px-8 md:pt-8">
+      <div className="relative mx-auto w-full max-w-(--container-inhalt) max-md:haftet-0 max-md:z-10 max-md:bg-papier md:px-8 md:pt-8">
         <span aria-hidden className="absolute inset-x-4 bottom-3 h-0.5 bg-tinte md:inset-x-8" />
         <div
           role="tablist"

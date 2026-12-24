@@ -161,7 +161,7 @@ export function GebetszeitenTabs({
         className={klassen(
           'max-w-full print:hidden',
           sichtbar === 'monat'
-            ? 'sticky top-0 z-20 before:absolute before:-inset-x-2 before:inset-y-0 before:-z-1 before:bg-papier'
+            ? 'haftet-0 z-20 before:absolute before:-inset-x-2 before:inset-y-0 before:-z-1 before:bg-papier'
             : 'relative',
         )}
       >
