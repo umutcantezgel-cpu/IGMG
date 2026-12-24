@@ -127,13 +127,19 @@
 /* Zeile einer Bahn am Telefon: Uhrzeit, Name, Bedeutung. Höhe und Ziffern folgen dem Schirm, `--auf` macht die nächste groß */
 .tagesbahn-zeile {
   --ziffer: clamp(3rem, 7.6svh, 4.25rem);
+  --zeile: clamp(2.875rem, 6.9svh, 4rem);
   display: grid;
   grid-area: 1 / 1;
   grid-template-columns: calc(5.25rem + var(--auf, 0) * (var(--ziffer) * 2.75 - 5.25rem)) minmax(0, 1fr) auto;
   align-items: center;
   column-gap: 0.75rem;
-  block-size: calc(clamp(2.875rem, 6.9svh, 4rem) + var(--auf, 0) * (var(--ziffer) * 1.3 - 3.25rem));
+  block-size: calc(var(--zeile) + var(--auf, 0) * (var(--ziffer) * 1.3 - 3.25rem));
   padding-inline: 1.25rem 1rem;
+  /* Kurzer Schirm: enger, damit auch die letzte Zeit über der Daumenleiste steht */
+  @media (height < 48rem) {
+    --zeile: 2.875rem;
+    --ziffer: 3.25rem;
+  }
   @media (width >= 48rem) {
     display: none;
   }

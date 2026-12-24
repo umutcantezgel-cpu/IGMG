@@ -391,7 +391,7 @@ export function GebetszeitenSeite({
             return (
               <Feld
                 aria-labelledby={abbild ? undefined : 'gz-naechstes'}
-                className="px-5 pb-3 md:px-8 md:pt-6 md:pb-24 lg:px-(--innen) lg:pt-0 lg:pb-0"
+                className="px-5 pb-3 md:px-8 md:pt-6 md:pb-24 lg:px-(--innen) lg:pt-0 lg:pb-0 max-md:[@media(height<48rem)]:pb-1"
               >
                 {/* Name, Zeit und Restzeit gehören zu einem Gebet: Bei jedem echten Wechsel blenden sie neu ein (B-10). Der erste
               Wert nach der Hydrierung hängt nichts neu ein, er ersetzt nur die Platzhalter (Z-08, naechstesSchluessel). Am Telefon
@@ -404,11 +404,8 @@ export function GebetszeitenSeite({
                   )}
                   style={gewechselt ? ({ '--dauer': 'var(--dauer-wechsel)' } as CSSProperties) : undefined}
                 >
-                  {/* Auf schmalen Telefonen stehen Name, Restzeit und Stand von Anfang an untereinander, sonst rückten beim ersten Rechnen alle Zeiten */}
-                  <h2
-                    id={abbild ? undefined : 'gz-naechstes'}
-                    className="naechstes-echt flex flex-col items-start gap-1 max-md:@max-[21.5rem]:w-full"
-                  >
+                  {/* Auf schmalen Telefonen hat die Restzeit von Anfang an ihre eigene Zeile, sonst rückten beim ersten Rechnen alle Zeiten */}
+                  <h2 id={abbild ? undefined : 'gz-naechstes'} className="naechstes-echt flex flex-col items-start gap-1">
                     <span className="font-text text-16 font-bold tracking-normal text-licht-text-2 md:text-20">{texte.naechstesTag}</span>{' '}
                     <span className="block text-display-2 leading-none font-bold max-md:sr-only">{naechstesName}</span>
                   </h2>
@@ -420,7 +417,7 @@ export function GebetszeitenSeite({
                     </span>
                   </p>
                   <p className="flex gap-x-6 gap-y-1 max-md:contents md:flex-col md:items-baseline xl:flex-row xl:justify-between">
-                    <span className="naechstes-echt zeit text-18 leading-tight md:text-30 max-md:@max-[21.5rem]:w-full">
+                    <span className="naechstes-echt zeit text-18 leading-tight md:text-30 max-md:@max-[21.5rem]:order-1 max-md:@max-[21.5rem]:w-full">
                       {fuelle(texte.verbleibt, { zeit: verbleibt })}
                     </span>
                     {stand}
