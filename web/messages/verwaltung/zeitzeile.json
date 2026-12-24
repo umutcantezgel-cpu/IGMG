@@ -1,6 +1,7 @@
 {
   "zeitzeile": {
     "titel": "Wann ist es?",
+    "titelNochmal": "Wann ist es diesmal?",
     "platzhalter": "Fr nach Asr",
     "hinweis": "Schreiben Sie, wie Sie es jemandem sagen würden – auf Deutsch oder Türkisch.",
     "beispiele": "Zum Beispiel",
@@ -13,11 +14,13 @@
     "nachrichtAnsehen": "Nachricht ansehen",
     "zurueckZurZeile": "Zurück zur Zeile",
     "heute": "Heute",
+    "letztesMal": "Letztes Mal",
     "uhr": "{zeit} Uhr",
     "vonBis": "{von}–{bis} Uhr",
     "ganztaegig": "Ganztägig",
     "vorlaeufig": "vorläufig",
     "zeitVorlaeufig": "Gebetszeit vorläufig",
+    "zeitWieVorher": "Uhrzeit wie beim letzten Mal",
     "zeitOffen": "Uhrzeit offen",
     "tagOffen": "Welcher Tag?",
     "nichtErkannt": "Schreiben Sie einen Tag und eine Uhrzeit, zum Beispiel „Sa 14 Uhr“.",

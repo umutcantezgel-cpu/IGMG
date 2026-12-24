@@ -1,4 +1,4 @@
-import { Eye, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { CalendarPlus, Eye, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { StandReiter } from '@/components/verwaltung/brief/Faecherwand';
@@ -78,6 +78,14 @@ async function ZeilenAktionen({
           <span className="sr-only">{t('aktionBearbeiten', { titel: z.titel })}</span>
         </NextLink>
       </Button>
+      {bearbeiten ? (
+        <Button asChild variant="outline" size="icon">
+          <NextLink href={`/verwaltung/veranstaltungen/neu?von=${z.id}`} prefetch={false}>
+            <CalendarPlus aria-hidden />
+            <span className="sr-only">{t('aktionNochmal', { titel: z.titel })}</span>
+          </NextLink>
+        </Button>
+      ) : null}
       {loeschen ? (
         <form action={inPapierkorb}>
           <input type="hidden" name="id" value={z.id} />
@@ -199,8 +207,8 @@ export default async function VeranstaltungenVerwalten({ searchParams }: PagePro
       <td className="px-2 py-3">{kategorie(z)}</td>
       <td className="px-2 py-3">{status(z)}</td>
       <td className="px-2 py-3 tabular-nums">{teilnehmer(z)}</td>
-      <td className="px-2 py-3">
-        <div className="flex gap-2">
+      <td className="py-3 pl-1">
+        <div className="flex gap-1">
           <ZeilenAktionen z={z} papierkorb={papierkorb} {...rechte(z)} />
         </div>
       </td>
@@ -267,6 +275,7 @@ export default async function VeranstaltungenVerwalten({ searchParams }: PagePro
         papierkorb,
         ...rechte(z),
         website: z.status === 'veroeffentlicht' ? `/veranstaltungen/${z.slug}` : undefined,
+        nochmal: { href: `/verwaltung/veranstaltungen/neu?von=${z.id}`, wort: t('nochmal') },
         aktionen: { inPapierkorb, wiederherstellen, endgueltigLoeschen },
         t,
       })}

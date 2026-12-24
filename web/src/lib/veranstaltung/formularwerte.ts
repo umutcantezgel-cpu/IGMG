@@ -77,6 +77,41 @@ export function formularWerte(z: Zeile): FormularWerte {
   };
 }
 
+/** Felder, die eine Vorlage in „Stimmt alles so?“ noch einmal zeigt, in der Reihenfolge des Formulars */
+const VORLAGE_ZEIGT = ['titelDe', 'kurztextDe', 'beschreibungDe', 'beginnZeit', 'endeZeit', 'ortDe'] as const;
+
+/**
+ * „Noch einmal“: Ein früherer Termin als Vorlage für einen neuen. Alles steht schon da, nur der Tag fehlt; Wiederholung, Ausfälle, Adresse,
+ * Status und „empfohlen“ gehören zum alten Termin und bleiben dort. Was Zahlen trägt (Uhrzeit, Preis, Jahr), veraltet am ehesten und steht
+ * unter `pruefen` auf „offen“.
+ */
+export function alsVorlage(z: Zeile): { werte: FormularWerte; pruefen: Record<string, boolean>; datum: string } {
+  const alt = formularWerte(z);
+  const werte: FormularWerte = {
+    ...alt,
+    id: '',
+    slug: '',
+    datum: '',
+    whArt: 'einmalig',
+    whIntervall: '1',
+    whTage: [],
+    whPosition: '1',
+    whEnde: 'nie',
+    whEndeDatum: '',
+    whAnzahl: '',
+    whRoh: '',
+    ausnahmen: [],
+    empfohlen: false,
+    status: 'entwurf',
+  };
+  const text = (k: string) => (typeof werte[k] === 'string' ? werte[k] : '');
+  return {
+    werte,
+    pruefen: Object.fromEntries(VORLAGE_ZEIGT.filter((k) => text(k).trim()).map((k) => [k, /\d/.test(text(k))])),
+    datum: lokalesDatum(z.beginn),
+  };
+}
+
 /** Startwerte für „Neue Veranstaltung“. */
 export const NEUE_VERANSTALTUNG: FormularWerte = {
   kategorie: 'gemeinde',

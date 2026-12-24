@@ -1,4 +1,4 @@
-import { ArrowRight, EllipsisVertical, RotateCcw, Trash2, X } from 'lucide-react';
+import { ArrowRight, CalendarPlus, EllipsisVertical, RotateCcw, Trash2, X } from 'lucide-react';
 import NextLink from 'next/link';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
@@ -44,6 +44,16 @@ export function MenueWebsite({ href }: { href: string }) {
     <NextLink href={href} prefetch={false} className={menueZeile}>
       <ArrowRight aria-hidden />
       {t('website')}
+    </NextLink>
+  );
+}
+
+/** „Noch einmal“: ein neuer Eintrag nach diesem hier */
+export function MenueNochmal({ href, wort }: { href: string; wort: string }) {
+  return (
+    <NextLink href={href} prefetch={false} className={menueZeile}>
+      <CalendarPlus aria-hidden />
+      {wort}
     </NextLink>
   );
 }

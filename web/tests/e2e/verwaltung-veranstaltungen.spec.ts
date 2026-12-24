@@ -82,6 +82,26 @@ test('Veranstaltung anlegen, öffentlich sehen, Papierkorb und endgültig lösch
     expect(page.getByRole('heading', { name: `${titel} geändert` })).toBeVisible({ timeout: 1000 }),
   );
 
+  // „Noch einmal“: Der Termin wird zur Vorlage, es fehlt nur der Tag; Uhrzeit und Ort stehen schon da
+  await page.goto('/verwaltung/veranstaltungen');
+  await page.getByRole('link', { name: `Noch einmal: ${titel} geändert` }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Noch einmal' })).toBeVisible();
+  await page.getByRole('textbox', { name: 'Wann ist es diesmal?' }).fill(dritter.split('-').reverse().join('.'));
+  await expect(page.getByText('Uhrzeit wie beim letzten Mal')).toBeVisible();
+  await page.getByRole('button', { name: 'Übernehmen', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Stimmt alles so?' })).toBeVisible();
+  await page.getByRole('button', { name: 'Alles stimmt' }).click();
+  await expect(page.getByLabel('Datum (Pflichtfeld)', { exact: true })).toHaveValue(dritter);
+  await expect(page.getByLabel('Startzeit (Pflichtfeld)', { exact: true })).toHaveValue('19:00');
+  await expect(page.getByLabel('Wiederholt sich')).toHaveValue('einmalig');
+  await expect(page.getByRole('radio', { name: 'Entwurf', exact: true })).toBeChecked();
+  await page.getByLabel('Titel (Pflichtfeld)', { exact: true }).fill(`${titel} Nachfolger`);
+  await page.getByRole('button', { name: 'Erstellen' }).click();
+  await expect(page.getByText('Die Veranstaltung wurde angelegt.')).toBeVisible();
+  await page.goto('/verwaltung/veranstaltungen');
+  await page.getByRole('button', { name: `In den Papierkorb: ${titel} Nachfolger` }).click();
+  await expect(page.getByRole('button', { name: `In den Papierkorb: ${titel} Nachfolger` })).toHaveCount(0);
+
   // Papierkorb → nicht mehr öffentlich
   await page.goto('/verwaltung/veranstaltungen');
   await page.getByRole('button', { name: `In den Papierkorb: ${titel} geändert` }).click();

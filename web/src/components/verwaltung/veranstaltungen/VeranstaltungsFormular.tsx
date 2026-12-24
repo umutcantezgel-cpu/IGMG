@@ -100,7 +100,17 @@ const istAn = (w: FormularWerte, k: string) => w[k] === true || w[k] === 'on' ||
 const alsFeldwerte = (w: FormularWerte): Feldwerte =>
   Object.fromEntries(Object.keys(w).flatMap((k) => (typeof w[k] === 'string' ? [[k, w[k]]] : [])));
 /** Reihenfolge, in der eine eingetragene Nachricht geprüft wird: wie die Felder im Formular stehen */
-const PRUEFREIHE = ['titelDe', 'beschreibungDe', 'datum', 'beginnZeit', 'endeZeit', 'ortDe', 'titelTr', 'beschreibungTr'] as const;
+const PRUEFREIHE = [
+  'titelDe',
+  'kurztextDe',
+  'beschreibungDe',
+  'datum',
+  'beginnZeit',
+  'endeZeit',
+  'ortDe',
+  'titelTr',
+  'beschreibungTr',
+] as const;
 /** „nachricht“: aus einer Nachricht eingetragen; „tuerkisch“: Der deutsche Titel steht noch auf Türkisch; „fertig“: bestätigt oder geändert */
 type Pruefstand = 'nachricht' | 'tuerkisch' | 'fertig';
 
@@ -121,6 +131,7 @@ export function VeranstaltungsFormular({
   organisationen,
   bilder,
   nurLesen = false,
+  vorlage,
   zuletzt,
   gebete,
 }: {
@@ -131,6 +142,8 @@ export function VeranstaltungsFormular({
   organisationen: { wert: string; label: string }[];
   bilder: BildWahl[];
   nurLesen?: boolean;
+  /** „Noch einmal“: Tag des früheren Termins und je Feld, ob es noch zu prüfen ist (`alsVorlage`) */
+  vorlage?: { datum: string; pruefen: Record<string, boolean> };
   /** Letzte Änderung laut Datenbank (ISO) für den Stand in der Speicherleiste */
   zuletzt?: string;
   /** Gebetszeiten für „Wann ist es?“: der heutige Tag laut Server und die bekannten Tage */
@@ -166,7 +179,9 @@ export function VeranstaltungsFormular({
   const [ausnahmen, setAusnahmen] = useState<string[]>(alsListe(startwerte, 'ausnahmen'));
   const [neueAusnahme, setNeueAusnahme] = useState('');
   const [anmeldung, setAnmeldung] = useState(istAn(startwerte, 'anmeldungAktiv'));
-  const [pruefung, setPruefung] = useState<Partial<Record<string, Pruefstand>>>({});
+  const [pruefung, setPruefung] = useState<Partial<Record<string, Pruefstand>>>(() =>
+    Object.fromEntries(Object.entries(vorlage?.pruefen ?? {}).map(([k, offen]) => [k, offen ? 'nachricht' : 'fertig'])),
+  );
   const [behalten, setBehalten] = useState<string[]>([]);
   /** Was eine Nachricht zuletzt eingetragen hat: Nur das darf eine zweite überschreiben */
   const ausNachricht = useRef<Record<string, string>>({});
@@ -402,7 +417,11 @@ export function VeranstaltungsFormular({
         Object.fromEntries(neu.map((n) => [n, n === 'titelDe' && e.texte?.titelTr === e.texte?.titelDe ? 'tuerkisch' : 'nachricht'])),
       );
       setBehalten(stehtSchon.map(feldname));
-    } else setPruefung((alt) => Object.fromEntries(Object.entries(alt).map(([k, v]) => [k, neu.includes(k) ? 'fertig' : v])));
+    } else
+      setPruefung((alt) =>
+        // Ohne Prüfkarte (kein Text aus Nachricht oder Vorlage) bleibt es beim „Steht im Formular“
+        Object.keys(alt).length ? { ...alt, ...Object.fromEntries(neu.map((k) => [k, 'fertig' as const])) } : alt,
+      );
     form.dispatchEvent(new Event('input', { bubbles: true }));
     const frisch = [...neu.map(feld), form.querySelector<HTMLElement>('.vorschaublatt .kalenderblatt')];
     for (const el of frisch) if (el) el.dataset.frisch = '';
@@ -864,7 +883,8 @@ export function VeranstaltungsFormular({
           zeit={ganztaegig ? t('formular.ganztaegig') : beginnZeit ? tz('uhr', { zeit: beginnZeit }) : null}
           zielId={id('datum')}
           woechentlich={art === 'woechentlich' ? { tage: tage as Wochentag[], intervall: Number(intervall) || 1 } : null}
-          mitNachricht={modus === 'neu'}
+          mitNachricht={modus === 'neu' && !vorlage}
+          vorlage={vorlage?.datum}
           formRef={formRef}
           formstand={formstand}
           pruefliste={PRUEFREIHE.filter((k) => pruefung[k]).map((k) => ({

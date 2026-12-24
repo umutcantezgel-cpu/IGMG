@@ -581,3 +581,5 @@ Die sechste Jury hat keine neue Schauseite verlangt, sondern Ordnung in den vorh
 - **Werkzeuge erst, wenn es etwas zu tun gibt** (`wissen/WissenInhalte.tsx`): Suche und Reiter erscheinen ab fünf Einträgen, davor liegen die Dinge einfach da.
 - **Tabelle am Telefon** (`unterricht/FortschrittErfassen.tsx`): Der Name steht über seinen Stufen, alle Felder passen in eine Reihe. Was beim Tippen sofort
   gespeichert wird, bekommt „Rückgängig“.
+- **Noch einmal** (`lib/veranstaltung/formularwerte.ts` → `alsVorlage`, `Zeitzeile.tsx`): Ein früherer Termin wird zur Vorlage. Der Kalender liegt beim
+  letzten Mal aufgeschlagen und blättert zum neuen Tag; was Zahlen trägt, steht in „Stimmt alles so?“ auf offen, denn Zeiten, Preise und Jahre veralten.

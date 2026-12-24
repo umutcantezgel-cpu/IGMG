@@ -111,6 +111,7 @@ export function Zeitzeile({
   zielId,
   woechentlich,
   mitNachricht,
+  vorlage,
   formRef,
   formstand,
   pruefliste,
@@ -130,6 +131,8 @@ export function Zeitzeile({
   woechentlich: { tage: Wochentagkuerzel[]; intervall: number } | null;
   /** Nur bei einem neuen Termin: Eine Nachricht überschreibt sonst einen fertigen Text */
   mitNachricht: boolean;
+  /** Tag des früheren Termins, nach dem dieser entsteht: Dort liegt der Kalender aufgeschlagen, bis der neue Tag steht */
+  vorlage?: string;
   formRef: RefObject<HTMLFormElement | null>;
   formstand: Formstand;
   pruefliste: Pruefpunkt[];
@@ -170,7 +173,9 @@ export function Zeitzeile({
   const [zuletzt, setZuletzt] = useState<string | null>(null);
   if (lesung.datum && lesung.datum !== zuletzt) setZuletzt(lesung.datum);
   if (!geschrieben && zuletzt) setZuletzt(null);
-  const ruhe = /^\d{4}-\d{2}-\d{2}$/.test(datum) ? datum : heute;
+  const hatTag = /^\d{4}-\d{2}-\d{2}$/.test(datum);
+  const ruhe = hatTag ? datum : (vorlage ?? heute);
+  const letztesMal = Boolean(vorlage) && !hatTag && !geschrieben;
   const gezeigt = lesung.fragen.some((f) => f.art === 'tag') ? null : (lesung.datum ?? (geschrieben ? zuletzt : null) ?? ruhe);
 
   const hatZeit = lesung.ganztaegig || lesung.beginn !== null;
@@ -185,13 +190,15 @@ export function Zeitzeile({
   );
   const bestandOffen = passtNicht && !wahl.bestand && !eingetragen;
   const klar = lesung.datum !== null && hatZeit && lesung.fragen.length === 0 && !bestandOffen;
+  /** Bei einer Vorlage genügt der Tag: Die Uhrzeit steht schon im Formular */
+  const zeitWieVorher = vorlage && zeit && lesung.datum && !hatZeit && !lesung.fragen.length && !bestandOffen ? zeit : null;
   const uhrText = lesung.ganztaegig
     ? t('ganztaegig')
     : lesung.beginn
       ? lesung.ende
         ? t('vonBis', { von: lesung.beginn, bis: lesung.ende })
         : t('uhr', { zeit: lesung.beginn })
-      : null;
+      : zeitWieVorher;
   const tagText = lesung.datum ? tagTeil(lesung.datum, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : null;
   const g = lesung.gebet;
   const gebetText = g
@@ -289,7 +296,7 @@ export function Zeitzeile({
     holeHer(tafel.current);
   };
   const eingabetaste = () => {
-    if (klar) uebernimm();
+    if (klar || zeitWieVorher) uebernimm();
     else tafel.current?.querySelector<HTMLElement>('[data-antwort]')?.focus();
   };
 
@@ -346,7 +353,13 @@ export function Zeitzeile({
               zettel && !karte ? 'text-30 md:text-36' : 'text-36 md:text-48',
             )}
           >
-            {karte ? t('pruefen.titel') : zettel ? t('nachricht') : <label htmlFor={`${id}-satz`}>{t('titel')}</label>}
+            {karte ? (
+              t('pruefen.titel')
+            ) : zettel ? (
+              t('nachricht')
+            ) : (
+              <label htmlFor={`${id}-satz`}>{t(vorlage ? 'titelNochmal' : 'titel')}</label>
+            )}
           </h2>
           {karte && zettel ? (
             <button
@@ -395,7 +408,7 @@ export function Zeitzeile({
                 eingabetaste();
               }}
               placeholder={t('platzhalter')}
-              aria-describedby={`${id}-hinweis`}
+              aria-describedby={karte ? undefined : `${id}-hinweis`}
               autoComplete="off"
               autoCapitalize="off"
               spellCheck={false}
@@ -403,9 +416,11 @@ export function Zeitzeile({
               maxLength={200}
               className="wz-satz"
             />
-            <p id={`${id}-hinweis`} className="text-16 text-pretty text-minze">
-              {t('hinweis')}
-            </p>
+            {karte ? null : (
+              <p id={`${id}-hinweis`} className="text-16 text-pretty text-minze">
+                {t('hinweis')}
+              </p>
+            )}
           </div>
         )}
 
@@ -451,7 +466,7 @@ export function Zeitzeile({
             className="wz-abschluss flex flex-wrap items-center gap-x-5 gap-y-3 empty:hidden"
             data-klebt={nachricht && !eingetragen ? '' : undefined}
           >
-            {eingetragen || !geschrieben ? null : klar ? (
+            {eingetragen || !geschrieben ? null : klar || zeitWieVorher ? (
               <Button
                 type="button"
                 variant="aufDunkel"
@@ -483,7 +498,9 @@ export function Zeitzeile({
                   <span className="font-bold">
                     {tagText && uhrText ? t('ergebnis', { tag: tagText, zeit: uhrText }) : (tagText ?? uhrText)}
                   </span>
-                  {gebetText || serienText ? (
+                  {zeitWieVorher ? (
+                    <span className="block text-16 text-minze">{t('zeitWieVorher')}</span>
+                  ) : gebetText || serienText ? (
                     <span className="block text-16 text-minze">
                       {[gebetText, serienText, vorlaeufig ? t('zeitVorlaeufig') : null].filter(Boolean).join(' · ')}
                     </span>
@@ -514,7 +531,7 @@ export function Zeitzeile({
         datum={gezeigt}
         gebete={gebete}
         gebet={g?.uhr ? g.name : null}
-        blass={geschrieben && !lesung.datum && gezeigt !== null}
+        blass={letztesMal || (geschrieben && !lesung.datum && gezeigt !== null)}
       >
         {geschrieben ? (
           lesung.datum ? (
@@ -525,6 +542,8 @@ export function Zeitzeile({
           ) : (
             t('tagOffen')
           )
+        ) : letztesMal ? (
+          t('letztesMal')
         ) : gezeigt === heute && !zeit ? (
           t('heute')
         ) : (

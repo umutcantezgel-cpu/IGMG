@@ -18,7 +18,7 @@ export type Pruefpunkt = {
 };
 
 /** Wie am Aushang: erst was, dann wann und wo, zuletzt der Text */
-const REIHE = ['titelDe', 'titelTr', 'datum', 'beginnZeit', 'endeZeit', 'ortDe', 'beschreibungDe', 'beschreibungTr'];
+const REIHE = ['titelDe', 'titelTr', 'datum', 'beginnZeit', 'endeZeit', 'ortDe', 'kurztextDe', 'beschreibungDe', 'beschreibungTr'];
 
 /** Zum Feld gleiten und dort weiterschreiben */
 export function zumFeld(id: string) {
@@ -28,7 +28,7 @@ export function zumFeld(id: string) {
 }
 
 /**
- * Der Termin aus einer Nachricht, wie er jetzt im Formular steht (ADR 0055): groß der Titel, darunter Tag, Uhrzeit, Ort und Text, so wie
+ * Der Termin aus einer Nachricht oder nach einer Vorlage, wie er jetzt im Formular steht (ADR 0055): groß der Titel, darunter Tag, Uhrzeit, Ort und Text, so wie
  * man es am Aushang läse. Ein Blick genügt, dann gilt „Alles stimmt“ für alle Angaben auf einmal. Wer etwas ändern will, tippt darauf und
  * landet im Feld; was dort geschrieben wird, steht sofort auch hier.
  */

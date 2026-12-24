@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { LoeschenBestaetigen } from '@/components/verwaltung/veranstaltungen/LoeschenBestaetigen';
-import { LoeschWort, MenueKnopf, MenueWebsite } from './Zeilenmenue';
+import { LoeschWort, MenueKnopf, MenueNochmal, MenueWebsite } from './Zeilenmenue';
 
 type Aktion = (fd: FormData) => Promise<void>;
 
@@ -16,6 +16,7 @@ export function eintragsmenue({
   bearbeiten,
   loeschen,
   website,
+  nochmal,
   aktionen,
   t,
 }: {
@@ -29,6 +30,8 @@ export function eintragsmenue({
   loeschen: boolean;
   /** öffentliche Adresse, nur wenn der Eintrag dort zu sehen ist */
   website?: string;
+  /** „Noch einmal“: der Eintrag als Vorlage für einen neuen, nur für wen er bearbeiten darf */
+  nochmal?: { href: string; wort: string };
   aktionen: { inPapierkorb: Aktion; wiederherstellen: Aktion; endgueltigLoeschen: Aktion };
   /** Texte des Bereichs (alle Bereiche mit Papierkorb nutzen dieselben Schlüssel) */
   t: (
@@ -44,10 +47,12 @@ export function eintragsmenue({
   ) => string;
 }): ReactNode | undefined {
   if (!papierkorb) {
-    if (!loeschen && !website) return undefined;
+    const vorlage = bearbeiten ? nochmal : undefined;
+    if (!loeschen && !website && !vorlage) return undefined;
     return (
       <>
         {website ? <MenueWebsite href={website} /> : null}
+        {vorlage ? <MenueNochmal {...vorlage} /> : null}
         {loeschen ? <MenueKnopf art="papierkorb" id={id} aktion={aktionen.inPapierkorb} label={t('aktionPapierkorb', { titel })} /> : null}
       </>
     );
