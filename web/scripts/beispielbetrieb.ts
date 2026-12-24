@@ -14,7 +14,9 @@ import { berlinerDatum, uhrzeitBerlin } from '../src/lib/gebetszeiten/naechstes'
 import { sha256, verschluessele } from '../src/lib/krypto';
 import { tagPlus, wochentag } from '../src/lib/lernen/termine';
 import { hoechstfristOffen } from '../src/lib/eingaenge/fristen';
+import { stichprobenGroesse, stichprobenSaat, ziehe } from '../src/lib/lernapp/stichprobe';
 import { vorfuehrung } from '../src/lib/vorfuehrung/modus';
+import { kandidaten, ladeEinheit, standVon } from '../src/server/queries/lernapp/sprachpruefung';
 
 type Db = ReturnType<typeof holeDb>;
 export type NeuerEingang = {
@@ -278,7 +280,35 @@ export async function beispielbetrieb(
     }),
   );
   await beispieldienste(db, konten);
+  await beispielsprachpruefung(db, konten.admin);
   return true;
+}
+
+/**
+ * Sprachprüfung der Lern-App (ADR 0041): Der Testzugang der Administration prüft Türkisch und hat eine Stichprobe offen, ohne Urteil.
+ * Gezogen wird wie in `stichprobeZiehen`; ohne importierte Inhalte bleibt die Liste leer.
+ */
+async function beispielsprachpruefung(db: Db, admin: string) {
+  await db.insert(schema.lernappPrueferSprache).values({ benutzerId: admin, sprache: 'tr', ebene: 'sehr_gut' }).onConflictDoNothing();
+  const einheit = await ladeEinheit('tr.a1.e01');
+  const k = einheit ? await kandidaten(einheit.schluessel, 'zieltext') : [];
+  if (!einheit || !k.length) return;
+  const stand = standVon(k);
+  const saat = stichprobenSaat({ einheit: einheit.schluessel, art: 'zieltext', richtung: null, einheitHash: stand, runde: 1 });
+  const auswahl = ziehe(
+    k.map((x) => x.schluessel),
+    { saat, groesse: stichprobenGroesse({ art: 'zieltext', sprache: 'tr', einlauf: true, gesamt: k.length }) },
+  );
+  await db.insert(schema.lernappStichprobe).values({
+    einheitId: einheit.id,
+    sprache: 'tr',
+    art: 'zieltext',
+    einlauf: true,
+    seed: saat,
+    groesse: auswahl.length,
+    auswahl,
+    einheitHash: stand,
+  });
 }
 
 /**

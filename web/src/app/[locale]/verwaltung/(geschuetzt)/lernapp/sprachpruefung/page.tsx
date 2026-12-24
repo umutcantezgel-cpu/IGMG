@@ -32,6 +32,17 @@ export default async function Sprachpruefung({ searchParams }: PageProps<'/[loca
     w.richtung
       ? `${t(`art.${w.art}`)}: ${t('richtung', { ziel: sprachName(zerlegeRichtung(w.richtung).ziel), ausgang: sprachName(zerlegeRichtung(w.richtung).ausgang) })}`
       : t(`art.${w.art}`);
+  // Der Name der Einheit zuerst; das Kürzel steht darunter, weil Meldungen und Befunde es nennen
+  const einheitName = (w: WarteEintrag) => (
+    <>
+      <span className="block font-bold" {...uiAttr}>
+        {w.thema[ui] ?? w.thema.de ?? w.einheit}
+      </span>
+      <span className="block text-16 text-tinte-2" dir="ltr">
+        {`${w.stufe.toUpperCase()} · ${w.einheit}`}
+      </span>
+    </>
+  );
   const stand = (w: WarteEintrag) =>
     !w.letzte
       ? t('warteschlange.keine')
@@ -98,7 +109,7 @@ export default async function Sprachpruefung({ searchParams }: PageProps<'/[loca
               <ul className="flex flex-col border-b-2 border-tinte">
                 {liste.map((w) => (
                   <li key={`${w.einheit}|${w.art}|${w.richtung}`} className="flex flex-col gap-2 border-t-2 border-tinte py-4">
-                    <span className="font-mono">{w.einheit}</span>
+                    <span>{einheitName(w)}</span>
                     <span {...uiAttr}>{artText(w)}</span>
                     <span {...uiAttr}>{`${sprachName(w.sprache)} · ${t('warteschlange.kandidaten', { anzahl: w.kandidaten })}`}</span>
                     <span {...uiAttr}>{stand(w)}</span>
@@ -122,7 +133,7 @@ export default async function Sprachpruefung({ searchParams }: PageProps<'/[loca
                 {liste.map((w) => (
                   <tr key={`${w.einheit}|${w.art}|${w.richtung}`} className="border-t border-linie">
                     <th scope="row" className="px-4 py-3 text-start font-normal">
-                      <span className="font-mono">{w.einheit}</span>
+                      {einheitName(w)}
                       <span className="block text-16 text-tinte-2" {...uiAttr}>
                         {t('warteschlange.kandidaten', { anzahl: w.kandidaten })}
                       </span>

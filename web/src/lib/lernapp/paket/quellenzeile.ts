@@ -1,5 +1,6 @@
 import type { LernappStelle } from '@/lib/db/schema/lernapp';
 import de from '../../../../messages/lernapp/de.json';
+import { ohneAktenzeichen } from '../../inhalt/aktenzeichen';
 import { formatiere } from '../format';
 
 /**
@@ -22,7 +23,7 @@ export function quellenzeile(belege: readonly QuellenBeleg[]): string {
       [
         b.autor ? `${b.werk} (${b.autor})` : b.werk,
         [b.stelle.kitab, b.stelle.bab, b.stelle.fasl].filter(Boolean).join(' › '),
-        b.ausgabe,
+        b.ausgabe ? ohneAktenzeichen(b.ausgabe) : null,
         b.stelle.band ? t(de.quellenzeile.band, { band: b.stelle.band }) : null,
         b.stelle.seite ? t(de.quellenzeile.seite, { seite: b.stelle.seite }) : null,
       ]

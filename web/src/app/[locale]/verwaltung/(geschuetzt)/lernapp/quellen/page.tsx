@@ -3,6 +3,7 @@ import { Klappe } from '@/components/verwaltung/Klappe';
 import { LernappNavigation } from '@/components/verwaltung/lernapp/Navigation';
 import { TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
+import { ohneAktenzeichen } from '@/lib/inhalt/aktenzeichen';
 import { STIMMEN } from '@/lib/lernapp/verwaltung/quellen';
 import { verlangeLernappSeite } from '@/lib/lernapp/verwaltung/seite';
 import { ladeSprecher } from '@/server/queries/lernapp/audio-studio';
@@ -125,7 +126,7 @@ export default async function Quellen() {
                       {q.autor ? <span className="block text-tinte-2">{q.autor}</span> : null}
                     </th>
                     <td className="px-3 py-2">{q.art}</td>
-                    <td className="px-3 py-2">{q.ausgabe ?? '–'}</td>
+                    <td className="px-3 py-2">{q.ausgabe ? ohneAktenzeichen(q.ausgabe) : '–'}</td>
                     <td className="px-3 py-2">{q.lizenz ?? '–'}</td>
                     <td className="px-3 py-2">{q.nurVerweis ? t('ja') : t('nein')}</td>
                   </tr>

@@ -415,6 +415,7 @@ export async function ladeWarteschlange(sprachen: readonly Sprache[]): Promise<W
       id: schema.lernappEinheit.id,
       schluessel: schema.lernappEinheit.schluessel,
       thema: schema.lernappEinheit.thema,
+      nurFuerAusgang: schema.lernappEinheit.nurFuerAusgang,
       kurs: schema.lernappAbschnitt.kursId,
       stufe: schema.lernappAbschnitt.stufe,
       reihenfolge: schema.lernappAbschnitt.reihenfolge,
@@ -508,6 +509,8 @@ export async function ladeWarteschlange(sprachen: readonly Sprache[]): Promise<W
     if (!ziel.length) continue;
     const eigeneUebersetzungen = ziel.flatMap((z) => uebersetzungJeZiel.get(z.id) ?? []);
     for (const z of zieleVon(e.kurs as Sprache)) {
+      // Ein Vorkurs für eine Ausgangssprache wird aus keiner anderen übersetzt ausgeliefert (`paket/bauen.ts`)
+      if (z.richtung && e.nurFuerAusgang && zerlegeRichtung(z.richtung).ausgang !== e.nurFuerAusgang) continue;
       const k = baueKandidaten(ziel, z.art, {
         ausgang: z.richtung ? zerlegeRichtung(z.richtung).ausgang : null,
         uebersetzungen: eigeneUebersetzungen,

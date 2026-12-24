@@ -7,6 +7,7 @@ import { ReligioesesUrteilFormular } from '@/components/verwaltung/lernapp/Relig
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { PILLE } from '@/components/verwaltung/seiten/Ansichten';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
+import { ohneAktenzeichen } from '@/lib/inhalt/aktenzeichen';
 import { belegHaken, istReligioeserBaustein, type ReligioeserBausteinTyp } from '@/lib/lernapp/freigabe';
 import { verlangeLernappSeite } from '@/lib/lernapp/verwaltung/seite';
 import { cn } from '@/lib/utils';
@@ -49,7 +50,7 @@ export default async function ReligioeserBaustein({ params }: PageProps<'/[local
     const zeilen: { label: string; wert: string; mono?: boolean }[] = [
       { label: t('beleg.werk'), wert: beleg.autor ? `${beleg.werk} (${beleg.autor})` : beleg.werk },
       { label: t('beleg.kapitel'), wert: beleg.kapitel.length ? beleg.kapitel.join(' › ') : t('beleg.ohne') },
-      { label: t('beleg.ausgabe'), wert: beleg.ausgabe ?? t('beleg.ohne') },
+      { label: t('beleg.ausgabe'), wert: beleg.ausgabe ? ohneAktenzeichen(beleg.ausgabe) : t('beleg.ohne') },
       { label: t('beleg.bandSeite'), wert: bandSeite || t('beleg.ohne') },
       { label: t('beleg.passage'), wert: beleg.passage, mono: true },
       ...(beleg.fundstelle ? [{ label: t('beleg.fundstelle'), wert: beleg.fundstelle, mono: true }] : []),

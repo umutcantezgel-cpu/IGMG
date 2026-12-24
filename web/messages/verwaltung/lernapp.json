@@ -77,7 +77,7 @@
       "urteil_administration": "Ein Konto mit der Rolle Administration gibt keine religiösen Bausteine frei – auch nicht zusammen mit der Rolle „Religiöse Prüfung“. Beide Rollen gehören in getrennte Hände.",
       "urteil_veraltet": "Der Baustein wurde inzwischen geändert. Bitte die Seite neu laden und den neuen Stand prüfen.",
       "urteil_verfasser": "Sie haben diesen Stand verfasst oder überarbeitet. Prüfen müssen ihn zwei andere Personen.",
-      "urteil_kiHerkunft": "KI-Regel 2: Dieser Inhalt darf nicht von einer KI stammen, ist aber so gekennzeichnet. Er lässt sich nicht freigeben – bitte von einem Menschen verfassen lassen.",
+      "urteil_kiHerkunft": "Dieser Inhalt darf nicht von einer KI stammen, ist aber so gekennzeichnet. Er lässt sich nicht freigeben – bitte von einem Menschen verfassen lassen.",
       "urteil_belegFehlt": "Diese Aussage hat keinen Beleg. Ohne Beleg ist keine Freigabe möglich.",
       "urteil_belegeBestaetigen": "Bitte jeden Beleg einzeln am eigenen Exemplar prüfen und abhaken.",
       "urteil_inhaltBestaetigen": "Bitte bestätigen Sie, dass Sie den Inhalt geprüft haben.",
@@ -334,7 +334,7 @@
     },
     "befunde": {
       "titel": "Befunde der Prüfung",
-      "einleitung": "Korrekturvorschläge, Ablehnungen und Kommentare der Prüfenden zum aktuellen Stand der Einträge – ohne Namen der Prüfenden. Die Redaktion arbeitet sie in die Inhaltsdateien ein; ein neuer Stand (neuer Inhalts-Hash) erledigt den Befund.",
+      "einleitung": "Korrekturvorschläge, Ablehnungen und Kommentare der Prüfenden zum aktuellen Stand der Einträge – ohne Namen der Prüfenden. Die Redaktion arbeitet sie ein. Sobald die neue Fassung da ist, verschwindet der Befund.",
       "kurse": "Kurs",
       "alle": "Alle ({anzahl})",
       "kursAnzahl": "{kurs} ({anzahl})",
@@ -386,7 +386,7 @@
         "waechter": "Religionswächter (nur Abgleich, nie ausgeliefert)"
       },
       "register": "Quellenregister des Wissenskurses",
-      "registerText": "Werke und Ausgaben aus der Datenbank (nur Metadaten; OpenITI-Texte liegen nie im Repository).",
+      "registerText": "Werke und Ausgaben, auf die sich die Belege stützen. Gespeichert sind nur die Angaben zum Buch, nie der Text daraus.",
       "registerLeer": "Noch keine Werke eingetragen (L6).",
       "spalte": {
         "werk": "Werk",
@@ -500,7 +500,7 @@
         "eigenesOk": "Von Ihnen freigegeben",
         "eigenerEinwand": "Ihr Einwand liegt vor",
         "verfasser": "Von Ihnen verfasst",
-        "kiHerkunft": "KI-Regel 2: nicht freigebbar"
+        "kiHerkunft": "Von einer KI verfasst: nicht freigebbar"
       },
       "pruefen": "Prüfen",
       "pruefenName": "Prüfen: {baustein}",
@@ -559,14 +559,14 @@
         "bandSeite": "Band und Seite",
         "band": "Band {band}",
         "seite": "S. {seite}",
-        "passage": "Passage",
-        "fundstelle": "Fundstelle (OpenITI)",
+        "passage": "Stelle im Text",
+        "fundstelle": "Digitale Fundstelle",
         "art": "Art des Belegs",
         "artWert": {
           "sinngemaess": "sinngemäß (eigene Worte)",
           "woertlich": "wörtlich (von Menschen übersetzt)"
         },
-        "belegpruefung": "Belegprüfung (Agent, ordnet nur die Reihenfolge)",
+        "belegpruefung": "Vorprüfung durch KI (bestimmt nur die Reihenfolge)",
         "belegpruefungWert": {
           "belegt": "belegt",
           "teilweise": "teilweise",
@@ -576,7 +576,7 @@
       },
       "meldung": {
         "einwand": "Zum aktuellen Stand liegt ein Einwand vor (Rückfrage, Änderungsvorschlag oder Ablehnung). Sichtbar wird der Baustein erst, wenn der Einwand ausgeräumt ist.",
-        "kiHerkunft": "KI-Regel 2: Koran-Wortbedeutungen, Wurzeln, Tajwid-Texte sowie Vers- und Hadith-Übersetzungen verfassen nur Menschen. Dieser Stand ist als KI-Entwurf gekennzeichnet und lässt sich nicht freigeben.",
+        "kiHerkunft": "Koran-Wortbedeutungen, Wurzeln, Tajwid-Texte sowie Vers- und Hadith-Übersetzungen verfassen nur Menschen. Dieser Stand ist als KI-Entwurf gekennzeichnet und lässt sich nicht freigeben.",
         "unsicher": "Die Belegprüfung hält mindestens einen Beleg nur für teilweise oder nicht belegt. Bitte besonders genau prüfen.",
         "verfasser": "Sie haben diesen Stand verfasst oder überarbeitet. Prüfen müssen ihn zwei andere Personen.",
         "eigenes": "Ihr Urteil zum aktuellen Stand: {urteil}. Sie können es mit einem neuen Urteil ersetzen.",
