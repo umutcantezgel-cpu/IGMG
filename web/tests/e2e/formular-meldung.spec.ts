@@ -109,8 +109,17 @@ test('Meldung: Fehler mit Sprungverweis, zweiter Versuch ohne Neuladen, Ticket i
   expect(benachrichtigung).not.toContain('Testperson Drei');
   expect(benachrichtigung).not.toContain(person);
   expect(benachrichtigung).not.toContain(nachricht);
-  // Liste ohne Freitext (SP-B B1): Betreff und Text nur im Detail, entschlüsselt für die Administration
+  // Brett und Liste ohne Freitext (SP-B B1): Betreff und Text nur im Detail, entschlüsselt für die Administration
   await page.goto('/verwaltung/tickets');
+  await expect(
+    page
+      .getByRole('region', { name: /^Offen/ })
+      .getByRole('listitem')
+      .first(),
+  ).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ hasText: betreff })).toHaveCount(0);
+  await page.goto('/verwaltung/tickets?ansicht=liste');
+  await expect(page.getByRole('row').nth(1)).toBeVisible();
   await expect(page.getByRole('row').filter({ hasText: betreff })).toHaveCount(0);
   const pfad = benachrichtigung.match(/\/verwaltung\/tickets\/[0-9a-f-]{36}/)?.[0];
   expect(pfad).toBeTruthy();

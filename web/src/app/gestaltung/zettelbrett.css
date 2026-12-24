@@ -1,0 +1,86 @@
+/*
+ * Zettelbrett der Tickets (Welle 28, ADR 0055): drei Leisten für Offen, In Bearbeitung und Gelöst. Die Zettel hängen untereinander an
+ * zwei Schnüren, der oberste klemmt unter der Leiste. Breit stehen die Leisten nebeneinander, schmal wischt man zur nächsten.
+ */
+.zettelbrett {
+  container-type: inline-size;
+}
+.brett-leisten {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(84cqw, 23rem);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 1rem;
+  overscroll-behavior-x: contain;
+  @container (width >= 56rem) {
+    grid-auto-columns: minmax(0, 1fr);
+    overflow: visible;
+  }
+}
+.brett-leiste {
+  scroll-snap-align: start;
+  transition: background-color var(--dauer-wechsel) var(--ease-standard);
+  &[data-ziel] {
+    background-color: rgb(from var(--color-minze) r g b / 0.18);
+  }
+}
+
+/* Schmal führt der Knopf auf dem Zettel; gezogen wird, wo alle drei Leisten zu sehen sind */
+.brett-griff {
+  display: none;
+  @container (width >= 56rem) {
+    display: grid;
+  }
+}
+
+.brett-zettel {
+  position: relative;
+  /* Zwei Schnüre zum Zettel darüber (oder zur Leiste) */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -1.5rem 22% auto;
+    block-size: 1.5rem;
+    border-inline: 2px solid var(--color-gold);
+  }
+  &:first-child::before {
+    inset-block-start: -1rem;
+    block-size: 1rem;
+  }
+  /* Der umgehängte Zettel fliegt vor den anderen */
+  &[data-neu] {
+    z-index: 1;
+  }
+  &[data-gezogen] {
+    opacity: 0.35;
+  }
+}
+.brett-papier {
+  rotate: var(--neigung, 0deg);
+  transform-origin: 50% 0;
+  box-shadow: 0 1rem 1.5rem -1rem rgb(0 0 0 / 0.55);
+  transition: rotate var(--dauer-wechsel) var(--ease-standard);
+}
+.brett-zettel:is(:hover, :focus-within) .brett-papier {
+  rotate: 0deg;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .brett-zettel[data-neu] .brett-papier {
+    animation: brett-pendelt 1.1s var(--ease-standard) 0.16s backwards;
+  }
+}
+@keyframes brett-pendelt {
+  0% {
+    rotate: 5deg;
+  }
+  30% {
+    rotate: -3.2deg;
+  }
+  55% {
+    rotate: 1.8deg;
+  }
+  78% {
+    rotate: -0.8deg;
+  }
+}

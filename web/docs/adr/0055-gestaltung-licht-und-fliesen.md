@@ -600,6 +600,9 @@ Die sechste Jury hat keine neue Schauseite verlangt, sondern Ordnung in den vorh
 - **Hinter der Tür steht, was dort heute ist** (`weiter/Heute.tsx`): Vor „Veranstaltungen“ zeigt die Tür von „Weiter mit“ das Kalenderblatt des
   nächsten Termins, vor „Neuigkeiten“ die neueste Meldung an der Nadel, vor „Unser Jahr“ nennt die Zeile den nächsten besonderen Tag. Ziele ohne
   Tagesdaten behalten Gegenstand und Beschreibung; ein Trauerfall wirbt nie für die nächste Seite.
+- **Zettelbrett** (`/verwaltung/tickets`, `tickets/Zettelbrett.tsx`): Tickets hängen als Zettel an drei Leisten (Offen, In Bearbeitung, Gelöst),
+  Dringendes oben. Ein Knopf hängt den Zettel weiter, einer zurück, breit lässt er sich auch ziehen; er pendelt an der neuen Leiste aus. Der
+  Server zieht nach und lehnt ab, was nicht erlaubt ist. Filter und Geschlossenes stehen in der Liste (`?ansicht=liste`).
 - **Offene Tür** (`projekte/Meilensteine.tsx`): Ist alles gebaut, fällt das Licht aus dem fertigen Bogen auf den Boden, und darin steht der Weg in die Moschee.
   Der Bogen ist schon die Tür, eine zweite wird nicht gezeichnet.
 - **Werkzeuge erst, wenn es etwas zu tun gibt** (`wissen/WissenInhalte.tsx`): Suche und Reiter erscheinen ab fünf Einträgen, davor liegen die Dinge einfach da.

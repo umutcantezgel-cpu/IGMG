@@ -63,10 +63,31 @@ test('Ticket anlegen, kommentieren, Status ändern und in der Liste filtern', as
       .first(),
   ).toBeVisible();
 
-  // Liste: Filter nach Status und Priorität mit Knopf „Filtern“
+  // Zettelbrett: Das Ticket hängt unter „In Bearbeitung“, ein Tipp hängt es an die nächste Leiste und einer wieder zurück
   await (await bereichImFach(page, 'Post', /Tickets/)).click();
-  // erst die Listenseite abwarten, sonst greift die Auswahl noch auf der alten Seite
   await expect(page).toHaveURL(/\/verwaltung\/tickets$/);
+  const leiste = (name: string) =>
+    page
+      .getByRole('region', { name: new RegExp(`^${name}`) })
+      .getByRole('listitem')
+      .filter({ hasText: titel });
+  await leiste('In Bearbeitung')
+    .getByRole('button', { name: /Gelöst$/ })
+    .click();
+  await expect(leiste('Gelöst')).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: /hängt jetzt unter „Gelöst“/ })).toBeVisible();
+  await expect(async () => {
+    await page.reload();
+    await expect(leiste('Gelöst')).toBeVisible({ timeout: 2_000 });
+  }).toPass();
+  await leiste('Gelöst')
+    .getByRole('button', { name: /Wieder aufnehmen$/ })
+    .click();
+  await expect(leiste('In Bearbeitung')).toBeVisible();
+
+  // Liste: Filter nach Status und Priorität mit Knopf „Filtern“
+  await page.getByRole('link', { name: /^Alle als Liste/ }).click();
+  await expect(page).toHaveURL(/ansicht=liste$/);
   await page.getByRole('combobox', { name: 'Status', exact: true }).filter({ visible: true }).selectOption('in_bearbeitung');
   await page.getByRole('combobox', { name: 'Priorität', exact: true }).filter({ visible: true }).selectOption('dringend');
   await page.getByRole('button', { name: 'Filtern' }).click();
@@ -117,7 +138,14 @@ test('Organisationsredaktion: nur eigene und allgemeine Tickets, Status nicht ä
     const optionen = await seite.getByLabel('Organisation', { exact: true }).locator('option').allInnerTexts();
     expect(optionen).toEqual(['Allgemein (ohne Organisation)', 'Gençlik Teşkilatı (GT)']);
 
+    // Am Brett hängen die Zettel ohne Knöpfe, denn den Stand ändert nur die Administration
     await seite.goto('/verwaltung/tickets');
+    const zettel = seite.getByRole('region', { name: /^Offen/ }).getByRole('listitem');
+    await expect(zettel.filter({ hasText: gt })).toHaveCount(1);
+    await expect(zettel.filter({ hasText: kt })).toHaveCount(0);
+    await expect(zettel.getByRole('button')).toHaveCount(0);
+
+    await seite.goto('/verwaltung/tickets?ansicht=liste');
     const zeilen = seite
       .getByRole('table')
       .getByRole('row')

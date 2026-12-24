@@ -7,6 +7,22 @@
     "faecher": "Fächer nach Status",
     "fachZusatz": "Tickets",
     "zurueck": "Zurück zur Liste",
+    "brett": {
+      "schritt": {
+        "offen": "In Arbeit nehmen",
+        "in_bearbeitung": "Gelöst"
+      },
+      "zurueck": {
+        "in_bearbeitung": "Zurück auf Offen",
+        "geloest": "Wieder aufnehmen"
+      },
+      "gewandert": "{nummer} hängt jetzt unter „{leiste}“.",
+      "frei": "Hier hängt gerade nichts.",
+      "weitere": "{anzahl, plural, one {# weiteres gelöstes} other {# weitere gelöste}}",
+      "liste": "Alle als Liste, mit Filtern",
+      "listeMit": "Alle als Liste, auch {anzahl, plural, one {das geschlossene} other {die # geschlossenen}}",
+      "zumBrett": "Zum Zettelbrett"
+    },
     "filter": {
       "titel": "Filter",
       "status": "Status",
@@ -138,7 +154,8 @@
       "organisation": "Diese Organisation dürfen Sie nicht auswählen.",
       "pruefen": "Bitte prüfen Sie die markierten Felder.",
       "keinRecht": "Dafür fehlt Ihnen die Berechtigung.",
-      "nichtGefunden": "Das Ticket wurde nicht gefunden."
+      "nichtGefunden": "Das Ticket wurde nicht gefunden.",
+      "verbindung": "Der Server hat nicht geantwortet. Der Zettel hängt wieder an seinem Platz."
     }
   }
 }

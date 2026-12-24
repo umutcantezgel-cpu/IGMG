@@ -1,4 +1,4 @@
-import { Eye, Plus } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Eye, Plus } from 'lucide-react';
 import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
@@ -6,27 +6,35 @@ import { Button } from '@/components/ui/button';
 import { PILLE, PRIORITAET_KANTE, PRIORITAET_TON, STATUS_FUELLUNG, ticketNummer } from '@/components/verwaltung/tickets/anzeige';
 import { Faecherwand } from '@/components/verwaltung/brief/Faecherwand';
 import { datumKnapp } from '@/components/verwaltung/register/datum';
+import { type Leiste } from '@/components/verwaltung/tickets/leisten';
+import { Zettelbrett } from '@/components/verwaltung/tickets/Zettelbrett';
 import { Statusstern, TICKET_STERN } from '@/components/verwaltung/register/Statusstern';
 import { ListenKarte, ListenLeer, Listenreihe, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { datumKurz, uhrzeit } from '@/lib/i18n/format';
 import { darf, verlangeSeitenRecht } from '@/lib/rechte/pruefe';
 import { lokaleTeile } from '@/lib/termine';
+import { aendereTicket } from '@/server/actions/tickets';
 import { cn } from '@/lib/utils';
 import { listenFilterSchema, TICKET_PRIORITAETEN, TICKET_STATUS, TICKET_TYPEN } from '@/lib/validierung/ticket';
-import { ladeTicketListe } from '@/server/queries/verwaltung/tickets';
+import { darfBearbeiten, ladeTicketListe } from '@/server/queries/verwaltung/tickets';
 
 const feld = 'min-h-12 rounded-md border border-rand bg-weiss px-3.5 text-18 text-tinte';
 
 type Zeile = Awaited<ReturnType<typeof ladeTicketListe>>[number];
 
+/** So viele gelöste Tickets hängen höchstens am Brett, die übrigen stehen in der Liste */
+const GELOESTE = 6;
+
 /**
- * Verwaltung › Tickets (V10): Liste mit Filtern nach Status, Priorität und Typ über Suchparameter (GET-Formular wie im
- * Audit-Log). Keine Kontaktangaben in der Liste (G-07). Die Organisationsredaktion sieht nur Tickets ihrer Organisation
+ * Verwaltung › Tickets (V10): zuerst das Zettelbrett (Welle 28), je Stand eine Leiste. Mit `ansicht=liste` oder einem Filter steht die
+ * Liste da, nach Status, Priorität und Typ über Suchparameter (GET-Formular wie im Audit-Log), auch mit den geschlossenen.
+ * Keine Kontaktangaben in Brett und Liste (G-07). Die Organisationsredaktion sieht nur Tickets ihrer Organisation
  * oder ohne Organisation (K-06); das setzt die Abfrage durch.
  */
 export default async function TicketsVerwalten({ searchParams }: PageProps<'/[locale]/verwaltung/tickets'>) {
   const a = await verlangeSeitenRecht('ticket.lesen');
-  const filter = listenFilterSchema.parse(await searchParams);
+  const suche = await searchParams;
+  const filter = listenFilterSchema.parse(suche);
   const filterAktiv = Boolean(filter.status || filter.prioritaet || filter.typ);
   // Die Fächer zählen alle sichtbaren Tickets je Stand; ohne Filter genügt die eine Abfrage
   const [t, zeilen, alle] = await Promise.all([
@@ -35,6 +43,7 @@ export default async function TicketsVerwalten({ searchParams }: PageProps<'/[lo
     filterAktiv ? ladeTicketListe({}, a) : null,
   ]);
   const wand = alle ?? zeilen;
+  const amBrett = !filterAktiv && suche.ansicht !== 'liste' && zeilen.length > 0;
   const darfAnlegen = darf(a.rollen, 'ticket.anlegen');
   const leer = zeilen.length === 0;
 
@@ -100,15 +109,43 @@ export default async function TicketsVerwalten({ searchParams }: PageProps<'/[lo
     </Listenreihe>
   );
 
-  return (
-    <>
-      <VerwaltungsKopf
-        titel={t('titel')}
-        kennung={tg('gruppe.kommunikation')}
-        einleitung={t('einleitung')}
-        aktion={darfAnlegen && !leer ? anlegen : null}
-      />
+  /** Dringendes zuerst (sortiert das Brett), Gelöstes nach der letzten Änderung */
+  const brett = () => {
+    const geloest = zeilen.filter((z) => z.status === 'geloest').sort((x, y) => +y.aktualisiertAm - +x.aktualisiertAm);
+    const haengen = [...zeilen.filter((z) => z.status === 'offen' || z.status === 'in_bearbeitung'), ...geloest.slice(0, GELOESTE)];
+    const geschlossen = zeilen.filter((z) => z.status === 'geschlossen').length;
+    return (
+      <div className="flex flex-col gap-4">
+        <Zettelbrett
+          aktion={aendereTicket}
+          weitere={Math.max(0, geloest.length - GELOESTE)}
+          zettel={haengen.map((z) => ({
+            id: z.id,
+            nummer: z.nummer,
+            titel: z.titel,
+            prioritaet: z.prioritaet,
+            status: z.status as Leiste,
+            angaben: [
+              z.typ === 'intern' ? null : t(`typ.${z.typ}`),
+              z.kategorie,
+              z.organisation?.toUpperCase(),
+              datumKnapp(z.erstelltAm),
+            ].filter((x) => x != null),
+            bearbeiten: darfBearbeiten(a, z.organisation),
+          }))}
+        />
+        <Button asChild variant="link" className="min-h-12 self-start">
+          <NextLink href="/verwaltung/tickets?ansicht=liste">
+            {geschlossen ? t('brett.listeMit', { anzahl: geschlossen }) : t('brett.liste')}
+            <ArrowRight aria-hidden />
+          </NextLink>
+        </Button>
+      </div>
+    );
+  };
 
+  const liste = () => (
+    <>
       {wand.length ? (
         <Faecherwand
           zettel
@@ -118,12 +155,19 @@ export default async function TicketsVerwalten({ searchParams }: PageProps<'/[lo
             label: f ? t(`status.${f}`) : t('filter.alle'),
             zusatz: t('fachZusatz'),
             anzahl: f ? wand.filter((z) => z.status === f).length : wand.length,
-            href: f ? `/verwaltung/tickets?status=${f}` : '/verwaltung/tickets',
+            href: f ? `/verwaltung/tickets?status=${f}` : '/verwaltung/tickets?ansicht=liste',
             aktiv: filter.status === f,
             fuellung: f ? STATUS_FUELLUNG[f] : 'fill-gold',
           }))}
         />
       ) : null}
+
+      <Button asChild variant="link" className="min-h-12 self-start">
+        <NextLink href="/verwaltung/tickets">
+          <ArrowLeft aria-hidden />
+          {t('brett.zumBrett')}
+        </NextLink>
+      </Button>
 
       <form
         method="get"
@@ -164,12 +208,13 @@ export default async function TicketsVerwalten({ searchParams }: PageProps<'/[lo
             ))}
           </select>
         </label>
+        <input type="hidden" name="ansicht" value="liste" />
         <Button type="submit" variant="outline" className="self-end">
           {t('filter.absenden')}
         </Button>
         {filterAktiv ? (
           <Button asChild variant="link" className="min-h-12">
-            <NextLink href="/verwaltung/tickets">{t('filter.zuruecksetzen')}</NextLink>
+            <NextLink href="/verwaltung/tickets?ansicht=liste">{t('filter.zuruecksetzen')}</NextLink>
           </Button>
         ) : null}
       </form>
@@ -222,6 +267,19 @@ export default async function TicketsVerwalten({ searchParams }: PageProps<'/[lo
           </table>
         </TabellenRahmen>
       )}
+    </>
+  );
+
+  return (
+    <>
+      <VerwaltungsKopf
+        titel={t('titel')}
+        kennung={tg('gruppe.kommunikation')}
+        einleitung={t('einleitung')}
+        aktion={darfAnlegen && !leer ? anlegen : null}
+      />
+
+      {amBrett ? brett() : liste()}
     </>
   );
 }
