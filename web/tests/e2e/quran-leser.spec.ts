@@ -350,6 +350,8 @@ test('Aufs Pult legen: Bildschirm bleibt an, Leisten weg, derselbe Vers; Zurück
   const pult = page.getByRole('button', { name: T.leser.pult.zu });
   const auf = async () => {
     await ansicht.click();
+    // Klappt die Tafel noch auf, rollt Playwright für den verdeckten Knopf die ganze Seite
+    await auftritteFertig(page);
     await page.getByRole('button', { name: T.leser.pult.auflegen }).click();
     await expect(pult).toBeFocused();
     await expect(ansicht).toBeHidden();

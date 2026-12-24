@@ -8,7 +8,7 @@ import { kannWachHalten } from '@/lib/pult/wach';
 import { TagNacht } from '../Icons';
 import { abonniereZeichen, haengeBand, liesZeichen, nimmZeichen, setzeZeichen, versMitZeichen } from './buchband';
 import { fuelle, MODI, schreibe, SPEICHER, type LeserAusgabe, type LeserProps, type Modus } from './leser-typen';
-import { folgeAdresse } from './verssprung';
+import { bisRuhig, folgeAdresse } from './verssprung';
 
 /** Teile, die erst nach einer Handlung gebraucht werden, kommen als eigene Chunks nach (K-12). */
 const Wortkarte = lazy(() => import('./Wortkarte'));
@@ -148,7 +148,11 @@ export function QuranLeser(props: LeserProps) {
       spaeter(
         () =>
           void import('./anreichern')
-            .then(({ reichereAn }) => reichereAn(c, props.pfade.woerter))
+            .then(async ({ halteVers, reichereAn }) => {
+              const halte = halteVers();
+              await reichereAn(c, props.pfade.woerter, undefined, halte);
+              bisRuhig(halte);
+            })
             .then(adresse.nachsetzen)
             .catch(() => undefined),
       );
@@ -245,16 +249,18 @@ export function QuranLeser(props: LeserProps) {
     const anteil = kasten ? Math.max(0, LESEZEILE - oben) / kasten.height : 0;
     Object.assign(c.dataset, neu);
     if (!satz) return;
+    let halt: (() => void) | undefined;
     if (halten) {
       const halte = () => {
         const neu = vers.getBoundingClientRect();
         window.scrollBy({ top: anteil ? neu.top + anteil * neu.height - LESEZEILE : neu.top - oben, behavior: 'instant' });
       };
       halte();
-      requestAnimationFrame(halte);
+      halt = bisRuhig(halte);
     }
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
       c.querySelector('.buch')?.animate({ opacity: [0.15, 1] }, { duration: 320, easing: 'ease-out' });
+    return halt;
   }, [modus, tajwid, groesse]);
 
   // Andere Ausgabe: Text je Sure nachladen (eigener Chunk); `gezeigt` ist die Ausgabe, die gerade im Dokument steht

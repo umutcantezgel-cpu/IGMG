@@ -49,10 +49,12 @@ function leser(verse: Vers[]) {
 }
 const passend = (anzahl: number) => ({ w: Array.from({ length: anzahl }, (_, i) => [i + 1, i * 10, 0]), tj: [] });
 
+const halte = vi.fn();
 const yieldSpion = vi.fn(() => Promise.resolve());
 beforeEach(() => {
   uhr = 0;
   yieldSpion.mockClear();
+  halte.mockClear();
   (globalThis as { scheduler?: unknown }).scheduler = { yield: yieldSpion };
 });
 afterEach(() => {
@@ -63,12 +65,14 @@ describe('reichereAn', () => {
   it('setzt alle passenden Verse und gibt nach je höchstens ABSCHNITT_MS den Hauptthread frei', async () => {
     const verse = Array.from({ length: 10 }, (_, i) => new Vers('w1 w2', i + 1));
     ladeWoerter.mockResolvedValue({ verse: Object.fromEntries(verse.map((v) => [v.nr, passend(2)])) });
-    await reichereAn(leser(verse), '/api/quran/__s__/woerter', () => uhr);
+    await reichereAn(leser(verse), '/api/quran/__s__/woerter', () => uhr, halte);
     expect(ladeWoerter).toHaveBeenCalledWith('/api/quran/2/woerter');
     expect(verse.every((v) => !v.roh && v.html === '<satz>w1|w2</satz>')).toBe(true);
     // je Vers 3 ms: Pause vor dem 4., 7. und 10. Vers
     expect(ABSCHNITT_MS).toBe(8);
     expect(yieldSpion).toHaveBeenCalledTimes(3);
+    // Der gelesene Vers wird vor und nach jeder Pause gehalten, dazu am Anfang und am Ende
+    expect(halte).toHaveBeenCalledTimes(8);
   });
 
   it('ohne scheduler.yield: Pause über eine neue Aufgabe', async () => {
@@ -76,7 +80,7 @@ describe('reichereAn', () => {
     const zeitgeber = vi.spyOn(globalThis, 'setTimeout');
     const verse = Array.from({ length: 4 }, (_, i) => new Vers('w1', i + 1));
     ladeWoerter.mockResolvedValue({ verse: Object.fromEntries(verse.map((v) => [v.nr, passend(1)])) });
-    await reichereAn(leser(verse), '/api/quran/__s__/woerter', () => uhr);
+    await reichereAn(leser(verse), '/api/quran/__s__/woerter', () => uhr, halte);
     expect(verse.every((v) => !v.roh)).toBe(true);
     expect(zeitgeber).toHaveBeenCalledWith(expect.any(Function), 0);
     zeitgeber.mockRestore();
@@ -86,7 +90,7 @@ describe('reichereAn', () => {
     const verse = [new Vers('w1 w2', 1), new Vers('w1', 2), new Vers('w1', 3)];
     verse[2].isConnected = false;
     ladeWoerter.mockResolvedValue({ verse: { 1: passend(3), 2: passend(1), 3: passend(1) } });
-    await reichereAn(leser(verse), '/api/quran/__s__/woerter', () => uhr);
+    await reichereAn(leser(verse), '/api/quran/__s__/woerter', () => uhr, halte);
     expect(verse.map((v) => v.roh)).toEqual([true, false, true]);
   });
 });
