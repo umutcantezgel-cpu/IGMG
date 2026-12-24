@@ -101,7 +101,7 @@ const PLATZHALTER_SEITEN: { bereich: SeitenBereich; titel: string; ort: string }
   { bereich: 'organisation-genclik-teskilati', titel: 'Gençlik Teşkilatı (GT)', ort: 'Verwaltung › Seiteninhalte › Organisationen › GT' },
   {
     bereich: 'organisation-kadin-genclik-teskilati',
-    titel: 'Kadın Gençlik Teşkilatı (KGT)',
+    titel: 'Kadınlar Gençlik Teşkilatı (KGT)',
     ort: 'Verwaltung › Seiteninhalte › Organisationen › KGT',
   },
   { bereich: 'hadsch-umra', titel: 'Hadsch & Umra', ort: 'Verwaltung › Seiteninhalte › Hadsch & Umra (MENSCHEN M-104)' },
