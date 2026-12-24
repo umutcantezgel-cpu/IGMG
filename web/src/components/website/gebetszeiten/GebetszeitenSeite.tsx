@@ -304,7 +304,13 @@ export function GebetszeitenSeite({
             onWahl={waehle}
             className="max-md:mx-4 max-md:my-2 lg:ml-auto"
           />
-          <div className="relative max-md:order-2 max-md:mx-4 max-md:mb-4 md:flex-none">
+          {/* Am Telefon hält „Jetzt“ über der Daumenleiste an, solange sie die Zeile sonst verdecken würde */}
+          <div
+            className={klassen(
+              'relative max-md:order-2 max-md:mx-4 max-md:mb-4 md:flex-none',
+              vorschau && 'max-md:sticky max-md:bottom-[calc(5.5rem+env(safe-area-inset-bottom))] max-md:z-10',
+            )}
+          >
             <div
               className={klassen(
                 'flex flex-wrap items-center justify-between gap-x-4 gap-y-2 md:gap-x-8 xl:flex-col xl:items-end',
@@ -316,7 +322,7 @@ export function GebetszeitenSeite({
             </div>
             {vorschau ? (
               <div className="absolute inset-0 flex items-center justify-between gap-x-2 md:gap-x-4 xl:inset-auto xl:right-0 xl:bottom-0 xl:flex-col xl:items-end xl:gap-y-2 xl:text-end xl:whitespace-nowrap">
-                <p className="flex min-w-0 flex-col text-16 leading-snug xl:max-w-56 xl:text-20 xl:whitespace-normal">
+                <p className="flex min-w-0 flex-col text-16 leading-snug max-md:invisible xl:max-w-56 xl:text-20 xl:whitespace-normal">
                   <span className="text-18 font-bold xl:sr-only">{texte.lauf.vorschau}</span>
                   <span className="text-licht-text-2">{zwischen(vorschau.licht, namen, texte.lauf.zwischen)}</span>
                 </p>
