@@ -69,7 +69,7 @@ export function Raum({ texte, oben, raetsel, unten }: { texte: Raumtexte; oben?:
               data-merkt={s.id}
               aria-hidden="true"
               className="raum-stern group/stern grid size-12 cursor-pointer place-items-center"
-              style={{ left: `${(s.stern[0] / RAUM.b) * 100}%`, top: `${(s.stern[1] / RAUM.h) * 100}%` } as CSSProperties}
+              style={{ left: `${(s.stern[0] / RAUM.b) * 100}%`, top: `${(s.stern[1] / RAUM.h) * 100}%`, '--nr': i } as CSSProperties}
             >
               <span className="raum-marke grid size-9 place-items-center bg-gruen-950 sternform">
                 <span className="grid size-6 place-items-center bg-gold transition-colors duration-(--dauer-rueckmeldung) sternform group-hover/stern:bg-weiss print:hidden">

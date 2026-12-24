@@ -144,9 +144,10 @@ html:is([data-licht='aksam'], [data-licht='yatsi'], [data-licht='imsak'], [data-
 
 /*
  * Aus der Zeichnung wird Glasur: Der Raum beginnt als Vorzeichnung in Grün, wie ein Fliesenentwurf vor dem Brennen. Jeder
- * erste Besuch gibt einem Ding seine Farbe: Kamera, Farbe, dann seine eigene Bewegung. `data-glasur` am `.raum` nennt die
- * besuchten Dinge (`moschee/Glasurstand.tsx`); fehlt es (ohne Skript, ohne Speicher), steht alles in Farbe. Muster haben
- * eine eigene Lage nur aus Linien (`raum-vorzeichnung`), alles andere wechselt Füllung und Umriss an Ort und Stelle.
+ * erste Besuch gibt einem Ding seine Farbe: Die Glasur läuft während der Fahrt vom Stern nach außen, dann bewegt sich das
+ * Ding selbst. `data-glasur` am `.raum` nennt die besuchten Dinge (`moschee/Glasurstand.tsx`); fehlt es (ohne Skript, ohne
+ * Speicher), steht alles in Farbe. Muster haben eine eigene Lage nur aus Linien (`raum-vorzeichnung`), alles andere wechselt
+ * Füllung und Umriss an Ort und Stelle.
  */
 .raum {
   --rohgrund: var(--tag-papier);
@@ -163,7 +164,6 @@ html:is([data-licht='aksam'], [data-licht='yatsi'], [data-licht='imsak'], [data-
   stroke: var(--rohlinie);
 }
 .raum-vorzeichnung,
-.raum-glanz,
 .raum-merker {
   opacity: 0;
 }
@@ -231,7 +231,7 @@ html:is([data-licht='aksam'], [data-licht='yatsi'], [data-licht='imsak'], [data-
     opacity: 0.25;
   }
 }
-/* Alle zwölf besucht: Zurück im ganzen Raum brennen die Lampen, und einmal geht ein Licht durch das Bild */
+/* Alle zwölf besucht: Zurück im ganzen Raum springen die Sterne vom Hof bis zum Buchständer auf, zuletzt brennen die Lampen */
 .raum[data-leuchtet]:has([value='raum']:checked) {
   .raum-lichthof {
     opacity: 1;
@@ -241,22 +241,9 @@ html:is([data-licht='aksam'], [data-licht='yatsi'], [data-licht='imsak'], [data-
     fill: var(--color-lampe);
   }
 }
-.raum-glanz {
-  mix-blend-mode: overlay;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-@keyframes raum-leuchtet {
-  from {
-    opacity: 0;
-    scale: 0.2;
-  }
+@keyframes raum-springt {
   45% {
-    opacity: 0.9;
-  }
-  to {
-    opacity: 0;
-    scale: 1;
+    scale: 1.35;
   }
 }
 
@@ -442,27 +429,41 @@ html:is([data-licht='aksam'], [data-licht='yatsi'], [data-licht='imsak'], [data-
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Erster Besuch (`data-frisch`): Kamera, dann 700 ms Farbe, Feld nach Feld, dann erst die Bewegung des Dings */
+  /*
+   * Erster Besuch (`data-frisch`): Die Farbe läuft schon während der Fahrt; steht die Kamera, bewegt sich das Ding. `--zug`
+   * (0 am Stern, 1 am fernsten Rand) misst `Glasurstand`.
+   */
   .raum {
     --spaet: 0s;
   }
   .raum[data-frisch] {
-    --spaet: 0.9s;
+    --spaet: 0.25s;
   }
-  :where(.raum[data-glasur] [data-ding]) :where(path, circle, ellipse, .raum-erbt) {
+  :where(.raum[data-glasur] [data-ding]) :where(path, circle, ellipse, .raum-erbt):where(:not(.raum-erbt *)) {
     transition-property: fill, stroke, stroke-width, color, opacity;
-    transition-duration: 0.7s;
+    transition-duration: var(--dauer-geste);
     transition-timing-function: var(--ease-standard);
-    transition-delay: calc(var(--spaet) + var(--zug, 0s));
+    transition-delay: calc(var(--spaet) + var(--zug, 0) * 0.35s);
   }
-  :where(.raum[data-glasur] [data-ding]) :where(:nth-child(3n + 1)) {
-    --zug: 0.12s;
+  /* Mit dem zwölften Ding zieht die Wand dahinter nach */
+  .raum [data-ding='wand'] {
+    --zug: 1;
   }
-  :where(.raum[data-glasur] [data-ding]) :where(:nth-child(3n + 2)) {
-    --zug: 0.24s;
-  }
-  .raum[data-leuchtet]:has([value='raum']:checked) .raum-glanz {
-    animation: raum-leuchtet 2.4s 0.9s var(--ease-standard) both;
+  .raum[data-leuchtet]:has([value='raum']:checked) {
+    .raum-marke {
+      animation: raum-springt var(--dauer-geste) calc(1s + var(--nr) * 90ms) var(--ease-standard);
+    }
+    .raum-lichthof,
+    .raum-glas,
+    .raum-nischenlampe {
+      --spaet: 1.7s;
+    }
+    /* Abends brennen die Lampen schon: Das Aufspringen zeigt den Zug auch dann */
+    .raum-lichthof {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: raum-springt var(--dauer-geste) calc(2.1s + var(--nr) * 90ms) var(--ease-standard);
+    }
   }
   .raum-welt {
     transition:
@@ -478,7 +479,7 @@ html:is([data-licht='aksam'], [data-licht='yatsi'], [data-licht='imsak'], [data-
       opacity 0.5s,
       fill 0.5s,
       stroke 0.5s;
-    transition-delay: calc(0.7s + var(--spaet) + var(--nr, 0) * 90ms);
+    transition-delay: calc(0.4s + var(--spaet) + var(--nr, 0) * 90ms);
   }
   .raum-nischenlicht,
   .raum-tuerlicht,
@@ -523,9 +524,9 @@ html:is([data-licht='aksam'], [data-licht='yatsi'], [data-licht='imsak'], [data-
   .raum-platz {
     transition:
       translate 0.4s calc(0.8s + var(--spaet) + var(--nr) * 45ms) var(--ease-eintritt),
-      fill 0.7s calc(var(--spaet) + var(--nr) * 25ms),
-      stroke 0.7s calc(var(--spaet) + var(--nr) * 25ms),
-      color 0.7s calc(var(--spaet) + var(--nr) * 25ms);
+      fill var(--dauer-geste) calc(var(--spaet) + var(--zug, 0) * 0.35s),
+      stroke var(--dauer-geste) calc(var(--spaet) + var(--zug, 0) * 0.35s),
+      color var(--dauer-geste) calc(var(--spaet) + var(--zug, 0) * 0.35s);
   }
 }
 
@@ -587,7 +588,6 @@ html:is([data-licht='aksam'], [data-licht='yatsi'], [data-licht='imsak'], [data-
       svg
       :is(
         .raum-vorzeichnung,
-        .raum-glanz,
         .raum-nacht,
         .raum-kerzenlicht,
         .raum-lichthof,

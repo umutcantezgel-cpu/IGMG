@@ -87,6 +87,7 @@ test('ohne Konto: Einstufung, Fortschritt, Wortschatz, Quellen, Wissen, Koran un
 
   await page.goto('/lern-app/de/koran');
   const e01 = page.locator('details[data-einheit="koran.grund.e01"]');
+  await page.locator('details[data-stufe="grund"] > summary').click();
   await e01.locator('summary').click();
   await expect(e01.locator('li[data-stelle]').first()).toBeVisible();
 

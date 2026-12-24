@@ -691,7 +691,6 @@ export function Raumbild({ className, ausschnitt = `0 0 ${RAUM.b} ${RAUM.h}`, ro
         </g>
       ))}
       <Leuchter />
-      {roh ? <circle cx="1480" cy="330" r="1400" fill="url(#raum-schein)" className="raum-glanz" /> : null}
     </svg>
   );
 }

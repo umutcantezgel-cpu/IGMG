@@ -44,6 +44,20 @@ function schreibe(stand: string) {
   hoerer.forEach((h) => h());
 }
 
+/** Je weiter eine Form vom Stern des Dings wegreicht, desto später kommt ihre Farbe: `--zug` von 0 bis 1 */
+function vomStern(raum: HTMLElement, id: string) {
+  const stern = raum.querySelector(`[data-station='${id}']`)?.getBoundingClientRect();
+  if (!stern) return;
+  const [x, y] = [stern.x + stern.width / 2, stern.y + stern.height / 2];
+  const formen = [...raum.querySelectorAll<SVGElement>(`.raum-welt [data-ding='${id}'] :is(path, circle, ellipse, .raum-erbt)`)];
+  const weiten = formen.map((f) => {
+    const r = f.getBoundingClientRect();
+    return r.width || r.height ? Math.hypot(Math.max(x - r.left, r.right - x), Math.max(y - r.top, r.bottom - y)) : 0;
+  });
+  const ganz = Math.max(...weiten, 1);
+  formen.forEach((f, i) => f.style.setProperty('--zug', (weiten[i] / ganz).toFixed(2)));
+}
+
 /**
  * Das Gedächtnis des Raums: Wer eine Station besucht, gibt ihr Farbe. Der Stand liegt nur in diesem Browser und steht als
  * `data-glasur` am `.raum`; das Bild dazu macht `gestaltung/raum.css`. `data-frisch` nennt das Ding, das gerade glasiert wird.
@@ -74,6 +88,7 @@ export function Glasurstand({ texte }: { texte: Glasurtexte }) {
         return;
       }
       raum.dataset.frisch = feld.value;
+      vomStern(raum, feld.value);
       schreibe(`${bisher} ${feld.value}`.trim());
       if (liesGlasur()?.split(' ').length === STATIONEN.length) raum.dataset.leuchtet = '';
     };

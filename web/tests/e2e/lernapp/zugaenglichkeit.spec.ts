@@ -187,6 +187,8 @@ for (const ui of UIS) {
         await pruefe('Koran (404 in ar)');
       } else {
         await page.goto(`/lern-app/${ui}/koran`);
+        // Die Stufen stehen zugeklappt, die Einheiten erscheinen erst darin
+        await page.locator('details[data-stufe="grund"] > summary').click({ timeout: 30_000 });
         const e01 = page.locator('details[data-einheit="koran.grund.e01"]');
         await expect(e01).toBeVisible({ timeout: 30_000 });
         await e01.locator('summary').click();
