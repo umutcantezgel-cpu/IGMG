@@ -58,6 +58,10 @@ den Eintrag als **Entwurf** an. Danach steht der fertige Termin groß auf der Ta
 Soll etwas anders sein, tippe die Angabe an und ändere sie im Feld. Steht der Titel noch auf Türkisch, bleibt er offen, bis du ihn auf Deutsch
 geschrieben hast. Telefonnummern, E-Mail-Adressen und IBANs werden weggelassen. Die Nachricht wird nur auf deinem Gerät gelesen.
 
+**Noch einmal.** Kermes, Iftar oder Frühstück kommen jedes Jahr fast gleich wieder. Tippe beim alten Termin auf **„Noch einmal“** (in der Liste
+oder im Termin selbst): Titel, Text, Ort, Uhrzeit und Bild stehen schon da, du schreibst nur den neuen Tag. Auf der Tafel sind Angaben mit Zahlen
+noch offen, denn Uhrzeiten, Preise und Jahre veralten. Der neue Termin beginnt als **Entwurf**, der alte bleibt, wie er ist.
+
 **Benachrichtigung bei Ankündigungen:** Ist Web Push in der Gemeinde eingeschaltet, geht beim **ersten Veröffentlichen** einer Ankündigung ein Hinweis **ohne Inhalt** („Neue Ankündigung der Moschee“) an alle, die Ankündigungen abonniert haben. Hat die Ankündigung einen späteren Beginn („Sichtbar ab“), geht der Hinweis erst dann hinaus, und zwar ein bis zwei Minuten danach: Zuerst wird die Nachrichtenseite aufgefrischt, damit die Ankündigung dort schon steht, wenn jemand den Hinweis antippt. Dafür muss der Takt des lokalen Servers laufen. Auslösen können **Redaktion** und **Administration**; die Organisationsredaktion veröffentlicht ohne Hinweis. Erneutes Veröffentlichen derselben Ankündigung innerhalb von drei Tagen sendet nicht noch einmal.
 
 ### 3.1 Newsletter schreiben und versenden
