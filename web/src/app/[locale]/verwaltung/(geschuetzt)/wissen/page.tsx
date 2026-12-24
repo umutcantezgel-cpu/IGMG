@@ -164,11 +164,13 @@ export default async function WissenVerwalten({ searchParams }: PageProps<'/[loc
     <ListenLeer text={papierkorb ? t('leerPapierkorb') : t('leer')} aktion={papierkorb ? undefined : anlegen} />
   ) : (
     <TabellenRahmen
+      folge={liste.map((z) => z.id).join('|')}
       beschriftung={papierkorb ? t('tabellePapierkorb') : t('tabelle')}
       mobil={
         <Listenreihe>
           {liste.map((z) => (
             <ListenKarte
+              wandert={z.id}
               key={z.id}
               id={z.id}
               name={z.titel}
@@ -244,7 +246,7 @@ export default async function WissenVerwalten({ searchParams }: PageProps<'/[loc
         </thead>
         <tbody>
           {liste.map((z) => (
-            <tr key={z.id} className="border-t border-linie align-middle">
+            <tr key={z.id} data-wandert={z.id} className="border-t border-linie align-middle">
               <th scope="row" className="px-2 py-3 font-bold">
                 {titel(z)}
               </th>

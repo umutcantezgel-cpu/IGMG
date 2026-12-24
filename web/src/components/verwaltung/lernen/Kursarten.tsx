@@ -1,6 +1,9 @@
 'use client';
 
-import { type KeyboardEvent, type ReactNode, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import '@/app/gestaltung/register.css';
+import { type CSSProperties, type KeyboardEvent, type ReactNode, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { flushSync } from 'react-dom';
+import { merkeFeld } from '@/lib/gestaltung/gleiten';
 import { cn } from '@/lib/utils';
 import { stufenGlasur } from './planerfliesen';
 
@@ -32,8 +35,9 @@ export function Kursarten({ reiter, vorgabe, name }: { reiter: Kursartreiter[]; 
   const gibtEs = (k: string | undefined) => reiter.some((r) => r.schluessel === k);
   const ausAnker = anker.startsWith(ANKER) ? anker.slice(ANKER.length) : undefined;
   const offen = gibtEs(ausAnker) ? ausAnker : gibtEs(vorgabe) ? vorgabe : reiter[0]?.schluessel;
-  /** Erst ein Wechsel lässt den Inhalt auftreten, beim Laden steht er da */
-  const [gewechselt, setGewechselt] = useState(false);
+  /** Seite, von der das neue Feld kommt (1 rechts, -1 links); 0 beim Laden: Dann steht es sofort da */
+  const [seite, setSeite] = useState(0);
+  const huelle = useRef<HTMLDivElement>(null);
   const knoepfe = useRef<Record<string, HTMLButtonElement | null>>({});
 
   // Von einem Verweis mit Anker her (Planer): Der Browser fand den Abschnitt noch verborgen vor und konnte ihn nicht ins Bild
@@ -46,9 +50,14 @@ export function Kursarten({ reiter, vorgabe, name }: { reiter: Kursartreiter[]; 
 
   const zeige = (k: string) => {
     if (k === offen) return;
-    setGewechselt(true);
+    const lage = (s: string | undefined) => reiter.findIndex((r) => r.schluessel === s);
+    const ruecke = merkeFeld(huelle.current);
     window.history.replaceState(null, '', ANKER + k);
-    window.dispatchEvent(new Event(WECHSEL));
+    flushSync(() => {
+      setSeite(lage(k) > lage(offen) ? 1 : -1);
+      window.dispatchEvent(new Event(WECHSEL));
+    });
+    ruecke?.();
   };
   const taste = (e: KeyboardEvent) => {
     const i = reiter.findIndex((r) => r.schluessel === offen);
@@ -75,7 +84,7 @@ export function Kursarten({ reiter, vorgabe, name }: { reiter: Kursartreiter[]; 
   };
 
   return (
-    <div className="flex flex-col">
+    <div ref={huelle} className="flex flex-col">
       <div role="tablist" aria-label={name} onKeyDown={taste} className="kursreiter max-md:-mx-4">
         {reiter.map((r, i) => {
           const an = r.schluessel === offen;
@@ -110,7 +119,8 @@ export function Kursarten({ reiter, vorgabe, name }: { reiter: Kursartreiter[]; 
           role="tabpanel"
           aria-labelledby={`kursart-${r.schluessel}-titel`}
           hidden={r.schluessel !== offen}
-          className={cn('formabschnitt scroll-mt-40', gewechselt && 'tritt-auf')}
+          className={cn('formabschnitt scroll-mt-40', r.schluessel === offen && seite !== 0 && 'reiterfeld')}
+          style={{ '--seite': seite || 1 } as CSSProperties}
         >
           {r.inhalt}
         </section>

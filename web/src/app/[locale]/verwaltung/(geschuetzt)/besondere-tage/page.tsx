@@ -145,11 +145,13 @@ export default async function BesondereTageVerwalten({ searchParams }: PageProps
         <ListenLeer text={t('leer', { jahr })} />
       ) : (
         <TabellenRahmen
+          folge={eintraege.map((z) => z.id).join('|')}
           beschriftung={t('tabelle', { jahr })}
           mobil={
             <Listenreihe>
               {eintraege.map((z) => (
                 <ListenKarte
+                  wandert={z.id}
                   key={z.id}
                   titel={z.titel.de}
                   href={`/verwaltung/besondere-tage/${z.id}`}
@@ -189,7 +191,7 @@ export default async function BesondereTageVerwalten({ searchParams }: PageProps
             </thead>
             <tbody>
               {eintraege.map((z) => (
-                <tr key={z.id} className="border-t border-linie align-middle">
+                <tr key={z.id} data-wandert={z.id} className="border-t border-linie align-middle">
                   <th scope="row" className="px-4 py-3 font-bold">
                     {z.titel.de}
                   </th>

@@ -87,11 +87,13 @@ export default async function GruppenVerwalten({ searchParams }: PageProps<'/[lo
         <ListenLeer text={archiv ? t('leerArchiv') : t('leer')} aktion={bearbeiten && !archiv ? anlegen : undefined} />
       ) : (
         <TabellenRahmen
+          folge={liste.map((z) => z.id).join('|')}
           beschriftung={t('titel')}
           mobil={
             <Listenreihe>
               {liste.map((z) => (
                 <ListenKarte
+                  wandert={z.id}
                   key={z.id}
                   titel={z.name}
                   href={`/verwaltung/gruppen/${z.id}`}
@@ -128,7 +130,7 @@ export default async function GruppenVerwalten({ searchParams }: PageProps<'/[lo
             </thead>
             <tbody>
               {liste.map((z) => (
-                <tr key={z.id} className="border-t border-linie align-middle">
+                <tr key={z.id} data-wandert={z.id} className="border-t border-linie align-middle">
                   <th scope="row" className="px-4 py-3 font-bold">
                     <span className="flex flex-col gap-1">
                       <span>{z.name}</span>

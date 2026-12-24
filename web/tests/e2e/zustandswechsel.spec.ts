@@ -1,0 +1,68 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/**
+ * E2E Zustandswechsel (ADR 0055 „Flüssig“ Nr. 16 und 37–39): Was sich auf der Seite umordnet, rückt in einem Zug an seinen Platz.
+ * Gemessen wird, was die Bewegung selbst über sich sagt (`id: 'gleitet'`), nicht die Zeit auf der Uhr des Testrechners.
+ */
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('igmg-konzepthinweis-gesehen', '1'));
+});
+
+/** Tippt und liest im selben Augenblick, was sich bewegt und wie lange */
+const tippe = (page: Page, knopf: string) =>
+  page.evaluate((wahl) => {
+    const taste = document.querySelector<HTMLElement>(wahl);
+    // Bewegt wird nur, was im Bild ist
+    taste?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    taste?.click();
+    return document
+      .getAnimations()
+      .filter((a) => a.id === 'gleitet')
+      .map((a) => ({
+        ende: Number(a.effect?.getComputedTiming().endTime),
+        werte: Object.keys((a.effect as KeyframeEffect).getKeyframes()[0]!),
+      }));
+  }, knopf);
+
+const FILTER = 'main button[aria-pressed="false"]';
+
+test('Filter: ein Zug, höchstens 350 ms, danach bleibt nichts übrig', async ({ page }) => {
+  await page.goto('/veranstaltungen');
+  // Der Teil mit den Wegen lädt nach der Seite; bis dahin wechselt die Liste ohne Weg
+  await expect.poll(async () => (await tippe(page, FILTER)).length, { timeout: 15_000 }).toBeGreaterThan(0);
+  await expect.poll(() => page.evaluate(() => document.getAnimations().filter((a) => a.id === 'gleitet').length)).toBe(0);
+  const wege = await tippe(page, FILTER);
+  for (const weg of wege) {
+    expect(weg.ende).toBeLessThanOrEqual(350);
+    expect(
+      weg.werte.filter((w) => !['offset', 'computedOffset', 'easing', 'composite', 'translate', 'opacity', 'clipPath'].includes(w)),
+    ).toEqual([]);
+  }
+  await expect(page.locator('main [aria-hidden="true"][inert][style*="fixed"]')).toHaveCount(0);
+});
+
+test('Mit reduzierter Bewegung wechselt die Liste ohne Weg', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/veranstaltungen');
+  await page.waitForLoadState('networkidle');
+  const gedrueckt = page.locator('main button[aria-pressed="true"]').first();
+  const vorher = await gedrueckt.textContent();
+  await expect
+    .poll(async () => {
+      expect(await tippe(page, FILTER)).toEqual([]);
+      return gedrueckt.textContent();
+    })
+    .not.toBe(vorher);
+});
+
+test('Reiter: Der Nachbar rückt nicht, wenn das Wort fett wird', async ({ page }) => {
+  await page.goto('/gebetszeiten');
+  const reiter = page.locator('main').getByRole('tab');
+  const breiten = () => reiter.evaluateAll((alle) => alle.map((e) => Math.round(e.getBoundingClientRect().width)));
+  const vorher = await breiten();
+  await expect(async () => {
+    await reiter.nth(1).click();
+    await expect(reiter.nth(1)).toHaveAttribute('aria-selected', 'true', { timeout: 500 });
+  }).toPass();
+  expect(await breiten()).toEqual(vorher);
+});

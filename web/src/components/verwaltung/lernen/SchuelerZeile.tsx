@@ -480,7 +480,11 @@ export function SchuelerZeile({
   const name = `${zeile.vorname} ${zeile.nachname}`.trim();
   const laeuft = laufend ? laufend.split(',') : [];
   return (
-    <tr data-id={zeile.id} className={cn('group even:bg-papier focus-within:bg-gruen-50 hover:bg-gruen-50', neu && 'tritt-auf')}>
+    <tr
+      data-id={zeile.id}
+      data-gleitet={zeile.id}
+      className={cn('group even:bg-papier focus-within:bg-gruen-50 hover:bg-gruen-50', neu && 'tritt-auf')}
+    >
       {spalten.map((s, si) => {
         const darf = bearbeitbar.has(s);
         const imEditor = bearbeitung?.spalte === s;

@@ -74,7 +74,12 @@ export function Beetliste({ links, spalten }: { links: readonly Beetlink[]; spal
             prefetch={false}
             className="group flex min-h-12 flex-col py-2.5 text-weiss no-underline outline-weiss hover:text-weiss"
           >
-            <span className="text-24 leading-tight font-bold decoration-2 underline-offset-4 group-hover:underline">{l.titel}</span>
+            <span
+              data-titelwort
+              className="self-start text-24 leading-tight font-bold decoration-2 underline-offset-4 group-hover:underline"
+            >
+              {l.titel}
+            </span>
             {l.text ? <span className="text-18 leading-snug">{l.text}</span> : null}
           </NextLink>
         </li>

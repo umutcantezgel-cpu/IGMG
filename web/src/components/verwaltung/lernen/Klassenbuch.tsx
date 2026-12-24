@@ -20,7 +20,7 @@ export const KLASSEN_FARBE: Record<KlasseOderOhne, { flaeche: string; kante: str
 
 export type Griffmarke = { wert: KlasseOderOhne; name: string; /** türkischer Name der Klasse */ zusatz?: string; anzahl: number };
 /** Was auf einen Blick zu sehen ist: wie viele es schon haben; antippen zeigt die, bei denen es fehlt. */
-export type Blick = { schluessel: 'formular' | 'sepa'; name: string; da: number; gedrueckt: boolean; umschalten: () => void };
+export type Blick = { schluessel: 'formular' | 'sepa'; name: string; da: number; gedrueckt: boolean };
 
 /**
  * Rücken des Klassenbuchs (ADR 0055): flach über der Tabelle (ab 88rem eine einzige Zeile), vorn die Zahl der Kinder, daneben, wie weit Formulare und
@@ -31,11 +31,13 @@ export function Klassenbuch({
   alleGewaehlt,
   onAlle,
   blicke,
+  onBlick,
 }: {
   gesamt: { name: string; anzahl: number };
   alleGewaehlt: boolean;
   onAlle: () => void;
   blicke: Blick[];
+  onBlick: (schluessel: Blick['schluessel']) => void;
 }) {
   const t = useTranslations('verwaltung.schuelertabelle');
   return (
@@ -76,7 +78,7 @@ export function Klassenbuch({
             key={b.schluessel}
             type="button"
             aria-pressed={b.gedrueckt}
-            onClick={b.umschalten}
+            onClick={() => onBlick(b.schluessel)}
             className={cn(
               'klassenbuch-blick druck outline-weiss',
               b.gedrueckt && 'bg-gold text-tinte [&_.bg-gold]:bg-gruen-950 [&_.decoration-gold]:decoration-tinte',

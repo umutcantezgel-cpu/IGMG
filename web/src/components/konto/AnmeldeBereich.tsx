@@ -1,13 +1,16 @@
 'use client';
 
+import '@/app/gestaltung/register.css';
 import { KeyRound, LogIn, Mail, Smile } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useActionState, useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useActionState, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { ANMELDE_KNOPF } from '@/components/verwaltung/anmeldung/knopf';
 import { Feld } from '@/components/verwaltung/Feld';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { LadeStern } from '@/components/website/Zustandsgrafik';
+import { merkeFeld } from '@/lib/gestaltung/gleiten';
 import { kinderAnmelden, kontoAnmelden, type KontoZustand } from '@/server/actions/konto';
 import { PasskeyAnmelden } from './PasskeyAnmelden';
 import { PasswortFeld } from './PasswortFeld';
@@ -31,12 +34,24 @@ export function AnmeldeBereich({
   const t = useTranslations('konto');
   const sprache = useLocale();
   const [reiter, setReiter] = useState<Reiter>(startReiter);
+  /** Seite, von der das neue Feld kommt (1 rechts, -1 links); 0 beim Laden: Dann steht es sofort da */
+  const [seite, setSeite] = useState(0);
+  const huelle = useRef<HTMLDivElement>(null);
   const knoepfe = useRef<Record<Reiter, HTMLButtonElement | null>>({ email: null, kinder: null });
+  const zeige = (neu: Reiter) => {
+    if (neu === reiter) return;
+    const ruecke = merkeFeld(huelle.current);
+    flushSync(() => {
+      setSeite(neu === 'kinder' ? 1 : -1);
+      setReiter(neu);
+    });
+    ruecke?.();
+  };
   const wechsel = (e: KeyboardEvent) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
     e.preventDefault();
     const neu: Reiter = e.key === 'Home' ? 'email' : e.key === 'End' ? 'kinder' : reiter === 'email' ? 'kinder' : 'email';
-    setReiter(neu);
+    zeige(neu);
     knoepfe.current[neu]?.focus();
   };
   const reiterKnopf = (r: Reiter, Icon: typeof Mail, text: string) => (
@@ -50,24 +65,32 @@ export function AnmeldeBereich({
       aria-selected={reiter === r}
       aria-controls={`bereich-${r}`}
       tabIndex={reiter === r ? 0 : -1}
-      onClick={() => setReiter(r)}
+      onClick={() => zeige(r)}
       onKeyDown={wechsel}
-      className={`-mb-0.5 flex min-h-14 cursor-pointer items-center gap-2.5 border-b-6 px-1 text-20 font-bold transition-colors duration-(--dauer-rueckmeldung) ${reiter === r ? 'border-gruen-700 text-tinte' : 'border-transparent text-tinte-2 hover:border-gold hover:text-tinte'}`}
+      className={`reiter relative flex min-h-14 druck cursor-pointer items-center gap-2.5 px-1 text-20 font-bold transition-colors duration-(--dauer-rueckmeldung) ${reiter === r ? 'text-tinte' : 'text-tinte-2 hover:text-tinte'}`}
     >
       <Icon aria-hidden className="size-6 shrink-0" />
       {text}
     </button>
   );
+  const feld = (r: Reiter) => ({
+    className: reiter === r && seite ? 'reiterfeld' : undefined,
+    style: { '--seite': seite || 1 } as CSSProperties,
+  });
   return (
-    <div className="flex flex-col gap-6">
-      <div role="tablist" aria-label={t('anmelden.reiter.label')} className="flex gap-6 border-b-2 border-tinte md:gap-10">
-        {reiterKnopf('email', Mail, t('anmelden.reiter.email'))}
-        {reiterKnopf('kinder', Smile, t('anmelden.reiter.kinder'))}
+    <div ref={huelle} className="flex flex-col gap-6">
+      <div className="relative">
+        <span aria-hidden className="absolute inset-x-0 bottom-3 h-0.5 bg-tinte" />
+        <div role="tablist" aria-label={t('anmelden.reiter.label')} className="relative flex gap-6 pb-3 md:gap-10">
+          {reiterKnopf('email', Mail, t('anmelden.reiter.email'))}
+          {reiterKnopf('kinder', Smile, t('anmelden.reiter.kinder'))}
+          <span aria-hidden className="reiter-strich" />
+        </div>
       </div>
-      <div role="tabpanel" id="bereich-email" aria-labelledby="reiter-email" hidden={reiter !== 'email'} className="tritt-auf">
+      <div role="tabpanel" id="bereich-email" aria-labelledby="reiter-email" hidden={reiter !== 'email'} {...feld('email')}>
         <EmailAnmeldung sprache={sprache} weiter={weiter} passwortVergessen={links.passwortVergessen} />
       </div>
-      <div role="tabpanel" id="bereich-kinder" aria-labelledby="reiter-kinder" hidden={reiter !== 'kinder'} className="tritt-auf">
+      <div role="tabpanel" id="bereich-kinder" aria-labelledby="reiter-kinder" hidden={reiter !== 'kinder'} {...feld('kinder')}>
         <KinderAnmeldung sprache={sprache} />
       </div>
     </div>

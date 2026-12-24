@@ -37,7 +37,9 @@ export async function Bord({ seiten, kennung = 'bord' }: { seiten: readonly stri
             <NextLink href={p.href} className="bord-platz">
               <Gegenstand name={(TUERZIELE[p.schluessel] ?? OHNE_ZEICHNUNG).ding} className="bord-ding" />
               <span className="bord-schild">
-                <span className="bord-name">{p.label}</span>
+                <span data-titelwort className="bord-name">
+                  {p.label}
+                </span>
                 <span className="bord-satz">{p.beschreibung}</span>
               </span>
             </NextLink>

@@ -174,6 +174,7 @@ export default async function SeitenVerwalten({ searchParams }: PageProps<'/[loc
         const recht = rechte(z);
         return (
           <ListenKarte
+            wandert={z.id}
             key={z.id}
             id={z.id}
             name={z.titel}
@@ -258,7 +259,7 @@ export default async function SeitenVerwalten({ searchParams }: PageProps<'/[loc
       {leer ? (
         <ListenLeer text={papierkorb ? t('leerPapierkorb') : t('leer')} aktion={darfAnlegen && !papierkorb ? anlegen : undefined} />
       ) : (
-        <TabellenRahmen beschriftung={t('titel')} mobil={mobil}>
+        <TabellenRahmen folge={liste.map((z) => z.id).join('|')} beschriftung={t('titel')} mobil={mobil}>
           <table className="w-full min-w-192 border-collapse text-left">
             <thead className="tabellenkopf">
               <tr>
@@ -271,7 +272,7 @@ export default async function SeitenVerwalten({ searchParams }: PageProps<'/[loc
             </thead>
             <tbody>
               {liste.map((z) => (
-                <tr key={z.id} className="border-t border-linie align-middle">
+                <tr key={z.id} data-wandert={z.id} className="border-t border-linie align-middle">
                   <th scope="row" className="px-4 py-3 font-bold">
                     {titel(z)}
                   </th>

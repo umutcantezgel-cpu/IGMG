@@ -3,6 +3,7 @@ import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { type ReactNode, Suspense } from 'react';
 import { cn } from '@/lib/utils';
+import { Listenweg } from './bewegung/Listenweg';
 import { LeerBild } from './leer/LeerBild';
 import { Zeilenmenue } from './register/Zeilenmenue';
 
@@ -10,22 +11,26 @@ import { Zeilenmenue } from './register/Zeilenmenue';
  * Scrollbarer Rahmen für breite Tabellen (Muster 7). Der Rahmen ist per Tastatur erreichbar, hat einen Namen
  * (role="region") und zeigt unter 768 px den Hinweis „Zum Weiterlesen seitlich wischen“ (DP-C2 Befund 3).
  * Mit `mobil` (H-B06) zeigt alles unter 1240 px (menu) stattdessen diese Fassung (Karten), die Tabelle ist dort
- * ausgeblendet (H-C04: erst ab Laptopbreite die Tabelle); dann entfällt auch der Wischhinweis. Nur für Server-Komponenten.
+ * ausgeblendet (H-C04: erst ab Laptopbreite die Tabelle); dann entfällt auch der Wischhinweis. Mit `folge` (Kennungen der
+ * Zeilen, die sie als `data-wandert` tragen) rücken die Zeilen nach einem Filter an ihren Platz. Nur für Server-Komponenten.
  */
 export async function TabellenRahmen({
   beschriftung,
   children,
   className,
   mobil,
+  folge,
 }: {
   beschriftung: string;
   children: ReactNode;
   className?: string;
   mobil?: ReactNode;
+  folge?: string;
 }) {
   const t = await getTranslations('verwaltung.shell');
-  return (
-    <div className="flex min-w-0 flex-col gap-2">
+  const huelle = 'flex min-w-0 flex-col gap-2';
+  const inhalt = (
+    <>
       <p className={cn('text-16 text-tinte-2 md:hidden', mobil && 'hidden')}>{t('wischen')}</p>
       {mobil ? <div className="flex min-w-0 flex-col gap-3 menu:hidden">{mobil}</div> : null}
       <div
@@ -36,7 +41,14 @@ export async function TabellenRahmen({
       >
         {children}
       </div>
-    </div>
+    </>
+  );
+  return folge === undefined ? (
+    <div className={huelle}>{inhalt}</div>
+  ) : (
+    <Listenweg folge={folge} className={huelle}>
+      {inhalt}
+    </Listenweg>
   );
 }
 
@@ -86,6 +98,7 @@ export function ListenKarte({
   menue,
   aktionen,
   ebene = 2,
+  wandert,
 }: {
   /** Kennung des Eintrags, für das Menü */
   id?: string;
@@ -102,10 +115,12 @@ export function ListenKarte({
   aktionen?: ReactNode;
   /** Ebene der Überschrift: 3, wenn die Liste selbst unter einer h2 steht */
   ebene?: 2 | 3;
+  /** Kennung für den Weg an einen neuen Platz (`folge` im Rahmen) */
+  wandert?: string;
 }) {
   const Titel = ebene === 3 ? 'h3' : 'h2';
   return (
-    <li className="listenzeile">
+    <li className="listenzeile" data-wandert={wandert}>
       {bild ? <span className="listenzeile-bild">{bild}</span> : null}
       <div className="listenzeile-text">
         <Titel className="min-w-0 text-20 leading-tight font-bold break-words hyphens-auto">

@@ -2,6 +2,7 @@
 
 import { ArrowUp, Search } from 'lucide-react';
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { gleite, ladeBewegung } from '@/lib/gestaltung/spaeter';
 import { klassen } from '@/lib/klassen';
 import { passt } from '@/lib/quran/suche';
 import { beobachteRollstand } from '@/lib/rollstand';
@@ -33,20 +34,29 @@ export function SurenSuche({
   const [gerollt, setGerollt] = useState(false);
   const id = useId();
   useEffect(() => beobachteRollstand('100vh', setGerollt), []);
+  useEffect(ladeBewegung, []);
 
   const filtere = useCallback((wert: string) => {
     setEingabe(wert);
     let n = 0;
-    for (const li of huelle.current?.querySelectorAll<HTMLElement>('li[data-nr]') ?? []) {
-      const ja = passt(wert, Number(li.dataset.nr), li.dataset.suche ?? '');
-      li.hidden = !ja;
-      if (ja) n++;
-    }
+    // Ohne Abbilder der Zeilen, die gehen: Beim schnellen Tippen bleibt es ruhig, und kein Name steht doppelt
+    gleite(
+      huelle.current,
+      () => {
+        for (const li of huelle.current?.querySelectorAll<HTMLElement>('li[data-nr]') ?? []) {
+          const ja = passt(wert, Number(li.dataset.nr), li.dataset.suche ?? '');
+          li.hidden = !ja;
+          if (ja) n++;
+        }
+        // Mitten im Register getippt: Die Liste schrumpft unter dem haftenden Feld weg – zurück zu ihrem Anfang, wo die Treffer stehen
+        const [leiste, anfang] = [feld.current?.parentElement, hilfe.current];
+        if (!leiste || !anfang || anfang.getBoundingClientRect().top >= leiste.getBoundingClientRect().bottom - 1) return;
+        anfang.scrollIntoView({ block: 'start', behavior: 'instant' });
+        return false;
+      },
+      { abbild: false },
+    );
     setAnzahl(wert.trim() ? n : null);
-    // Mitten im Register getippt: Die Liste schrumpft unter dem haftenden Feld weg – zurück zu ihrem Anfang, wo die Treffer stehen
-    const [leiste, anfang] = [feld.current?.parentElement, hilfe.current];
-    if (leiste && anfang && anfang.getBoundingClientRect().top < leiste.getBoundingClientRect().bottom - 1)
-      anfang.scrollIntoView({ block: 'start', behavior: 'instant' });
   }, []);
 
   // Vor der Hydrierung getippt (langsames Netz): Der Browser behält den Text, das Ereignis kam nie an – einmal nachholen

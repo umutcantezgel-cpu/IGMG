@@ -1,10 +1,10 @@
 'use client';
 
-import { Check } from 'lucide-react';
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
+import { Filterhaken } from '@/components/website/Filterhaken';
 import { LeereWand } from '@/components/website/LeereWand';
-import { gleite } from '@/lib/gestaltung/gleiten';
+import { gleite, ladeBewegung } from '@/lib/gestaltung/spaeter';
 import { klassen } from '@/lib/klassen';
 import { KategorieMarke } from './KategorieMarke';
 
@@ -39,6 +39,7 @@ export function NachrichtenFilter({
 }) {
   const [filter, setFilter] = useState('alle');
   const flaeche = useRef<HTMLDivElement>(null);
+  useEffect(ladeBewegung, []);
   const aktiv = kategorien.find((k) => k.schluessel === filter);
   const treffer = aktiv?.anzahl ?? 0;
 
@@ -61,14 +62,14 @@ export function NachrichtenFilter({
                 aria-pressed={an}
                 onClick={() => waehle(k.schluessel)}
                 className={klassen(
-                  'relative inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-pill border-2 border-tinte px-4 text-18 font-bold transition duration-(--dauer-rueckmeldung) md:px-5',
+                  'relative inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-pill border-2 border-tinte px-7 text-18 font-bold transition duration-(--dauer-rueckmeldung)',
                   an ? 'bg-gruen-950 text-weiss' : 'text-tinte hover:bg-sand',
                 )}
               >
+                <Filterhaken an={an} />
                 {k.schluessel === 'alle' ? null : <KategorieMarke kategorie={k.schluessel} className="size-4 max-md:hidden" />}
                 <span>{k.label}</span>
                 <span className="sr-only">{` ${k.zaehl}`}</span>
-                {an ? <Check aria-hidden className="size-4" /> : null}
               </button>
             );
           })}

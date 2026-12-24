@@ -2,6 +2,7 @@
 
 import { ArrowRight, Check, ClipboardCheck, MapPin } from 'lucide-react';
 import { useLayoutEffect, useRef } from 'react';
+import { kurve, ruhig, WECHSEL } from '@/lib/gestaltung/takt';
 import { klassen } from '@/lib/klassen';
 import { useJetzt } from '@/lib/zeit/useJetzt';
 import { Elternbrett } from './Elternbrett';
@@ -53,10 +54,10 @@ export function TagesZeilen({ anstehend, buehne, leer }: { anstehend: Anstehende
     const oben = new Map(li.map((e) => [e.dataset.zeile ?? '', e.offsetTop]));
     const alt = vorher.current;
     vorher.current = { reihe, oben };
-    if (!alt || alt.reihe === reihe || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!alt || alt.reihe === reihe || ruhig()) return;
     for (const e of li) {
       const weg = (alt.oben.get(e.dataset.zeile ?? '') ?? e.offsetTop) - e.offsetTop;
-      if (weg) e.animate({ translate: [`0 ${weg}px`, '0 0'] }, { duration: 320, easing: 'cubic-bezier(0.2, 0, 0, 1)' });
+      if (weg) e.animate({ translate: [`0 ${weg}px`, '0 0'] }, { duration: WECHSEL, easing: kurve() });
     }
   });
 

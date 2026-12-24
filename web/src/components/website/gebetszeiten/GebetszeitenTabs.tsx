@@ -2,7 +2,18 @@
 'use no memo';
 
 import '@/app/gestaltung/register.css';
-import { useDeferredValue, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useDeferredValue,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
+import { ReiterWort } from '@/components/website/ReiterWort';
+import { ladeBewegung, merkeFeld } from '@/lib/gestaltung/spaeter';
 import { klassen } from '@/lib/klassen';
 
 export type TabSchluessel = 'heute' | 'ort' | 'monat' | 'qibla' | 'einstellungen';
@@ -46,6 +57,14 @@ export function GebetszeitenTabs({
    * (protokolle/C3-menue-inp.md).
    */
   const sichtbar = useDeferredValue(aktiv);
+  /** Was unter den Reitern steht, rückt mit dem neuen Feld nach (`merkeFeld`): beim Klick gemerkt, mit dem Feld eingelöst */
+  const huelle = useRef<HTMLDivElement>(null);
+  const ruecke = useRef<(() => void) | undefined>(undefined);
+  useEffect(ladeBewegung, []);
+  useLayoutEffect(() => {
+    ruecke.current?.();
+    ruecke.current = undefined;
+  }, [sichtbar]);
 
   /** Randverlauf nach Scrollstand und Breite (nur Darstellung, kein Layout). */
   function pruefeRand() {
@@ -105,6 +124,8 @@ export function GebetszeitenTabs({
   function zeige(ziel: TabSchluessel) {
     if (ziel === aktiv) return;
     setSeite(REIHENFOLGE.indexOf(ziel) > REIHENFOLGE.indexOf(aktiv) ? 1 : -1);
+    // Rollt die Seite gleich zum heutigen Tag, stimmte keine gemerkte Lage mehr
+    ruecke.current = zuHeute.current ? undefined : merkeFeld(huelle.current);
     setAktiv(ziel);
   }
 
@@ -127,7 +148,7 @@ export function GebetszeitenTabs({
   }
 
   return (
-    <div className="flex flex-col gap-10 md:gap-14">
+    <div ref={huelle} className="flex flex-col gap-10 md:gap-14">
       {/* Große Wörter auf einer durchgehenden Linie; die Linie liegt außen, damit der Randverlauf nur die Reiter erfasst */}
       <div className="relative max-w-full print:hidden">
         <span aria-hidden className="absolute inset-x-0 bottom-3 h-0.5 bg-tinte" />
@@ -165,7 +186,7 @@ export function GebetszeitenTabs({
                   on ? 'font-bold text-tinte' : 'font-medium text-tinte-2 hover:text-tinte',
                 )}
               >
-                {labels[s]}
+                <ReiterWort>{labels[s]}</ReiterWort>
               </button>
             );
           })}

@@ -2,6 +2,9 @@
 
 import '@/app/gestaltung/register.css';
 import { type CSSProperties, type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
+import { flushSync } from 'react-dom';
+import { ReiterWort } from '@/components/website/ReiterWort';
+import { ladeBewegung, merkeFeld } from '@/lib/gestaltung/spaeter';
 import { klassen } from '@/lib/klassen';
 
 /** Reiter mit fertig gerendertem Inhalt (serverseitig, damit alle Felder schon im HTML stehen). */
@@ -64,6 +67,8 @@ export function IGMGTabs({ reiter, standard, beschriftung }: { reiter: Reiter[];
   const [seite, setSeite] = useState(0);
   const id = useId();
   const knoepfe = useRef<(HTMLButtonElement | null)[]>([]);
+  const huelle = useRef<HTMLDivElement>(null);
+  useEffect(ladeBewegung, []);
 
   useEffect(() => holeInBlick(knoepfe.current[reiter.findIndex((r) => r.schluessel === aktiv)]), [aktiv, reiter]);
 
@@ -75,8 +80,12 @@ export function IGMGTabs({ reiter, standard, beschriftung }: { reiter: Reiter[];
   function zeige(ziel: string) {
     if (ziel === aktiv) return;
     const lage = (s: string) => reiter.findIndex((r) => r.schluessel === s);
-    setSeite(lage(ziel) > lage(aktiv) ? 1 : -1);
-    setGewaehlt(ziel);
+    const ruecke = merkeFeld(huelle.current);
+    flushSync(() => {
+      setSeite(lage(ziel) > lage(aktiv) ? 1 : -1);
+      setGewaehlt(ziel);
+    });
+    ruecke?.();
     // Next.js übernimmt replaceState in seinen Router (node_modules/next/dist/docs, „Native History API“)
     window.history.replaceState(window.history.state, '', `#${ziel}`);
   }
@@ -108,7 +117,7 @@ export function IGMGTabs({ reiter, standard, beschriftung }: { reiter: Reiter[];
   }
 
   return (
-    <div className="flex flex-col overflow-x-clip">
+    <div ref={huelle} className="flex flex-col overflow-x-clip">
       {/* Am Telefon bleibt die Leiste oben stehen; die Linie liegt außen, damit sie beim Wischen stillhält */}
       <div className="relative mx-auto w-full max-w-(--container-inhalt) max-md:sticky max-md:top-0 max-md:z-10 max-md:bg-papier md:px-8 md:pt-8">
         <span aria-hidden className="absolute inset-x-4 bottom-3 h-0.5 bg-tinte md:inset-x-8" />
@@ -138,7 +147,7 @@ export function IGMGTabs({ reiter, standard, beschriftung }: { reiter: Reiter[];
                   ist ? 'font-bold text-tinte' : 'font-medium text-tinte-2 hover:text-tinte',
                 )}
               >
-                {r.label}
+                <ReiterWort>{r.label}</ReiterWort>
               </button>
             );
           })}

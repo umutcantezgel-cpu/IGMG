@@ -64,7 +64,7 @@ export async function TitelTrefferliste({ treffer }: { treffer: TitelTreffer[] }
                 <article className={ZEILE}>
                   <div className="flex min-w-0 flex-col items-start gap-3">
                     <h4 className={TITEL}>
-                      <NextLink href={titelAdresse(z, sprache)} lang={z.titelSprache} className={TITEL_LINK}>
+                      <NextLink data-titelwort href={titelAdresse(z, sprache)} lang={z.titelSprache} className={TITEL_LINK}>
                         {z.titel}
                       </NextLink>
                     </h4>

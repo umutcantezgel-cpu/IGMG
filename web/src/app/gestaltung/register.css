@@ -37,6 +37,15 @@
 .randrose-zeile:is(:hover, :focus-within, [data-geht-hin]) .randrose-ort > * {
   color: var(--color-tinte);
 }
+/* Wort eines Reiters: hält schon den Platz seiner fetten Fassung frei, damit beim Wechsel kein Nachbar rückt */
+.reiter-wort::after {
+  content: attr(data-wort) / '';
+  display: block;
+  block-size: 0;
+  overflow: clip;
+  font-weight: 700;
+  visibility: hidden;
+}
 .randrose,
 .reiter-stern,
 .reiter-strich {

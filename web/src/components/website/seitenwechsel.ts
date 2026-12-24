@@ -2,6 +2,7 @@ import type { useRouter } from 'next/navigation';
 import { warteAufAbrufe } from '@/lib/abrufe';
 import { istSprachwahl, richtungZwischen, type Weg } from '@/lib/gestaltung/wege';
 import { morphKlasse } from './morph';
+import { nimmWort, setzeWort } from './titelwort';
 
 type Router = ReturnType<typeof useRouter>;
 
@@ -258,6 +259,9 @@ function starteUebergang(router: Router, { link, url, ziel }: Weg): ViewTransiti
   const paare = new Set(namen([...markiert, ...tore]));
   const zurueck = [nurPaare(alt, paare)];
   const loese = benenneBegleiter();
+  // Nach oben deckt die Fliesenkante den Kopf zuletzt auf: Dort stünde die neue Überschrift kurz auf der alten Seite
+  const wort = tor || blatt || markiert.length || wurzel.dataset.richtung === 'hoeher' ? undefined : nimmWort(link);
+  let loeseTitel: (() => void) | undefined;
   const uebergang = document.startViewTransition(async () => {
     router.push(ziel + url.hash);
     await warteAufSeite(ziel, alt);
@@ -271,6 +275,8 @@ function starteUebergang(router: Router, { link, url, ziel }: Weg): ViewTransiti
     if (zeile) wurzel.dataset.weg = 'bleibt';
     else delete wurzel.dataset.weg;
     if (neu !== alt) zurueck.push(nurPaare(neu, paare));
+    wort?.loese();
+    if (wort && neu !== alt) loeseTitel = setzeWort(neu, wort.text);
     stil.setProperty('--seite-oben', `${Math.round(neuOben)}px`);
     stil.setProperty('--seite-ueber', `${Math.max(zeile ? 0 : -altOben, Math.round(neuOben - altOben))}px`);
     // Von Thema zu Thema wandert die Wand, und Nischen kommen auf ihrer Höhe an den Rand; sonst gehört sie zur Seite (wissen.css)
@@ -283,6 +289,9 @@ function starteUebergang(router: Router, { link, url, ziel }: Weg): ViewTransiti
   // Nach dem Übergang die Namen wieder lösen (Rückweg ohne doppelte Namen)
   void uebergang.finished.finally(() => {
     loese();
+    // Vor `nurPaare`: Trägt die Überschrift schon einen festen Namen, bekommt sie ihn danach zurück
+    wort?.loese();
+    loeseTitel?.();
     for (const el of markiert) {
       el.style.removeProperty('view-transition-name');
       el.style.removeProperty('view-transition-class');

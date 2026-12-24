@@ -2,9 +2,9 @@
 
 import '@/app/gestaltung/formular.css';
 import { CircleAlert } from 'lucide-react';
-import { useCallback, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
-import { gleite } from '@/lib/gestaltung/gleiten';
+import { gleite, ladeBewegung } from '@/lib/gestaltung/spaeter';
 import { klassen } from '@/lib/klassen';
 import { klasseFuerGeburt } from '@/lib/lernen/klassenalter';
 
@@ -51,6 +51,7 @@ export function KlassenWahl({
   texte: { siegel: string; andere: string; zuJung: string };
 }) {
   const liste = useRef<HTMLDivElement>(null);
+  useEffect(ladeBewegung, []);
   const adresse = useSyncExternalStore(ohneAbo, ausAdresse ? klasseAusAdresse : nichts, nichts);
   const abo = useCallback((melde: () => void) => {
     const beiEingabe = (e: Event) => {

@@ -288,7 +288,7 @@ export function MobilMenue({
                         aria-current={hier ? 'page' : undefined}
                         className={zeile(hier)}
                       >
-                        {d.label}
+                        <span data-titelwort>{d.label}</span>
                         {haken(hier)}
                       </NextLink>
                     </li>
@@ -340,7 +340,9 @@ export function MobilMenue({
                                   // eslint-disable-next-line @next/next/no-img-element
                                   <img {...p.logoBild} alt="" className="size-8 shrink-0 rounded-sm bg-weiss p-0.5" />
                                 ) : null}
-                                <span className="flex-1">{p.label}</span>
+                                <span className="flex-1">
+                                  <span data-titelwort>{p.label}</span>
+                                </span>
                                 {haken(istAktuell)}
                               </NextLink>
                             </li>

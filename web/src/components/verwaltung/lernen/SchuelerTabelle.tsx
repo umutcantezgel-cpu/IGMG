@@ -19,6 +19,7 @@ import {
   UserPlus,
   UsersRound,
 } from 'lucide-react';
+import { flushSync } from 'react-dom';
 import NextLink from 'next/link';
 import { useTranslations } from 'next-intl';
 import {
@@ -77,6 +78,7 @@ import {
   type SchuelerZeile,
   type Spalte,
 } from '@/lib/lernen/tabelle';
+import { gleite } from '@/lib/gestaltung/gleiten';
 import { cn } from '@/lib/utils';
 import type { NeueZeile } from '@/lib/validierung/schuelertabelle';
 import {
@@ -241,9 +243,15 @@ export function SchuelerTabelle({
   /* -------------------------------------------------------------------------------------------------------------- */
 
   function zeigeAnsicht(neu: Ansicht) {
-    setAnsicht(neu);
-    setReihenfolge(neu.reiter === 'lehrkraefte' ? [] : wendeAnsichtAn(daten, neu, heute, spalten).map((z) => z.id));
-    setBearbeitung(null);
+    const wechsle = () =>
+      flushSync(() => {
+        setAnsicht(neu);
+        setReihenfolge(neu.reiter === 'lehrkraefte' ? [] : wendeAnsichtAn(daten, neu, heute, spalten).map((z) => z.id));
+        setBearbeitung(null);
+      });
+    // Sortiert, gefiltert oder gesucht: Die Zeilen rücken an ihren neuen Platz. Ein anderer Reiter ist ein anderes Blatt.
+    if (neu.reiter === ansicht.reiter) gleite(tabelle.current, wechsle, { abbild: false });
+    else wechsle();
     const q = ansichtAlsAbfrage(neu).toString();
     // Native History-API: Next.js gleicht useSearchParams an, ohne die Seite neu vom Server zu laden
     window.history.replaceState(null, '', q ? `?${q}` : window.location.pathname);
@@ -715,7 +723,6 @@ export function SchuelerTabelle({
       name: t(`blick.${s}`),
       da: imReiterAlle.filter((z) => (s === 'formular' ? z.formularZurueckAm : z.sepa)).length,
       gedrueckt: ansicht.filter[s] === 'nein',
-      umschalten: () => setzeFilter(s, ansicht.filter[s] === 'nein' ? '' : 'nein'),
     }));
 
   const filterAktiv = hatFilter(ansicht);
@@ -782,6 +789,7 @@ export function SchuelerTabelle({
                 alleGewaehlt={!ansicht.filter.klasse}
                 onAlle={() => setzeFilter('klasse', '')}
                 blicke={blicke}
+                onBlick={(s) => setzeFilter(s, ansicht.filter[s] === 'nein' ? '' : 'nein')}
               />
             ) : null}
 

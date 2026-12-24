@@ -13,7 +13,7 @@ function Kopf({ titelId, titel, vorher, children }: { titelId: string; titel: An
   return (
     <div className={DIALOG_KOPF}>
       {vorher}
-      <h2 id={titelId} lang={titel.lang} className="text-display-2 font-bold text-balance">
+      <h2 id={titelId} tabIndex={-1} lang={titel.lang} className="text-display-2 font-bold text-balance outline-none">
         {titel.text}
       </h2>
       {children}

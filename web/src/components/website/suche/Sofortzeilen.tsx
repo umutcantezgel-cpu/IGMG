@@ -71,7 +71,7 @@ export function Sofortzeilen({
                     gross ? 'md:text-48' : 'lg:text-30',
                   )}
                 >
-                  {e.titel}
+                  <span data-titelwort>{e.titel}</span>
                 </span>
                 <span className="line-clamp-1 text-18 text-weiss/85">{e.text}</span>
               </span>

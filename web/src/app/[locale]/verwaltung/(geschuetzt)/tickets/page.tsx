@@ -63,6 +63,7 @@ export default async function TicketsVerwalten({ searchParams }: PageProps<'/[lo
     <Listenreihe>
       {zeilen.map((z) => (
         <ListenKarte
+          wandert={z.id}
           key={z.id}
           titel={z.titel}
           href={`/verwaltung/tickets/${z.id}`}
@@ -183,7 +184,7 @@ export default async function TicketsVerwalten({ searchParams }: PageProps<'/[lo
       {leer ? (
         <ListenLeer text={filterAktiv ? t('leerMitFilter') : t('leer')} aktion={darfAnlegen ? anlegen : undefined} />
       ) : (
-        <TabellenRahmen beschriftung={t('tabelle')} mobil={mobil}>
+        <TabellenRahmen folge={zeilen.map((z) => z.id).join('|')} beschriftung={t('tabelle')} mobil={mobil}>
           <table className="w-full min-w-220 border-collapse text-left">
             <caption className="sr-only">{t('tabelle')}</caption>
             <thead className="tabellenkopf">
@@ -197,7 +198,7 @@ export default async function TicketsVerwalten({ searchParams }: PageProps<'/[lo
             </thead>
             <tbody>
               {zeilen.map((z) => (
-                <tr key={z.id} className="border-t border-linie align-middle">
+                <tr key={z.id} data-wandert={z.id} className="border-t border-linie align-middle">
                   <th scope="row" className={cn('border-l-8 px-4 py-3 text-left font-bold', PRIORITAET_KANTE[z.prioritaet])}>
                     <span className="block zeit text-24 leading-tight">{ticketNummer(z.nummer)}</span>
                     {z.titel}

@@ -1,3 +1,5 @@
+import { darfUebergang } from '@/lib/gestaltung/takt';
+
 /**
  * Der Augenblick (B-36, ADR 0055): Beginnt eine Gebetszeit, während die Seite offen ist, wächst der neue Himmel Fliese für
  * Fliese von unten über den alten. Aufdecken statt überblenden: Zwischen hellen und dunklen Tageszeiten wäre Text in jedem
@@ -27,13 +29,7 @@ function buehne(): HTMLElement | null {
 
 export function wechsleHimmel(umschalten: () => void): void {
   const wurzel = document.documentElement;
-  const ohne =
-    typeof document.startViewTransition !== 'function' ||
-    document.visibilityState !== 'visible' ||
-    wurzel.dataset.uebergang !== undefined ||
-    wurzel.dataset.richtung !== undefined ||
-    matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const kasten = ohne ? null : buehne();
+  const kasten = darfUebergang() ? buehne() : null;
   if (!kasten) {
     umschalten();
     return;

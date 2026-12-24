@@ -1792,6 +1792,11 @@ html[data-uebergang='morph'] {
 ::view-transition-new(.text) {
   animation: var(--dauer-rueckmeldung) var(--ease-eintritt) var(--dauer-rueckmeldung) both einblenden;
 }
+/* Angetipptes Wort → Überschrift (titelwort.ts): über Schublade und Suchfenster (`obenauf`) */
+::view-transition-group(.wort) {
+  animation-duration: var(--dauer-wechsel);
+  z-index: 21;
+}
 
 @layer components {
   /* B-06/B-07/B-08: zu zeichnende Linie; Dauer und Verzögerung über --dauer/--verzoegerung am Element */

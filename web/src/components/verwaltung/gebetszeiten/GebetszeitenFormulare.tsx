@@ -2,10 +2,12 @@
 
 import { ExternalLink } from 'lucide-react';
 import { type CSSProperties, type ReactNode, useActionState, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { GEBETE, type Gebet } from '@/lib/gebetszeiten/typen';
+import { merkeFeld } from '@/lib/gestaltung/gleiten';
 import { cn } from '@/lib/utils';
 import type { GebetszeitenEinstellung } from '@/lib/validierung/einstellungen';
 import {
@@ -70,9 +72,10 @@ export function QuelleFormular({
   const [wahl, setWahl] = useState<Quelle>(start.aktiveQuelle);
   // Richtung, aus der der neue Weg hereinkommt; 0 = noch nicht gewechselt
   const [seite, setSeite] = useState(0);
+  const huelle = useRef<HTMLDivElement>(null);
   const ref = useFokus(z);
   return (
-    <div className="flex flex-col">
+    <div ref={huelle} className="flex flex-col">
       {/* React setzt das Formular nach dem Speichern auf den gespeicherten Stand zurück; der gezeigte Weg folgt ihm */}
       <form action={absenden} onReset={() => setWahl(start.aktiveQuelle)} className="flex flex-col" noValidate>
         <fieldset>
@@ -94,8 +97,12 @@ export function QuelleFormular({
                   defaultChecked={start.aktiveQuelle === q}
                   aria-describedby={`weiche-${q}`}
                   onChange={() => {
-                    setSeite(QUELLEN.indexOf(q) > QUELLEN.indexOf(wahl) ? 1 : -1);
-                    setWahl(q);
+                    const ruecke = merkeFeld(huelle.current);
+                    flushSync(() => {
+                      setSeite(QUELLEN.indexOf(q) > QUELLEN.indexOf(wahl) ? 1 : -1);
+                      setWahl(q);
+                    });
+                    ruecke?.();
                   }}
                   className="weiche-wahl accent-gruen-700"
                 />

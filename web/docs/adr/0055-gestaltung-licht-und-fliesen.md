@@ -255,8 +255,8 @@ Der Türbogen wuchs über `clip-path`, also wurde der ganze Raum bei jedem Bild 
 15. **Der Fliesenhimmel zeichnet seine Reihen als Muster** statt mit Masken (`ornament/Himmel.tsx`), die Spiegelung der Wortmarke im Fuß
     ist ein Farbverlauf in der Schrift. Masken und Filter im Fuß ließen das Rollen am Seitenende stocken.
 16. **Filter gleiten** (`lib/gestaltung/gleiten.ts`): Wechselt eine Liste ihre Auswahl, gleiten die bleibenden Einträge an ihren neuen
-    Platz, wegfallende blenden kurz aus, neue kommen nacheinander, und alles darunter rückt mit. Einträge tragen dafür
-    `data-gleitet`. So bei Terminen, Neuigkeiten und den Vorschlägen der Suche.
+    Platz, wegfallende blenden kurz aus, neue kommen dazu, und alles darunter rückt mit. Einträge tragen dafür
+    `data-gleitet`. So bei Terminen, Neuigkeiten, Suche, Koranregister, Wissen, Lesezeichen und Schülertabelle (Nr. 37 und 38).
 17. **Das Tor antwortet sofort:** Auf der Startseite setzt sich das Tor nach 4 % des Wegs in Bewegung, Name, Uhr und Knöpfe gehen
     versetzt nach links. Am Telefon steht zuerst der Name, dann eine Zeile mit dem nächsten Gebet, dann das Tor; Einleitung, große
     Uhr und Knöpfe folgen nach dem Raum. „Gemeinde beitreten“ steht dort deshalb nicht mehr im ersten Bildschirm.
@@ -315,6 +315,17 @@ Der Türbogen wuchs über `clip-path`, also wurde der ganze Raum bei jedem Bild 
     und die Gebetszeiten tragen deshalb `'use no memo'` gleich unter `'use client'` (zusammen rund 12 kB gzip weniger, gemessen am
     einzelnen Baustein). Voraussetzung: Alle Effekte hängen an Zuständen oder an ausdrücklich gemerkten Funktionen (`useCallback`),
     nie an einem Wert, den nur der Compiler festhält. Große Listen und Werkstätten behalten den Merkzettel.
+37. **Ein Takt für jeden Wechsel** (`lib/gestaltung/takt.ts`, Welle 25): Ordnet sich etwas auf der Seite um, gilt der neue Stand sofort, und nach
+    höchstens 350 ms steht alles. Bewegt werden nur `translate`, `opacity` und `clip-path`. Wer mittendrin noch einmal tippt, startet
+    dort, wo gerade alles zu sehen ist. `document.startViewTransition` bleibt dem Seitenwechsel: In der Seite sperrte es für den Moment
+    jeden Tipp. Öffentliche Bausteine holen den Teil über `lib/gestaltung/spaeter.ts`, er lädt erst nach der Seite.
+38. **Der Rest rückt nach:** Wechselt ein Reiter sein Feld (`merkeFeld`), rückt alles darunter in einem Zug an seinen neuen Platz, statt mit
+    der neuen Höhe zu springen. Reiter und Filter behalten dabei ihre Breite: Der Platz für das fette Wort (`ReiterWort`) und für das
+    Häkchen (`Filterhaken`) ist von Anfang an da. Listen der Verwaltung kommen vom Server: `TabellenRahmen folge` lässt bleibende Zeilen
+    rücken und neue einblenden; der Strich läuft schon beim Tipp zum neuen Reiter. Wegfallende Zeilen gehen dort ohne Abbild, denn sie
+    können Vertrauliches tragen.
+39. **Das angetippte Wort wird zur Überschrift** (`website/titelwort.ts`): Steht auf dem Link dasselbe Wort wie im Titel der neuen Seite, fliegt es
+    aus Menü, Suche oder Wegweiser an seinen Platz. Links tragen dafür `data-titelwort`. Heißt die Seite anders, wechselt sie wie immer.
 
 ## Fortschreibung 23.12.2026: Bilder, die etwas sagen (Welle 16)
 

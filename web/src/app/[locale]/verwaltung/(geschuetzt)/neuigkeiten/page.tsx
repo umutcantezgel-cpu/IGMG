@@ -125,6 +125,7 @@ export default async function NeuigkeitenVerwalten({ searchParams }: PageProps<'
     <Listenreihe>
       {liste.map((z) => (
         <ListenKarte
+          wandert={z.id}
           key={z.id}
           id={z.id}
           name={z.titel}
@@ -169,7 +170,7 @@ export default async function NeuigkeitenVerwalten({ searchParams }: PageProps<'
       {leer ? (
         <ListenLeer text={papierkorb ? t('leerPapierkorb') : t('leer')} aktion={darfAnlegen && !papierkorb ? anlegen : undefined} />
       ) : (
-        <TabellenRahmen beschriftung={t('titel')} mobil={mobil}>
+        <TabellenRahmen folge={liste.map((z) => z.id).join('|')} beschriftung={t('titel')} mobil={mobil}>
           <table className="w-full min-w-192 border-collapse text-left">
             <thead className="tabellenkopf">
               <tr>
@@ -182,7 +183,7 @@ export default async function NeuigkeitenVerwalten({ searchParams }: PageProps<'
             </thead>
             <tbody>
               {liste.map((z) => (
-                <tr key={z.id} className="border-t border-linie align-middle">
+                <tr key={z.id} data-wandert={z.id} className="border-t border-linie align-middle">
                   <th scope="row" className="py-2 pr-4 pl-2">
                     <BeitragsTitel kennung={z.slug} blass={papierkorb || z.status !== 'veroeffentlicht'}>
                       <span>{z.titel}</span>

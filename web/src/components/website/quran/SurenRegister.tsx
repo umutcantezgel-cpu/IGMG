@@ -22,6 +22,7 @@ export async function SurenRegister({ suren }: { suren: (SureKurz & { quellname?
           <li
             key={s.nr}
             data-nr={s.nr}
+            data-gleitet={s.nr}
             data-suche={surenSchluessel(`${s.umschrift} ${s.quellname ?? ''}`, s.nameAr)}
             className="randrose-zeile relative"
           >

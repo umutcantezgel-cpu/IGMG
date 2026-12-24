@@ -2,7 +2,9 @@
 
 import { ArrowRight, BookOpen, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useSyncExternalStore } from 'react';
+import { useRef, useSyncExternalStore } from 'react';
+import { flushSync } from 'react-dom';
+import { gleite } from '@/lib/gestaltung/gleiten';
 import { klassen } from '@/lib/klassen';
 import {
   LESEZEICHEN_SCHLUESSEL,
@@ -59,7 +61,9 @@ export function LesezeichenListe({ sureLink, quranLink, namen }: { sureLink: str
   const datum = new Intl.DateTimeFormat(sprache === 'tr' ? 'tr-TR' : sprache === 'en' ? 'en-GB' : 'de-DE', { dateStyle: 'medium' });
   const ziel = (z: Lesezeichen) => `${sureLink.replace('__SURE__', String(z.sure))}#v${z.vers}`;
 
-  const entfernen = (z: Lesezeichen) => {
+  const huelle = useRef<HTMLDivElement>(null);
+
+  const entfernen = (z: Lesezeichen, nr: number) => {
     try {
       const neu = ohneLesezeichen(leseLesezeichen(lies(LESEZEICHEN_SCHLUESSEL) || null), z);
       if (neu === null) window.localStorage.removeItem(LESEZEICHEN_SCHLUESSEL);
@@ -67,12 +71,23 @@ export function LesezeichenListe({ sureLink, quranLink, namen }: { sureLink: str
     } catch {
       return;
     }
-    for (const f of zuhoerer) f();
+    // Die übrigen Bänder rücken nach, und der Fokus bleibt an derselben Stelle: beim nächsten Band, sonst beim letzten, sonst beim Weg zum Koran
+    gleite(
+      huelle.current,
+      () =>
+        flushSync(() => {
+          for (const f of zuhoerer) f();
+        }),
+      { abbild: 'liste' },
+    );
+    const knoepfe = huelle.current?.querySelectorAll<HTMLElement>('[data-gleitet] > button') ?? [];
+    const ziel = knoepfe[Math.min(nr, knoepfe.length - 1)] ?? huelle.current?.querySelector<HTMLElement>('[data-gleitet="leer"] a');
+    ziel?.focus({ preventScroll: true });
   };
 
   if (liste === null) return <div className="min-h-40" aria-busy="true" />;
   return (
-    <div className="flex flex-col gap-8">
+    <div ref={huelle} className="flex flex-col gap-8">
       {weiter ? (
         <a
           href={ziel(weiter)}
@@ -96,7 +111,7 @@ export function LesezeichenListe({ sureLink, quranLink, namen }: { sureLink: str
         </a>
       ) : null}
       {liste.length === 0 ? (
-        <div className="grid items-center gap-x-12 sm:grid-cols-[auto_minmax(0,1fr)]">
+        <div data-gleitet="leer" className="grid items-center gap-x-12 sm:grid-cols-[auto_minmax(0,1fr)]">
           <ul aria-hidden className="buchbaender leseband-leer w-40 max-sm:w-full">
             {SEIDE.slice(0, 3).map((seide) => (
               <li key={seide}>
@@ -118,10 +133,11 @@ export function LesezeichenListe({ sureLink, quranLink, namen }: { sureLink: str
         </div>
       ) : (
         <ul className="buchbaender">
-          {liste.map((z) => {
+          {liste.map((z, nr) => {
             const titel = t('eintrag', { sure: z.sure, vers: z.vers });
+            const kennung = `${z.sure}-${z.vers}-${z.zeit ?? ''}`;
             return (
-              <li key={`${z.sure}-${z.vers}-${z.zeit ?? ''}`}>
+              <li key={kennung} data-gleitet={kennung}>
                 <span aria-hidden className={klassen('leseband', SEIDE[z.sure % SEIDE.length])} />
                 <a href={ziel(z)} className={klassen('leseband-text', SEIDE[z.sure % SEIDE.length] === GOLD ? 'text-tinte' : 'text-weiss')}>
                   {namen[z.sure] ? (
@@ -136,7 +152,7 @@ export function LesezeichenListe({ sureLink, quranLink, namen }: { sureLink: str
                 </a>
                 <button
                   type="button"
-                  onClick={() => entfernen(z)}
+                  onClick={() => entfernen(z, nr)}
                   aria-label={t('entfernenLabel', { eintrag: titel })}
                   title={t('entfernen')}
                   className={klassen(

@@ -101,6 +101,7 @@ export default async function EingaengeVerwalten({ searchParams }: PageProps<'/[
     <Listenreihe>
       {zeilen.map((z) => (
         <ListenKarte
+          wandert={z.id}
           key={z.id}
           titel={t(`art.${z.art}`)}
           href={`/verwaltung/eingaenge/${z.id}`}
@@ -164,7 +165,7 @@ export default async function EingaengeVerwalten({ searchParams }: PageProps<'/[
       {zeilen.length === 0 ? (
         <ListenLeer text={t(filter.status === 'offen' ? 'leerOffen' : 'leer')} />
       ) : (
-        <TabellenRahmen beschriftung={t('titel')} mobil={mobil}>
+        <TabellenRahmen folge={zeilen.map((z) => z.id).join('|')} beschriftung={t('titel')} mobil={mobil}>
           <table className="w-full min-w-220 border-collapse text-left">
             <thead className="tabellenkopf">
               <tr>
@@ -177,7 +178,7 @@ export default async function EingaengeVerwalten({ searchParams }: PageProps<'/[
             </thead>
             <tbody>
               {zeilen.map((z) => (
-                <tr key={z.id} className="border-t border-linie align-middle">
+                <tr key={z.id} data-wandert={z.id} className="border-t border-linie align-middle">
                   <th scope="row" className={cn('px-3 py-3 whitespace-nowrap', z.status === 'neu' ? 'font-bold' : 'font-normal')}>
                     <span className="flex items-center gap-4">
                       <Umschlag neu={z.status === 'neu'} fuellung={ART_FARBE[z.art].fuellung} />

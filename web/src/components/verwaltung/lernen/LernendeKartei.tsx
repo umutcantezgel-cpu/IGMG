@@ -60,7 +60,7 @@ export function LernendeKartei({
     else adresse.searchParams.delete('gruppe');
     history.replaceState(history.state, '', adresse);
   };
-  const sucheNach = (neu: string) => gleite(wand.current, () => flushSync(() => setSuche(neu)), 320);
+  const sucheNach = (neu: string) => gleite(wand.current, () => flushSync(() => setSuche(neu)));
 
   return (
     <div className="max-md:-mx-4">

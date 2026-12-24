@@ -90,7 +90,7 @@ export async function Trefferliste({ treffer }: { treffer: SuchTreffer[] }) {
               <article className={ZEILE}>
                 <div className="flex min-w-0 flex-col items-start gap-3">
                   <h4 className={TITEL}>
-                    <Link href={TREFFER_ZIEL[z.art](z.slug)} className={TITEL_LINK}>
+                    <Link data-titelwort href={TREFFER_ZIEL[z.art](z.slug)} className={TITEL_LINK}>
                       {z.titel}
                     </Link>
                   </h4>

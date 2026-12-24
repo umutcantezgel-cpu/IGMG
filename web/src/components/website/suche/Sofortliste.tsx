@@ -46,7 +46,7 @@ export function Sofortliste({
       const eingabe = document.getElementById(feld);
       // Schon weitergetippt: Nur der letzte Stand zählt
       if (!teil || !treffer || !(eingabe instanceof HTMLInputElement) || eingabe.value !== wert) return;
-      teil.gleite(flaeche.current, () => flushSync(() => setStand({ begriff: wert.trim(), treffer, Zeilen: teil.Sofortzeilen })), 320);
+      teil.gleite(flaeche.current, () => flushSync(() => setStand({ begriff: wert.trim(), treffer, Zeilen: teil.Sofortzeilen })));
     },
     [feld, quelle],
   );

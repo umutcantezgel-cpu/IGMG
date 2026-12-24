@@ -179,7 +179,7 @@ export default async function VeranstaltungenVerwalten({ searchParams }: PagePro
   const naechste = papierkorb ? [] : liste.filter((z) => !z.vergangen && z.status === 'veroeffentlicht').slice(0, 3);
 
   const zeile = (z: Zeile) => (
-    <tr key={z.id} className="border-t border-linie align-middle">
+    <tr key={z.id} data-wandert={z.id} className="border-t border-linie align-middle">
       <th scope="row" className="py-2 pr-3 pl-2">
         <BeitragsTitel klein kennung={z.slug} ton={terminTon(z.organisation)} blass={blass(z)}>
           <span>{z.titel}</span>
@@ -235,6 +235,7 @@ export default async function VeranstaltungenVerwalten({ searchParams }: PagePro
   };
   const karte = (z: Zeile) => (
     <ListenKarte
+      wandert={z.id}
       key={z.id}
       id={z.id}
       name={z.titel}
@@ -295,7 +296,7 @@ export default async function VeranstaltungenVerwalten({ searchParams }: PagePro
       {leer ? (
         <ListenLeer text={papierkorb ? t('leerPapierkorb') : t('leer')} aktion={darfAnlegen && !papierkorb ? anlegen : undefined} />
       ) : (
-        <TabellenRahmen beschriftung={t('titel')} mobil={mobil}>
+        <TabellenRahmen folge={liste.map((z) => z.id).join('|')} beschriftung={t('titel')} mobil={mobil}>
           <table className="w-full min-w-220 border-collapse text-left">
             <thead className="tabellenkopf">
               <tr>

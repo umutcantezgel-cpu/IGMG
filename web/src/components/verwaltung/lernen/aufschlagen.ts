@@ -1,6 +1,5 @@
 import { flushSync } from 'react-dom';
-
-const wenigBewegung = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+import { darfUebergang, ruhig } from '@/lib/gestaltung/takt';
 
 /**
  * Das Klassenbuch aufschlagen (ADR 0055): Die Navigation gleitet zur Seite, die Tabelle zieht auf die ganze Breite und die
@@ -13,7 +12,7 @@ export function schlageAuf(wechsel: () => void, werkzeuge: HTMLElement | null): 
     flushSync(wechsel);
     werkzeuge?.scrollIntoView({ block: 'start', behavior: 'instant' });
   };
-  if (typeof document.startViewTransition !== 'function' || wurzel.dataset.uebergang !== undefined || wenigBewegung()) return tausche();
+  if (!darfUebergang()) return tausche();
   wurzel.dataset.uebergang = 'buch';
   void document.startViewTransition(tausche).finished.finally(() => {
     if (wurzel.dataset.uebergang === 'buch') delete wurzel.dataset.uebergang;
@@ -25,7 +24,7 @@ export function schlageAuf(wechsel: () => void, werkzeuge: HTMLElement | null): 
  * ist der Inhalt ab dem ersten Bild; nur das Gitter braucht den Augenblick. Beim Öffnen geht erst das Gitter hoch.
  */
 export function zieheGitter(rahmen: HTMLElement | null, zu: boolean, wechsel: () => void): void {
-  if (!rahmen || wenigBewegung()) return wechsel();
+  if (!rahmen || ruhig()) return wechsel();
   if (zu) flushSync(wechsel);
   const kasten = rahmen.getBoundingClientRect();
   const unten = Math.min(kasten.bottom, innerHeight);

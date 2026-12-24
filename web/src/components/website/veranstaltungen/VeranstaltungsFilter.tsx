@@ -1,9 +1,9 @@
 'use client';
 
-import { Check } from 'lucide-react';
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
-import { gleite } from '@/lib/gestaltung/gleiten';
+import { Filterhaken } from '@/components/website/Filterhaken';
+import { gleite, ladeBewegung } from '@/lib/gestaltung/spaeter';
 import { klassen } from '@/lib/klassen';
 
 /**
@@ -35,6 +35,7 @@ export function VeranstaltungsFilter({
 }) {
   const [filter, setFilter] = useState('alle');
   const flaeche = useRef<HTMLDivElement | null>(null);
+  useEffect(ladeBewegung, []);
 
   function waehle(schluessel: string) {
     if (schluessel === filter) return;
@@ -50,12 +51,12 @@ export function VeranstaltungsFilter({
         aria-pressed={an}
         onClick={() => waehle(schluessel)}
         className={klassen(
-          'inline-flex min-h-12 druck cursor-pointer items-center gap-2 rounded-pill border-2 border-tinte px-5 text-18 font-bold transition duration-(--dauer-rueckmeldung)',
+          'relative inline-flex min-h-12 druck cursor-pointer items-center rounded-pill border-2 border-tinte px-7 text-18 font-bold transition duration-(--dauer-rueckmeldung)',
           an ? 'bg-gruen-950 text-weiss' : 'text-tinte hover:bg-sand',
         )}
       >
+        <Filterhaken an={an} />
         <span>{label}</span>
-        {an ? <Check aria-hidden className="size-4" /> : null}
       </button>
     );
   };

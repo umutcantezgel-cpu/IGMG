@@ -68,7 +68,7 @@ export default async function Freigaben({ searchParams }: PageProps<'/[locale]/v
         {zeilen.length === 0 ? (
           <ListenLeer text={t('leerVerlauf')} />
         ) : (
-          <TabellenRahmen beschriftung={t('verlauf')}>
+          <TabellenRahmen folge={zeilen.map((z) => z.id).join('|')} beschriftung={t('verlauf')}>
             <table className="w-full min-w-192 border-collapse text-left">
               <thead className="tabellenkopf">
                 <tr>
@@ -81,7 +81,7 @@ export default async function Freigaben({ searchParams }: PageProps<'/[locale]/v
               </thead>
               <tbody>
                 {zeilen.map((z) => (
-                  <tr key={z.id} className="border-t border-linie align-top">
+                  <tr key={z.id} data-wandert={z.id} className="border-t border-linie align-top">
                     <th scope="row" className="px-4 py-3 font-normal tabular-nums">
                       {zeit(z.am)}
                     </th>

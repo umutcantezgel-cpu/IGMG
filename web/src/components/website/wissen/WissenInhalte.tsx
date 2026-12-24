@@ -5,8 +5,11 @@ import '@/app/gestaltung/themen.css';
 import { ArrowRight, FileText, Info, Play, Search, Users, X } from 'lucide-react';
 import NextLink from 'next/link';
 import { type CSSProperties, type KeyboardEvent, type MouseEvent, useEffect, useId, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { gleite, ladeBewegung, merkeFeld } from '@/lib/gestaltung/spaeter';
 import { klassen } from '@/lib/klassen';
 import { LeereWand } from '../LeereWand';
+import { ReiterWort } from '../ReiterWort';
 import { ArtikelInhalt, ExpertenInhalt, VideoInhalt } from './WissenDialogInhalt';
 import { SUCHZEILE } from '../../formular/suchzeile';
 import { ZEILE } from './stil';
@@ -58,6 +61,9 @@ export function WissenInhalte({ sprache, texte, themen, artikel, videos, experte
   /** Seite, von der das neue Feld kommt (1 rechts, -1 links); 0 beim ersten Laden: Dann steht es sofort da. */
   const [seite, setSeite] = useState(0);
   const [dialog, setDialog] = useState<Dialog | null>(null);
+  /** Im Dialog zum ähnlichen Artikel gewechselt: Sein Inhalt kommt von rechts herein */
+  const [gewechselt, setGewechselt] = useState(false);
+  const huelle = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const suchfeld = useRef<HTMLInputElement>(null);
   const ausloeser = useRef<HTMLElement | null>(null);
@@ -70,6 +76,8 @@ export function WissenInhalte({ sprache, texte, themen, artikel, videos, experte
     if (dialog && !d.open) d.showModal();
     if (!dialog && d.open) d.close();
   }, [dialog]);
+
+  useEffect(ladeBewegung, []);
 
   // Vor der Hydrierung getippt (langsames Netz): Der Browser behält den Text, das Ereignis kam nie an – einmal nachholen
   useEffect(() => {
@@ -113,8 +121,12 @@ export function WissenInhalte({ sprache, texte, themen, artikel, videos, experte
 
   function zeige(ziel: Reiter) {
     if (ziel === reiter) return;
-    setSeite(REITER.indexOf(ziel) > REITER.indexOf(reiter) ? 1 : -1);
-    setReiter(ziel);
+    const ruecke = merkeFeld(huelle.current);
+    flushSync(() => {
+      setSeite(REITER.indexOf(ziel) > REITER.indexOf(reiter) ? 1 : -1);
+      setReiter(ziel);
+    });
+    ruecke?.();
   }
 
   const feld = (r: Reiter) => ({
@@ -127,7 +139,18 @@ export function WissenInhalte({ sprache, texte, themen, artikel, videos, experte
 
   function oeffne(d: Dialog, ausloesend: HTMLElement) {
     ausloeser.current = ausloesend;
+    setGewechselt(false);
     setDialog(d);
+  }
+
+  /** Weiter zum ähnlichen Artikel: Der Dialog beginnt wieder oben, der Fokus steht auf der neuen Überschrift */
+  function wechsleArtikel(schluessel: string) {
+    flushSync(() => {
+      setGewechselt(true);
+      setDialog({ art: 'artikel', schluessel });
+    });
+    dialogRef.current?.scrollTo({ top: 0, behavior: 'instant' });
+    document.getElementById(titelId)?.focus({ preventScroll: true });
   }
 
   function schliesse() {
@@ -202,14 +225,17 @@ export function WissenInhalte({ sprache, texte, themen, artikel, videos, experte
             id={`${id}-suche`}
             type="search"
             value={suche}
-            onChange={(e) => setSuche(e.target.value)}
+            onChange={(e) => {
+              const wert = e.target.value;
+              gleite(huelle.current, () => flushSync(() => setSuche(wert)), { abbild: false });
+            }}
             placeholder={texte.suchPlatzhalter}
             className={SUCHZEILE}
           />
         </div>
       ) : null}
 
-      <div className="-mx-1 flex min-w-0 flex-col overflow-x-clip px-1">
+      <div ref={huelle} className="-mx-1 flex min-w-0 flex-col overflow-x-clip px-1">
         {/* Angesagt vor „Keine Artikel gefunden“: Sonst hört man nur, dass nichts da ist */}
         <p role="status" className="sr-only">
           {gefThemen.length ? `${texte.suchThemen}: ${gefThemen.map((th) => th.label.text).join(', ')}` : null}
@@ -221,7 +247,7 @@ export function WissenInhalte({ sprache, texte, themen, artikel, videos, experte
             </h3>
             <ul aria-labelledby={`${id}-themen`}>
               {gefThemen.map((th) => (
-                <li key={th.schluessel} className={ZEILE}>
+                <li key={th.schluessel} data-gleitet={`thema-${th.schluessel}`} className={ZEILE}>
                   <NextLink
                     href={th.href ?? ''}
                     prefetch={false}
@@ -268,7 +294,7 @@ export function WissenInhalte({ sprache, texte, themen, artikel, videos, experte
                     )}
                   >
                     <Icon aria-hidden className="size-6" />
-                    {reiterText[r]}
+                    <ReiterWort>{reiterText[r]}</ReiterWort>
                   </button>
                 );
               })}
@@ -280,12 +306,14 @@ export function WissenInhalte({ sprache, texte, themen, artikel, videos, experte
 
         <div {...feld('artikel')}>
           <Ebene className={klassen('text-18 font-bold text-tinte-2 md:text-20', !nurEiner && 'pt-4 md:pt-6')}>{texte.artikelTitel}</Ebene>
-          <div role="status">{gefArtikel.length === 0 ? leer(texte.artikelLeer) : null}</div>
+          <div role="status" data-gleitet={gefArtikel.length === 0 ? 'leer-artikel' : undefined}>
+            {gefArtikel.length === 0 ? leer(texte.artikelLeer) : null}
+          </div>
           <ul>
             {gefArtikel.map((a, i) => {
               const auf = (ausloesend: HTMLElement) => oeffne({ art: 'artikel', schluessel: a.schluessel }, ausloesend);
               return (
-                <li key={a.schluessel}>
+                <li key={a.schluessel} data-gleitet={`artikel-${a.schluessel}`}>
                   {!mitSuche && i === 0 ? (
                     <ArtikelAufmacher artikel={a} texte={texte} onOeffnen={auf} />
                   ) : (
@@ -299,10 +327,12 @@ export function WissenInhalte({ sprache, texte, themen, artikel, videos, experte
 
         <div {...feld('videos')}>
           {nurEiner ? <Ebene className="text-18 font-bold text-tinte-2 md:text-20">{texte.reiterVideos}</Ebene> : null}
-          <div role="status">{gefVideos.length === 0 ? leer(texte.videosLeer) : null}</div>
+          <div role="status" data-gleitet={gefVideos.length === 0 ? 'leer-videos' : undefined}>
+            {gefVideos.length === 0 ? leer(texte.videosLeer) : null}
+          </div>
           <ul>
             {gefVideos.map((v) => (
-              <li key={v.schluessel}>
+              <li key={v.schluessel} data-gleitet={`video-${v.schluessel}`}>
                 <VideoKarte
                   video={v}
                   texte={texte}
@@ -345,7 +375,7 @@ export function WissenInhalte({ sprache, texte, themen, artikel, videos, experte
         className="m-auto max-h-full w-full max-w-188 overflow-y-auto bg-transparent p-4 text-tinte backdrop:bg-tinte/70"
       >
         {dialog ? (
-          <div className="relative rounded-lg bg-papier">
+          <div className="relative overflow-x-clip rounded-lg bg-papier">
             <button
               type="button"
               aria-label={texte.schliessen}
@@ -355,14 +385,20 @@ export function WissenInhalte({ sprache, texte, themen, artikel, videos, experte
               <X aria-hidden className="size-6" />
             </button>
             {artikelOffen ? (
-              <ArtikelInhalt
-                artikel={artikelOffen}
-                thema={themaVon(artikelOffen.thema)}
-                titelId={titelId}
-                aehnlich={aehnlich}
-                texte={texte}
-                onWechsel={(schluessel) => setDialog({ art: 'artikel', schluessel })}
-              />
+              <div
+                key={artikelOffen.schluessel}
+                className={gewechselt ? 'reiterfeld' : undefined}
+                style={{ '--seite': 1 } as CSSProperties}
+              >
+                <ArtikelInhalt
+                  artikel={artikelOffen}
+                  thema={themaVon(artikelOffen.thema)}
+                  titelId={titelId}
+                  aehnlich={aehnlich}
+                  texte={texte}
+                  onWechsel={wechsleArtikel}
+                />
+              </div>
             ) : null}
             {videoOffen ? <VideoInhalt video={videoOffen} titelId={titelId} texte={texte} /> : null}
             {expertOffen ? <ExpertenInhalt experte={expertOffen} titelId={titelId} texte={texte} onAlleArtikel={alleArtikel} /> : null}

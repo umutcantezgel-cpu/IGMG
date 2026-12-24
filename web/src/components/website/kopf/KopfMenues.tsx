@@ -120,7 +120,7 @@ export function KopfMenues({
                               ) : null}
                               <span className="flex min-w-0 flex-1 flex-col gap-1">
                                 <span className="flex items-center gap-2.5 font-display text-20 leading-tight font-bold decoration-2 underline-offset-4 group-hover:underline xl:text-24">
-                                  {p.label}
+                                  <span data-titelwort>{p.label}</span>
                                   {istAktuell ? (
                                     <>
                                       <span aria-hidden className="size-4 shrink-0 bg-gold sternform" />

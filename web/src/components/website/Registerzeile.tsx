@@ -69,7 +69,7 @@ export function Registerzeile({
                 {titel}
               </a>
             ) : (
-              <NextLink href={href} lang={titelLang} prefetch={false} className={linkKlasse}>
+              <NextLink data-titelwort href={href} lang={titelLang} prefetch={false} className={linkKlasse}>
                 {titel}
               </NextLink>
             )

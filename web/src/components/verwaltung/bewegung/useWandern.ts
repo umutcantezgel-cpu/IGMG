@@ -1,6 +1,7 @@
 'use client';
 
 import { useLayoutEffect, useRef, type RefObject } from 'react';
+import { eintritt, kurve, ruhig as wenigBewegung } from '@/lib/gestaltung/takt';
 
 type Ort = { x: number; y: number };
 export type Orte = Map<string, Ort>;
@@ -59,7 +60,7 @@ export function misseOrte(kasten: Element): Orte {
   return orte;
 }
 
-export const wenigBewegung = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+export { wenigBewegung };
 
 /**
  * Reihen an ihren alten Platz setzen und loslassen. Was neu dazukommt, steht einfach da oder fährt mit einer anderen Reihe mit
@@ -90,6 +91,13 @@ export function gleite(kasten: HTMLElement, { orte, oben }: Pick<Merkmal, 'orte'
     el.style.translate = `${x}px ${y}px`;
     if (obenauf) el.style.scale = '1.01';
     el.dataset.unterwegs = obenauf ? 'oben' : '';
+  }
+  // Listen vom Server (`Listenweg`): Neue Zeilen blenden kurz ein, sonst steht Neues einfach da
+  if (kasten.dataset.zug === 'ruhig') {
+    const easing = kurve();
+    reihen
+      .filter((el) => !orte.has(el.dataset.wandert ?? ''))
+      .forEach((el, nr) => el.animate({ opacity: [0, 1] }, { ...eintritt(nr, orte.size > 0), easing, fill: 'backwards' }));
   }
   // Der alte Platz muss gezeichnet gelten, bevor der Weg beginnt
   void kasten.offsetWidth;

@@ -207,6 +207,41 @@
       translate var(--dauer-geste) var(--ease-feder),
       scale var(--dauer-geste) var(--ease-eintritt);
   }
+  /* Listen vom Server (`bewegung/Listenweg.tsx`): zügig und ohne Nachfedern */
+  [data-zug='ruhig'] [data-unterwegs] {
+    transition: translate var(--dauer-wechsel) var(--ease-eintritt);
+  }
+}
+/* Reiter des Bearbeitungsstands: Der Strich wandert schon zum angetippten Reiter, während seine Liste noch unterwegs ist (`data-hin`) */
+.stand-strich {
+  display: none;
+}
+@supports (left: anchor(--a left)) {
+  .standreiter {
+    anchor-scope: --stand, --stand-hin;
+    & [aria-current] {
+      anchor-name: --stand;
+    }
+    & [data-hin] {
+      anchor-name: --stand-hin;
+    }
+  }
+  .standreiter-link[aria-current] {
+    border-color: transparent;
+  }
+  .stand-strich {
+    position: absolute;
+    display: block;
+    bottom: -2px;
+    left: anchor(--stand-hin left, anchor(--stand left));
+    right: anchor(--stand-hin right, anchor(--stand right));
+    block-size: 6px;
+    background: var(--color-koralle);
+    @media (prefers-reduced-motion: no-preference) {
+      transition: var(--dauer-wechsel) var(--ease-eintritt);
+      transition-property: left, right;
+    }
+  }
 }
 [data-unterwegs='oben'] {
   position: relative;
