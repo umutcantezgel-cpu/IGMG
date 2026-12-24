@@ -1,123 +1,151 @@
-# Handbuch für Imam und Hoca: religiöse Freigabe in der Lern-App
+---
+band: lernapp-imam-hoca
+bereich: verwaltung
+fuer: religioese-pruefung
+kurz: Aussagen, Fragen und Lektionen der Lern-App am eigenen Buch prüfen und freigeben.
+stand: 2026-12-24
+---
 
-Für die Personen mit der Rolle **„religiöse Prüfung“**, die religiöse Inhalte der Lern-App prüfen und freigeben. Ergänzt das Handbuch für den Imam und die Hoca (`imam.md`); Konto, Zwei-Faktor und die Freigaben der Website stehen dort. Dieses Handbuch beschreibt **nur die Arbeitsabläufe**. Es enthält keinen religiösen Inhalt.
+# Die Lern-App prüfen: für Imam und Hoca
 
-**Stand:** 21.10.2026, Nachtrag 27.10.2026 (unten). Die **Regeln** der Freigabe sind im Programm gebaut und mit Tests abgesichert: Ohne zwei Freigaben ist nichts Religiöses in der App sichtbar – mit einer Ausnahme auf Zeit, der gekennzeichneten Vorschau des Wissenskurses (Nachtrag). Die **Prüfoberfläche** der Lern-App in der Verwaltung entsteht in der Etappe L6; Bezeichnungen, die noch nicht feststehen, sind mit **[folgt mit L6]** markiert. Bildschirmfotos folgen (Marke **[Bildschirmfoto folgt]**). Schaltflächen stehen in „Anführungszeichen“.
+Die Lern-App hat einen Kurs „Islamisches Wissen“ und einen Pfad „Koran-Arabisch verstehen“. Was dort steht, prüfen Sie. Dieser Band beschreibt
+nur, wie Sie dabei mit der Website arbeiten. Er enthält keinen religiösen Inhalt.
 
-**Bis zu Ihrer Freigabe** zeigt die App im Kurs „Islamisches Wissen“ ohne die Vorschau: „Die Einheiten dieses Kurses werden gerade vorbereitet.“ Das ist so gewollt.
+Ein **Baustein** ist ein einzelnes Stück, das Sie prüfen: eine Aussage, eine Quizfrage, eine ganze Lektion oder eine Wortbedeutung.
 
-**Nachtrag 27.10.2026 – Vorschau des Wissenskurses (`_lernapp/ENTSCHEIDUNGEN.md` L3-E22).** Auf Auftrag des Nutzers ist der Schalter `lernapp_wissen_vorschau` an. Solange er an ist, gilt im Wissenskurs:
+<!-- intern -->
 
-- Lektionen ohne Ihre zwei Freigaben erscheinen als **„Entwurf zur Prüfung“**: Hinweis auf der Kursseite, über der Übung und beim Wiederholen, Vermerk „Entwurf“ statt des Prüfvermerks, Marke an der Einheit. Die App sagt dazu, dass es keine geprüfte Lehrmeinung ist.
-- Lektionen, deren Bausteine alle geprüft sind, tragen wie bisher den Prüfvermerk (Abschnitt 7).
-- **Ihr Einwand wirkt weiter sofort:** Ein Urteil „Änderungsvorschlag“ oder „Ablehnen“ zum aktuellen Stand blendet die ganze Lektion auch in der Vorschau aus – ebenso ein zurückgezogener (gesperrter) Baustein oder eine Aussage ohne Beleg.
-- Jede Änderung setzt die Freigaben zurück, auch ein neuer, geänderter oder entfernter Beleg.
-- **Vor dem öffentlichen Start** wird die Vorschau ausgeschaltet (`FUNKTION_LERNAPP_WISSEN_VORSCHAU=aus`), oder alles ist von zwei von Ihnen geprüft (LM-03). Dann gilt wieder allein „sichtbar erst nach zwei Freigaben“; offline gespeicherte Entwürfe verlassen ein Gerät beim nächsten Öffnen des Lernpfads mit Netz.
-- Ohne Datenbank (heutiger Beispielmodus) können Sie die Entwürfe nur ansehen, noch nicht freigeben (`web/docs/GO-LIVE.md` G1, G2).
+Schalter `lernapp_wissen_vorschau` (L3-E22): Solange er an ist, erscheinen ungeprüfte Lektionen gekennzeichnet als „Entwurf zur Prüfung“. Vor dem
+öffentlichen Start ausschalten (`FUNKTION_LERNAPP_WISSEN_VORSCHAU=aus`) oder alles von zwei Personen prüfen lassen (LM-03). Offline gespeicherte
+Entwürfe verlassen ein Gerät beim nächsten Öffnen des Lernpfads mit Netz.
 
-## 1. Was die Lern-App nie tut
+Offene Entscheidungen (`_lernapp/MENSCHEN.md`): LM-03 Prüfung des Wissenskurses, zuerst Reinheit und Gebet, mindestens zwei Konten, für die
+Koran-Bedeutungen drei. LM-04 Werke und Ausgaben bestätigen; bis dahin zeigt die Verwaltung nur die Fundstelle. LM-09 Liste erlaubter
+Alltagsformeln; bis dahin gesperrt. LM-13 Koran-Bedeutungen verfassen, Standard zwei Freigaben. LM-16 Sammlung von Bittgebeten, Standard keine.
+LM-17 Kennzeichnung „Für Kinder geeignet“ je Lektion. LM-20 Prüfvermerk mit oder ohne Namen, Standard ohne. LM-31 Lehrkraft für die
+Wurzeltabelle. LM-32 und LM-33 ältere Übersetzungen und fehlende Ausgaben, zurückgestellt.
 
-- Keine künstliche Intelligenz schreibt **Koranverse, Hadithe, Bittgebete**, deren Übersetzungen, **Koran-Wortbedeutungen** oder **Tajwid-Texte**. Auch keine deutschen Fassungen von Quelltexten.
-- Es gibt **keinen Frage-Bot**, keine Fatwa-Funktion und keine Antworten auf persönliche Fälle.
-- Es gibt **keine Computerstimme** für Koran, Hadith, Bittgebete, den Wissenskurs, den Pfad „Koran-Arabisch“ und für Einträge mit religiösem Bezug in den Sprachkursen.
-- Arabischer Text im Wissenskurs und im Koran-Pfad kommt nur aus **gepinnten Quelldateien** (mit Prüfsumme) über einen **Verweis** (Sure und Vers, Sammlung und Nummer). Ohne freigegebene Übersetzung steht „Übersetzung folgt“.
-- **Sichtbar wird nichts Religiöses, bevor zwei von Ihnen es freigegeben haben.** Einzige Ausnahme auf Zeit: die gekennzeichnete Vorschau des Wissenskurses (Nachtrag oben).
+Umfang des Wissenskurses beim Entwurf: etwa 28 Einheiten mit rund 1.400 Aussagen, geschätzt 200 Stunden für beide Personen zusammen. Verfasst hat
+sie ein KI-Lauf aus gelieferten Passagen der benannten Werke, mit Beleg je Aussage. Lernstände sehen Prüfende nie (Art. 9 DSGVO); im Stand der
+Lehrkraft, im Gruppenziel und in Bestenlisten zählt der Wissenskurs nicht (Auflage M-1).
 
-## 2. Was Sie freigeben
+<!-- /intern -->
 
-| Art                                          | Was es ist                                                                                                                                                                                                      | Wer verfasst                                                                       | Bis zur Freigabe zeigt die App                                                 |
-| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| **Wissenskurs „Islamisches Wissen“**         | Bausteine einer Lektion: **Aussagen** (kurze deutsche Lehrsätze in eigenen Worten, nach hanefitischer Lehre), **Belege** (Werk, Kapitel, Ausgabe, Band, Seite), **Quizfragen** (nur aus Aussagen) und **Tipps** | KI-Entwurf, nur aus gelieferten Passagen der benannten Werke, mit Beleg je Aussage | nichts: die Lektion fehlt (mit Vorschau: „Entwurf zur Prüfung“, Nachtrag oben) |
-| **Sprachkurs-Einträge mit religiösem Bezug** | Wörter oder Sätze der Sprachkurse, die eine Alltagsformel enthalten (zum Beispiel einen Gruß); im Programm gekennzeichnet                                                                                       | KI-Entwurf, vom Wächter erkannt                                                    | nichts: der Eintrag und seine Aufgaben fehlen                                  |
-| **Liste erlaubter Alltagsformeln**           | welche Formeln in Sprachkursen überhaupt vorkommen dürfen (MENSCHEN LM-09)                                                                                                                                      | religiöse Prüfung bzw. Redaktion                                                   | alle Formeln gesperrt                                                          |
-| **Koran-Arabisch: Wortbedeutungen**          | Bedeutungen häufiger Wortformen                                                                                                                                                                                 | **nur Menschen** (Hoca, MN-05), nach einer Arbeitsliste aus der Pipeline           | nur die Wortform, ohne Bedeutung                                               |
-| **Koran-Arabisch: Wurzeltabelle**            | Zuordnung von Wortformen zu Wurzeln                                                                                                                                                                             | Werkzeugvorschlag, fachlich geprüft von der benannten Lehrkraft (LM-31)            | keine Übungen zu Wurzeln                                                       |
+## 1. Was wartet auf meine Prüfung? {#warteschlange}
 
-**Umfang:** etwa 28 Einheiten Wissen mit rund 1.400 Aussagen. Rechnen Sie mit etwa 200 Stunden für beide zusammen, verteilt über Monate. Veröffentlicht wird **gestaffelt**: zuerst die Einheiten zu **Reinheit und Gebet** (LM-03).
+Öffnen Sie [Religiöse Prüfung](/verwaltung/lernapp/religioes). Unter „Zu prüfen“ steht alles, was noch keine zwei Freigaben hat.
 
-## 3. Die Regeln der Freigabe
+1. Suchen Sie sich eine Lektion aus. Ihre Aussagen und Fragen tragen dieselbe Kennung und stehen meist direkt darunter.
+2. Tippen Sie bei einem Baustein auf „Prüfen“.
 
-Ein Baustein ist **geprüft**, wenn alle Punkte zutreffen:
+![Die Liste „Zu prüfen“ mit einem Baustein, seinen Freigaben und dem Link „Prüfen“](bild:lernapp-religioes-liste)
 
-1. Es gibt **zwei** Urteile „in Ordnung“ von **zwei verschiedenen Personen** mit der Rolle „religiöse Prüfung“.
-2. **Keine** der beiden hat den aktuellen Stand verfasst. Als Verfasser gilt der KI-Lauf und jede Person, die einen Vorschlag eingearbeitet hat.
-3. Jeder Beleg ist mit **„Beleg am Original geprüft“** bestätigt **[Bezeichnung folgt mit L6]**. Sie prüfen an **Ihrem eigenen Exemplar** der genannten Ausgabe. Die Verwaltung zeigt die **Fundstelle** (Werk, Kapitel, Ausgabe, Band, Seite), keinen arabischen Quelltext – bis der Vorstand anders entscheidet (LM-04).
-4. Beide Urteile gelten für den **aktuellen Stand**. **Jede Änderung** – auch ein Wort – setzt beide Freigaben zurück.
+**Gut zu wissen**
 
-Dazu gilt:
+- „0/2“ heißt: Noch niemand hat freigegeben. Bei „1/2“ fehlt noch eine Person.
+- Steht „Unsicher“ dabei, passt eine Quelle vielleicht nicht ganz. Diese Bausteine stehen oben. Schauen Sie dort besonders genau hin.
+- Sprechen Sie sich zu zweit ab, wer mit welcher Einheit beginnt. Die Reihenfolge der Freigaben ist egal.
 
-- Eine **Lektion** erscheint erst, wenn **alle** ihre Bausteine geprüft sind. Halbe Lektionen gibt es nicht. Mit der Vorschau erscheint sie vorher als „Entwurf zur Prüfung“ – auch dann nur ganz und nie mit einem Einwand (Nachtrag oben).
-- Die **Administration** kann keine Freigabe geben oder ersetzen – auch nicht technisch.
-- **Zurückziehen** (ein neues Urteil „Änderungsvorschlag“ oder „Ablehnen“ zum aktuellen Stand) wirkt **sofort**: Die Lektion verschwindet aus der App, auch aus der Vorschau. Ein Gerät, das die Einheit offline gespeichert hat, übernimmt den neuen Stand, sobald es wieder mit Verbindung lädt.
-- **Meinungsunterschiede innerhalb der Schule** stehen nur dann in einer Aussage, wenn die Quelle sie nennt; strittige Themen werden als solche ausgewiesen.
+## 2. Wie prüfe ich einen Baustein? {#pruefen}
 
-## 4. Ihre Urteile
+Lesen Sie zuerst den „Inhalt“. Daneben stehen die „Fundstellen“: Werk, Kapitel, Ausgabe, Band und Seite. Schlagen Sie jede Stelle in Ihrem
+eigenen Buch nach. Danach geben Sie unten auf der Seite „Ihr Urteil“ ab.
 
-| Urteil                 | Wann                                                                          | Was danach passiert                                                                                                 |
-| ---------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| **In Ordnung**         | Aussage, Beleg und Wortlaut stimmen; die Belege haben Sie am Original geprüft | Zählt als eine Freigabe. Mit der zweiten Freigabe einer anderen Person ist der Baustein geprüft                     |
-| **Änderungsvorschlag** | Etwas soll anders formuliert oder belegt werden                               | Der Baustein bleibt unsichtbar. Die Redaktion arbeitet Ihren Vorschlag ein; danach prüfen **beide** den neuen Stand |
-| **Ablehnen**           | Die Aussage ist falsch, nicht belegt oder gehört nicht in den Kurs            | Der Baustein bleibt unsichtbar, bis es einen neuen Stand gibt                                                       |
+1. Setzen Sie bei jedem Beleg das Häkchen, wenn die Quelle stimmt.
+2. Wählen Sie ein Urteil.
+3. Tippen Sie auf „Urteil speichern“.
 
-**Sie bearbeiten nicht selbst.** Wer ändert, wird Verfasser und dürfte nicht mehr freigeben; dann bräuchte jede Änderung eine dritte Person. Schreiben Sie deshalb Ihren Vorschlag in das Feld; die Redaktion übernimmt ihn.
+![Der Bereich „Ihr Urteil“ mit den Häkchen für die Belege, den drei Urteilen und dem Knopf „Urteil speichern“](bild:lernapp-religioes-urteil)
 
-## 5. So prüfen Sie einen Baustein
+**Gut zu wissen**
 
-1. Öffnen Sie Verwaltung → „Lern-App“ → **[„Religiöse Prüfung“, folgt mit L6]**. Die Bausteine stehen zusätzlich in der Warteschlange **„Freigaben“** **[folgt mit L6]**. [Bildschirmfoto folgt]
-2. Die Warteschlange zeigt je Baustein den Stand **„0 von 2“** oder **„1 von 2“** und die Einheit. Arbeiten Sie eine Lektion möglichst am Stück durch.
-3. Öffnen Sie den Baustein. Sie sehen die **Aussage**, die **Belege** mit Fundstelle und – bei Quizfragen – die Aussage, aus der die Frage entstanden ist.
-4. Schlagen Sie **jede Fundstelle** im Original nach. Setzen Sie je Beleg das Häkchen „am Original geprüft“.
-5. Wählen Sie Ihr **Urteil** (Abschnitt 4) und speichern Sie.
-6. Die **zweite Person** prüft unabhängig. Sprechen Sie sich ab, wer welche Einheit zuerst nimmt; die Reihenfolge der Freigaben ist egal.
+- „In Ordnung – freigeben“ geht nur, wenn alle Häkchen gesetzt sind.
+- Sie sehen nicht, ob und wie die andere Person geurteilt hat. So prüfen beide unabhängig.
+- Sie haben es sich anders überlegt? Öffnen Sie den Baustein noch einmal und speichern Sie ein neues Urteil.
 
-**Für Kinder geeignet:** Je Lektion wird vermerkt, ob sie für Kinder geeignet ist (LM-17) **[Bedienung folgt mit L6]**.
+### Welches Urteil passt? {#urteile}
 
-## 6. Koran-Arabisch
+| Ihr Urteil                                                      | Wann                                                       | Was dann passiert                                                                    |
+| --------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| „In Ordnung – freigeben“                                        | Wortlaut und Quellen stimmen                               | Zählt als eine von zwei Freigaben                                                    |
+| „Unsicher oder Änderungsvorschlag – Rückfrage an die Redaktion“ | Etwas soll anders formuliert oder anders belegt sein       | Schreiben Sie Ihren Vorschlag dazu. Die Redaktion ändert, danach prüfen beide erneut |
+| „Ablehnen“                                                      | Der Baustein ist falsch, ohne Quelle oder gehört nicht her | Schreiben Sie eine Begründung dazu. Der Baustein bleibt verborgen                    |
 
-- Die Pipeline erstellt nur eine **Arbeitsliste** der häufigsten Wortformen. Sie enthält keine Bedeutungen.
-- Die **Hoca** verfasst die Bedeutungen in der Verwaltung unter „Koran & Hadith“ (Wortbedeutungen, siehe `imam.md`). Im Pfad der Lern-App erscheinen sie erst mit **zwei Freigaben** zum aktuellen Stand (LM-13 b ist noch offen).
-- Weil die Hoca hier selbst verfasst, müssen **zwei andere Personen** mit „religiöse Prüfung“ freigeben. Dafür braucht die Gemeinde ein **drittes Prüfkonto** (LM-03). Bis dahin bleiben die Bedeutungen im Pfad unsichtbar.
-- Zu hören sind im Koran-Pfad **nur freigegebene Rezitationen** (mit Wortzeiten aus dem Abgleich), nie eine Computerstimme.
-- Die **Wurzeltabelle** prüft die benannte Lehrkraft fachlich (LM-31); sichtbar wird sie ebenfalls erst mit zwei Freigaben.
+### Warum kann ich den Text nicht selbst ändern? {#nicht-aendern}
 
-## 7. Wie die App Ihre Freigabe zeigt
+Wer einen Text ändert, gilt als sein Verfasser und darf ihn nicht mehr freigeben. Schreiben Sie Ihre Fassung deshalb in das Feld „Rückfrage oder
+Änderungsvorschlag“. Die Redaktion übernimmt sie, und Sie können den neuen Text prüfen.
 
-- Über jeder geprüften Lektion steht: „Nach hanefitischer Lehre; geprüft von zwei Gelehrten der Gemeinde am [Datum]“ – **ohne Namen** (Standard bis zur Entscheidung LM-20).
-- Zu jeder Aussage gibt es eine aufklappbare **Quellenzeile** („Quelle zeigen“).
-- Verse und Hadithe erscheinen nur als Verweis mit der **freigegebenen Übersetzung** der Website, sonst „Übersetzung folgt“.
+## 3. Wann erscheint etwas in der App? {#sichtbar}
 
-## 8. Datenschutz
+- Zwei verschiedene Personen mit der Rolle „Religiöse Prüfung“ haben den Baustein freigegeben.
+- Keine der beiden hat ihn geschrieben oder geändert.
+- Beide haben jeden Beleg am eigenen Buch geprüft.
+- Seitdem hat sich nichts geändert. Schon ein anderes Wort setzt beide Freigaben zurück.
 
-Ob und was jemand im Wissenskurs lernt, lässt auf die Religion schließen (Art. 9 DSGVO). Deshalb:
+Eine Lektion ist erst geprüft, wenn alle ihre Bausteine geprüft sind. Die Administration kann keine Freigabe geben und keine ersetzen.
 
-- Sie sehen **keine Lernstände** von Personen, nur Inhalte.
-- Der Fortschritt im Wissenskurs erscheint **nicht** in Bestenlisten oder im Gruppenziel und nicht beim Stand der Lehrkraft (Auflage M-1 der Sicherheitsprüfung; die Gemeinde liefert die erste Lektion erst aus, wenn das gebaut ist, `_lernapp/GO-LIVE.md`).
+### Was heißt „Entwurf zur Prüfung“ in der App? {#entwurf}
 
-## 9. Offene Entscheidungen für Sie
+Zurzeit zeigt die App auch Lektionen, die Sie noch nicht geprüft haben. Sie tragen dann den Hinweis „Entwurf zur Prüfung“. Dort steht auch, dass
+es keine geprüfte Lehrmeinung ist. Das ist eine Vorschau auf Zeit, damit Sie die Lektionen so sehen, wie Lernende sie sehen.
 
-| Nr.          | Frage                                                                                                     | Standard bis zur Antwort                                  |
-| ------------ | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| LM-03        | Prüfung des Wissenskurses, zuerst Reinheit und Gebet; mindestens zwei Konten, für Koran-Bedeutungen drei  | nichts sichtbar; auf Zeit Vorschau als Entwurf (Nachtrag) |
-| LM-04        | Benannte Werke und Ausgaben bestätigen; sollen Prüfende den arabischen Quelltext in der Verwaltung sehen? | nur Fundstelle                                            |
-| LM-09        | Inhaltsleitfaden und Liste erlaubter Alltagsformeln                                                       | Formeln gesperrt                                          |
-| LM-13        | Koran-Bedeutungen verfassen; reicht eine Freigabe nach dem Verfahren der Website?                         | zwei Freigaben                                            |
-| LM-16        | Eigene Sammlung von Bittgebeten?                                                                          | keine                                                     |
-| LM-17        | Kindgerechter Pfad im Wissenskurs                                                                         | Kennzeichnung je Lektion                                  |
-| LM-20        | Prüfvermerk mit oder ohne Namen                                                                           | ohne Namen                                                |
-| LM-31        | Lehrkraft für die Wurzeltabelle benennen                                                                  | keine Wurzeln                                             |
-| LM-32, LM-33 | Bearbeitung älterer Übersetzungen; fehlende Ausgaben beschaffen                                           | zurückgestellt                                            |
+### Etwas soll sofort aus der App {#einwand}
 
-Die vollständige Liste steht in `_lernapp/MENSCHEN.md`.
+1. Öffnen Sie den Baustein in der [religiösen Prüfung](/verwaltung/lernapp/religioes). Ist er schon geprüft, steht er unter „Freigegeben“.
+2. Wählen Sie „Ablehnen“ oder „Unsicher oder Änderungsvorschlag“ und schreiben Sie den Grund dazu.
+3. Tippen Sie auf „Urteil speichern“.
 
-## 10. Wenn etwas nicht klappt
+Die ganze Lektion verschwindet sofort, auch als Entwurf. Hat jemand sie ohne Internet gespeichert, verschwindet sie dort, sobald das Gerät wieder
+online ist.
 
-| Problem                                  | Was Sie tun                                                            |
-| ---------------------------------------- | ---------------------------------------------------------------------- |
-| Ein Baustein ist wieder „0 von 2“        | Jemand hat ihn geändert (neuer Stand); prüfen Sie ihn erneut           |
-| „In Ordnung“ zählt nicht                 | Sie haben den Stand selbst verfasst oder ein Beleg ist nicht bestätigt |
-| Die Fundstelle passt nicht zur Ausgabe   | „Änderungsvorschlag“ mit der richtigen Stelle                          |
-| Eine Aussage geht über die Quelle hinaus | „Ablehnen“ oder „Änderungsvorschlag“; nichts ohne Beleg                |
-| Zwei-Faktor-Code verloren                | Ersatzcode nehmen; sonst Administration                                |
-| Anderes                                  | Technik [Name, Telefon]                                                |
+### Was steht in der App über unsere Prüfung? {#pruefvermerk}
 
-**Kontakte:** Vorstand [Name, Telefon] · Redaktion der Lern-App [Name, E-Mail] · Technik [Name, Telefon].
+Über einer geprüften Lektion steht: „Nach hanefitischer Lehre; geprüft von zwei Gelehrten der Gemeinde am“ und das Datum. Ihre Namen stehen
+nicht dort. Zu jeder Aussage können Lernende mit „Quelle zeigen“ nachsehen, woher sie kommt.
+
+## 4. Die Wörter in „Koran-Arabisch verstehen“ {#koran-arabisch}
+
+Die Bedeutungen der Wörter schreibt nur ein Mensch, kein Computer. Dieser Teil der App bleibt ohne Übungen, bis es sie gibt.
+
+1. Schreiben Sie die Bedeutung unter [Koran & Hadith](/verwaltung/koran). Wie das geht, steht im Band [Imam und
+   Hoca](/verwaltung/hilfe/imam#wortbedeutungen).
+2. Zwei andere Personen prüfen sie in der religiösen Prüfung.
+
+**Gut zu wissen**
+
+- Wer die Bedeutungen schreibt, kann sie nicht freigeben. Dafür braucht die Gemeinde also drei Personen.
+- Zu hören sind dort nur Rezitationen, die Sie freigegeben haben.
+
+## 5. Grüße und Formeln in den Sprachkursen {#formeln}
+
+Auch in den Sprachkursen kommen Wörter mit religiösem Bezug vor, zum Beispiel in einem Gruß. Die App erkennt sie und hält sie zurück. Welche
+erlaubt sind, steht in einer Liste. Sie ist ein Baustein für sich.
+
+1. Öffnen Sie in der [religiösen Prüfung](/verwaltung/lernapp/religioes) die Liste erlaubter Alltagsformeln.
+2. Prüfen Sie die Liste als Ganzes und setzen Sie das Häkchen.
+3. Wählen Sie Ihr Urteil und tippen Sie auf „Urteil speichern“.
+
+Bis zwei Personen die Liste freigegeben haben, fehlen diese Wörter und Sätze in der App.
+
+## 6. Was macht die Lern-App nie? {#nie}
+
+- Keine künstliche Intelligenz schreibt oder übersetzt Koranverse, Hadithe, Bittgebete oder die Texte der genannten Werke. Sie schreibt auch keine
+  Wortbedeutungen zum Koran und keine Texte zum Tajwid.
+- Keine Computerstimme liest Koran, Hadithe, Bittgebete oder den Wissenskurs vor.
+- Es gibt keine Fatwas und keine Antworten auf persönliche Fragen.
+- Arabischer Text aus dem Koran und aus Hadithen kommt nur aus festen Quelldateien, nie aus einem Entwurf.
+- Gibt es keine freigegebene Übersetzung, steht dort „Übersetzung folgt“.
+- Sie sehen nie, wer was lernt. Sie prüfen nur Inhalte.
+
+## 7. Es klappt etwas nicht {#hilfe}
+
+| Was ist los?                                                          | Das hilft                                                                                             |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Ein Baustein steht wieder auf „0/2“                                   | Der Text wurde geändert. Prüfen Sie ihn noch einmal                                                   |
+| Ich kann nicht freigeben                                              | Ist bei jedem Beleg ein Häkchen? Steht „Von Ihnen verfasst“ dabei, müssen zwei andere Personen prüfen |
+| Band oder Seite passen nicht zu meiner Ausgabe                        | „Unsicher oder Änderungsvorschlag“ wählen und die richtige Stelle dazuschreiben                       |
+| Die Aussage sagt mehr als die Quelle                                  | „Unsicher oder Änderungsvorschlag“ oder „Ablehnen“ wählen                                             |
+| Unter [Freigaben](/verwaltung/freigaben) steht kein Knopf „Freigeben“ | Dort auf „In der religiösen Prüfung der Lern-App prüfen“ tippen. Freigegeben wird nur hier            |
+
+Fehlt Ihnen ein Buch oder eine Ausgabe, sprechen Sie mit dem Vorstand. Wie Sie sich anmelden, steht im Band [Imam und Hoca](/verwaltung/hilfe/imam).

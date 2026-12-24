@@ -38,7 +38,7 @@ export function ModulUebergang({ children }: { children: ReactNode }) {
       id="inhalt"
       tabIndex={-1}
       data-breit={BREIT.includes(pfad) || undefined}
-      className="modulweg flex min-w-0 flex-1 flex-col gap-8 outline-none"
+      className="modulweg relative flex min-w-0 flex-1 flex-col gap-8 outline-none"
     >
       {children}
     </main>

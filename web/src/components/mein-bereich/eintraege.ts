@@ -17,7 +17,8 @@ export type BereichSchluessel =
   | 'ehrenamt'
   | 'lesezeichen'
   | 'benachrichtigungen'
-  | 'konto';
+  | 'konto'
+  | 'hilfe';
 
 /** Funktionsschalter, von denen ein Bereich abhängt (Teilmenge von `FUNKTIONEN` in `src/lib/funktionen.ts`). */
 export type BereichFunktion = 'lernplattform' | 'push' | 'ehrenamt' | 'hatim';
@@ -66,6 +67,8 @@ export const BEREICHE: readonly BereichEintrag[] = [
     funktion: 'push',
   },
   { schluessel: 'konto', ziel: '/mein-bereich/konto', rollen: [], gebaut: true },
+  // Handbuch der eigenen Kontoart (Welle 29), nur wenn es für das Konto einen Band gibt
+  { schluessel: 'hilfe', ziel: '/mein-bereich/hilfe', rollen: [], gebaut: true },
 ];
 
 /** Lage des Kontos für die Navigation (vom Rahmen auf dem Server ermittelt). */
@@ -78,6 +81,8 @@ export type BereichLage = {
   gruppe?: Ziel | null;
   /** Ziel „Nachrichten“ (Eltern): der Elternkanal mit der jüngsten Nachricht; ohne lesbaren Kanal entfällt der Eintrag. */
   post?: Ziel;
+  /** Gibt es für das Konto einen Band im Handbuch? */
+  hilfe?: boolean;
 };
 
 /** Einträge, die ein Konto mit diesen Kontoarten sieht (Reihenfolge wie oben). */
@@ -89,7 +94,8 @@ export function bereicheFuer(rollen: readonly GemeindeRolle[], istKind = false, 
       !(istKind && b.kindNurMitFreigabe && !lage.kindPush) &&
       !(b.funktion && lage.aus?.includes(b.funktion)) &&
       !(b.schluessel === 'gruppe' && lage.gruppe === null) &&
-      !(b.schluessel === 'nachrichten' && !lage.post),
+      !(b.schluessel === 'nachrichten' && !lage.post) &&
+      !(b.schluessel === 'hilfe' && !lage.hilfe),
   ).map((b) => {
     if (b.schluessel === 'gruppe') return { ...b, ziel: lage.gruppe ?? null, gebaut: Boolean(lage.gruppe) };
     return b.schluessel === 'nachrichten' ? { ...b, ziel: lage.post ?? null } : b;
@@ -110,6 +116,7 @@ const VORRANG: readonly BereichSchluessel[] = [
   'ehrenamt',
   'benachrichtigungen',
   'lesezeichen',
+  'hilfe',
 ];
 
 /** Bereiche in der festen Leiste: der offene ist immer dabei, sonst nach Vorrang. */

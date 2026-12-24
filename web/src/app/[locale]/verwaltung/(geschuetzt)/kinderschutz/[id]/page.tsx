@@ -1,6 +1,7 @@
 import { ArrowLeft } from 'lucide-react';
 import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import { HilfeBand } from '@/components/verwaltung/HilfeBand';
 import { Meldungsakte } from '@/components/verwaltung/kinderschutz/Meldungsakte';
 import { ListenLeer } from '@/components/verwaltung/TabellenRahmen';
 import { darf, verlangeSeitenRecht } from '@/lib/rechte/pruefe';
@@ -35,6 +36,7 @@ export default async function MeldungSeite({ params }: PageProps<'/[locale]/verw
   return (
     <div className="flex flex-col gap-8">
       {zurueck}
+      <HilfeBand />
       <Meldungsakte meldung={m} darfBearbeiten={darfBearbeiten} />
     </div>
   );

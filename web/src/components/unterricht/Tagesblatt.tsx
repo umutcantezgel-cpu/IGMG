@@ -38,6 +38,7 @@ export function Tagesblatt({
   schluss,
   fuss,
   ankunft,
+  band,
 }: {
   id: string;
   zurueck: { label: string; ziel: Ziel };
@@ -57,6 +58,8 @@ export function Tagesblatt({
   fuss?: ReactNode;
   /** Sprungmarke, die auf dem Blatt fehlen kann: Findet Next dafür auch keinen Namen, rollt es gar nicht, und man landet mitten auf der Seite */
   ankunft?: string;
+  /** Stoffband „So geht das“ an der Kopfzeile, neben dem Rückweg */
+  band?: ReactNode;
 }) {
   const { tag, wochentag, monat } = blattdatum(datum, sprache);
   return (
@@ -69,12 +72,15 @@ export function Tagesblatt({
         strich={1.6}
         className="absolute inset-0 -z-10 size-full mask-l-from-40% mask-l-to-90% text-gold opacity-40"
       />
-      <div className="mx-auto grid max-w-(--container-inhalt) gap-x-14 gap-y-6 px-4 pt-1 pb-8 md:px-8 md:pt-6 md:pb-16 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-center">
+      <div className="hb-weiche relative mx-auto grid max-w-(--container-inhalt) gap-x-14 gap-y-6 px-4 pt-1 pb-8 md:px-8 md:pt-6 md:pb-16 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-center">
         <div className="flex min-w-0 flex-col">
           <Link
             href={zurueck.ziel}
             prefetch={false}
-            className="-ms-1 inline-flex min-h-12 max-w-full items-center gap-2 self-start pe-2 text-18 font-bold text-gruen-100 no-underline outline-weiss hover:text-weiss hover:underline print:hidden"
+            className={cn(
+              '-ms-1 inline-flex min-h-12 max-w-full items-center gap-2 self-start pe-2 text-18 font-bold text-gruen-100 no-underline outline-weiss hover:text-weiss hover:underline print:hidden',
+              band && 'max-w-[calc(100%-8.5rem)] gross:max-w-full',
+            )}
           >
             <ArrowLeft aria-hidden className="size-5 shrink-0" />
             <span className="truncate">{zurueck.label}</span>
@@ -99,6 +105,7 @@ export function Tagesblatt({
           ) : null}
           {neben ? <div className="mt-12 max-lg:hidden">{neben}</div> : null}
         </div>
+        {band}
         <section id={id} aria-labelledby={`${id}-titel`} className="tagesblatt scroll-mt-6 text-tinte">
           <span aria-hidden className="tagesblatt-schiene" />
           <div className="flex items-baseline justify-between gap-3 bg-koralle px-5 pt-5 pb-2.5 font-display text-18 font-bold text-weiss md:px-8 md:pt-7 md:pb-3 md:text-24 gross:flex-wrap gross:gap-y-0">

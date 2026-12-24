@@ -1,135 +1,248 @@
-# Handbuch Kinderschutz (Meldungen, Protokoll, Notfall-Pause)
+---
+band: kinderschutz
+bereich: verwaltung
+fuer: kinderschutz
+kurz: Meldungen aus den Chats bearbeiten, alle Chats anhalten, bei Verdacht richtig handeln.
+stand: 2026-12-24
+---
 
-Für die **beiden Ansprechpersonen Kinderschutz** der Gemeinde. Du brauchst kein Technikwissen. Die Schritte sind kurz. Die Haltung und der Ablauf bei Verdacht stehen im **Schutzkonzept** (`web/docs/recht/entwuerfe/schutzkonzept-geruest.md`, §7). Dieses Handbuch zeigt, **wie du das in der Plattform tust**.
+# Kinderschutz: Meldungen, Protokoll, Notfall-Pause
 
-**Stand:** 15.10.2026. Die Seite Verwaltung → **„Meldungen & Kinderschutz“** (Lage, Notfall-Pause, Liste und Bearbeitung der Meldungen, Moderationsprotokoll) ist gebaut; dieses Handbuch beschreibt sie so, wie sie ist. Bildschirmfotos folgen (Marke **[Bildschirmfoto folgt]**). Der Chat ist in der Produktion **aus**, bis Schutzkonzept, Datenschutz-Folgenabschätzung und zwei Erwachsene je Gruppe bestätigt sind.
+Für die beiden Ansprechpersonen Kinderschutz der Gemeinde. Dieser Band zeigt, wie du in der Verwaltung handelst. Die Haltung und die Abläufe
+dahinter stehen im Schutzkonzept der Gemeinde.
 
-## 1. Deine Rolle
+> **Akute Gefahr oder Straftat?** Ruf zuerst an: Polizei **110**, Notruf **112**. Danach geht es hier weiter:
+> [Verdacht auf Gewalt oder Gefährdung](#verdacht).
 
-Dein Konto hat die Rolle **„Kinderschutz“** in der Verwaltung. Dazu gehört die **Zwei-Faktor-Anmeldung** (Pflicht, Sitzung höchstens 8 Stunden; Einrichtung wie im Handbuch für die Redaktion, Abschnitt 2).
+<!-- intern -->
 
-**Du darfst:**
+Schutzkonzept: `web/docs/recht/entwuerfe/schutzkonzept-geruest.md` (Einordnung § 7.2, Notfall-Pause § 7.4, Fallprotokoll § 8). Der Chat ist im echten
+Betrieb aus, bis Schutzkonzept, Datenschutz-Folgenabschätzung und zwei Erwachsene je Gruppe bestätigt sind. Fristen und Regeln: DSFA D-02 (Meldung
+gegen Leitung), D-05 (Höchstfrist offener Meldungen, Hinweis im Cockpit ab 11 Monaten).
 
-- **Meldungen** aus den Chats lesen und bearbeiten,
-- den **Kontext** einer Meldung ansehen (die gemeldete Nachricht und bis zu 10 Nachrichten davor und danach),
-- das **Moderationsprotokoll** lesen,
-- die **Notfall-Pause** für alle Chats setzen und aufheben,
-- **Anträge bestätigen oder ablehnen** (Vier-Augen-Prinzip, siehe unten).
+<!-- /intern -->
 
-**Anträge bestätigen (Vier-Augen-Prinzip).** Oben auf der Seite **Kinderschutz** steht der Kasten **„Bestätigen (Vier-Augen-Prinzip)“**. Diese Änderungen werden erst wirksam, wenn eine zweite Person zustimmt:
+## 1. Eine Meldung ist da: Was zuerst? {#meldung-ist-da}
 
-- **Vergabe** der Rollen Leitung, Kinderschutz und religiöse Prüfung (beantragt von der Administration, auch über eine Einladung),
-- **Entzug** der Rollen Leitung, Kinderschutz und religiöse Prüfung (bis zur Bestätigung bleibt die Rolle wirksam),
-- **Eltern-Einladungen** an eine Adresse, die nicht aus der Voranmeldung stammt (bis dahin bleibt der Kinderzugang gesperrt),
-- das **Beenden eines Eltern-Kind-Bezugs**.
+Du bekommst eine E-Mail mit einem Link. Namen und Texte stehen nie darin. Tippe auf den Link oder öffne
+[Meldungen & Kinderschutz](/verwaltung/kinderschutz), und melde dich mit Passwort und Code an.
 
-Bestätigen darfst du nur, was du **nicht selbst beantragt** hast und was **nicht dich selbst** betrifft; ein Konto, das zusätzlich die Rolle Administration hat, kann nie bestätigen. Bitte nur bestätigen, was mit dem Vorstand abgesprochen ist – im Zweifel **ablehnen** und nachfragen. Jede Entscheidung geht als Hinweis **ohne Namen** an alle Konten mit Leitung oder Kinderschutz; beim Entzug einer Rolle erfährt es auch die betroffene Person. Dieselben Anträge sieht die **Leitung** unter Verwaltung › Gemeinde im Blick.
+1. Lies oben die „Lage“: wie viele Meldungen offen sind, wie viele in Bearbeitung, und ob das Moderationsprotokoll unverändert ist.
+2. Tippe darunter in der Zeile mit dem Stand „Offen“ auf das Auge. So öffnest du die Meldung.
+3. Sichte jede neue Meldung binnen [Frist – Vorschlag 24 Stunden]. Bei Hinweisen auf Gefahr sofort.
 
-**Du darfst nicht (und die Administration auch nicht):**
+![Die Seite „Meldungen & Kinderschutz“ mit der Lage und der Liste der Meldungen](bild:kinderschutz-lage)
 
-- Chats **einfach so** lesen. Chat-Inhalte sind für die Verwaltung gesperrt, auch für die Administration. Du siehst **nur den Kontext einer Meldung**.
-- **Stummschalten** und **Lernende aus der Gruppe nehmen** tun die **Lehrkräfte der Gruppe**. Du kannst bei einer Meldung die gemeldete **Nachricht entfernen** und den **Kanal pausieren**; für alle Chats hast du die **Notfall-Pause**. Ein **Konto sperren** geht über die Administration (Verwaltung › Gemeinde-Konten, beendet alle Sitzungen) [Entscheidung offen: soll die Rolle Kinderschutz das auch selbst können?].
+**Gut zu wissen**
 
-## 2. Eine Meldung kommt an
+- Mit „Anzeigen“ wählst du, was die Liste zeigt: „Offen und in Bearbeitung“, „Alle“ oder „Erledigt“.
+- Die Zahl der offenen Meldungen steht auch links im Menü.
 
-1. Du bekommst eine **E-Mail ohne Inhalt** mit einem Link. Namen und Texte stehen **nie** in der E-Mail.
-2. Tippe auf den Link oder öffne Verwaltung → **„Meldungen & Kinderschutz“**. Melde dich an (Passwort und Code). [Bildschirmfoto folgt]
-3. Oben steht die **Lage** (offene Meldungen, in Bearbeitung, Zustand des Moderationsprotokolls). Darunter die **Liste der Meldungen** mit Stand **Offen**, **In Bearbeitung** oder **Erledigt**; „Anzeigen“ wählt „Offen und in Bearbeitung“, „Alle“ oder „Erledigt“.
-4. **Sichte jede neue Meldung binnen [Frist – Vorschlag 24 Stunden].** Bei Hinweisen auf Gefahr sofort.
+### Die Meldung betrifft eine Lehrkraft oder Aufsicht {#meldung-gegen-lehrkraft}
 
-**Meldungen gegen eine Lehrkraft oder Aufsicht:** Die gemeldete Person bekommt **keine** Hinweis-Mail und sieht die Meldung in ihrer Moderation nicht (DSFA D-02); die übrigen Leitungspersonen der Gruppe und du bekommen sie. Handle **schnell und direkt**: Sprich mit dem Vorstand und lass notfalls das Konto der Person **sperren** (beendet alle Sitzungen sofort).
+Handle schnell und direkt.
 
-## 3. Eine Meldung bearbeiten
+1. Sprich mit dem Vorstand.
+2. Lass das Konto der Person notfalls sperren. Das macht die Administration unter [Gemeinde-Konten](/verwaltung/gemeinde-konten). Alle Anmeldungen der
+   Person enden sofort.
 
-1. Tippe in der Liste auf die Meldung. [Bildschirmfoto folgt]
-2. Du siehst: **Grund** (Beleidigung, Bedrohung, Unangemessenes, Spam, Sonstiges), **Freitext** der meldenden Person, **Gruppe**, **Zeit**.
-3. **Kontext ansehen:** Tippe auf **„Kontext anzeigen“**. Du siehst die gemeldete Nachricht (markiert) und bis zu 10 davor und danach, mit Vorname und Initial und Uhrzeit.
-   - **Das ist die einzige Stelle, an der du Chat-Text siehst.** Du siehst ihn **nur bei einer Meldung**.
-   - **Jede Einsicht wird protokolliert** (mit deinem Namen und der Meldung). Sieh also nur nach, wenn es nötig ist.
-4. **Ordne ein** (Schutzkonzept §7.2):
+Die gemeldete Person bekommt keine E-Mail und sieht die Meldung nicht. Die übrigen Erwachsenen, die ihre Gruppe leiten, und du bekommen sie.
 
-| Stufe                                                  | Beispiel                                          | Was du tust                                                                                                                                                                    |
-| ------------------------------------------------------ | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **A** Regelverstoß unter Kindern                       | Streit, Beleidigung, Spam                         | Bitte die Lehrkraft, die Nachricht zu entfernen und mit den Kindern zu sprechen; Eltern informieren                                                                            |
-| **B** Ernstes Fehlverhalten                            | anhaltendes Mobbing, Drohung, ungeeignete Inhalte | Du übernimmst: Gespräche mit Kindern und Eltern, Folgen festlegen, ggf. Stummschalten über die Lehrkraft, Konto sperren über die Technik; Fall dokumentieren                   |
-| **C** Verdacht auf Grenzverletzung, Gewalt, Gefährdung | Anbahnung durch Erwachsene, Bericht eines Kindes  | **Sofort** Vorstand informieren, Chat schützen (Notfall-Pause), Fachberatung und Jugendamt einbeziehen, Polizei bei Straftat oder akuter Gefahr (110 / 112); siehe Abschnitt 6 |
+## 2. Eine Meldung bearbeiten {#meldung-bearbeiten}
 
-5. **Status ändern:** Wähle unter „Neuer Status“ **„In Bearbeitung“**, wenn du dran bist, schreibe einen **Grund** (3 bis 300 Zeichen), zum Beispiel: „Gespräch mit den Eltern vereinbart.“, und tippe auf „Status speichern“. Schreibe **keine Namen und keine Details** in dieses Feld. Das Protokoll braucht sie nicht. Auf derselben Seite kannst du den **Kanal pausieren** oder die gemeldete **Nachricht entfernen** – ebenfalls mit Grund.
-6. Wenn alles getan ist: **„Erledigt“**, wieder mit Grund. **Erledigte Meldungen werden nach einem Jahr automatisch gelöscht.** Auch Meldungen, die nie abgeschlossen werden, löscht der Löschlauf nach **12 Monaten** (Höchstfrist, D-05); das Cockpit erinnert ab 11 Monaten. Schließe sie darum rechtzeitig ab.
+Öffne [Meldungen & Kinderschutz](/verwaltung/kinderschutz) und dann die Meldung.
 
-## 4. Das Moderationsprotokoll
+1. Lies zuerst den Grund und die Gruppe. Oft genügt das für den Anfang.
+2. Tippe auf „Kontext anzeigen“, wenn du den Text brauchst. Du siehst die gemeldete Nachricht, bis zu zehn Nachrichten davor und danach, und was
+   die meldende Person dazu geschrieben hat.
+3. Ordne ein, [wie schwer es wiegt](#wie-schwer), und wähle unter „Neuer Status“ den Stand „In Bearbeitung“, wenn du dran bist.
+4. Schreib einen Grund mit 3 bis 300 Zeichen, zum Beispiel: „Gespräch mit den Eltern vereinbart.“ Keine Namen, keine Einzelheiten.
+5. Tippe auf „Status speichern“.
+6. Ist alles getan, wähle „Erledigt“, wieder mit Grund.
 
-Unter Verwaltung → **„Meldungen & Kinderschutz“** → **„Moderationsprotokoll ansehen“** siehst du, **was in den Chats moderiert wurde** (die neuesten Einträge zuerst). [Bildschirmfoto folgt] Es steht **kein Chat-Text** darin, nur: **Zeitpunkt**, **Maßnahme**, **Gruppe/Kanal**, **wer**, **Grund**.
+![Die Seite einer Meldung mit Grund, dem Knopf „Kontext anzeigen“ und „Status ändern“](bild:meldung-bearbeiten)
 
-| Maßnahme im Protokoll                 | Bedeutung                                                                      |
-| ------------------------------------- | ------------------------------------------------------------------------------ |
-| entfernt                              | Eine Lehrkraft hat eine Nachricht entfernt                                     |
-| stumm, stumm aufgehoben               | Eine Person wurde stummgeschaltet bzw. wieder freigegeben                      |
-| pausiert, fortgesetzt                 | Ein Kanal wurde angehalten bzw. wieder geöffnet                                |
-| mitglied entfernt                     | Eine Person wurde aus der Gruppe genommen                                      |
-| meldung bearbeitet                    | Eine Meldung wurde bearbeitet (Status und Grund)                               |
-| notfallpause, notfallpause aufgehoben | Alle Chats wurden angehalten bzw. wieder geöffnet                              |
-| kontext eingesehen                    | Jemand hat den Kontext einer Meldung angesehen                                 |
-| loeschlauf                            | Der tägliche Löschlauf hat Nachrichten und Meldungen gelöscht (nur die Anzahl) |
+**Gut zu wissen**
 
-**Das Protokoll ist unveränderlich.** Niemand kann es ändern oder Zeilen entfernen. Jede Zeile ist mit der vorigen verkettet. Ob die Kette **intakt** ist, siehst du oben in der **Lage** („Moderationsprotokoll unverändert“) und im **Cockpit** („Startklar“, Prüfung „Moderationsprotokoll unverändert“). Zeigt sie einen Fehler, melde das **sofort** dem Vorstand und der Technik.
+- Der Kontext ist die einzige Stelle, an der du Chat-Text siehst. Jede Einsicht steht mit deinem Namen im Protokoll. Sieh nur nach, wenn es nötig
+  ist.
+- Erledigte Meldungen werden nach einem Jahr automatisch gelöscht.
+- Auch Meldungen, die niemand abschließt, werden nach 12 Monaten gelöscht. Schließ sie darum rechtzeitig ab.
 
-**Wofür?** Für Nachweise: Wer hat was wann getan, und warum? Das schützt Kinder, aber auch die Lehrkräfte vor falschen Vorwürfen.
+### Wie schwer wiegt es? Stufe A, B oder C {#wie-schwer}
 
-## 5. Die Notfall-Pause
+| Stufe                                                  | Beispiel                                          | Was du tust                                                                                                                                                                                                                              |
+| ------------------------------------------------------ | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **A** Regelverstoß unter Kindern                       | Streit, Beleidigung, Spam                         | Bitte die Lehrkraft, die Nachricht zu entfernen und mit den Kindern zu sprechen. Informiere die Eltern.                                                                                                                                  |
+| **B** Ernstes Fehlverhalten                            | Anhaltendes Mobbing, Drohung, ungeeignete Inhalte | Du übernimmst: Gespräche mit Kindern und Eltern, Folgen festlegen, wenn nötig über die Lehrkraft stummschalten lassen und das Konto sperren lassen. Dokumentiere den Fall.                                                               |
+| **C** Verdacht auf Grenzverletzung, Gewalt, Gefährdung | Anbahnung durch Erwachsene, Bericht eines Kindes  | **Sofort** den Vorstand informieren, den Chat schützen (Notfall-Pause), Fachberatung und Jugendamt einbeziehen, bei Straftat oder akuter Gefahr die Polizei (110 oder 112). Weiter bei [Verdacht auf Gewalt oder Gefährdung](#verdacht). |
 
-Die **Notfall-Pause sperrt alle Chats sofort**, auch für die Lehrkräfte. Lesen kann während der Pause nur noch die **Leitung der Gruppe** (zur Aufarbeitung); Kinder und Eltern sehen „Der Chat ist gerade für alle pausiert.“
+### Eine Nachricht entfernen {#nachricht-entfernen}
 
-**Wann?** Akute Gefahr, ein unklarer schwerer Vorfall, Verdacht auf Missbrauch der Plattform, technischer Notfall.
+1. Öffne die Meldung und tippe auf „Kontext anzeigen“.
+2. Tippe bei der Nachricht auf „Nachricht entfernen“.
+3. Schreib einen Grund und tippe auf „Nachricht endgültig entfernen“. Das lässt sich nicht zurücknehmen.
 
-**So setzt du sie:**
+### Nur einen Chat anhalten {#kanal-pausieren}
 
-1. Verwaltung → **„Meldungen & Kinderschutz“** → Kasten **„Notfall-Pause aller Chats“**. [Bildschirmfoto folgt]
-2. Schreibe einen **Grund** (3 bis 300 Zeichen), zum Beispiel: „Vorfall in einer Gruppe wird geprüft.“
-3. Tippe auf **„Notfall-Pause einschalten“**. Sie wirkt **sofort**.
-4. Informiere den Vorstand und die betroffenen Lehrkräfte (Telefon).
+1. Öffne die Meldung und geh zu „Kanal“. So heißt hier der Chat einer Gruppe oder ihrer Eltern.
+2. Schreib einen Grund und tippe auf „Kanal pausieren“.
+3. Mit „Kanal fortsetzen“ öffnest du ihn wieder, auch das mit Grund.
 
-**Aufheben:** Gleicher Kasten, **„Notfall-Pause aufheben“**, wieder mit Grund. Informiere vorher die Eltern der betroffenen Kinder, wenn der Vorfall sie betraf.
+**Gut zu wissen**
 
-**Lehrkräfte fragen sie bei dir an.** Sie rufen dich an ([Telefon]). Den Schalter gibt es nur auf dieser Seite (Rolle Kinderschutz). Jedes Ein- und Ausschalten steht im Protokoll.
+- Hast du einen Kanal angehalten, kann die Leitung der Gruppe ihn nicht selbst wieder öffnen.
 
-## 6. Verdacht auf Gefährdung (Stufe C), die Kurzfassung
+## 3. Alle Chats sofort anhalten: die Notfall-Pause {#notfall-pause}
 
-1. **Ruhe bewahren.** Zuhören, **nichts versprechen**, nicht ausfragen.
+Für akute Gefahr, einen unklaren schweren Vorfall, den Verdacht, dass jemand die Plattform missbraucht, oder einen technischen Notfall. Öffne
+[Meldungen & Kinderschutz](/verwaltung/kinderschutz) und geh zu „Notfall-Pause aller Chats“.
+
+1. Schreib einen Grund mit 3 bis 300 Zeichen, zum Beispiel: „Vorfall in einer Gruppe wird geprüft.“
+2. Tippe auf „Notfall-Pause einschalten“. **Sie wirkt sofort, ohne Rückfrage.**
+3. Ruf den Vorstand und die betroffenen Lehrkräfte an.
+
+![Der Bereich „Notfall-Pause aller Chats“ mit dem Feld „Grund“ und dem roten Knopf](bild:notfall-pause)
+
+**Gut zu wissen**
+
+- Die Pause sperrt jeden Chat, auch für die Lehrkräfte. Lesen kann dann nur noch die Leitung der Gruppe, um den Vorfall aufzuarbeiten.
+- Kinder und Eltern sehen: „Der Chat ist gerade für alle pausiert.“
+- Den Knopf gibt es nur auf dieser Seite und nur für die Rolle Kinderschutz. Lehrkräfte rufen dich an ([Telefon]).
+
+### Die Notfall-Pause aufheben {#notfall-pause-aufheben}
+
+1. Informiere zuerst die Eltern der betroffenen Kinder, wenn der Vorfall sie betraf.
+2. Schreib an derselben Stelle einen Grund.
+3. Tippe auf „Notfall-Pause aufheben“.
+
+Jedes Einschalten und jedes Aufheben steht im Protokoll.
+
+## 4. Verdacht auf Gewalt oder Gefährdung: die acht Schritte {#verdacht}
+
+Das ist Stufe C.
+
+1. **Ruhe bewahren.** Zuhören, nichts versprechen, nicht ausfragen.
 2. **Sofort** den Vorstand und die zweite Ansprechperson informieren ([Telefon]). Entscheide nicht allein.
-3. **Chat schützen:** Notfall-Pause (Abschnitt 5) oder Pause des Kanals über die Lehrkraft.
-4. **Beweise** liegen im gesicherten Kontext der Meldung. **Keine Screenshots, keine Weiterleitungen.**
-5. **Beschuldigte Person:** Konto über die Technik **sperren** (beendet alle Sitzungen sofort), ohne Vorverurteilung.
-6. **Fachberatung** (insoweit erfahrene Fachkraft [Kontakt]) und bei Anhaltspunkten **Jugendamt** [Kontakt]. Bei Straftat oder akuter Gefahr **Polizei 110** oder **Notruf 112**.
-7. **Eltern informieren**, außer es gefährdet das Kind (mit der Fachberatung klären).
-8. **Dokumentieren** im Fallprotokoll (Vorlage im Schutzkonzept §8), **nicht** im Chat und nicht in E-Mails mit Namen.
+3. **Chat schützen:** [Notfall-Pause](#notfall-pause) einschalten oder den [einzelnen Chat anhalten](#kanal-pausieren).
+4. **Beweise** liegen gesichert im Kontext der Meldung. **Keine Screenshots, keine Weiterleitungen.**
+5. **Beschuldigte Person:** Lass ihr Konto sperren (Administration oder Technik). Alle Anmeldungen enden sofort. Das ist noch kein
+   Urteil über die Person.
+6. **Fachberatung** anrufen (insoweit erfahrene Fachkraft [Kontakt]) und bei Anhaltspunkten das **Jugendamt** [Kontakt]. Bei Straftat oder akuter
+   Gefahr **Polizei 110** oder **Notruf 112**.
+7. **Eltern informieren**, außer es gefährdet das Kind. Klär das mit der Fachberatung.
+8. **Dokumentieren** im Fallprotokoll. Die Vorlage steht im Schutzkonzept. Nichts davon gehört in den Chat oder mit Namen in eine E-Mail.
 
-## 7. Datenschutz in deiner Arbeit
+**Gut zu wissen**
 
-1. **Nur sehen, was nötig ist.** Kontext nur bei einer Meldung ansehen.
-2. **Nichts weitergeben** außer an: Vorstand (nur das Nötige), Fachberatung, Jugendamt, Polizei, Eltern des betroffenen Kindes.
+- Die „insoweit erfahrene Fachkraft“ ist eine Fachperson von außen. Sie hilft einzuschätzen, wie groß die Gefahr für das Kind ist.
+
+## 5. Einen Antrag bestätigen oder ablehnen {#antrag-bestaetigen}
+
+Manche Änderungen gelten erst, wenn eine zweite Person zustimmt. Das heißt Vier-Augen-Prinzip. Liegt etwas vor, steht oben auf
+[Meldungen & Kinderschutz](/verwaltung/kinderschutz) der Kasten „Bestätigen (Vier-Augen-Prinzip)“.
+
+1. Lies, wer was beantragt hat.
+2. Prüf, ob es mit dem Vorstand abgesprochen ist.
+3. Tippe auf „Bestätigen“. Im Zweifel tippe auf „Ablehnen“ und frag nach.
+
+**Darum geht es in den Anträgen**
+
+- Jemand soll die Rolle Leitung, Kinderschutz oder religiöse Prüfung **bekommen**, auch über eine Einladung.
+- Jemand soll eine dieser Rollen **verlieren**. Bis zur Bestätigung behält die Person sie.
+- Ein **Elternteil** soll an eine Adresse eingeladen werden, die nicht aus der Voranmeldung stammt. Bis dahin bleibt der Zugang des Kindes
+  gesperrt.
+- Der **Bezug** zwischen einem Elternteil und einem Kind soll enden.
+
+**Gut zu wissen**
+
+- Du kannst nichts bestätigen, was du selbst beantragt hast oder was dich selbst betrifft. Ein Konto, das zusätzlich die Rolle Administration hat,
+  kann nie bestätigen.
+- Alle Konten mit Leitung oder Kinderschutz bekommen einen Hinweis ohne Namen. Verliert jemand eine Rolle, erfährt es auch die Person selbst.
+- Der Vorstand sieht dieselben Anträge unter [Gemeinde im Blick](/verwaltung/gemeinde-im-blick).
+
+## 6. Wer hat was getan? Das Moderationsprotokoll {#moderationsprotokoll}
+
+1. Öffne [Meldungen & Kinderschutz](/verwaltung/kinderschutz).
+2. Tippe auf „Moderationsprotokoll ansehen“. Die neuesten Einträge stehen oben.
+3. Lies Zeitpunkt, Aktion, Person, Kanal und Grund. Chat-Text steht nie darin.
+
+| Aktion im Protokoll                                   | Was sie bedeutet                                                                                |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Nachricht entfernt                                    | Jemand hat eine Nachricht entfernt.                                                             |
+| Stummgeschaltet, Stummschaltung aufgehoben            | Eine Person durfte eine Zeit lang nicht schreiben und darf es wieder.                           |
+| Kanal pausiert, Kanal fortgesetzt                     | Ein Chat wurde angehalten und wieder geöffnet.                                                  |
+| Mitglied entfernt                                     | Eine Person wurde aus der Gruppe genommen.                                                      |
+| Meldung bearbeitet                                    | Der Stand einer Meldung wurde geändert.                                                         |
+| Notfall-Pause eingeschaltet, Notfall-Pause aufgehoben | Alle Chats wurden angehalten und wieder geöffnet.                                               |
+| Kontext eingesehen                                    | Jemand hat den Kontext einer Meldung angesehen.                                                 |
+| Löschlauf                                             | Die Website hat alte Nachrichten und Meldungen von selbst gelöscht. Es steht nur die Anzahl da. |
+
+**Gut zu wissen**
+
+- Niemand kann das Protokoll ändern oder Zeilen herausnehmen. Steht unter „Lage“, dass es verändert wurde, melde es **sofort** dem Vorstand und der
+  Technik.
+- Das Protokoll schützt Kinder. Es schützt auch Lehrkräfte vor falschen Vorwürfen.
+
+<!-- intern -->
+
+Einträge sind über eine Hash-Kette verbunden; dieselbe Prüfung steht im Startklar-Cockpit („Moderationsprotokoll unverändert“). Der tägliche Löschlauf
+nimmt Einträge nach drei Jahren heraus (Vorschlag der DSFA, bis Vorstand und Datenschutz entscheiden).
+
+<!-- /intern -->
+
+## 7. Was darf ich, und was nicht? {#deine-rolle}
+
+Dein Konto hat die Rolle „Kinderschutz“. Dazu gehört immer der zweite Schritt beim Anmelden mit einem Code. Nach höchstens acht Stunden meldest
+du dich neu an.
+
+**Das darfst du**
+
+- Meldungen aus den Chats lesen und bearbeiten.
+- Den Kontext einer Meldung ansehen: die gemeldete Nachricht und bis zu zehn davor und danach.
+- Bei einer Meldung die Nachricht entfernen oder den Chat anhalten.
+- Das Moderationsprotokoll lesen.
+- Die Notfall-Pause für alle Chats einschalten und aufheben.
+- Anträge bestätigen oder ablehnen.
+
+**Das darfst du nicht**
+
+- Chats einfach so lesen. Das darf auch die Administration nicht. Du siehst nur den Kontext einer Meldung.
+- Kinder stummschalten oder aus der Gruppe nehmen. Das tun die Lehrkräfte der Gruppe.
+- Ein Konto sperren. Das macht die Administration unter [Gemeinde-Konten](/verwaltung/gemeinde-konten). [Entscheidung offen: soll die Rolle Kinderschutz das
+  auch selbst können?]
+
+## 8. Datenschutz in deiner Arbeit {#datenschutz}
+
+1. **Nur sehen, was nötig ist.** Sieh den Kontext nur bei einer Meldung an.
+2. **Nichts weitergeben**, außer an den Vorstand (nur das Nötige), die Fachberatung, das Jugendamt, die Polizei und die Eltern des betroffenen Kindes.
 3. **Keine Screenshots, keine Abschriften**, keine Namen in E-Mails oder Messengern.
 4. **Fallprotokolle** liegen verschlossen bei dir [Ort]. Frist: [Frist – Entscheidung Vorstand/DSB].
-5. **Abmelden** nach der Arbeit; nie auf fremden Geräten arbeiten.
+5. **Abmelden** nach der Arbeit. Arbeite nie auf fremden Geräten.
 6. **Schweigepflicht:** Über Fälle sprichst du nur mit den genannten Stellen.
 
-## 8. Hilfenummern für Kinder und Eltern
+## 9. Hilfenummern für Kinder und Eltern {#hilfenummern}
 
-| Angebot                                         | Erreichbarkeit                  |
+| Angebot                                         | Nummer                          |
 | ----------------------------------------------- | ------------------------------- |
 | Nummer gegen Kummer (Kinder- und Jugendtelefon) | **116 111**, kostenlos          |
 | Elterntelefon                                   | [Nummer – prüfen und eintragen] |
 | Hilfetelefon Sexueller Missbrauch               | [Nummer – prüfen und eintragen] |
-| Polizei / Notruf                                | 110 / 112                       |
+| Polizei, Notruf                                 | **110**, **112**                |
 | Fachberatungsstelle vor Ort                     | [Name, Telefon]                 |
 
-## 9. Wenn etwas nicht klappt
+## 10. Wenn etwas nicht klappt {#wenn-etwas-nicht-klappt}
 
-| Problem                                | Was du tust                                                                                    |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Du bekommst keine E-Mail bei Meldungen | Spam-Ordner prüfen; Technik: Ist deine Adresse im Konto richtig?                               |
-| Du siehst „Kinderschutz“ nicht         | Deine Rolle fehlt oder die Zwei-Faktor-Anmeldung ist nicht eingerichtet; Administration fragen |
-| Der Kontext fehlt oder ist leer        | Die Meldung ist sehr alt; Meldungen und ihr Kontext werden ein Jahr nach Abschluss gelöscht    |
-| Die Protokoll-Kette ist rot            | Vorstand und Technik **sofort** informieren; nichts löschen                                    |
+| Was ist los?                                | Was du tust                                                                                                    |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Du bekommst keine E-Mail bei Meldungen.     | Sieh im Spam-Ordner nach. Frag dann die Technik, ob deine Adresse im Konto stimmt.                             |
+| „Meldungen & Kinderschutz“ fehlt im Menü.   | Deine Rolle fehlt, oder der zweite Schritt beim Anmelden ist noch nicht eingerichtet. Frag die Administration. |
+| Der Kontext fehlt oder ist leer.            | Die Meldung ist sehr alt. Meldungen und ihr Kontext werden ein Jahr nach dem Abschluss gelöscht.               |
+| „Das Moderationsprotokoll wurde verändert.“ | Informiere **sofort** den Vorstand und die Technik. Lösche nichts.                                             |
 
-**Kontakte:** Vorstand [Name, Telefon] · zweite Ansprechperson [Name, Telefon] · Technik [Name, Telefon] · Datenschutzbeauftragte/r [Angaben].
+**Kontakte**
+
+- Vorstand: [Name, Telefon]
+- Zweite Ansprechperson: [Name, Telefon]
+- Technik: [Name, Telefon]
+- Datenschutzbeauftragte oder Datenschutzbeauftragter: [Angaben]

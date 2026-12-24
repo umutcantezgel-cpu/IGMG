@@ -1,11 +1,13 @@
 import { getTranslations } from 'next-intl/server';
 import { type ReactNode, Suspense } from 'react';
+import { HilfeBand } from './HilfeBand';
 import { FachKennung, ModulFliese } from './shell/ModulFliese';
 
 /**
  * Kopf jeder Verwaltungsseite (H-B06): Kennung der Gruppe, Titel als h1 im Display, optional
  * eine Einleitung im Lesemaß und rechts eine Aktion (Knopf). Auf dem Telefon steht die Aktion in voller Breite unter dem
  * Titel, und der Kopf rückt an den Rücksprung darüber heran.
+ * Rechts oben hängt das Stoffband „So geht das“ (`HilfeBand`); der Kopf hält ihm den Platz frei.
  * Links die Fliese des Bereichs (`ModulFliese`). Die Kennung nennt das Fach der Seitenleiste (`FachKennung`).
  */
 export async function VerwaltungsKopf({
@@ -23,7 +25,7 @@ export async function VerwaltungsKopf({
 }) {
   const t = await getTranslations('verwaltung');
   return (
-    <div className="flex flex-wrap items-end justify-between gap-4 max-md:[&>[data-slot=button]]:w-full max-md:[a+&]:-mt-6">
+    <div className="flex flex-wrap items-end justify-between gap-4 md:pr-24 max-md:[&>[data-slot=button]]:w-full max-md:[a+&]:-mt-6">
       <div className="flex min-w-0 flex-col gap-3">
         <div className="flex min-w-0 items-center gap-4 md:gap-5">
           {/* Bis der Pfad bekannt ist, steht eine leere Fliese da: Der Titel springt nicht */}
@@ -59,6 +61,7 @@ export async function VerwaltungsKopf({
         ) : null}
       </div>
       {aktion}
+      <HilfeBand />
     </div>
   );
 }

@@ -186,6 +186,20 @@ export const GEGENSTAND: Record<string, ReactNode> = {
       <path d="M22 76h12v36H22zM86 76h12v36H86z" className="fill-koralle" />
     </>
   ),
+  // Liegende Bände wie im Regal des Handbuchs, aus dem mittleren hängt das Stoffband
+  hilfe: (
+    <>
+      <path d="M8 92h104v28H8z" className="fill-gruen-800" />
+      <path d="M16 98h96v16H16z" className="fill-weiss" />
+      <path d="M20 58h92v34H20z" className="fill-gold" />
+      <path d="M20 64h84v22H20z" className="fill-weiss" />
+      <path d="M12 32h88v26H12z" className="fill-koralle" />
+      <path d="M20 37h80v16H20z" className="fill-weiss" />
+      <path d="M28 71h34M28 79h22M28 45h40M24 106h46" className="fill-none stroke-salbei" strokeWidth="3" strokeLinecap="round" />
+      <path d="M76 64h18v46l-9-8-9 8z" className="fill-gruen-950" />
+      <path d="M79 64v38M91 64v38" className="fill-none stroke-gold" strokeWidth="1.500" />
+    </>
+  ),
   // Ordner der Verwaltung
   verwaltung: (
     <>
@@ -215,4 +229,5 @@ export const NISCHENGLASUR: Record<string, string> = {
   veranstaltungen: 'bg-koralle text-gold',
   benachrichtigungen: 'bg-gruen-950 text-gold',
   konto: 'bg-zypresse text-minze',
+  hilfe: 'bg-minze text-gruen-800',
 };

@@ -1,161 +1,282 @@
+---
+band: eltern
+bereich: mein-bereich
+fuer: eltern
+kurz: Ihr Kind abmelden, sein Heft ansehen, einwilligen und der Lehrkraft schreiben.
+stand: 2026-12-24
+---
+
 # Handbuch für Eltern
 
-Für Eltern und Sorgeberechtigte von Kindern in den Kursen der Gemeinde. Die Schritte sind kurz und brauchen kein Technikwissen.
+Für Eltern und Sorgeberechtigte von Kindern in den Kursen der Gemeinde. Sie sehen in „Mein Bereich“ nur Ihre eigenen Kinder. Andere Familien
+sehen Ihre Angaben nicht.
 
-**Stand:** 15.10.2026. Die Bildschirme von „Mein Bereich“ für Eltern sind gebaut; dieses Handbuch beschreibt sie so, wie sie sind. Bildschirmfotos folgen (Marke **[Bildschirmfoto folgt]**). Die Funktionen sind zuerst **ausgeschaltet** und gehen erst auf, wenn die Gemeinde sie freigibt (Datenschutz-Folgenabschätzung, Schutzkonzept, Einwilligungstexte).
+<!-- intern -->
 
-## 1. Was Sie hier tun können
+Im echten Betrieb gehen die Funktionen erst auf, wenn die Gemeinde sie freigibt (Datenschutz-Folgenabschätzung, Schutzkonzept,
+Einwilligungstexte). Die vier Einwilligungen gelten für Kinder unter 16; die fünfte „Lern-App mit Konto“ erscheint nur mit eingeschaltetem
+Abgleich oder eingeschalteten Gruppen der Lern-App.
 
-- das Konto für Eltern anlegen,
-- Termine, Anwesenheit und Lernfortschritt Ihres Kindes sehen,
-- Ihr Kind **abmelden**, wenn es fehlt (Fehlmeldung),
-- einen **Zugang für Ihr Kind** anlegen und verwalten,
-- **Einwilligungen** erteilen und jederzeit widerrufen,
-- im **Elternkanal** mit den Lehrkräften und anderen Eltern der Gruppe schreiben.
+<!-- /intern -->
 
-Sie sehen **nur Ihr eigenes Kind**. Andere Eltern und Kinder sehen Ihre Angaben nicht.
+## 1. Mein Kind kann heute nicht kommen {#kind-abmelden}
 
-## 2. Das Konto anlegen
+Öffnen Sie [Mein Bereich](/mein-bereich). Unter „Was ansteht“ steht der nächste Unterricht, daneben ein Stern für jedes Kind.
 
-1. Nach der Aufnahme der Voranmeldung bekommen Sie eine **E-Mail mit einer Einladung**. [Bildschirmfoto folgt] (Tipp für die Voranmeldung: Unter „Bildung“ → „Korankurse“ führt „Für diesen Kurs voranmelden“ in der Karte des Kurses direkt zum Formular; oben steht dann der gewählte Kurs.)
-2. Tippen Sie auf den **Link** in der E-Mail.
-3. Legen Sie ein **Passwort** fest: mindestens **12 Zeichen**. Ein Satz aus mehreren Wörtern ist gut zu merken und sicher.
-4. Bestätigen Sie Ihre E-Mail-Adresse (der Link in der E-Mail tut das).
-5. **Empfohlen:** Schalten Sie die **Zwei-Faktor-Anmeldung** ein (unter „Mein Bereich“ → „Konto“). Das ist freiwillig, schützt aber die Daten Ihres Kindes. [Bildschirmfoto folgt]
+1. Tippen Sie auf den Stern des Kindes, das nicht kommt. Fehlen zwei, tippen Sie auf beide.
+2. Wählen Sie unter „Warum?“ den Grund: „krank“, „familiäre Gründe“, „Schule“ oder „anderer Grund“.
+3. Tippen Sie auf den Knopf darunter, zum Beispiel „Emre für heute abmelden“.
 
-Ihre Anmeldung bleibt bis zu **30 Tage** gültig. Danach melden Sie sich neu an.
+![Der nächste Unterricht mit einem Stern je Kind, darunter „Warum?“ mit vier Gründen und der Knopf zum Abmelden](bild:eltern-stern-abmelden)
 
-**Keine Einladung bekommen?** Schauen Sie im Spam-Ordner nach. Sonst fragen Sie die Bildung: [E-Mail, Telefon – Bildung].
+**Gut zu wissen**
 
-## 3. Ihr Kind sehen: „Meine Kinder“
+- Die Lehrkraft sieht die Abmeldung, sobald sie die Anwesenheit einträgt. Ihr Kind steht dort schon als entschuldigt.
+- Kommt Ihr Kind doch? Tippen Sie auf „Der Lehrkraft schreiben“. Sie trägt es dann ein.
+- Eine Krankheit müssen Sie nie nennen. Darum gibt es kein Feld dafür.
 
-Unter „Mein Bereich“ → „Meine Kinder“ tippen Sie bei Ihrem Kind auf „Ansehen“. Dort sehen Sie: [Bildschirmfoto folgt]
+### Schon heute für später abmelden {#spaeter-abmelden}
 
-- den **nächsten Termin** der Gruppe mit Ort und die Termine danach,
-- das **Heft** Ihres Kindes: den **Fortschritt** je Lehrplan und Stufe, die **Hifz-Einträge** (je Sure ein Band, Eingetragenes golden), mit der Lern-App seine **Lernwoche** und die **Anwesenheit** der letzten erfassten Termine,
-- Ihre **Abmeldungen** („Bereits abgemeldet“),
-- die **Einwilligungen**, den **Zugang für Ihr Kind** und den Weg zum **Elternkanal**.
+Das geht für alle Termine der nächsten 60 Tage. Öffnen Sie [Kinder](/mein-bereich/kinder) und tippen Sie bei Ihrem Kind auf „Ansehen“.
 
-Es gibt keine Ranglisten und keinen Vergleich mit anderen Kindern.
+1. Tippen Sie auf den goldenen Streifen. Er nennt Ihr Kind und den nächsten Tag, zum Beispiel „Emre fehlt am Donnerstag“.
+2. Wählen Sie den „Termin“.
+3. Wählen Sie den „Grund“.
+4. Tippen Sie unten auf den Knopf mit dem Namen und dem Tag.
 
-## 4. Einwilligungen
+![Die Abmeldung auf der Seite des Kindes: oben die Termine, darunter die Gründe und der Knopf zum Abmelden](bild:eltern-spaeter-abmelden)
 
-Für Kinder unter 16 Jahren brauchen wir Ihre Einwilligung. Es sind **vier getrennte Entscheidungen** (mit der Lern-App fünf, siehe unten). Jede steht in einer **eigenen Zeile mit Siegel**; „Offen“ heißt, Sie haben noch nicht zugestimmt. Tippen Sie auf die Zeile, dann öffnet sich der ganze Text, und erst darunter steht der Knopf. Nichts ist vorangekreuzt. [Bildschirmfoto folgt]
+**Gut zu wissen**
 
-| Einwilligung                        | Wofür                                                                                                                                                                               | Wenn Sie **nicht** zustimmen                                                                   |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| **Lernplattform**                   | Gruppe, Termine, Anwesenheit, Abmeldungen und Fortschritt Ihres Kindes digital führen. Dazu gehören Angaben, die auf religiöse Bildung hinweisen. Darum fragen wir **ausdrücklich** | Ihr Kind lernt trotzdem mit. [Bildung bestätigt: Die Anwesenheit wird dann auf Papier geführt] |
-| **Eigener Zugang für Ihr Kind**     | Ihr Kind bekommt einen Zugang (Benutzername und Passwort, keine E-Mail)                                                                                                             | Ihr Kind hat keinen eigenen Zugang. Sie sehen alles in Ihrem Konto                             |
-| **Gruppenchat**                     | Ihr Kind darf im moderierten Gruppenchat schreiben                                                                                                                                  | Ihr Kind kann im Chat nicht schreiben                                                          |
-| **Benachrichtigungen für Ihr Kind** | Ihr Kind darf auf seinem Gerät Benachrichtigungen einschalten                                                                                                                       | Keine Benachrichtigungen                                                                       |
+- Was Sie schon abgemeldet haben, steht danach unter „Bereits abgemeldet“.
 
-**Bei jeder Einwilligung** bestätigen Sie zusätzlich: **„Ich bin sorgeberechtigt und handle im Einvernehmen mit der zweiten sorgeberechtigten Person.“** Sprechen Sie das also vorher mit der anderen sorgeberechtigten Person ab.
+## 2. Wie läuft es im Unterricht? {#heft-ansehen}
 
-**Widerrufen** können Sie jederzeit: „Mein Bereich“ → „Meine Kinder“ → Ihr Kind → Abschnitt „Einwilligungen“ → die Zeile öffnen → „Widerrufen“. Das ist so einfach wie das Zustimmen.
+Öffnen Sie [Kinder](/mein-bereich/kinder). Jedes Kind hat eine Karte.
 
-- Jeder Widerruf wirkt **sofort**. Beim **Gruppenchat** sieht Ihr Kind den Chat danach nicht mehr; beim **eigenen Zugang** wird der Zugang Ihres Kindes gelöscht (Anwesenheit und Fortschritt bleiben erhalten).
-- Was bis zum Widerruf geschah, bleibt rechtmäßig.
+1. Auf der Karte sehen Sie auf einen Blick, bei welcher Stufe Ihr Kind ist und wie oft es zuletzt da war.
+2. Tippen Sie auf „Ansehen“. Dann öffnet sich die Seite Ihres Kindes mit dem „Heft“.
 
-Die Einwilligung ist **freiwillig**. Die Teilnahme am Unterricht hängt davon nicht ab.
+![Die Karte eines Kindes mit Gruppe, Stand in der Elifbe und den letzten Stunden als Sterne](bild:eltern-karte-des-kindes)
 
-**Lern-App mit Konto** (fünfte Einwilligung): Sie erscheint nur, wenn die Gemeinde den Abgleich oder die Gruppen der Lern-App eingeschaltet hat; der Text ist noch als **Entwurf** gekennzeichnet. Mit ihr speichert die Gemeinde den Lernstand Ihres Kindes aus der Lern-App mit seinem Zugang, Sie sehen seine Lernwoche, und die Lehrkraft sieht, was es von den Zuweisungen erledigt hat. Zustimmen können Sie erst, wenn die Gemeinde Ihren Bezug zum Kind bestätigt hat. **Widerrufen** Sie, werden der Lernstand Ihres Kindes auf dem Server und seine Schreibabgaben sofort gelöscht; auf seinem Gerät bleibt der Stand. Endet Ihr Bezug zum Kind (oder wird Ihr Konto gelöscht), endet auch Ihre Einwilligung – was nur sie abdeckte, wird gelöscht. Ab dem 16. Geburtstag entscheidet Ihr Kind selbst (siehe 11).
+Das steht im Heft:
 
-## 5. Zugang für Ihr Kind anlegen und verwalten
+- **Fortschritt:** Auf welcher Stufe Ihr Kind gerade ist und was schon „sicher“ oder „abgeschlossen“ ist.
+- **Hifz:** Welche Verse Ihr Kind auswendig kann. Jede Sure ist ein Band, das Gelernte ist golden. Die Seite erscheint, sobald die Lehrkraft
+  etwas eingetragen hat.
+- **Lern-App: Lernwoche:** An welchen Tagen Ihr Kind mit der Lern-App gelernt hat.
+- **Anwesenheit:** Die letzten Stunden, eine je Stern. Der neueste Stern steht rechts.
 
-Nur wenn Sie „Eigener Zugang für Ihr Kind“ eingewilligt haben.
+![Das Heft auf der Seite des Kindes, aufgeschlagen beim Fortschritt mit der aktuellen Stufe](bild:eltern-heft)
 
-1. „Meine Kinder“ → Ihr Kind → Abschnitt „Zugang für Ihr Kind“. [Bildschirmfoto folgt]
-2. Wählen Sie einen **Benutzernamen** (4 bis 32 Zeichen: Kleinbuchstaben, Ziffern, Punkt oder Unterstrich). Nehmen Sie **nicht** den echten Namen und nichts Persönliches, zum Beispiel ein Tier und eine Zahl.
-3. Legen Sie ein **Passwort** fest (mindestens 12 Zeichen) oder tippen Sie auf „Passwort vorschlagen“. Dann „Zugang anlegen“.
-4. Geben Sie Ihrem Kind Benutzername und Passwort **persönlich**, nicht per Nachricht.
+**Gut zu wissen**
 
-**So meldet sich Ihr Kind an:** Oben auf der Website „Anmelden“ → Reiter „Kinderzugang“ → Benutzername und Passwort. Die Anmeldung gilt **12 Stunden**, danach meldet sich Ihr Kind neu an.
+- Es gibt keine Rangliste der Kinder. Niemand sieht Ihr Kind im Vergleich.
+- Fehlt etwas oder stimmt es nicht? Schreiben Sie der Lehrkraft im [Elternkanal](#lehrkraft-schreiben).
 
-**Kind hat das Passwort vergessen:** „Meine Kinder“ → Ihr Kind → „Passwort vergessen?“ → „Neues Passwort setzen“. Alle Anmeldungen Ihres Kindes enden dann. Das Kind kann das nicht selbst, das ist so gewollt.
+## 3. Der Lehrkraft schreiben {#lehrkraft-schreiben}
 
-**Zugangskarte:** Nach dem Anlegen zeigt die Seite eine Zugangskarte zum Ausdrucken („Zugangskarte drucken“) oder Abschreiben. Das Passwort steht nur direkt nach dem Anlegen darauf; danach zeigt die Plattform es nicht mehr an. [Bildschirmfoto folgt]
+Im „Elternkanal“ schreiben die Eltern einer Gruppe und die Lehrkräfte miteinander. Alle in diesem Kanal lesen mit. Sie finden ihn in der Leiste
+unter „Nachrichten“. Haben Sie Kinder in mehreren Gruppen, öffnen Sie [Kinder](/mein-bereich/kinder), dann „Ansehen“ und „Elternkanal öffnen“.
 
-**Zugang löschen:** Widerrufen Sie die Einwilligung „Eigener Zugang für Ihr Kind“ (siehe 4). Der Zugang wird sofort gelöscht; Anwesenheit und Fortschritt bleiben erhalten.
+1. Schreiben Sie Ihre Nachricht in das Feld „Nachricht schreiben“.
+2. Tippen Sie auf „Senden“.
 
-**Tipps für zu Hause:**
+Beim ersten Mal stehen dort zuerst die Regeln. Lesen Sie sie und tippen Sie auf „Ich habe die Regeln gelesen“.
 
-- Das Passwort gehört nur Ihrem Kind. Kinder sollen es nicht an Freunde weitergeben.
-- Auf **gemeinsamen Geräten** immer „Abmelden“ tippen.
-- Sprechen Sie mit Ihrem Kind über die **Chat-Regeln** (siehe 8).
+![Der Elternkanal mit zwei Nachrichten, unten das Feld „Nachricht schreiben“ und der Knopf „Senden“](bild:eltern-elternkanal)
 
-## 6. Abmeldung: Ihr Kind kann nicht kommen
+**Gut zu wissen**
 
-**Der kurze Weg:** Auf der Startseite von „Mein Bereich“ steht der nächste Unterricht mit einem Stern je Kind. Tippen Sie auf den Stern des Kindes, das nicht kommt (auch auf mehrere), wählen Sie einen Grund und schicken Sie die Abmeldung ab. Der Stern ist danach leer, daneben steht „abgemeldet“.
+- Schreiben geht zu den Öffnungszeiten, meist von 8 bis 20 Uhr. Lesen geht immer.
+- Schreiben Sie nichts über andere Kinder und keine Telefonnummern. Etwas Unpassendes? Tippen Sie bei der Nachricht auf „Melden“.
+- Niemand sieht, ob Sie gelesen haben. Auf der Startseite liegt ein Umschlag mit rotem Siegel, wenn es etwas Neues gibt.
 
-**Für spätere Termine:**
+<!-- intern -->
 
-1. „Meine Kinder“ → Ihr Kind → Abschnitt „Kind fehlt“. [Bildschirmfoto folgt]
-2. Wählen Sie den **Termin**. Möglich sind die anstehenden Termine der Gruppe, heute und bis zu **60 Tage im Voraus**.
-3. Wählen Sie einen **Grund**: krank, familiäre Gründe, Schule oder anderer Grund. Ein Freitext ist nicht vorgesehen; schreiben Sie keine Krankheiten oder Diagnosen auf.
-4. Tippen Sie auf „Abmelden“.
+Höchstens 500 Zeichen je Nachricht, keine Bilder und Dateien, Löschung nach 90 Tagen. Außerhalb der Öffnungszeit bleibt ein vorgeschriebener
+Text höchstens zwei Tage auf dem Gerät. Eltern erscheinen mit Vorname und erstem Buchstaben des Nachnamens.
 
-Die Lehrkraft sieht dann am Unterrichtstag Ihr Kind schon als **„entschuldigt“**. Ändert sich etwas, sagen Sie der Lehrkraft Bescheid.
+<!-- /intern -->
 
-## 7. Elternkanal
+### Kann ich den Chat meines Kindes mitlesen? {#chat-des-kindes}
 
-Der **Elternkanal** ist ein moderierter Chat für die Eltern der Gruppe und die Lehrkräfte. [Bildschirmfoto folgt]
+Nein. Der „Gruppenchat“ gehört den Kindern und den Lehrkräften. So ist Ihr Kind dort geschützt:
 
-- Nur Text bis 500 Zeichen, keine Bilder, keine Dateien.
-- Offen standardmäßig 08 bis 20 Uhr. Außerhalb können Sie **vorschreiben**: Der Text bleibt höchstens zwei Tage auf diesem Gerät und geht erst hinaus, wenn Sie zur Öffnungszeit auf Senden tippen. Beim Abmelden vom Konto wird er gelöscht.
-- Sie erscheinen mit Vorname und dem ersten Buchstaben des Nachnamens („Ayşe K.“).
-- Bitte schreiben Sie **keine Daten anderer Kinder oder Familien** und keine Telefonnummern.
-- Nachrichten werden nach 90 Tagen gelöscht.
-- Etwas Unpassendes? Tippen Sie auf „Melden“. Die Lehrkräfte und die Ansprechperson Kinderschutz kümmern sich darum.
+- Die Lehrkräfte lesen mit und können Nachrichten entfernen. Direktnachrichten, Bilder und Dateien gibt es nicht.
+- Ihr Kind liest zuerst die Regeln und kann jede Nachricht melden.
+- Ohne Ihre Einwilligung kommt Ihr Kind nicht in den Chat. Siehe [Einwilligungen](#einwilligung).
 
-Auf der Startseite von „Mein Bereich“ liegt ein **Umschlag** mit rotem Siegel, wenn es im Elternkanal etwas gibt, das Sie auf diesem Gerät noch nicht gesehen haben. Die anderen erfahren nicht, ob Sie gelesen haben.
+Sprechen Sie mit Ihrem Kind darüber: Adresse, Telefonnummer und Passwort gehören nie in den Chat.
 
-**Benachrichtigung:** Haben Sie unter „Mein Bereich“ → „Benachrichtigungen“ das Thema „Neue Nachrichten in meiner Gruppe oder im Elternkanal“ gewählt, kommt bei neuen Nachrichten eine Push-Nachricht – **nie** mit dem Inhalt, höchstens eine je 10 Minuten. Statt oder zusätzlich dazu können Sie dort eine **Zusammenfassung per E-Mail** bestellen (einmal am Tag, nur wenn es Neues gibt, ohne Inhalte – siehe 9). Ist „Mein Bereich“ gerade offen, erscheint unten ein kurzer Hinweis.
+## 4. Was darf die Gemeinde über mein Kind speichern? {#einwilligung}
 
-## 8. Der Chat Ihres Kindes
+Das entscheiden Sie, für jeden Zweck einzeln. Öffnen Sie [Kinder](/mein-bereich/kinder), tippen Sie auf „Ansehen“ und gehen Sie zu
+„Einwilligungen“. Eine Zeile mit rotem Siegel ist „Erteilt“, eine mit leerem Stern ist „Offen“.
 
-Der **Gruppenchat** gehört den Kindern und den Lehrkräften. **Sie können ihn nicht mitlesen.** Dafür gilt:
+1. Tippen Sie auf die Zeile und lesen Sie den Text.
+2. Setzen Sie das Häkchen zum Sorgerecht. Sprechen Sie sich vorher mit der zweiten sorgeberechtigten Person ab.
+3. Tippen Sie auf „Einwilligen“.
 
-- Die **Lehrkräfte der Gruppe lesen mit** und passen auf. Es sind immer mindestens **zwei Erwachsene** in der Leitung.
-- Es gibt **keine Direktnachrichten, keine Bilder, keine Dateien**. Nur Text.
-- Der Chat hat **Öffnungszeiten** (standardmäßig 08 bis 20 Uhr).
-- Ihr Kind liest und bestätigt **Regeln in einfacher Sprache**, bevor es schreibt. Es kann **Nachrichten melden**. Auf dem Bildschirm steht die **Nummer gegen Kummer: 116 111** (kostenlos).
-- Nachrichten werden nach 90 Tagen gelöscht.
-- Wenn Ihr Kind etwas Beunruhigendes erzählt, wenden Sie sich an die **Ansprechperson Kinderschutz** ([Name, Telefon]).
+![Eine offene Einwilligung mit dem ganzen Text, dem Häkchen zum Sorgerecht und dem Knopf „Einwilligen“](bild:eltern-einwilligung)
 
-**Reden Sie mit Ihrem Kind:** Es soll im Chat nie Adresse, Telefonnummer oder Passwort schreiben und nie auf Links von Fremden tippen.
+| Einwilligung                      | Mit Ihrer Einwilligung                                                       | Ohne                                   |
+| --------------------------------- | ---------------------------------------------------------------------------- | -------------------------------------- |
+| „Lernplattform“                   | Termine, Anwesenheit und Fortschritt stehen in „Mein Bereich“                | Ihr Kind lernt trotzdem mit            |
+| „Eigener Zugang für Ihr Kind“     | Ihr Kind meldet sich selbst an, ohne E-Mail-Adresse                          | Sie sehen alles in Ihrem Konto         |
+| „Gruppenchat“                     | Ihr Kind liest und schreibt im Chat der Gruppe                               | Kein Chat                              |
+| „Benachrichtigungen für Ihr Kind“ | Ihr Kind kann Mitteilungen auf seinem Gerät einschalten                      | Keine Mitteilungen                     |
+| „Lern-App mit Konto“              | Der Lernstand der Lern-App wird gespeichert, Sie sehen die Lernwoche im Heft | Der Lernstand bleibt nur auf dem Gerät |
 
-## 9. Benachrichtigungen (Push) für Sie
+**Gut zu wissen**
 
-Freiwillig, unter „Mein Bereich“ → „Benachrichtigungen“. Sie wählen die Themen: Gebetszeiten, wichtige Ankündigungen der Moschee, neue Nachrichten in Ihrer Gruppe oder im Elternkanal, Neuigkeiten aus dem Unterricht. Die Nachrichten enthalten nie Namen oder Inhalte. Auf iPhone und iPad müssen Sie die Seite zuerst zum Home-Bildschirm hinzufügen. Die Benachrichtigungen gibt es erst, wenn die Gemeinde sie einschaltet.
+- Einwilligen ist freiwillig. Der Unterricht hängt nicht davon ab.
+- Widerrufen geht genauso: Zeile öffnen, „Widerrufen“ antippen. Es gilt sofort.
+- Widerrufen Sie „Eigener Zugang für Ihr Kind“, wird sein Zugang gelöscht. Bei „Lern-App mit Konto“ wird der gespeicherte Lernstand gelöscht.
 
-**Zusammenfassung per E-Mail (Rückfall).** Kommen Mitteilungen aufs Gerät nicht an oder möchten Sie keine, bestellen Sie im Abschnitt „Zusammenfassung per E-Mail“ eine tägliche E-Mail. [Bildschirmfoto folgt]
+### Mein Kind wird 16 {#sechzehn}
 
-1. Häkchen bei den Themen setzen: wichtige Ankündigungen der Moschee, neue Nachrichten in Ihrer Gruppe oder im Elternkanal, Neuigkeiten aus dem Unterricht (Gebetszeiten gibt es hier nicht).
-2. „Auswahl speichern“ tippen. Oben im Abschnitt steht dann „bestellt“.
-3. Die E-Mail kommt **höchstens einmal am Tag** und nur, wenn es seit der letzten Neues gibt. Sie nennt nur den Bereich und die Anzahl, zum Beispiel „In 2 Ihrer Gruppen gibt es neue Nachrichten“ – **keine Namen, keine Titel, keine Inhalte**. Lesen können Sie alles in „Mein Bereich“.
-4. **Abbestellen:** alle Häkchen entfernen und speichern – oder in der E-Mail auf „Abbestellen oder Themen ändern“ tippen.
+Ab dem 16. Geburtstag entscheidet Ihr Kind selbst über „Gruppenchat“, „Benachrichtigungen“ und „Lern-App mit Konto“. Ihre Einwilligungen gelten
+noch 30 Tage weiter. Das genaue Datum steht auf der Seite Ihres Kindes.
 
-Die Zusammenfassung geht an die **bestätigte** E-Mail-Adresse Ihres Kontos. Kinderzugänge bekommen keine.
+## 5. Mein Kind soll sich selbst anmelden können {#zugang-kind}
 
-**Hinweis in „Mein Bereich“.** Solange „Mein Bereich“ geöffnet ist, erscheint unten ein kurzer Hinweis, wenn es Neues gibt (zum Beispiel „Neue Nachrichten in einer Gruppe“) – mit Link, ohne Inhalte. Mit dem Kreuz schließen Sie ihn. Unter „Hinweis in Mein Bereich“ können Sie ihn auf diesem Gerät zusätzlich als **Mitteilung des Browsers** zeigen lassen; der Browser fragt dann einmal um Erlaubnis.
+Dafür brauchen Sie zuerst die Einwilligung „Eigener Zugang für Ihr Kind“. Danach steht auf der Seite Ihres Kindes der Bereich „Zugang für Ihr
+Kind“.
 
-## 10. Ihre Rechte
+1. Schreiben Sie einen „Benutzernamen“, zum Beispiel ein Tier und eine Zahl. Bitte nicht den echten Namen.
+2. Tippen Sie auf „Passwort vorschlagen“ oder denken Sie sich eines mit mindestens 12 Zeichen aus.
+3. Tippen Sie auf „Zugang anlegen“.
+4. Tippen Sie auf „Zugangskarte drucken“ oder schreiben Sie beides ab. Das Passwort sehen Sie nur jetzt.
+5. Geben Sie Ihrem Kind die Karte in die Hand, nicht als Nachricht.
 
-- **Auskunft und Export:** „Mein Bereich“ → „Konto“ → „Meine Daten“ → „Daten herunterladen“.
-- **Löschen:** „Mein Bereich“ → „Konto“ → „Konto löschen“ → „Löschung beantragen“. Die Seite nennt danach den Tag, an dem das Konto spätestens gelöscht wird. Für den Zugang Ihres Kindes siehe 5; für alle anderen Daten Ihres Kindes schreiben Sie an [E-Mail-Adresse].
-- **Widerruf** jeder Einwilligung: siehe 4.
-- **Fragen zum Datenschutz:** [Datenschutzbeauftragte/r – Angaben von der Gemeinde].
+So meldet sich Ihr Kind an: auf der Website „Anmelden“ antippen, dann „Kinderzugang“, dann Benutzername und Passwort eingeben.
 
-## 11. Wenn Ihr Kind 16 wird
+**Gut zu wissen**
 
-Mit dem **16. Geburtstag** entscheidet Ihr Kind über **Gruppenchat**, **Benachrichtigungen** und die **Lern-App mit Konto** selbst. Ihre Einwilligungen dafür gelten noch **30 Tage** weiter; die Seite Ihres Kindes nennt das Datum. Danach zählt nur noch die Zustimmung Ihres Kindes – es erteilt sie selbst in seinem Bereich. [Bildung entscheidet, ob Sie weiter Anwesenheit und Fortschritt sehen.]
+- Nach 12 Stunden meldet sich Ihr Kind neu an. Auf einem fremden Gerät tippt es am Ende auf „Vom Konto abmelden“.
+- Das Passwort gehört nur Ihrem Kind. Auch Freunde bekommen es nicht.
 
-## 12. Hilfe
+### Mein Kind hat sein Passwort vergessen {#passwort-kind}
 
-| Frage                                 | Wer                                                   |
-| ------------------------------------- | ----------------------------------------------------- |
-| Konto, Passwort, Einladung            | Bildung [E-Mail, Telefon]                             |
-| Etwas im Chat macht Sorge             | Ansprechperson Kinderschutz [Name, Telefon]           |
-| Technik funktioniert nicht            | Technik [E-Mail]                                      |
-| Ihr Kind möchte mit jemandem sprechen | Nummer gegen Kummer **116 111**, kostenlos            |
-| Datenschutz                           | [Datenschutzbeauftragte/r – Angaben von der Gemeinde] |
+Öffnen Sie [Kinder](/mein-bereich/kinder), tippen Sie auf „Ansehen“ und gehen Sie zu „Zugang für Ihr Kind“.
+
+1. Tippen Sie auf die Zeile „Zugangskarte und Passwort“.
+2. Tippen Sie auf „Passwort vorschlagen“ oder schreiben Sie ein neues in das Feld.
+3. Tippen Sie auf „Neues Passwort setzen“.
+4. Schreiben Sie das neue Passwort gleich auf. Danach zeigt die Seite es nicht mehr.
+
+![Die geöffnete Zeile „Zugangskarte und Passwort“ mit dem Feld „Neues Passwort“ und den beiden Knöpfen](bild:eltern-passwort-kind)
+
+**Gut zu wissen**
+
+- Ihr Kind ist danach überall abgemeldet und meldet sich mit dem neuen Passwort an.
+
+## 6. Bescheid bekommen, wenn es etwas Neues gibt {#benachrichtigungen}
+
+Ist „Mein Bereich“ offen, erscheint unten von selbst ein kurzer Hinweis. Er kann auch kommen, wenn Sie gerade eine andere Seite ansehen. Öffnen
+Sie dafür [Benachrichtigungen](/mein-bereich/benachrichtigungen).
+
+1. Schalten Sie „Auch als Mitteilung des Browsers zeigen“ ein.
+2. Der Browser fragt einmal nach. Erlauben Sie es.
+
+![Der Schalter „Auch als Mitteilung des Browsers zeigen“ unter „Hinweis in Mein Bereich“](bild:eltern-benachrichtigungen)
+
+**Gut zu wissen**
+
+- Das gilt nur für das Gerät, auf dem Sie es einschalten, und nur, solange „Mein Bereich“ irgendwo geöffnet ist.
+- Im Hinweis stehen nie Namen und nie Inhalte.
+- Steht etwas unter „Kommt später“, hat die Gemeinde es noch nicht eingeschaltet.
+
+### Eine E-Mail am Tag statt einer Mitteilung {#email-am-tag}
+
+Dafür braucht Ihr Konto eine bestätigte E-Mail-Adresse.
+
+1. Öffnen Sie [Benachrichtigungen](/mein-bereich/benachrichtigungen) und gehen Sie zu „Zusammenfassung per E-Mail“.
+2. Setzen Sie Häkchen bei den Themen, die Sie interessieren.
+3. Tippen Sie auf „Auswahl speichern“.
+
+**Gut zu wissen**
+
+- Die E-Mail kommt höchstens einmal am Tag und nur, wenn es etwas Neues gibt.
+- Abbestellen: alle Häkchen entfernen und speichern.
+
+## 7. Bei einem Dienst mithelfen {#mithelfen}
+
+Öffnen Sie [Mithelfen](/mein-bereich/ehrenamt).
+
+1. Suchen Sie einen Dienst, der Ihnen passt. Jeder leere Umriss ist ein freier Platz.
+2. Tippen Sie auf „Ich mache mit“. Ihr Platz ist jetzt farbig, und der Dienst steht auf Ihrer Startseite.
+
+![Zwei Dienste mit ihren Plätzen und dem Knopf „Ich mache mit“](bild:eltern-mithelfen)
+
+**Gut zu wissen**
+
+- Klappt es doch nicht, tippen Sie auf „Doch nicht“. Ist es schon bald so weit, sagen Sie bitte auch in der Gemeinde Bescheid.
+- Fällt ein Dienst aus oder ändert sich die Zeit, bekommen Sie eine E-Mail.
+
+## 8. Bei der Hatim mitlesen {#hatim}
+
+Bei einer Hatim lesen viele gemeinsam den ganzen Koran. Jede Person übernimmt einen oder mehrere der 30 Teile (Cüz).
+
+Öffnen Sie [Hatim](/mein-bereich/hatim).
+
+1. Tippen Sie auf einen freien Cüz. Das sind die Sterne mit goldenem Rand. Er gehört jetzt Ihnen.
+2. Unter dem Kasten steht jetzt „Ihre Cüz“. Tippen Sie dort zum Lesen zum Beispiel auf „Cüz 19 lesen“.
+3. Sind Sie fertig, tippen Sie auf „Gelesen“.
+
+![Der Kasten mit den 30 Cüz: Die weißen sind gelesen, die mit goldenem Rand sind frei](bild:eltern-hatim)
+
+**Gut zu wissen**
+
+- Bis zu drei Cüz gleichzeitig sind möglich. Schaffen Sie es nicht, tippen Sie auf „Zurückgeben“.
+- Wer welchen Cüz liest, sieht nur die Verwaltung der Gemeinde.
+
+## 9. Ich habe noch kein Konto {#konto-anlegen}
+
+Eltern bekommen eine Einladung per E-Mail, sobald das Kind im Kurs aufgenommen ist. Noch nicht angemeldet? Das geht unter
+[Voranmeldung](/bildung/voranmeldung).
+
+1. Öffnen Sie die E-Mail und tippen Sie auf „Einladung annehmen“.
+2. Denken Sie sich ein Passwort mit mindestens 12 Zeichen aus. Ein Satz aus mehreren Wörtern ist leicht zu merken.
+3. Lesen Sie die Datenschutzerklärung und setzen Sie das Häkchen.
+4. Tippen Sie auf „Konto anlegen“. Danach melden Sie sich an.
+
+**Gut zu wissen**
+
+- Keine E-Mail da? Schauen Sie im Spam-Ordner nach. Sonst fragen Sie die Gemeinde, siehe [Kontakt](/kontakt).
+- Passwort vergessen? Auf [Passwort vergessen](/passwort-vergessen) bekommen Sie einen Link für ein neues. Er gilt 60 Minuten.
+
+### Das Konto besser schützen {#zweiter-faktor}
+
+Mit der Zwei-Faktor-Anmeldung reicht ein gestohlenes Passwort nicht mehr. Sie brauchen dafür eine App auf dem Telefon, die Zahlencodes anzeigt
+(Authentifizierungs-App). Öffnen Sie dann [Konto](/mein-bereich/konto).
+
+1. Tippen Sie auf „Zwei-Faktor-Anmeldung“.
+2. Geben Sie Ihr Passwort ein.
+3. Tippen Sie auf „Weiter“.
+4. Verbinden Sie die App, wie es die Seite zeigt, und geben Sie den Code aus der App ein.
+5. Schreiben Sie die Ersatzcodes auf. Mit ihnen kommen Sie hinein, wenn das Telefon fehlt.
+
+![Die geöffnete Zeile „Zwei-Faktor-Anmeldung“ mit dem Feld für das Passwort und dem Knopf „Weiter“](bild:eltern-zweiter-faktor)
+
+## 10. Meine Daten ansehen oder löschen {#meine-daten}
+
+Öffnen Sie [Konto](/mein-bereich/konto).
+
+- **Ansehen:** „Meine Daten“ antippen, dann „Daten herunterladen“. Sie bekommen eine Datei mit allem, was zu Ihrem Konto gespeichert ist.
+- **Löschen:** „Konto löschen“ antippen, dann „Löschung beantragen“. Die Seite nennt danach den Tag, an dem das Konto spätestens gelöscht ist.
+- **Daten Ihres Kindes:** Den Zugang löschen Sie über den Widerruf, siehe [Einwilligungen](#einwilligung). Für alles andere schreiben Sie der
+  Gemeinde.
+
+Mehr dazu steht in der [Datenschutzerklärung](/datenschutz).
+
+## 11. Wen frage ich? {#hilfe}
+
+| Frage                                 | Hier bekommen Sie Hilfe                                                        |
+| ------------------------------------- | ------------------------------------------------------------------------------ |
+| Unterricht, Termine, Fortschritt      | Die Lehrkraft im [Elternkanal](#lehrkraft-schreiben)                           |
+| Konto, Einladung, Technik             | Die Gemeinde unter [Kontakt](/kontakt)                                         |
+| Etwas macht Ihnen Sorge um ein Kind   | Die Ansprechperson für Kinderschutz, zu erreichen über den [Kontakt](/kontakt) |
+| Ihr Kind möchte mit jemandem reden    | Nummer gegen Kummer, kostenlos: [116 111](tel:116111)                          |
+| Sie selbst möchten mit jemandem reden | Elterntelefon, kostenlos: [0800 111 0 550](tel:08001110550)                    |

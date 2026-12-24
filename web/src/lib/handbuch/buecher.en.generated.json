@@ -1,0 +1,2472 @@
+[
+ {
+  "band": "eltern",
+  "bereich": "mein-bereich",
+  "fuer": [
+   "eltern"
+  ],
+  "kurz": "Report an absence, see your child’s notebook, give consent and write to the teacher.",
+  "stand": "2026-12-24",
+  "entwurf": true,
+  "titel": "Handbook for parents",
+  "vorspann": [
+   {
+    "art": "absatz",
+    "text": [
+     "For parents and guardians of children in the community’s courses. In “My account” you only see your own children. Other families do not see your details."
+    ]
+   },
+   {
+    "art": "absatz",
+    "text": [
+     "The pictures show the German pages. The buttons are in the same place on yours."
+    ]
+   }
+  ],
+  "kapitel": [
+   {
+    "titel": "My child can’t come today",
+    "anker": "kind-abmelden",
+    "bloecke": [
+     {
+      "art": "absatz",
+      "text": [
+       "Open ",
+       {
+        "ziel": "/mein-bereich",
+        "text": [
+         "My account"
+        ]
+       },
+       ". Under “Coming up” you see the next lesson. Next to it there is a star for each child."
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": true,
+      "punkte": [
+       {
+        "text": [
+         "Tap the star of the child who is not coming. If two are missing, tap both."
+        ]
+       },
+       {
+        "text": [
+         "Under “Why?”, choose the reason: “ill”, “family reasons”, “school” or “other reason”."
+        ]
+       },
+       {
+        "text": [
+         "Tap the button below, for example “Excuse Emre for today”."
+        ]
+       }
+      ]
+     },
+     {
+      "art": "bild",
+      "bild": "eltern-stern-abmelden",
+      "alt": "The next lesson with a star for each child, below it “Why?” with four reasons and the button to report the absence"
+     },
+     {
+      "art": "absatz",
+      "text": [
+       {
+        "fett": [
+         "Good to know"
+        ]
+       }
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": false,
+      "punkte": [
+       {
+        "text": [
+         "The teacher sees your note when taking attendance. Your child is already marked as excused there."
+        ]
+       },
+       {
+        "text": [
+         "Is your child coming after all? Tap “Write to the teacher”. The teacher will then record it."
+        ]
+       },
+       {
+        "text": [
+         "You never have to name an illness. That is why there is no field for it."
+        ]
+       }
+      ]
+     }
+    ],
+    "abschnitte": [
+     {
+      "titel": "Reporting a later absence in advance",
+      "anker": "spaeter-abmelden",
+      "bloecke": [
+       {
+        "art": "absatz",
+        "text": [
+         "You can do this for all lessons in the next 60 days. Open ",
+         {
+          "ziel": "/mein-bereich/kinder",
+          "text": [
+           "Children"
+          ]
+         },
+         " and tap “View” on your child’s card."
+        ]
+       },
+       {
+        "art": "liste",
+        "nummern": true,
+        "punkte": [
+         {
+          "text": [
+           "Tap the golden strip. It names your child and the next day, for example “Emre can’t come on Thursday”."
+          ]
+         },
+         {
+          "text": [
+           "Choose the “Lesson”."
+          ]
+         },
+         {
+          "text": [
+           "Choose the “Reason”."
+          ]
+         },
+         {
+          "text": [
+           "Tap the button at the bottom with the name and the day."
+          ]
+         }
+        ]
+       },
+       {
+        "art": "bild",
+        "bild": "eltern-spaeter-abmelden",
+        "alt": "Reporting an absence on the child’s page: the lessons at the top, the reasons and the button below"
+       },
+       {
+        "art": "absatz",
+        "text": [
+         {
+          "fett": [
+           "Good to know"
+          ]
+         }
+        ]
+       },
+       {
+        "art": "liste",
+        "nummern": false,
+        "punkte": [
+         {
+          "text": [
+           "What you have already reported is then listed under “Already reported”."
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "titel": "How are the lessons going?",
+    "anker": "heft-ansehen",
+    "bloecke": [
+     {
+      "art": "absatz",
+      "text": [
+       "Open ",
+       {
+        "ziel": "/mein-bereich/kinder",
+        "text": [
+         "Children"
+        ]
+       },
+       ". Each child has a card."
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": true,
+      "punkte": [
+       {
+        "text": [
+         "The card shows you at a glance which level your child is at and how often they have come lately."
+        ]
+       },
+       {
+        "text": [
+         "Tap “View”. This opens your child’s page with “The notebook”."
+        ]
+       }
+      ]
+     },
+     {
+      "art": "bild",
+      "bild": "eltern-karte-des-kindes",
+      "alt": "A child’s card with the group, the level in Elifba and the latest lessons as stars"
+     },
+     {
+      "art": "absatz",
+      "text": [
+       "This is what the notebook shows:"
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": false,
+      "punkte": [
+       {
+        "text": [
+         {
+          "fett": [
+           "Progress:"
+          ]
+         },
+         " Which level your child is at now and what is already “secure” or “completed”."
+        ]
+       },
+       {
+        "text": [
+         {
+          "fett": [
+           "Hifz:"
+          ]
+         },
+         " Which verses your child knows by heart. Each surah is a band, and what has been learned is golden. This page appears as soon as the teacher has recorded something."
+        ]
+       },
+       {
+        "text": [
+         {
+          "fett": [
+           "Learning app: learning week:"
+          ]
+         },
+         " On which days your child has learned with the learning app."
+        ]
+       },
+       {
+        "text": [
+         {
+          "fett": [
+           "Attendance:"
+          ]
+         },
+         " The latest lessons, one star each. The newest star is on the right."
+        ]
+       }
+      ]
+     },
+     {
+      "art": "bild",
+      "bild": "eltern-heft",
+      "alt": "The notebook on the child’s page, open at the progress with the current level"
+     },
+     {
+      "art": "absatz",
+      "text": [
+       {
+        "fett": [
+         "Good to know"
+        ]
+       }
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": false,
+      "punkte": [
+       {
+        "text": [
+         "There is no ranking of the children. Nobody sees your child compared with others."
+        ]
+       },
+       {
+        "text": [
+         "Is something missing or wrong? Write to the teacher in the ",
+         {
+          "ziel": "#lehrkraft-schreiben",
+          "text": [
+           "parents’ channel"
+          ]
+         },
+         "."
+        ]
+       }
+      ]
+     }
+    ],
+    "abschnitte": []
+   },
+   {
+    "titel": "Writing to the teacher",
+    "anker": "lehrkraft-schreiben",
+    "bloecke": [
+     {
+      "art": "absatz",
+      "text": [
+       "In the “Parents’ channel”, the parents of a group and the teachers write to each other. Everyone in the channel can read along. You find it in the menu bar under “Messages”. If your children are in different groups, open ",
+       {
+        "ziel": "/mein-bereich/kinder",
+        "text": [
+         "Children"
+        ]
+       },
+       ", then “View” and “Open parents’ channel”."
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": true,
+      "punkte": [
+       {
+        "text": [
+         "Write your message in the field “Write a message”."
+        ]
+       },
+       {
+        "text": [
+         "Tap “Send”."
+        ]
+       }
+      ]
+     },
+     {
+      "art": "absatz",
+      "text": [
+       "The first time, you see the rules first. Read them and tap “I have read the rules”."
+      ]
+     },
+     {
+      "art": "bild",
+      "bild": "eltern-elternkanal",
+      "alt": "The parents’ channel with two messages, at the bottom the field “Write a message” and the button “Send”"
+     },
+     {
+      "art": "absatz",
+      "text": [
+       {
+        "fett": [
+         "Good to know"
+        ]
+       }
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": false,
+      "punkte": [
+       {
+        "text": [
+         "You can write at certain times, usually from 8 am to 8 pm. You can always read."
+        ]
+       },
+       {
+        "text": [
+         "Do not write about other children, and do not write phone numbers. Is a message not appropriate? Tap “Report” on that message."
+        ]
+       },
+       {
+        "text": [
+         "Nobody sees whether you have read a message. When there is something new, an envelope with a red seal lies on the first page of “My account”."
+        ]
+       }
+      ]
+     }
+    ],
+    "abschnitte": [
+     {
+      "titel": "Can I read my child’s chat?",
+      "anker": "chat-des-kindes",
+      "bloecke": [
+       {
+        "art": "absatz",
+        "text": [
+         "No. The “Group chat” belongs to the children and the teachers. This is how your child is protected there:"
+        ]
+       },
+       {
+        "art": "liste",
+        "nummern": false,
+        "punkte": [
+         {
+          "text": [
+           "The teachers read along and can remove messages. There are no direct messages, no pictures and no files."
+          ]
+         },
+         {
+          "text": [
+           "Your child reads the rules first and can report any message."
+          ]
+         },
+         {
+          "text": [
+           "Without your consent, your child cannot join the chat. See ",
+           {
+            "ziel": "#einwilligung",
+            "text": [
+             "Consents"
+            ]
+           },
+           "."
+          ]
+         }
+        ]
+       },
+       {
+        "art": "absatz",
+        "text": [
+         "Talk to your child about it: an address, a phone number and a password never belong in the chat."
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "titel": "What may the community store about my child?",
+    "anker": "einwilligung",
+    "bloecke": [
+     {
+      "art": "absatz",
+      "text": [
+       "You decide this, for each purpose separately. Open ",
+       {
+        "ziel": "/mein-bereich/kinder",
+        "text": [
+         "Children"
+        ]
+       },
+       ", tap “View” and go to “Consents”. A row with a red seal is “Given”, a row with an empty star is “Pending”."
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": true,
+      "punkte": [
+       {
+        "text": [
+         "Tap the row and read the text."
+        ]
+       },
+       {
+        "text": [
+         "Tick the box about parental responsibility. Please agree on it first with the other person who has parental responsibility."
+        ]
+       },
+       {
+        "text": [
+         "Tap “Give consent”."
+        ]
+       }
+      ]
+     },
+     {
+      "art": "bild",
+      "bild": "eltern-einwilligung",
+      "alt": "A pending consent with the full text, the tick box about parental responsibility and the button “Give consent”"
+     },
+     {
+      "art": "tabelle",
+      "kopf": [
+       [
+        "Consent"
+       ],
+       [
+        "With your consent"
+       ],
+       [
+        "Without"
+       ]
+      ],
+      "zeilen": [
+       [
+        [
+         "“Learning platform”"
+        ],
+        [
+         "Lessons, attendance and progress are shown in “My account”"
+        ],
+        [
+         "Your child still takes part in lessons"
+        ]
+       ],
+       [
+        [
+         "“Own access for your child”"
+        ],
+        [
+         "Your child signs in themselves, without an email address"
+        ],
+        [
+         "You see everything in your account"
+        ]
+       ],
+       [
+        [
+         "“Group chat”"
+        ],
+        [
+         "Your child reads and writes in the group’s chat"
+        ],
+        [
+         "No chat"
+        ]
+       ],
+       [
+        [
+         "“Notifications for your child”"
+        ],
+        [
+         "Your child can switch on notifications on their device"
+        ],
+        [
+         "No notifications"
+        ]
+       ],
+       [
+        [
+         "“Learning app with account”"
+        ],
+        [
+         "Progress in the learning app is stored, you see the learning week in the notebook"
+        ],
+        [
+         "Progress stays on the device only"
+        ]
+       ]
+      ]
+     },
+     {
+      "art": "absatz",
+      "text": [
+       {
+        "fett": [
+         "Good to know"
+        ]
+       }
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": false,
+      "punkte": [
+       {
+        "text": [
+         "Giving consent is voluntary. The lessons do not depend on it."
+        ]
+       },
+       {
+        "text": [
+         "You withdraw it the same way: open the row and tap “Withdraw”. It takes effect immediately."
+        ]
+       },
+       {
+        "text": [
+         "If you withdraw “Own access for your child”, your child’s access is deleted. With “Learning app with account”, the stored progress is deleted."
+        ]
+       }
+      ]
+     }
+    ],
+    "abschnitte": [
+     {
+      "titel": "My child is turning 16",
+      "anker": "sechzehn",
+      "bloecke": [
+       {
+        "art": "absatz",
+        "text": [
+         "From their 16th birthday, your child decides about “Group chat”, “Notifications” and “Learning app with account” themselves. Your consents still apply for another 30 days. The exact date is on your child’s page."
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "titel": "My child should be able to sign in",
+    "anker": "zugang-kind",
+    "bloecke": [
+     {
+      "art": "absatz",
+      "text": [
+       "First you need to give the consent “Own access for your child”. After that, your child’s page shows the section “Access for your child”."
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": true,
+      "punkte": [
+       {
+        "text": [
+         "Enter a “Username”, for example an animal and a number. Please do not use the real name."
+        ]
+       },
+       {
+        "text": [
+         "Tap “Suggest a password” or think of one with at least 12 characters."
+        ]
+       },
+       {
+        "text": [
+         "Tap “Create access”."
+        ]
+       },
+       {
+        "text": [
+         "Tap “Print access card” or write both down. You can only see the password now."
+        ]
+       },
+       {
+        "text": [
+         "Give your child the card in person, not as a message."
+        ]
+       }
+      ]
+     },
+     {
+      "art": "absatz",
+      "text": [
+       "This is how your child signs in: on the website, tap “Login”, then “Children’s access”, then enter the username and password."
+      ]
+     },
+     {
+      "art": "absatz",
+      "text": [
+       {
+        "fett": [
+         "Good to know"
+        ]
+       }
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": false,
+      "punkte": [
+       {
+        "text": [
+         "After 12 hours, your child signs in again. On someone else’s device, they tap “Sign out” when they are done."
+        ]
+       },
+       {
+        "text": [
+         "The password belongs to your child only. Friends do not get it either."
+        ]
+       }
+      ]
+     }
+    ],
+    "abschnitte": [
+     {
+      "titel": "My child has forgotten their password",
+      "anker": "passwort-kind",
+      "bloecke": [
+       {
+        "art": "absatz",
+        "text": [
+         "Open ",
+         {
+          "ziel": "/mein-bereich/kinder",
+          "text": [
+           "Children"
+          ]
+         },
+         ", tap “View” and go to “Access for your child”."
+        ]
+       },
+       {
+        "art": "liste",
+        "nummern": true,
+        "punkte": [
+         {
+          "text": [
+           "Tap the row “Access card and password”."
+          ]
+         },
+         {
+          "text": [
+           "Tap “Suggest a password” or enter a new one in the field."
+          ]
+         },
+         {
+          "text": [
+           "Tap “Set new password”."
+          ]
+         },
+         {
+          "text": [
+           "Write the new password down right away. After that, the page does not show it again."
+          ]
+         }
+        ]
+       },
+       {
+        "art": "bild",
+        "bild": "eltern-passwort-kind",
+        "alt": "The open row “Access card and password” with the field “New password” and the two buttons"
+       },
+       {
+        "art": "absatz",
+        "text": [
+         {
+          "fett": [
+           "Good to know"
+          ]
+         }
+        ]
+       },
+       {
+        "art": "liste",
+        "nummern": false,
+        "punkte": [
+         {
+          "text": [
+           "Your child is then signed out everywhere and signs in with the new password."
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "titel": "Getting a note when there is something new",
+    "anker": "benachrichtigungen",
+    "bloecke": [
+     {
+      "art": "absatz",
+      "text": [
+       "While “My account” is open, a short note appears at the bottom by itself. It can also come while you are looking at another page. For this, open ",
+       {
+        "ziel": "/mein-bereich/benachrichtigungen",
+        "text": [
+         "Notifications"
+        ]
+       },
+       "."
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": true,
+      "punkte": [
+       {
+        "text": [
+         "Switch on “Also show as a browser notification”."
+        ]
+       },
+       {
+        "text": [
+         "The browser asks you once. Allow it."
+        ]
+       }
+      ]
+     },
+     {
+      "art": "bild",
+      "bild": "eltern-benachrichtigungen",
+      "alt": "The switch “Also show as a browser notification” under “Note in My account”"
+     },
+     {
+      "art": "absatz",
+      "text": [
+       {
+        "fett": [
+         "Good to know"
+        ]
+       }
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": false,
+      "punkte": [
+       {
+        "text": [
+         "This only works on the device where you switch it on, and only while “My account” is open somewhere."
+        ]
+       },
+       {
+        "text": [
+         "The note never contains names or content."
+        ]
+       },
+       {
+        "text": [
+         "If something is listed under “Coming later”, the community has not switched it on yet."
+        ]
+       }
+      ]
+     }
+    ],
+    "abschnitte": [
+     {
+      "titel": "One email a day instead of a notification",
+      "anker": "email-am-tag",
+      "bloecke": [
+       {
+        "art": "absatz",
+        "text": [
+         "For this, your account needs a confirmed email address."
+        ]
+       },
+       {
+        "art": "liste",
+        "nummern": true,
+        "punkte": [
+         {
+          "text": [
+           "Open ",
+           {
+            "ziel": "/mein-bereich/benachrichtigungen",
+            "text": [
+             "Notifications"
+            ]
+           },
+           " and go to “Summary by email”."
+          ]
+         },
+         {
+          "text": [
+           "Tick the topics you are interested in."
+          ]
+         },
+         {
+          "text": [
+           "Tap “Save selection”."
+          ]
+         }
+        ]
+       },
+       {
+        "art": "absatz",
+        "text": [
+         {
+          "fett": [
+           "Good to know"
+          ]
+         }
+        ]
+       },
+       {
+        "art": "liste",
+        "nummern": false,
+        "punkte": [
+         {
+          "text": [
+           "The email comes once a day at most, and only when there is something new."
+          ]
+         },
+         {
+          "text": [
+           "To stop it, remove all ticks and save."
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "titel": "Helping with a task",
+    "anker": "mithelfen",
+    "bloecke": [
+     {
+      "art": "absatz",
+      "text": [
+       "Open ",
+       {
+        "ziel": "/mein-bereich/ehrenamt",
+        "text": [
+         "Help out"
+        ]
+       },
+       "."
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": true,
+      "punkte": [
+       {
+        "text": [
+         "Look for a task that suits you. Each empty outline is an open place."
+        ]
+       },
+       {
+        "text": [
+         "Tap “I’ll help”. Your place is now coloured, and the task is on the first page of “My account”."
+        ]
+       }
+      ]
+     },
+     {
+      "art": "bild",
+      "bild": "eltern-mithelfen",
+      "alt": "Two tasks with their places and the button “I’ll help”"
+     },
+     {
+      "art": "absatz",
+      "text": [
+       {
+        "fett": [
+         "Good to know"
+        ]
+       }
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": false,
+      "punkte": [
+       {
+        "text": [
+         "If you can’t make it after all, tap “Not after all”. If it starts soon, please tell the community as well."
+        ]
+       },
+       {
+        "text": [
+         "If a task is cancelled or the time changes, you get an email."
+        ]
+       }
+      ]
+     }
+    ],
+    "abschnitte": []
+   },
+   {
+    "titel": "Joining in a khatm",
+    "anker": "hatim",
+    "bloecke": [
+     {
+      "art": "absatz",
+      "text": [
+       "In a khatm, many people read the whole Quran together. Each person takes on one or more of the 30 parts (juz)."
+      ]
+     },
+     {
+      "art": "absatz",
+      "text": [
+       "Open ",
+       {
+        "ziel": "/mein-bereich/hatim",
+        "text": [
+         "Khatm"
+        ]
+       },
+       "."
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": true,
+      "punkte": [
+       {
+        "text": [
+         "Tap a free juz. These are the stars with a golden edge. It is now yours."
+        ]
+       },
+       {
+        "text": [
+         "Below the box you now see “Your juz”. To read, tap for example “Read juz 19” there."
+        ]
+       },
+       {
+        "text": [
+         "When you are done, tap “I have read it”."
+        ]
+       }
+      ]
+     },
+     {
+      "art": "bild",
+      "bild": "eltern-hatim",
+      "alt": "The box with the 30 juz: the white ones have been read, the ones with a golden edge are free"
+     },
+     {
+      "art": "absatz",
+      "text": [
+       {
+        "fett": [
+         "Good to know"
+        ]
+       }
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": false,
+      "punkte": [
+       {
+        "text": [
+         "You can have up to three juz at a time. If you can’t manage it, tap “Give back”."
+        ]
+       },
+       {
+        "text": [
+         "Only the community’s administration sees who is reading which juz."
+        ]
+       }
+      ]
+     }
+    ],
+    "abschnitte": []
+   },
+   {
+    "titel": "I don’t have an account yet",
+    "anker": "konto-anlegen",
+    "bloecke": [
+     {
+      "art": "absatz",
+      "text": [
+       "Parents get an invitation by email once their child has been accepted on the course. Not registered yet? You can do that under ",
+       {
+        "ziel": "/bildung/voranmeldung",
+        "text": [
+         "Student Pre-Registration"
+        ]
+       },
+       "."
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": true,
+      "punkte": [
+       {
+        "text": [
+         "Open the email and tap “Accept invitation”."
+        ]
+       },
+       {
+        "text": [
+         "Think of a password with at least 12 characters. A sentence made of several words is easy to remember."
+        ]
+       },
+       {
+        "text": [
+         "Read the privacy policy and tick the box."
+        ]
+       },
+       {
+        "text": [
+         "Tap “Create account”. Then sign in."
+        ]
+       }
+      ]
+     },
+     {
+      "art": "absatz",
+      "text": [
+       {
+        "fett": [
+         "Good to know"
+        ]
+       }
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": false,
+      "punkte": [
+       {
+        "text": [
+         "No email? Look in your spam folder. If it is not there, ask the community, see ",
+         {
+          "ziel": "/kontakt",
+          "text": [
+           "Contact"
+          ]
+         },
+         "."
+        ]
+       },
+       {
+        "text": [
+         "Forgot your password? Under ",
+         {
+          "ziel": "/passwort-vergessen",
+          "text": [
+           "Forgot password"
+          ]
+         },
+         " you get a link for a new one. It is valid for 60 minutes."
+        ]
+       }
+      ]
+     }
+    ],
+    "abschnitte": [
+     {
+      "titel": "Protecting the account better",
+      "anker": "zweiter-faktor",
+      "bloecke": [
+       {
+        "art": "absatz",
+        "text": [
+         "With two-factor sign-in, a stolen password is no longer enough. You need an app on your phone that shows number codes (an authenticator app). Then open ",
+         {
+          "ziel": "/mein-bereich/konto",
+          "text": [
+           "Account"
+          ]
+         },
+         "."
+        ]
+       },
+       {
+        "art": "liste",
+        "nummern": true,
+        "punkte": [
+         {
+          "text": [
+           "Tap “Two-factor sign-in”."
+          ]
+         },
+         {
+          "text": [
+           "Enter your password."
+          ]
+         },
+         {
+          "text": [
+           "Tap “Continue”."
+          ]
+         },
+         {
+          "text": [
+           "Connect the app as the page shows you, and enter the code from the app."
+          ]
+         },
+         {
+          "text": [
+           "Write down the backup codes. They let you in when you don’t have your phone."
+          ]
+         }
+        ]
+       },
+       {
+        "art": "bild",
+        "bild": "eltern-zweiter-faktor",
+        "alt": "The open row “Two-factor sign-in” with the password field and the button “Continue”"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "titel": "Seeing or deleting my data",
+    "anker": "meine-daten",
+    "bloecke": [
+     {
+      "art": "absatz",
+      "text": [
+       "Open ",
+       {
+        "ziel": "/mein-bereich/konto",
+        "text": [
+         "Account"
+        ]
+       },
+       "."
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": false,
+      "punkte": [
+       {
+        "text": [
+         {
+          "fett": [
+           "See it:"
+          ]
+         },
+         " Tap “My data”, then “Download data”. You get a file with everything that is stored for your account."
+        ]
+       },
+       {
+        "text": [
+         {
+          "fett": [
+           "Delete it:"
+          ]
+         },
+         " Tap “Delete account”, then “Request deletion”. The page then tells you the latest day by which the account will be deleted."
+        ]
+       },
+       {
+        "text": [
+         {
+          "fett": [
+           "Your child’s data:"
+          ]
+         },
+         " You delete the access by withdrawing your consent, see ",
+         {
+          "ziel": "#einwilligung",
+          "text": [
+           "Consents"
+          ]
+         },
+         ". For everything else, write to the community."
+        ]
+       }
+      ]
+     },
+     {
+      "art": "absatz",
+      "text": [
+       "You can read more in the ",
+       {
+        "ziel": "/datenschutz",
+        "text": [
+         "privacy policy"
+        ]
+       },
+       "."
+      ]
+     }
+    ],
+    "abschnitte": []
+   },
+   {
+    "titel": "Who can I ask?",
+    "anker": "hilfe",
+    "bloecke": [
+     {
+      "art": "tabelle",
+      "kopf": [
+       [
+        "Question"
+       ],
+       [
+        "Where you get help"
+       ]
+      ],
+      "zeilen": [
+       [
+        [
+         "Lessons, dates, progress"
+        ],
+        [
+         "The teacher in the ",
+         {
+          "ziel": "#lehrkraft-schreiben",
+          "text": [
+           "parents’ channel"
+          ]
+         }
+        ]
+       ],
+       [
+        [
+         "Account, invitation, technical help"
+        ],
+        [
+         "The community under ",
+         {
+          "ziel": "/kontakt",
+          "text": [
+           "Contact"
+          ]
+         }
+        ]
+       ],
+       [
+        [
+         "You are worried about a child"
+        ],
+        [
+         "The child protection contact, whom you reach through ",
+         {
+          "ziel": "/kontakt",
+          "text": [
+           "Contact"
+          ]
+         }
+        ]
+       ],
+       [
+        [
+         "Your child wants to talk to someone"
+        ],
+        [
+         "Nummer gegen Kummer, free of charge: ",
+         {
+          "ziel": "tel:116111",
+          "text": [
+           "116 111"
+          ]
+         }
+        ]
+       ],
+       [
+        [
+         "You want to talk to someone yourself"
+        ],
+        [
+         "Parents’ line (Elterntelefon), free of charge: ",
+         {
+          "ziel": "tel:08001110550",
+          "text": [
+           "0800 111 0 550"
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ],
+    "abschnitte": []
+   }
+  ]
+ },
+ {
+  "band": "lernapp-lernende",
+  "bereich": "mein-bereich",
+  "fuer": [
+   "kind",
+   "eltern"
+  ],
+  "kurz": "Do a lesson, learn without internet, review, and find your group’s tasks.",
+  "stand": "2026-12-24",
+  "entwurf": true,
+  "titel": "The learning app: learning languages",
+  "vorspann": [
+   {
+    "art": "absatz",
+    "text": [
+     "For everyone who learns with the ",
+     {
+      "ziel": "/lern-app",
+      "text": [
+       "learning app"
+      ]
+     },
+     ", children and adults. It is free. You do not need an account. There is no time limit and no penalty for mistakes."
+    ]
+   },
+   {
+    "art": "absatz",
+    "text": [
+     "The learning app is available in German, Turkish and Arabic, but not in English yet. That is why the names of the buttons are in German here, with the meaning in brackets. In the other languages, the buttons are in the same place."
+    ]
+   }
+  ],
+  "kapitel": [
+   {
+    "titel": "How do I start?",
+    "anker": "anfangen",
+    "bloecke": [
+     {
+      "art": "absatz",
+      "text": [
+       "Open the ",
+       {
+        "ziel": "/lern-app",
+        "text": [
+         "learning app"
+        ]
+       },
+       "."
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": true,
+      "punkte": [
+       {
+        "text": [
+         "Choose a language under “Sprachen lernen” (learn languages)."
+        ]
+       },
+       {
+        "text": [
+         "Tap the golden bar “Erste Lektion” (first lesson). It starts right away."
+        ]
+       }
+      ]
+     },
+     {
+      "art": "bild",
+      "bild": "lernapp-anfangen",
+      "alt": "The box “Türkisch” (Turkish) with the golden bar “Erste Lektion” (first lesson)"
+     },
+     {
+      "art": "absatz",
+      "text": [
+       {
+        "fett": [
+         "Good to know"
+        ]
+       }
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": false,
+      "punkte": [
+       {
+        "text": [
+         "If you tap the box instead of the bar, you see all the lessons. You can start anywhere."
+        ]
+       },
+       {
+        "text": [
+         "At the very bottom of the page you choose whether the buttons are in German, Turkish or Arabic."
+        ]
+       },
+       {
+        "text": [
+         "Next time, you see “Weiter lernen” (keep learning) at the top. It takes you back to where you stopped."
+        ]
+       }
+      ]
+     }
+    ],
+    "abschnitte": [
+     {
+      "titel": "I want to learn German",
+      "anker": "deutsch-lernen",
+      "bloecke": [
+       {
+        "art": "absatz",
+        "text": [
+         "Do you speak Turkish or Arabic? Then you get the explanations in your language. There are no explanations in English yet."
+        ]
+       },
+       {
+        "art": "liste",
+        "nummern": true,
+        "punkte": [
+         {
+          "text": [
+           "On the start page, go to “Mit einer anderen Ausgangssprache lernen” (learn from another language)."
+          ]
+         },
+         {
+          "text": [
+           "Tap the language you already speak."
+          ]
+         },
+         {
+          "text": [
+           "Below it, tap “Deutsch” (German)."
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "titel": "I already know some. Where do I start?",
+      "anker": "einstufungstest",
+      "bloecke": [
+       {
+        "art": "liste",
+        "nummern": true,
+        "punkte": [
+         {
+          "text": [
+           "Tap the box of your language and then “Einstufungstest” (placement test)."
+          ]
+         },
+         {
+          "text": [
+           "Tap “Test beginnen” (start test). There are 9 questions at most."
+          ]
+         },
+         {
+          "text": [
+           "If you don’t know something, tap “Weiß ich nicht” (I don’t know)."
+          ]
+         },
+         {
+          "text": [
+           "At the end, the app makes a suggestion. Tap “Hier einsteigen” (start here). If that is too hard for you, choose “Lieber leichter beginnen” (start easier)."
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "titel": "The learning app like an app on your phone",
+      "anker": "startbildschirm",
+      "bloecke": [
+       {
+        "art": "liste",
+        "nummern": true,
+        "punkte": [
+         {
+          "text": [
+           "Open the learning app in the browser."
+          ]
+         },
+         {
+          "text": [
+           "Open the browser’s menu. On an iPhone, this is the share symbol."
+          ]
+         },
+         {
+          "text": [
+           "Tap “Add to home screen”. On an iPhone it says “Add to Home Screen”."
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "titel": "How do I do a lesson?",
+    "anker": "lektion",
+    "bloecke": [
+     {
+      "art": "absatz",
+      "text": [
+       "A lesson has only a few tasks. At the top there is a woven band. It grows with every task."
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": true,
+      "punkte": [
+       {
+        "text": [
+         "Read the task."
+        ]
+       },
+       {
+        "text": [
+         "Tap your answer or write it."
+        ]
+       },
+       {
+        "text": [
+         "Tap “Prüfen” (check). You see right away whether it is correct."
+        ]
+       },
+       {
+        "text": [
+         "Tap “Weiter” (next)."
+        ]
+       }
+      ]
+     },
+     {
+      "art": "bild",
+      "bild": "lernapp-lektion",
+      "alt": "A task with several answers, one of them selected, and below it the button “Prüfen” (check)"
+     },
+     {
+      "art": "absatz",
+      "text": [
+       {
+        "fett": [
+         "Good to know"
+        ]
+       }
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": false,
+      "punkte": [
+       {
+        "text": [
+         "Was something wrong? Then the app shows the correct answer. The task comes again at the end."
+        ]
+       },
+       {
+        "text": [
+         "A small typing mistake often does not matter. Then you see “Fast richtig – das zählt.” (almost right, that counts)."
+        ]
+       },
+       {
+        "text": [
+         "On a computer you can do everything with the keyboard: you choose an answer with the number keys."
+        ]
+       }
+      ]
+     }
+    ],
+    "abschnitte": [
+     {
+      "titel": "I have no more time",
+      "anker": "pause",
+      "bloecke": [
+       {
+        "art": "absatz",
+        "text": [
+         "In the middle of a longer lesson, the app asks: “Weiter oder später?” (continue or later?)"
+        ]
+       },
+       {
+        "art": "liste",
+        "nummern": true,
+        "punkte": [
+         {
+          "text": [
+           "Tap “Später” (later)."
+          ]
+         },
+         {
+          "text": [
+           "Open the lesson again when you have time. It continues exactly where you stopped."
+          ]
+         }
+        ]
+       },
+       {
+        "art": "absatz",
+        "text": [
+         "You can also just close the page. The app remembers your place for seven days."
+        ]
+       }
+      ]
+     },
+     {
+      "titel": "I have to listen to something",
+      "anker": "hoeren",
+      "bloecke": [
+       {
+        "art": "liste",
+        "nummern": true,
+        "punkte": [
+         {
+          "text": [
+           "Tap “Anhören” (listen). Was it too fast? Tap “Langsam anhören” (listen slowly)."
+          ]
+         },
+         {
+          "text": [
+           "Choose or write what you heard."
+          ]
+         },
+         {
+          "text": [
+           "Tap “Prüfen” (check)."
+          ]
+         }
+        ]
+       },
+       {
+        "art": "absatz",
+        "text": [
+         "Is it noisy right now? Tap “Ich kann gerade nicht hören” (I can’t listen right now). Then there are no more listening tasks in this lesson. If it says “Audio folgt” (audio to follow), there is no recording yet."
+        ]
+       }
+      ]
+     },
+     {
+      "titel": "I have to say something",
+      "anker": "sprechen",
+      "bloecke": [
+       {
+        "art": "liste",
+        "nummern": true,
+        "punkte": [
+         {
+          "text": [
+           "Tap “Aufnehmen” (record) and say the sentence. The browser may ask whether it can use the microphone. Tap “Allow”."
+          ]
+         },
+         {
+          "text": [
+           "Tap “Aufnahme beenden” (stop recording)."
+          ]
+         },
+         {
+          "text": [
+           "Listen to your recording."
+          ]
+         },
+         {
+          "text": [
+           "Say for yourself how it went: “Noch üben” (needs practice), “Ging so” (so-so) or “Gut” (good)."
+          ]
+         }
+        ]
+       },
+       {
+        "art": "absatz",
+        "text": [
+         "Your recording stays on your device. Nobody else hears it. If you don’t want to speak right now, tap “Ich kann gerade nicht sprechen” (I can’t speak right now)."
+        ]
+       },
+       {
+        "art": "absatz",
+        "text": [
+         "For German and Turkish, the app can listen and show which words it understood. This is not a mark. To use it, tap “Sprachprüfung laden” (load the speech check) once, ideally on Wi-Fi. Otherwise tap “Ohne Sprachprüfung üben” (practise without the speech check)."
+        ]
+       }
+      ]
+     },
+     {
+      "titel": "I have to write a text",
+      "anker": "schreiben",
+      "bloecke": [
+       {
+        "art": "absatz",
+        "text": [
+         "These tasks start at level A2."
+        ]
+       },
+       {
+        "art": "liste",
+        "nummern": true,
+        "punkte": [
+         {
+          "text": [
+           "Write your text in the field. Below it, the app counts the words."
+          ]
+         },
+         {
+          "text": [
+           "Tap “Text prüfen” (check text). The app shows you whether an important word is missing."
+          ]
+         },
+         {
+          "text": [
+           "Read the “Musterantwort” (sample answer) and compare."
+          ]
+         },
+         {
+          "text": [
+           "Say for yourself how happy you are with it."
+          ]
+         }
+        ]
+       },
+       {
+        "art": "absatz",
+        "text": [
+         "Your text stays on your device. But you can ",
+         {
+          "ziel": "#text-senden",
+          "text": [
+           "send it to your teacher"
+          ]
+         },
+         "."
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "titel": "How do I learn without internet?",
+    "anker": "offline",
+    "bloecke": [
+     {
+      "art": "absatz",
+      "text": [
+       "Save the lessons beforehand, ideally on Wi-Fi. Open the ",
+       {
+        "ziel": "/lern-app",
+        "text": [
+         "learning app"
+        ]
+       },
+       " and tap the box of your language."
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": true,
+      "punkte": [
+       {
+        "text": [
+         "Find the unit you want to learn."
+        ]
+       },
+       {
+        "text": [
+         "Tap “Einheit offline speichern” (save unit offline). The app tells you beforehand how much space it needs."
+        ]
+       },
+       {
+        "text": [
+         "Wait until it says “Offline gespeichert” (saved offline)."
+        ]
+       }
+      ]
+     },
+     {
+      "art": "bild",
+      "bild": "lernapp-offline",
+      "alt": "A unit in the learning path, at the bottom the button “Einheit offline speichern” (save unit offline) and the space it needs"
+     },
+     {
+      "art": "absatz",
+      "text": [
+       {
+        "fett": [
+         "Good to know"
+        ]
+       }
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": false,
+      "punkte": [
+       {
+        "text": [
+         "At the end of each level there is a button for everything at once, for example “A1: ganze Stufe offline speichern” (save the whole level offline)."
+        ]
+       },
+       {
+        "text": [
+         "If it says “Erneut speichern” (save again), something is still missing. Go on Wi-Fi and tap it."
+        ]
+       }
+      ]
+     }
+    ],
+    "abschnitte": []
+   },
+   {
+    "titel": "What should I review today?",
+    "anker": "wiederholen",
+    "bloecke": [
+     {
+      "art": "absatz",
+      "text": [
+       "The app keeps track of what you would soon forget. That is exactly what it asks you again. Open the ",
+       {
+        "ziel": "/lern-app",
+        "text": [
+         "learning app"
+        ]
+       },
+       "."
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": true,
+      "punkte": [
+       {
+        "text": [
+         "Under “Heute” (today) you see how many reviews are due."
+        ]
+       },
+       {
+        "text": [
+         "Tap “Jetzt wiederholen” (review now)."
+        ]
+       },
+       {
+        "text": [
+         "Do the short round to the end."
+        ]
+       }
+      ]
+     },
+     {
+      "art": "absatz",
+      "text": [
+       {
+        "fett": [
+         "Good to know"
+        ]
+       }
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": false,
+      "punkte": [
+       {
+        "text": [
+         "If it says “Keine Wiederholung fällig” (no reviews due), all is well. Learn something new."
+        ]
+       }
+      ]
+     }
+    ],
+    "abschnitte": [
+     {
+      "titel": "I’m looking for a word I have already learned",
+      "anker": "wortschatz",
+      "bloecke": [
+       {
+        "art": "liste",
+        "nummern": true,
+        "punkte": [
+         {
+          "text": [
+           "Tap “Wortschatz” (vocabulary) at the top. It lists all the words you know."
+          ]
+         },
+         {
+          "text": [
+           "Type in the field “Wort suchen” (search for a word), or browse the list."
+          ]
+         },
+         {
+          "text": [
+           "If you want to test yourself, tap “Übersetzungen verdecken” (hide translations)."
+          ]
+         }
+        ]
+       },
+       {
+        "art": "absatz",
+        "text": [
+         "For each word you see how well you know it: “kennengelernt” (met), “wird sicher” (getting there) or “sitzt” (you know it)."
+        ]
+       }
+      ]
+     },
+     {
+      "titel": "What have I achieved so far?",
+      "anker": "fortschritt",
+      "bloecke": [
+       {
+        "art": "absatz",
+        "text": [
+         "Tap “Fortschritt” (progress) at the top. There you see your learning days, your lessons, your badges and your XP. XP are points. You get them for practising."
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "titel": "How much do I want to learn each day?",
+    "anker": "tagesziel",
+    "bloecke": [
+     {
+      "art": "absatz",
+      "text": [
+       "You set the goal yourself. If you don’t reach it, nothing happens. Open the ",
+       {
+        "ziel": "/lern-app",
+        "text": [
+         "learning app"
+        ]
+       },
+       " and tap the gear symbol at the top."
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": true,
+      "punkte": [
+       {
+        "text": [
+         "Go to “Tagesziel” (daily goal)."
+        ]
+       },
+       {
+        "text": [
+         "Choose what suits you, for example “1 Lektion am Tag” (1 lesson a day) or “Kein Tagesziel” (no daily goal). It applies right away."
+        ]
+       }
+      ]
+     },
+     {
+      "art": "bild",
+      "bild": "lernapp-tagesziel",
+      "alt": "The setting “Tagesziel” (daily goal) with points or lessons per day"
+     }
+    ],
+    "abschnitte": [
+     {
+      "titel": "I’m on holiday or ill",
+      "anker": "ruhezeit",
+      "bloecke": [
+       {
+        "art": "absatz",
+        "text": [
+         "The app counts how many days in a row you have learned. This is called “Serie” (streak). A break does not have to end it."
+        ]
+       },
+       {
+        "art": "liste",
+        "nummern": true,
+        "punkte": [
+         {
+          "text": [
+           "Tap the gear symbol at the top and go to “Ruhezeit” (rest period)."
+          ]
+         },
+         {
+          "text": [
+           "Choose “Erster Tag” (first day) and “Letzter Tag” (last day). You can also do this afterwards."
+          ]
+         },
+         {
+          "text": [
+           "Tap “Ruhezeit eintragen” (enter rest period)."
+          ]
+         }
+        ]
+       },
+       {
+        "art": "absatz",
+        "text": [
+         "You have 30 days of rest a year. On top of that, you get two days off every week, all by themselves. You can change this under “Serie” (streak)."
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "titel": "Something is not right here",
+    "anker": "fehler-melden",
+    "bloecke": [
+     {
+      "art": "absatz",
+      "text": [
+       "Have you found a mistake? Tell us. You don’t need an account for this. Answer the task and tap “Prüfen” (check). Then you see “Fehler melden” (report a mistake) at the bottom. Tap it."
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": true,
+      "punkte": [
+       {
+        "text": [
+         "Choose what is wrong, for example “Meine Antwort hätte stimmen sollen” (my answer should have been correct)."
+        ]
+       },
+       {
+        "text": [
+         "Tap “Meldung senden” (send report)."
+        ]
+       }
+      ]
+     },
+     {
+      "art": "bild",
+      "bild": "lernapp-melden",
+      "alt": "The window “Fehler melden” (report a mistake) with the reasons and the button “Meldung senden” (send report)"
+     },
+     {
+      "art": "absatz",
+      "text": [
+       {
+        "fett": [
+         "Good to know"
+        ]
+       }
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": false,
+      "punkte": [
+       {
+        "text": [
+         "We only receive the task and the reason. We don’t find out who you are."
+        ]
+       },
+       {
+        "text": [
+         "“Noch nicht von Muttersprachlern geprüft.” (not yet checked by native speakers) means: a computer wrote and checked the sentences. People are still reading them."
+        ]
+       }
+      ]
+     }
+    ],
+    "abschnitte": [
+     {
+      "titel": "What does “Entwurf” mean in the course “Islamisches Wissen”?",
+      "anker": "entwurf",
+      "bloecke": [
+       {
+        "art": "absatz",
+        "text": [
+         "The course is called “Islamic knowledge” in English, and “Entwurf” means draft. Scholars of the community review the course. If a lesson says “Entwurf”, they have not reviewed this lesson yet. A reviewed lesson shows the date of the review. If in doubt, ask your teacher, the imam or the hoca."
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "titel": "I have a new phone",
+    "anker": "neues-geraet",
+    "bloecke": [
+     {
+      "art": "absatz",
+      "text": [
+       "Without an account, your progress is only on your device. Take it with you as a file."
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": true,
+      "punkte": [
+       {
+        "text": [
+         "On the old device, tap the gear symbol at the top."
+        ]
+       },
+       {
+        "text": [
+         "Go to “Deine Daten” (your data) and tap “Als Datei sichern” (save as a file)."
+        ]
+       },
+       {
+        "text": [
+         "Send the file to the new device."
+        ]
+       },
+       {
+        "text": [
+         "In the same place there, tap “Datei einlesen” (load file) and choose the file."
+        ]
+       }
+      ]
+     },
+     {
+      "art": "absatz",
+      "text": [
+       {
+        "fett": [
+         "Good to know"
+        ]
+       }
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": false,
+      "punkte": [
+       {
+        "text": [
+         "What is already on the new device is kept."
+        ]
+       },
+       {
+        "text": [
+         "In a private browser window, nothing is saved. When you close it, everything is gone."
+        ]
+       },
+       {
+        "text": [
+         "Anyone who uses the same browser as you can see your progress."
+        ]
+       }
+      ]
+     }
+    ],
+    "abschnitte": [
+     {
+      "titel": "Learning on several devices with an account",
+      "anker": "konto",
+      "bloecke": [
+       {
+        "art": "liste",
+        "nummern": true,
+        "punkte": [
+         {
+          "text": [
+           "Tap the gear symbol at the top and go to “Konto und Abgleich” (account and sync)."
+          ]
+         },
+         {
+          "text": [
+           "Tap “Mit meinem Konto verbinden” (connect to my account) and sign in."
+          ]
+         },
+         {
+          "text": [
+           "Do this once on every device."
+          ]
+         }
+        ]
+       },
+       {
+        "art": "absatz",
+        "text": [
+         "This needs the consent “Learning app”. If you are under 16, your parents give it in “My account” under ",
+         {
+          "ziel": "/mein-bereich/kinder",
+          "text": [
+           "My children"
+          ]
+         },
+         ". From 16, you give it yourself under ",
+         {
+          "ziel": "/mein-bereich/konto",
+          "text": [
+           "Account"
+          ]
+         },
+         ". You can also withdraw it there. Then we delete what we have stored. Everything stays on your device."
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "titel": "What has my teacher set for me?",
+    "anker": "gruppe",
+    "bloecke": [
+     {
+      "art": "absatz",
+      "text": [
+       "You need your account for this. Open the ",
+       {
+        "ziel": "/lern-app",
+        "text": [
+         "learning app"
+        ]
+       },
+       "."
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": true,
+      "punkte": [
+       {
+        "text": [
+         "Tap “Gruppe” (group) at the very bottom."
+        ]
+       },
+       {
+        "text": [
+         "Tap “Meine Gruppe anzeigen” (show my group). If you are not signed in, tap “Anmelden” (sign in). Children choose “Kinderzugang” (children’s access)."
+        ]
+       },
+       {
+        "text": [
+         "Under “Aufgaben” (tasks) you see what to learn and by when. Tap “Öffnen” (open)."
+        ]
+       }
+      ]
+     },
+     {
+      "art": "absatz",
+      "text": [
+       {
+        "fett": [
+         "Good to know"
+        ]
+       }
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": false,
+      "punkte": [
+       {
+        "text": [
+         "The same tasks are in ",
+         {
+          "ziel": "/mein-bereich",
+          "text": [
+           "My account"
+          ]
+         },
+         "."
+        ]
+       },
+       {
+        "text": [
+         "“Gruppenziel dieser Woche” (this week’s group goal) adds up everyone’s points. It does not show any names."
+        ]
+       },
+       {
+        "text": [
+         "Your teacher sees what you have finished. They do not see your answers and mistakes."
+        ]
+       }
+      ]
+     }
+    ],
+    "abschnitte": [
+     {
+      "titel": "I want to send my teacher a text",
+      "anker": "text-senden",
+      "bloecke": [
+       {
+        "art": "absatz",
+        "text": [
+         "This only works for tasks your teacher has set for you."
+        ]
+       },
+       {
+        "art": "liste",
+        "nummern": true,
+        "punkte": [
+         {
+          "text": [
+           "Write your text and tap “Text prüfen” (check text)."
+          ]
+         },
+         {
+          "text": [
+           "Tap “Mit meinem Konto prüfen” (check with my account) if you see this button."
+          ]
+         },
+         {
+          "text": [
+           "Tap “An die Lehrkraft senden” (send to the teacher)."
+          ]
+         },
+         {
+          "text": [
+           "You find the reply later under “Gruppe” (group), at “Meine Schreibabgaben” (my writing submissions)."
+          ]
+         }
+        ]
+       },
+       {
+        "art": "absatz",
+        "text": [
+         "Only your teacher reads the text. It is deleted after 12 months. With “Abgabe löschen” (delete submission) you can remove it earlier."
+        ]
+       }
+      ]
+     },
+     {
+      "titel": "Do I want to be on the leaderboard?",
+      "anker": "bestenliste",
+      "bloecke": [
+       {
+        "art": "absatz",
+        "text": [
+         "The leaderboard is only for people aged 16 and over, and only if you agree to it yourself. Others then see your first name, the first letter of your surname and your points for the week."
+        ]
+       },
+       {
+        "art": "liste",
+        "nummern": true,
+        "punkte": [
+         {
+          "text": [
+           "Tap “Gruppe” (group) at the very bottom and go to “In Bestenlisten erscheinen” (appear on leaderboards)."
+          ]
+         },
+         {
+          "text": [
+           "Tap “Zustimmen” (agree). With “Mich ausblenden” (hide me) you are off the list right away."
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "titel": "Something isn’t working",
+    "anker": "hilfe",
+    "bloecke": [
+     {
+      "art": "tabelle",
+      "kopf": [
+       [
+        "What is wrong?"
+       ],
+       [
+        "What helps"
+       ]
+      ],
+      "zeilen": [
+       [
+        [
+         "The lesson does not load without internet"
+        ],
+        [
+         {
+          "ziel": "#offline",
+          "text": [
+           "Save"
+          ]
+         },
+         " the unit beforehand"
+        ]
+       ],
+       [
+        [
+         "The microphone does not work"
+        ],
+        [
+         "Allow the browser to use it, or tap “Ich kann gerade nicht sprechen” (I can’t speak right now)"
+        ]
+       ],
+       [
+        [
+         "My progress is gone"
+        ],
+        [
+         "Was it a private window? If you saved a file, tap “Datei einlesen” (load file)"
+        ]
+       ],
+       [
+        [
+         "My answer was correct"
+        ],
+        [
+         "Tap “Fehler melden” (report a mistake), then “Meine Antwort hätte stimmen sollen” (my answer should have been correct)"
+        ]
+       ],
+       [
+        [
+         "“Der Abgleich ist gerade nicht verfügbar.” (sync is not available)"
+        ],
+        [
+         "The community has not switched on learning with an account yet. Keep learning without an account"
+        ]
+       ],
+       [
+        [
+         "There is no task for the group"
+        ],
+        [
+         "Ask your teacher. Maybe they have not set one yet"
+        ]
+       ],
+       [
+        [
+         "The page says “Etwas ist schiefgelaufen” (something went wrong)"
+        ],
+        [
+         "Tap “Erneut versuchen” (try again). What you have learned is kept"
+        ]
+       ]
+      ]
+     },
+     {
+      "art": "absatz",
+      "text": [
+       "At the very bottom of the learning app, under “Quellen und Lizenzen” (sources and licences), you can see where the sentences, pictures and sounds come from. You can reach the community under ",
+       {
+        "ziel": "/kontakt",
+        "text": [
+         "Contact"
+        ]
+       },
+       "."
+      ]
+     }
+    ],
+    "abschnitte": []
+   }
+  ]
+ }
+]

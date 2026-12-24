@@ -1,132 +1,268 @@
-# Handbuch für den Imam und die Hoca (religiöse Freigabe)
+---
+band: imam
+bereich: beide
+fuer: religioese-pruefung
+kurz: Religiöse Inhalte prüfen und freigeben, Rezitationen aufnehmen, Tage bestätigen.
+stand: 2026-12-24
+---
 
-Für die Personen, die in der Gemeinde religiöse Inhalte verfassen und freigeben. Dieses Handbuch beschreibt **nur die Arbeitsabläufe**. Es enthält keinen religiösen Inhalt.
+# Handbuch für den Imam und die Hoca
 
-**Stand:** 15.10.2026. Die Freigaben (Verwaltung → „Freigaben“, „Koran & Hadith“, „Besondere Tage“, „Anzeige“, „Islamisches Wissen“) und die Rezitations-Werkstatt (Verwaltung → „Rezitationen“) sind gebaut; dieses Handbuch beschreibt sie so, wie sie sind. Bildschirmfotos folgen (Marke **[Bildschirmfoto folgt]**). Schaltflächen stehen in „Anführungszeichen“.
+Für die Personen, die in der Gemeinde religiöse Inhalte schreiben und freigeben. Der Band beschreibt nur, wie Sie mit der Website arbeiten. Er
+enthält keinen religiösen Inhalt.
 
-## 1. Was die Plattform nie tut
+Sie arbeiten an zwei Orten: In der [Verwaltung](/verwaltung) prüfen und schreiben Sie, alles dazu steht unter „Gebet & Koran“. In [Mein
+Bereich](/mein-bereich) sehen Sie Ihre Termine, die Hatim und Ihre Lesezeichen.
 
-- Sie **schreibt keine** Koranverse, Hadithe, Bittgebete, Übersetzungen, Wortbedeutungen, Tajwid- oder Fiqh-Erklärungen. Auch keine künstliche Intelligenz tut das.
-- Arabischer Text kommt nur aus **importierten, gepinnten Quelldateien** (mit Prüfsumme und Quellenangabe) oder aus dem Alphabet.
-- Es gibt **keine** automatische Sprachausgabe für Koran oder Hadith. Es gibt keinen „Frag-den-Imam“-Bot.
-- **Öffentlich** wird religiöser Inhalt **erst, wenn Sie ihn freigegeben haben.**
+<!-- intern -->
 
-Ihre Rolle heißt **„religiöse Prüfung“**.
+Rolle im System: „religiöse Prüfung“. Offene Aufgaben der Menschen: MN-02 (Übersetzungsausgaben), MN-03 (Vereinbarung Rezitation), MN-09
+(Gebetszeiten), MN-15 (besondere Tage), MN-20 (Konto), MN-24 (Vier-Augen-Prinzip), MN-28 (zwölf Themen aus dem Bestand). Technisch darf auch die
+Administration religiös freigeben; vereinbart werden soll, dass nur Imam oder Hoca es tun.
 
-## 2. Ihr Konto
+<!-- /intern -->
 
-1. Der Vorstand lädt Sie per E-Mail ein (Aufgabe MN-20). Tippen Sie auf den Link.
-2. Legen Sie ein **Passwort** fest (mindestens 12 Zeichen).
-3. Richten Sie die **Zwei-Faktor-Anmeldung** ein (Pflicht): Authenticator-App, QR-Code scannen, Code eintippen, die **10 Ersatzcodes** auf Papier sicher aufbewahren.
-4. Danach melden Sie sich unter `/verwaltung` an. Die Sitzung dauert höchstens **8 Stunden**.
+## 1. Was wartet auf meine Prüfung? {#freigeben}
 
-Ohne dieses Konto können Freigaben nicht erteilt werden. Dann **stauen** sich die Einträge in der Warteschlange.
+Religiöse Inhalte erscheinen erst auf der Website, wenn Sie sie freigegeben haben. Öffnen Sie [Freigaben](/verwaltung/freigaben). Links liegt der
+Stapel, rechts das Blatt, das gerade dran ist.
 
-## 3. Das Prinzip der Freigabe
+1. Lesen Sie das Blatt ganz, auch die Fassungen auf Türkisch und Englisch.
+2. Möchten Sie etwas geändert haben? Schreiben Sie es in den „Kommentar“ und tippen Sie auf „Zurückweisen“.
+3. Ist alles richtig, tippen Sie auf das Siegel „Freigeben“. Danach liegt das nächste Blatt oben.
 
-Jeder religiöse Eintrag durchläuft drei Stände:
+![Das Prüfblatt: oben der Inhalt, unten „Kommentar“, „Zurückweisen“ und das Siegel „Freigeben“](bild:imam-freigeben)
 
-1. **Entwurf:** jemand schreibt oder importiert ihn.
-2. **Zur Prüfung:** er wartet auf Sie.
-3. **Geprüft:** Sie haben ihn freigegeben. Erst jetzt ist er öffentlich.
+**Gut zu wissen**
 
-**Jede Änderung setzt den Eintrag zurück auf „zur Prüfung“**, auch ein einzelnes Wort. So kann nichts Ungeprüftes online gehen.
+- Mit „Nächstes“ und „Voriges“ blättern Sie. Lange Blätter: „Zur Entscheidung“ springt nach unten.
+- Was Sie selbst geschrieben oder geändert haben, gibt eine zweite Person frei. Die Website lässt es anders nicht zu.
+- Wird ein geprüfter Text später geändert, auch nur ein Wort, kommt er wieder zu Ihnen. Unter „Verlauf“ steht, wer wann entschieden hat.
 
-**Unverändert importierte Ausgaben** (zum Beispiel eine Übersetzung als Ganzes) geben Sie **einmal je Ausgabe** frei. Die Plattform merkt sich, **wer** und **wann** freigegeben hat.
+### Blätter der Lern-App {#lern-app}
 
-## 4. Was Sie freigeben
+Im Stapel liegen auch Lektionen, Aussagen und Fragen der Lern-App. Für sie braucht es immer zwei Personen. Tippen Sie dort auf „In der
+religiösen Prüfung der Lern-App prüfen“. Wie das geht, steht im Band [Lern-App für Imam und Hoca](/verwaltung/hilfe/lernapp-imam-hoca).
 
-Die Warteschlange finden Sie unter Verwaltung → **„Freigaben“**. [Bildschirmfoto folgt] Sie zeigt religiöse Inhalte zuerst, mit Art, Titel und wer es verfasst hat; bei Seiten auch, seit wann sie warten. Das Cockpit („Startklar“) warnt, wenn ein religiöser Inhalt länger als **14 Tage** auf Ihre Prüfung wartet.
+## 2. Welche Übersetzung des Korans zeigt die Website? {#uebersetzung}
 
-| Art                                     | Was es ist                                                                                                                                                                                                                                                        | Bis zur Freigabe zeigt die Website                                                 |
-| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| **Wortbedeutungen** (Koran-Wortkarte)   | Bedeutungen einzelner Wörter, zuerst im 30. Abschnitt (Cüz). Verfasst von der Hoca                                                                                                                                                                                | „Bedeutung noch nicht erfasst“                                                     |
-| **Tajwid-Regeltexte** (de/tr)           | die Erklärungen zu den 18 Regeln in der Seitenleiste; außerdem die Darstellung der Basmala                                                                                                                                                                        | den Fachnamen der Regel und „[Erklärung – von der Lehrkraft, Freigabe ausstehend]“ |
-| **Übersetzungsausgaben**                | je Ausgabe (de, tr, en) einmal freigeben und **aktivieren**                                                                                                                                                                                                       | nur den arabischen Text und „Übersetzung folgt“                                    |
-| **Hadith**                              | Auswahl und Übersetzungen; der arabische Volltext ist nur in der Vorschau sichtbar, bis die rechtliche Prüfung vorliegt                                                                                                                                           | nur die freigegebene Auswahl; sonst „in Arbeit“                                    |
-| **Elifbe-Lektionen**                    | Lektionstexte; eine Bearbeitung in der Verwaltung gibt es nicht – stehen Lektionen „zur Prüfung“, erscheinen sie in der Warteschlange                                                                                                                             | Platzhalter („von der Hoca zu prüfen“)                                             |
-| **Wissensthemen**                       | Titel, Kurztext und Einführung der Themen im Bereich „Islamisches Wissen“ (de/tr/en), gepflegt unter Verwaltung → „Islamisches Wissen“ (siehe 4.1). Die zwölf Themen aus dem Bestand gelten als geprüft, tragen aber den Vermerk „Bestand, nicht einzeln geprüft“ | nichts: das Thema fehlt in der Übersicht, seine Seite meldet „nicht gefunden“      |
-| **Besondere Tage**                      | Kandil- und Bayram-Tage, Ramadan-Beginn und -Ende, andere                                                                                                                                                                                                         | „vorläufig (berechnet)“, bis Sie bestätigen                                        |
-| **Vers/Hadith des Tages**               | die Listen, aus denen nach Datum ausgewählt wird                                                                                                                                                                                                                  | nichts                                                                             |
-| **Anzeige-Folien mit Vers oder Hadith** | Verweise auf freigegebene Einträge                                                                                                                                                                                                                                | die Folie wird nicht gezeigt                                                       |
+Solange Sie keine Ausgabe freigeben, steht auf der Website nur der arabische Text. Sprechen Sie vorher mit dem Vorstand ab, für welche Ausgabe die
+Gemeinde die Erlaubnis hat. Öffnen Sie dann [Koran & Hadith](/verwaltung/koran) und oben „Ausgaben“.
 
-**So geben Sie einen Eintrag frei:**
+1. Sehen Sie sich Übersetzer, Quelle und Lizenz an.
+2. Setzen Sie das Häkchen, dass Sie diese Ausgabe geprüft haben.
+3. Tippen Sie auf „Freigeben und aktivieren“.
 
-1. Öffnen Sie **„Freigaben“**. Ein Eintrag liegt offen vor Ihnen, die übrigen stehen daneben im Stapel (am Telefon darunter). Mit **„Nächstes“** und **„Voriges“** blättern Sie, im Stapel springen Sie direkt zu einem Eintrag. [Bildschirmfoto folgt]
-2. Lesen Sie ihn **ganz**. Bei importierten Ausgaben sehen Sie die Quelle und die Prüfsumme.
-3. Sind Sie einverstanden: das Siegel **„Freigeben“**. Der Stand wechselt auf „geprüft“, und der nächste Eintrag liegt oben.
-4. Sind Sie nicht einverstanden: **„Zurückweisen“** und schreiben Sie, was geändert werden soll (Pflicht). Der Eintrag geht zurück in den Entwurf; Ihr Kommentar steht im Verlauf.
-5. Sie können Einträge auch **selbst verfassen** (Rolle „religiöse Prüfung“ darf verfassen). Freigeben muss sie eine **zweite Person** (Vier-Augen-Prinzip, MENSCHEN MN-24). Die Plattform verhindert, dass Sie Ihren eigenen Eintrag freigeben – im Modul „Koran & Hadith“, bei Anzeige-Folien und auch in der Warteschlange „Freigaben“: Wer einen Inhalt zuletzt verfasst oder geändert hat, erhält dort beim „Freigeben“ den Hinweis „Eigene Inhalte gibt eine zweite Person frei (Vier-Augen-Prinzip)“. Zurückweisen dürfen Sie auch eigene Einträge.
+![Eine Übersetzungsausgabe mit Übersetzer, Quelle und Lizenz, darunter das Häkchen und der Knopf „Freigeben und aktivieren“](bild:imam-uebersetzung-freigeben)
 
-### 4.1 Islamisches Wissen
+**Gut zu wissen**
 
-Unter Verwaltung → **„Islamisches Wissen“** stehen die Themen der Seite „Islamisches Wissen“. [Bildschirmfoto folgt] Pflegen dürfen sie die Redaktion und Sie (Rolle „religiöse Prüfung“). **Freigeben** darf, wer das Recht zur religiösen Freigabe hat: Sie mit der Rolle „religiöse Prüfung“ – und technisch auch die **Administration**, weil sie in der Verwaltung alle Rechte hat (außer den Chat-Meldungen und dem Moderationsprotokoll). Für beide gilt das Vier-Augen-Prinzip: Wer ein Thema zuletzt verfasst oder geändert hat, kann es nicht selbst freigeben. Freigegeben wird nur unter **„Freigaben“**. Vereinbaren Sie mit dem Vorstand, dass religiöse Inhalte nur Imam oder Hoca freigeben (MENSCHEN MN-20, MN-24).
+- Sie geben eine Ausgabe einmal als Ganzes frei, nicht Vers für Vers.
+- Kommt später eine neue Fassung der Datei, schaltet sich die Ausgabe aus und wartet wieder auf Sie.
 
-1. **„Neues Thema“**: Adresse (Kurzname, zum Beispiel „testthema“; später nicht mehr änderbar), **Titel**, **Kurztext** und **Einführung** auf Deutsch, unter „Übersetzungen“ Türkisch und Englisch. Der **Übersetzungsstand** steht beim Thema („Türkisch: 2 von 3“).
-2. **„Speichern“** behält einen Entwurf. **„Speichern und zur Prüfung geben“** legt das Thema in die Warteschlange „Freigaben“. Dort sehen Sie Titel, Kurztext und Einführung in **allen Sprachen**.
-3. Eine **zweite Person** mit religiöser Prüfung gibt frei. Erst dann erscheint das Thema auf der Website – und nur, wenn „Auf der Website zeigen, sobald es geprüft ist“ angehakt ist.
-4. **Jede Änderung** an Titel, Kurztext oder Einführung eines geprüften Themas setzt es auf „zur Prüfung“ zurück; bis zur neuen Freigabe ist es **nicht öffentlich**. Reihenfolge und Sichtbarkeit sind keine inhaltlichen Änderungen.
-5. Beim **Zurückweisen** steht Ihr Kommentar beim Thema („Rückmeldung der Prüfung“), damit die verfassende Person weiß, was zu ändern ist.
-6. **Frühere Fassungen** lassen sich ansehen und zurückholen; das gilt als Änderung und geht wieder in die Prüfung. Gelöscht wird ein Thema nur aus dem **Papierkorb** und nach einer Rückfrage.
+## 3. Bedeutungen einzelner Wörter eintragen {#wortbedeutungen}
 
-**Bestand:** Die zwölf Themen, die vor dieser Verwaltung schon auf der Website standen, bleiben öffentlich. Sie sind als „geprüft“ übernommen, aber **ohne Prüfperson** und mit dem Vermerk „Bestand, nicht einzeln geprüft“ (auch im Verlauf unter „Freigaben“). Bitte sehen Sie sie durch und bestätigen Sie den Bestand (MENSCHEN MN-28); wenn Sie etwas ändern wollen, ändern Sie es – das Thema geht dann wie jede Änderung an eine zweite Person.
+Im Koran-Leser kann man ein Wort antippen. Dann soll dort seine Bedeutung stehen. Diese Bedeutungen schreiben nur Sie. Öffnen Sie [Koran &
+Hadith](/verwaltung/koran) und oben „Wortbedeutungen“.
 
-**Übersetzungsausgaben** (Aufgabe MN-02): Übergangsweise sind importiert, aber **nicht aktiv**: Bubenheim (de), Diyanet (tr) und Sahih (en) von Tanzil. Für Diyanet und Saheeh International liegen die Rechte bei den Herausgebern. Entscheiden Sie mit dem Irşad, welche Ausgabe die Gemeinde zeigt, und **aktivieren** Sie nur diese. Die Quelle und die Lizenz stehen danach unter `/quellen`.
+1. Wählen Sie eine Sure. Empfohlen sind zuerst die kurzen Suren aus Cüz 30.
+2. Tippen Sie bei einem Wort auf „Bearbeiten“.
+3. Schreiben Sie die „Bedeutung“ auf Deutsch und auf Türkisch, so kurz, wie sie in der Wortkarte stehen soll.
+4. Tippen Sie auf „Speichern und zur Prüfung geben“.
 
-## 5. Rezitationen aufnehmen und abgleichen
+![Die Übersicht der Suren aus Cüz 30, auf jeder Kachel steht die Zahl der Wörter](bild:imam-wortbedeutungen)
 
-Die Werkstatt ist unter Verwaltung → **„Rezitationen“**. [Bildschirmfoto folgt] **Voraussetzung:** Die Vereinbarung über Rechte und Stimme ist unterschrieben (Entwurf: `web/docs/recht/entwuerfe/vereinbarung-rezitation.md`; Aufgabe MN-03). Ohne sie kann die Rezitation **nicht aktiviert** werden.
+**Gut zu wissen**
 
-**Reihenfolge:** zuerst die **Fatiha**, danach die Suren **78 bis 114**.
+- Eine Bedeutung gilt für dieses Wort an allen Stellen im Koran. Passt sie an einer Stelle nicht, nutzen Sie „Abweichende Bedeutung an einer
+  Stelle“.
+- Öffentlich wird sie, wenn eine zweite Person sie freigibt.
 
-### 5.1 Aufnehmen
+### Die Regeln des Tajwid erklären {#tajwid}
 
-1. Öffnen Sie die Rezitation und das **Suren-Raster**. Wählen Sie die **Sure** (Fatiha zuerst). [Bildschirmfoto folgt]
-2. Tippen Sie auf **„Aufnahme starten“**. Der Browser fragt nach dem **Mikrofon**. Erlauben Sie es. Das Mikrofon funktioniert **nur** in der Verwaltung und nur nach Ihrem Klick.
-3. Sorgen Sie für einen **ruhigen Raum**. Halten Sie das Gerät oder das Mikrofon in gleichem Abstand. Machen Sie vorher eine kurze **Probe**.
-4. Rezitieren Sie die Sure. Tippen Sie am Ende auf **„Stopp“**.
-5. Hören Sie die Aufnahme ab. Nehmen Sie neu auf, wenn Sie nicht zufrieden sind.
-6. Tippen Sie auf **„Aufnahme hochladen“**. Die Aufnahme geht **direkt** in den Speicher (auch bei großen Dateien). Erlaubt sind m4a, mp3, ogg und webm, höchstens 60 MB je Sure.
+Im Koran-Leser sind die Regeln des Tajwid farbig. Was sie bedeuten, erklären nur Sie.
 
-**Statt aufnehmen:** Sie können eine fertige Datei auch hochladen („Datei hochladen“, gleiche Formate und Grenze).
+1. Öffnen Sie [Koran & Hadith](/verwaltung/koran) und oben „Tajwid“.
+2. Tippen Sie bei einer Regel auf „Bearbeiten“.
+3. Schreiben Sie „Kurztext“ und „Erklärung“ auf Deutsch und Türkisch.
+4. Tippen Sie auf „Speichern und zur Prüfung geben“.
 
-### 5.2 Abgleichen (Verse und Wörter)
+Bis dahin steht auf der Website nur der Fachname der Regel.
 
-Mit dem Abgleich weiß die Website, **wann welcher Vers und welches Wort** gesprochen wird. So leuchten Vers und Wort beim Mitlesen. [Bildschirmfoto folgt]
+## 4. Eine Hadith-Übersetzung eintragen {#hadith}
 
-1. Öffnen Sie den **Abgleich** der Sure. Sie sehen die **Wellenform**.
-2. **Versgrenzen:** Die Plattform schlägt sie aus den **Stillephasen** vor. Prüfen Sie jede Grenze mit dem Ohr. Schieben Sie falsche Grenzen an die richtige Stelle.
-3. **Mitklopfen:** Die Aufnahme läuft **langsamer** (0,6- bis 0,8-fach). Tippen Sie bei **jedem Wortanfang** (Taste oder Bildschirm). Die Plattform **rastet** auf die nächste passende Stelle ein.
-4. **Prüfwiedergabe:** Hören Sie die Sure ab und sehen Sie, ob Vers und Wort **zum Ton passen**. Korrigieren Sie, wenn nicht.
-5. **Speichern.** Erst ein Mensch (Sie) bestätigt die Zeiten. Vorschläge eines Programms gelten **nicht** als geprüft.
+Der arabische Text ist schon da. Es fehlt die Übersetzung. Öffnen Sie [Koran & Hadith](/verwaltung/koran) und oben „Hadith“.
 
-### 5.3 Freigeben und aktivieren
+1. Schreiben Sie die „Hadith-Nummer“ in das Feld.
+2. Tippen Sie auf „Hadith öffnen“.
+3. Tragen Sie die „Übersetzung“ ein, dazu Übersetzer, Quelle, Rechte und Lizenz.
+4. Tippen Sie auf „Speichern und zur Prüfung geben“.
 
-1. Hören Sie die Aufnahme **noch einmal**.
-2. Laden Sie die **unterschriebene Vereinbarung** (PDF) in die Mediathek und hinterlegen Sie sie bei der Rezitation (Abschnitt „Vereinbarung“). [Bildschirmfoto folgt]
-3. Tippen Sie unter „Freigabe“ auf **„Aktivieren“** (nur Rolle „religiöse Prüfung“). Ohne Vereinbarung ist das nicht möglich. Der Player zeigt nun die Rezitation, mit **Quellenzeile** (Name, wie vereinbart, und Lizenz).
-4. Soll sie die **Standard-Rezitation** sein: „Als Standard festlegen“.
+![Der Bereich „Übersetzung erfassen“ mit dem Feld „Hadith-Nummer“ und dem Knopf „Hadith öffnen“](bild:imam-hadith-oeffnen)
 
-Nicht aktive Rezitationen sind nur in der Verwaltung hörbar; die Website liefert ihre Dateien nicht aus (ENTSCHEIDUNGEN L2-E06).
+**Gut zu wissen**
 
-**Widerruf der Rezitierenden:** Die Rezitation wird sofort deaktiviert und entfernt (siehe Vereinbarung §7). Die Technik löscht auch die Kopie auf dem lokalen Server.
+- Stammt die Übersetzung aus einem Buch, brauchen Sie die Erlaubnis des Verlags. Ohne sie bleibt der Text in der Verwaltung.
 
-**Eine bekannte Gesamtrezitation** (Erlaubnis eines Rezitators oder Verlags, MN-03b) wird später **importiert**; sie braucht eine Lizenzdatei. Bis dahin gilt: nur eigene Aufnahmen.
+### Vers und Hadith des Tages {#des-tages}
 
-## 6. Kalender und Tage
+Die Startseite zeigt jeden Tag einen Vers und einen Hadith aus Ihren Listen. Ist eine Liste leer, erscheint nichts.
 
-Kandil- und Bayram-Tage erscheinen zuerst als **„vorläufig (berechnet)“**. Unter Verwaltung → **„Besondere Tage“** werden die berechneten Vorschläge übernommen („Vorschläge übernehmen“, Recht Kalender); sie stehen dann „zur Prüfung“. Vergleichen Sie mit der Entscheidung der Gemeinde und tippen Sie auf **„Bestätigen“** (oder geben Sie den Tag unter „Freigaben“ frei; Aufgabe MN-15). Erst dann fällt „vorläufig“ weg.
+1. Öffnen Sie [Koran & Hadith](/verwaltung/koran) und oben „Des Tages“.
+2. Schreiben Sie bei „Stelle (Sure:Vers)“ die Nummern, zum Beispiel 2:255.
+3. Tippen Sie auf „Hinzufügen“.
+4. Für die Hadithe tippen Sie auf „Zu den Hadith-Listen“ und tragen dort die Nummern ein.
 
-Die Gebetszeiten der Moschee und ihre Berechnungsmethode ändert nur eine Entscheidung des Imams (MN-09). Die Plattform ändert sie nie von selbst.
+Die Listen gelten sofort. Eine Prüfung durch eine zweite Person gibt es hier nicht, weil Sie nur auf vorhandene Texte verweisen.
 
-## 7. Wenn etwas nicht klappt
+## 5. Kandil, Bayram und Ramadan bestätigen {#besondere-tage}
 
-| Problem                              | Was Sie tun                                                                                                        |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| Das Mikrofon geht nicht              | In den Browser-Einstellungen das Mikrofon für die Verwaltung erlauben; anderen Browser versuchen                   |
-| Aktivieren geht nicht                | Die Vereinbarung ist noch nicht hinterlegt („Aktivieren ist erst möglich, wenn eine Vereinbarung hinterlegt ist.“) |
-| Ein Eintrag ist wieder „zur Prüfung“ | Jemand hat ihn geändert; prüfen Sie ihn erneut                                                                     |
-| Zwei-Faktor-Code verloren            | Ersatzcode nehmen; sonst Administration                                                                            |
-| Anderes                              | Technik [Name, Telefon]                                                                                            |
+Die Website berechnet diese Tage. Öffentlich steht „vorläufig“ dabei, bis Sie sie bestätigen. Öffnen Sie [Besondere
+Tage](/verwaltung/besondere-tage).
 
-**Kontakte:** Vorstand [Name, Telefon] · Technik [Name, Telefon] · Redaktion [Name].
+1. Wählen Sie oben das Jahr.
+2. Vergleichen Sie die Vorschläge mit dem Kalender der Gemeinde und tippen Sie auf „Vorschläge übernehmen“. Auf dem Knopf steht auch, wie viele
+   es sind.
+3. In der Liste stehen die Tage jetzt „Zur Prüfung“. Stimmt ein Datum nicht, öffnen Sie den Tag und ändern es.
+4. Tippen Sie bei jedem Tag auf „Bestätigen“.
+
+![Die berechneten Tage eines Jahres als Vorschläge, oben die Jahre, unten der Knopf zum Übernehmen](bild:imam-besondere-tage)
+
+**Gut zu wissen**
+
+- Bei einer Nacht zählt der Tag, an dessen Abend sie beginnt.
+- Für einen Tag, der nicht vorgeschlagen wird, tippen Sie auf „Eigenen Tag anlegen“.
+
+## 6. Ein Thema für „Islamisches Wissen“ schreiben {#wissensthema}
+
+Öffnen Sie [Islamisches Wissen](/verwaltung/wissen) und tippen Sie auf „Neues Thema“.
+
+1. Schreiben Sie bei „Adresse (Kurzname)“ ein kurzes Wort in Kleinbuchstaben. Es steht später in der Adresse der Seite und bleibt so.
+2. Schreiben Sie den „Titel“.
+3. Schreiben Sie den „Kurztext“, ein bis zwei Sätze. Die „Einführung“ darunter ist freiwillig.
+4. Öffnen Sie „Übersetzungen“ und tragen Sie Türkisch und Englisch ein, wenn Sie sie haben.
+5. Tippen Sie auf „Speichern und zur Prüfung geben“. Eine zweite Person gibt das Thema frei.
+
+![Ein neues Wissensthema mit den Feldern für Adresse, Titel und Kurztext](bild:imam-wissensthema)
+
+**Gut zu wissen**
+
+- „Thema anlegen“ speichert nur einen Entwurf. So können Sie später weiterschreiben.
+- Ändern Sie ein Thema, das schon auf der Website steht, verschwindet es dort, bis es wieder freigegeben ist.
+- Themen mit dem Vermerk „Bestand, nicht einzeln geprüft“ standen schon auf der alten Website. Bitte lesen Sie sie einmal durch.
+
+## 7. Eine Rezitation für die Website aufnehmen {#rezitation}
+
+Besucher können im Koran-Leser zuhören. Dafür nehmen Sie Sure für Sure auf. Öffnen Sie [Rezitationen](/verwaltung/rezitationen) und tippen Sie auf
+„Neue Rezitation“.
+
+1. Schreiben Sie bei „Name (Deutsch)“, wie die Aufnahme heißen soll.
+2. Schreiben Sie bei „Rezitator“ den Namen der Person, so wie sie ihn auf der Website lesen möchte.
+3. Tragen Sie die „Lizenz“ ein, zum Beispiel „Mit Erlaubnis des Rezitators, nur für diese Website“.
+4. Tippen Sie auf „Rezitation anlegen“.
+
+![Das Blatt „Neue Rezitation“ mit Name, Rezitator und Lizenz](bild:imam-rezitation-anlegen)
+
+Danach zeigt „Der Weg in den Koran-Leser“ vier Schritte: „Vereinbarung“, „Aufnahmen“, „Abgleich“ und „Freigabe“. Tippen Sie auf einen Schritt,
+um dort weiterzumachen.
+
+**Gut zu wissen**
+
+- Vor der Freigabe muss die unterschriebene Vereinbarung über Stimme und Rechte als PDF hinterlegt sein. Fragen Sie den Vorstand danach.
+- Beginnen Sie mit Al-Fatiha, dann folgen die kurzen Suren 78 bis 114.
+
+### Eine Sure aufnehmen {#sure-aufnehmen}
+
+Suchen Sie sich einen ruhigen Raum. Tippen Sie bei der Rezitation auf die Sure.
+
+1. Tippen Sie auf „Aufnahme starten“. Der Browser fragt nach dem Mikrofon. Erlauben Sie es.
+2. Rezitieren Sie die Sure und tippen Sie auf „Aufnahme beenden“.
+3. Hören Sie mit „Probehören“ nach. Nicht zufrieden? „Verwerfen“ und noch einmal.
+4. Tippen Sie auf „Aufnahme hochladen“.
+
+**Gut zu wissen**
+
+- Haben Sie schon eine Datei, wählen Sie sie unter „Audiodatei hochladen“. Es gehen m4a, mp3, ogg und webm bis 60 MB.
+- Eine neue Aufnahme ersetzt die alte. Vers- und Wortzeiten dieser Sure fangen dann von vorn an.
+
+### Verse und Wörter zum Ton setzen {#abgleich}
+
+Damit beim Zuhören der richtige Vers und das richtige Wort leuchten, sagen Sie der Website, wo sie anfangen. Das geht auf derselben Seite, unter
+der Aufnahme.
+
+1. Tippen Sie auf „Grenzen aus Stille vorschlagen“. Hören Sie jeden Vers an und schieben Sie falsche Grenzen zurecht.
+2. Tippen Sie auf „Versgrenzen speichern“.
+3. Tippen Sie auf „Mitklopfen starten“. Der Vers läuft langsamer. Tippen Sie bei jedem Wortanfang auf die große Fläche oder drücken Sie die
+   Leertaste.
+4. Tippen Sie auf „Wortzeiten speichern“.
+5. Hören Sie den Vers unter „Prüfwiedergabe“ ganz an und bestätigen Sie die Wortzeiten.
+
+**Gut zu wissen**
+
+- Vorschläge der Website zählen nicht als geprüft. Öffentlich wird nur, was Sie bestätigt haben.
+
+### Die Rezitation freischalten {#rezitation-freischalten}
+
+1. Öffnen Sie die Rezitation und gehen Sie zu „Vereinbarung“. Wählen Sie das PDF und tippen Sie auf „Vereinbarung hinterlegen“.
+2. Tippen Sie unter „Freigabe“ auf „Aktivieren“. Jetzt ist die Rezitation im Koran-Leser zu hören.
+3. Soll sie als erste zu hören sein, tippen Sie auf „Als Standard festlegen“.
+
+Zieht die Person ihre Erlaubnis zurück, tippen Sie an derselben Stelle auf „Deaktivieren“ und sagen Sie der Administration Bescheid. Sie löscht
+die Dateien.
+
+## 8. Stimmen die Gebetszeiten? {#gebetszeiten}
+
+1. Öffnen Sie die [Gebetszeiten](/gebetszeiten) und vergleichen Sie sie mit dem Kalender der Gemeinde.
+2. Stimmt etwas nicht oder steht „berechnet“ dabei, sagen Sie der Redaktion Bescheid. Sie trägt die Tabelle der Gemeinde ein.
+
+**Gut zu wissen**
+
+- Welche Zeiten gelten, entscheiden Sie. Die Website ändert die Methode nie von selbst.
+- Ändern können die Zeiten nur Redaktion und Administration.
+
+## 9. Bei der Hatim mitlesen {#hatim-mitlesen}
+
+Eine Hatim anlegen kann die Redaktion. Mitlesen können Sie wie alle anderen. Öffnen Sie in „Mein Bereich“ die [Hatim](/mein-bereich/hatim).
+
+1. Tippen Sie auf einen freien Cüz. Das sind die Sterne mit goldenem Rand. Er liegt dann unter dem Kasten.
+2. Zum Lesen tippen Sie auf den Knopf mit der Nummer, zum Beispiel „Cüz 15 lesen“.
+3. Haben Sie ihn gelesen, tippen Sie auf „Gelesen“.
+
+![Die Hatim als Kasten mit 30 Sternen: gelesene Cüz hell, freie mit goldenem Rand](bild:eltern-hatim)
+
+**Gut zu wissen**
+
+- Bis zu drei Cüz gleichzeitig sind möglich. Schaffen Sie es nicht, tippen Sie auf „Zurückgeben“.
+- Wer welchen Cüz liest, sieht nur die Verwaltung der Gemeinde.
+
+## 10. Zum ersten Mal anmelden {#erste-anmeldung}
+
+Sie bekommen eine Einladung per E-Mail. Legen Sie Ihr Telefon bereit: Sie brauchen eine App, die Zahlencodes anzeigt (Authentifizierungs-App).
+
+1. Tippen Sie in der E-Mail auf „Einladung annehmen“.
+2. Denken Sie sich ein Passwort mit mindestens 12 Zeichen aus und tippen Sie auf „Konto anlegen“.
+3. Melden Sie sich an. Die Website führt Sie jetzt durch die Zwei-Faktor-Anmeldung.
+4. Schreiben Sie die 10 Ersatzcodes auf Papier. Sie helfen, wenn das Telefon weg ist.
+
+**Gut zu wissen**
+
+- Aus Sicherheitsgründen fragt die Verwaltung nach spätestens 8 Stunden neu nach Passwort und Code.
+- Zwischen Verwaltung und „Mein Bereich“ wechseln Sie über Ihren Namen oben rechts.
+
+## 11. Was macht die Website nie von selbst? {#nie-von-selbst}
+
+- Sie schreibt keine Koranverse, Hadithe, Bittgebete, Übersetzungen, Wortbedeutungen oder Erklärungen zum Tajwid. Auch keine künstliche
+  Intelligenz tut das hier.
+- Sie liest Koran und Hadith nicht mit einer Computerstimme vor. Zu hören sind nur Menschen.
+- Arabische Texte kommen unverändert aus festen Quellen. Welche das sind, steht unter [Quellen](/quellen).
+- Sie beantwortet keine religiösen Fragen. Einen Chat, der so tut, als wäre er ein Imam, gibt es nicht.
+
+## 12. Es klappt etwas nicht {#hilfe}
+
+| Was ist los?                            | Das hilft                                                                         |
+| --------------------------------------- | --------------------------------------------------------------------------------- |
+| Das Mikrofon geht nicht                 | Im Browser das Mikrofon für diese Seite erlauben, sonst eine Datei hochladen      |
+| „Aktivieren“ geht nicht                 | Die Vereinbarung fehlt noch                                                       |
+| „Freigeben“ geht nicht                  | Haben Sie den Text zuletzt selbst geändert? Dann gibt ihn eine zweite Person frei |
+| Ein geprüfter Text ist wieder im Stapel | Jemand hat ihn geändert. Lesen Sie ihn noch einmal                                |
+| Telefon weg, kein Code                  | Beim Anmelden einen Ersatzcode verwenden. Sind alle weg, hilft die Administration |

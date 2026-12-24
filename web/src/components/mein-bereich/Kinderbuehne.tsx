@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Gitter } from '@/components/website/ornament/Gitter';
+import { cn } from '@/lib/utils';
 import { Fliesensockel } from './Hausbuehne';
 import type { Anstehendes } from './tagesfolge';
 import { TagesZeilen } from './TagesZeile';
@@ -27,6 +28,7 @@ export function Kinderbuehne({
   leer,
   kennungKonto,
   fliese,
+  band,
 }: {
   kennung: string;
   datum: string;
@@ -43,6 +45,8 @@ export function Kinderbuehne({
   leer: string;
   kennungKonto: string;
   fliese: { titel: string; text: string };
+  /** Stoffband „So geht das“: am Telefon unter dem kleinen Fenster, sonst an der Kopfzeile */
+  band?: ReactNode;
 }) {
   return (
     <div className="relative">
@@ -54,10 +58,10 @@ export function Kinderbuehne({
           strich={1.5}
           className="absolute inset-0 -z-10 size-full platte-auslauf text-gruen-700 opacity-40"
         />
-        <div className="mx-auto grid max-w-(--container-inhalt) grid-cols-[minmax(0,1fr)] gap-x-14 gap-y-6 px-4 pt-5 pb-6 md:px-8 md:py-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[minmax(0,1fr)_auto] xl:gap-x-20">
-          <div className="flex items-end justify-between gap-4 lg:flex-col lg:items-start lg:gap-10 gross:flex-col gross:items-start">
+        <div className="hb-weiche mx-auto grid max-w-(--container-inhalt) grid-cols-[minmax(0,1fr)] gap-x-14 gap-y-6 px-4 pt-5 pb-6 md:px-8 md:py-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[minmax(0,1fr)_auto] xl:gap-x-20">
+          <div className="relative flex items-end justify-between gap-4 lg:flex-col lg:items-start lg:gap-10 gross:flex-col gross:items-start">
             <div className="min-w-0">
-              <p className="text-16 leading-snug font-bold text-minze md:text-18">
+              <p className={cn('text-16 leading-snug font-bold text-minze md:text-18', band && 'lg:pe-36')}>
                 <span className="sr-only">{kennung}, </span>
                 {datum}
               </p>
@@ -89,6 +93,7 @@ export function Kinderbuehne({
                 <span className="sr-only">{gebetAlle}</span>
               </a>
             </section>
+            {band}
           </div>
           <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">{lernweg}</div>
           <section aria-labelledby="ansteht-titel" className="min-w-0">

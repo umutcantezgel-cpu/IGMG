@@ -1,0 +1,179 @@
+{
+  "de": {
+    "bereichshilfe": {
+      "titel": "Hilfe",
+      "titelKind": "Wie geht das?",
+      "kurz": "Hilfe",
+      "untertitel": "Schritt für Schritt erklärt, mit Bildern.",
+      "zumBereich": "Mein Bereich",
+      "nurDeutsch": "Diesen Band gibt es bisher nur auf Deutsch.",
+      "regal": {
+        "frage": "Was möchten Sie tun?",
+        "beispiel": "z. B. {band, select, lehrkraefte {Unterricht fällt aus} imam {Gebetszeiten prüfen} other {Kind abmelden}}",
+        "suchen": "Suchen",
+        "leer": "Dazu gibt es noch kein Kapitel. Vielleicht hilft ein anderes Wort.",
+        "passt": "Zu der Seite, von der Sie kommen",
+        "baende": "Ihre Bände",
+        "kapitel": "{anzahl, plural, one {ein Kapitel} other {# Kapitel}}"
+      },
+      "band": {
+        "zurueck": "Alle Bände",
+        "inhalt": "Inhalt",
+        "drucken": "Als Heft drucken",
+        "stand": "Stand: {datum}",
+        "vorher": "Voriges Kapitel",
+        "nachher": "Nächstes Kapitel",
+        "heft": "IGMG Wetzlar"
+      },
+      "kapitel": {
+        "hinweis": "Hinweis",
+        "imBild": "Schritt {nr} im Bild zeigen",
+        "vergroessern": "Bild groß zeigen",
+        "schliessen": "Schließen",
+        "bildDeutsch": "Das Bild zeigt die deutsche Seite."
+      },
+      "blatt": {
+        "band": "So geht das",
+        "schliessen": "Hilfe schließen",
+        "groesser": "Hilfe größer machen",
+        "kleiner": "Hilfe kleiner machen",
+        "laedt": "Das Kapitel wird geholt …",
+        "fehler": "Das Kapitel ließ sich nicht holen.",
+        "nochmal": "Noch einmal versuchen",
+        "zeigen": "Zeig es mir",
+        "wegnehmen": "Sterne wegnehmen",
+        "zurStelle": "Zur Stelle {nr} springen",
+        "markiert0": "Auf dieser Seite ist gerade keine der Stellen zu sehen.",
+        "markiert1": "Eine Stelle ist markiert. Ein Tipp auf den Schritt führt dorthin.",
+        "markiert2": "Zwei Stellen sind markiert. Ein Tipp auf den Schritt führt dorthin.",
+        "markiert3": "Drei Stellen sind markiert. Ein Tipp auf den Schritt führt dorthin.",
+        "markiert4": "Vier Stellen sind markiert. Ein Tipp auf den Schritt führt dorthin.",
+        "markiert5": "Fünf Stellen sind markiert. Ein Tipp auf den Schritt führt dorthin.",
+        "mehr": "Mehr dazu",
+        "zurueck": "Zurück zu dieser Seite",
+        "ganzerBand": "Den ganzen Band lesen",
+        "taste": "Die Taste ? öffnet dieses Blatt",
+        "entwurf": "Diese Übersetzung ist ein Entwurf.",
+        "nurDeutsch": "Diesen Band gibt es bisher nur auf Deutsch."
+      }
+    }
+  },
+  "tr": {
+    "bereichshilfe": {
+      "titel": "Yardım",
+      "titelKind": "Nasıl yapılır?",
+      "kurz": "Yardım",
+      "untertitel": "Adım adım, resimli anlatım.",
+      "zumBereich": "Hesabım",
+      "nurDeutsch": "Bu kitap şimdilik yalnızca Almanca.",
+      "regal": {
+        "frage": "Ne yapmak istiyorsunuz?",
+        "beispiel": "örn. {band, select, lehrkraefte {ders iptal} imam {namaz vakitlerini kontrol etmek} other {devamsızlık bildirmek}}",
+        "suchen": "Ara",
+        "leer": "Bununla ilgili henüz bölüm yok. Başka bir kelime deneyin.",
+        "passt": "Geldiğiniz sayfayla ilgili",
+        "baende": "Kitaplarınız",
+        "kapitel": "{anzahl, plural, other {# bölüm}}"
+      },
+      "band": {
+        "zurueck": "Tüm kitaplar",
+        "inhalt": "İçindekiler",
+        "drucken": "Kitapçık olarak yazdır",
+        "stand": "Güncelleme: {datum}",
+        "vorher": "Önceki bölüm",
+        "nachher": "Sonraki bölüm",
+        "heft": "IGMG Wetzlar"
+      },
+      "kapitel": {
+        "hinweis": "Not",
+        "imBild": "{nr}. adımı resimde göster",
+        "vergroessern": "Resmi büyüt",
+        "schliessen": "Kapat",
+        "bildDeutsch": "Resimde sayfanın Almancası görünüyor."
+      },
+      "blatt": {
+        "band": "Nasıl yapılır",
+        "schliessen": "Yardımı kapat",
+        "groesser": "Yardımı büyüt",
+        "kleiner": "Yardımı küçült",
+        "laedt": "Bölüm yükleniyor …",
+        "fehler": "Bölüm yüklenemedi.",
+        "nochmal": "Yeniden dene",
+        "zeigen": "Bana göster",
+        "wegnehmen": "Yıldızları kaldır",
+        "zurStelle": "{nr}. yere git",
+        "markiert0": "Bu sayfada şu an işaretlenecek bir yer görünmüyor.",
+        "markiert1": "Bir yer işaretlendi. Adıma dokununca sayfa oraya gider.",
+        "markiert2": "İki yer işaretlendi. Adıma dokununca sayfa oraya gider.",
+        "markiert3": "Üç yer işaretlendi. Adıma dokununca sayfa oraya gider.",
+        "markiert4": "Dört yer işaretlendi. Adıma dokununca sayfa oraya gider.",
+        "markiert5": "Beş yer işaretlendi. Adıma dokununca sayfa oraya gider.",
+        "mehr": "Bununla ilgili",
+        "zurueck": "Bu sayfaya dön",
+        "ganzerBand": "Kitabın tamamını oku",
+        "taste": "? tuşu bu sayfayı açar",
+        "entwurf": "Bu çeviri bir taslaktır.",
+        "nurDeutsch": "Bu kitap şimdilik yalnızca Almanca."
+      }
+    }
+  },
+  "en": {
+    "bereichshilfe": {
+      "titel": "Help",
+      "titelKind": "How does it work?",
+      "kurz": "Help",
+      "untertitel": "Explained step by step, with pictures.",
+      "zumBereich": "My account",
+      "nurDeutsch": "This book is only available in German so far.",
+      "regal": {
+        "frage": "What would you like to do?",
+        "beispiel": "e.g. {band, select, lehrkraefte {cancel a lesson} imam {check prayer times} other {report an absence}}",
+        "suchen": "Search",
+        "leer": "There is no chapter on this yet. Try another word.",
+        "passt": "For the page you came from",
+        "baende": "Your books",
+        "kapitel": "{anzahl, plural, one {one chapter} other {# chapters}}"
+      },
+      "band": {
+        "zurueck": "All books",
+        "inhalt": "Contents",
+        "drucken": "Print as a booklet",
+        "stand": "Last updated: {datum}",
+        "vorher": "Previous chapter",
+        "nachher": "Next chapter",
+        "heft": "IGMG Wetzlar"
+      },
+      "kapitel": {
+        "hinweis": "Note",
+        "imBild": "Show step {nr} in the picture",
+        "vergroessern": "Enlarge picture",
+        "schliessen": "Close",
+        "bildDeutsch": "The picture shows the German page."
+      },
+      "blatt": {
+        "band": "How it works",
+        "schliessen": "Close help",
+        "groesser": "Make help larger",
+        "kleiner": "Make help smaller",
+        "laedt": "Fetching the chapter …",
+        "fehler": "The chapter could not be loaded.",
+        "nochmal": "Try again",
+        "zeigen": "Show me",
+        "wegnehmen": "Remove the stars",
+        "zurStelle": "Go to spot {nr}",
+        "markiert0": "None of the spots can be seen on this page right now.",
+        "markiert1": "One spot is marked. Tap the step to go there.",
+        "markiert2": "Two spots are marked. Tap a step to go there.",
+        "markiert3": "Three spots are marked. Tap a step to go there.",
+        "markiert4": "Four spots are marked. Tap a step to go there.",
+        "markiert5": "Five spots are marked. Tap a step to go there.",
+        "mehr": "More on this",
+        "zurueck": "Back to this page",
+        "ganzerBand": "Read the whole book",
+        "taste": "The ? key opens this sheet",
+        "entwurf": "This translation is a draft.",
+        "nurDeutsch": "This book is only available in German so far."
+      }
+    }
+  }
+}

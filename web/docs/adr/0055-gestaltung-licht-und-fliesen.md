@@ -673,3 +673,14 @@ Die sechste Jury hat keine neue Schauseite verlangt, sondern Ordnung in den vorh
   nichts wertet. „Heute nichts“ bleibt nur im Gerät (`igmg-stundenschluss`, 14 Tage).
 - **Der gelesene Vers bleibt stehen** (`quran/verssprung.ts`, `bisRuhig`): Verse außerhalb des Fensters haben geschätzte Höhen; nach Nachsatz,
   Schriftgröße und Pult wird je Bild nachgestellt, bis der Rollstand ruht oder jemand selbst rollt.
+- **Das Handbuch steht im Regal** (`components/handbuch/`, `lib/handbuch/`, `handbuch.css`; Quelle `docs/handbuch/*.md`): Elf Bände als Buchrücken, jede
+  Rolle sieht ihre vorn. Aus jedem Seitenkopf hängt ein grünes Stoffband „So geht das“; es schlägt neben der Seite genau das passende Kapitel auf
+  (`orte.ts`), und die Arbeit läuft weiter. „Zeig es mir“ lässt die Ziffern des Kapitels auf die echten Knöpfe der Seite fliegen. Bilder entstehen aus
+  der Vorführung (`scripts/handbuch/aufnehmen.mjs`), nie von Hand; nach einer Textänderung baut `scripts/handbuch/bauen.mjs` die Bände neu.
+- **Die gemeinsame Tafel** (`components/ehrenamt/`, `lib/ehrenamt/`, `tafel.css`, `tafeldecken.css`): Vor einem Essen liegt ein Tischtuch da. Ein leerer
+  Teller ist ein freier Platz, die Zahl der Teller ist die Angabe. „Ich bringe das mit“ schiebt den eigenen gefüllten Teller vom Rand auf das Tuch;
+  beim letzten läuft das Licht einmal über den Tisch. Namen stehen nirgends öffentlich, gedeckt wird in der Verwaltung mit Plus, Minus oder Vorschlag.
+- **Meine Gruppe als Schultafel** (`mein-bereich/Klassentafel.tsx`, `klassentafel.css`): Der nächste Unterricht steht mit Kreide an der Tafel, dahinter
+  die folgenden Termine.
+- **Große Schrift** (`gross:`, Fenster unter 19 rem): Was nebeneinander stand, steht untereinander. Haftende Bänder und Marken rücken in ihre eigene
+  Zeile, Zierzeichnungen werden klein oder verschwinden, breite Listen halten ihre Griffe fest (`.griffspalte`).

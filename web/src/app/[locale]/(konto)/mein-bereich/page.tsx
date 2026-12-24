@@ -9,6 +9,7 @@ import { SchuelerStart } from '@/components/mein-bereich/SchuelerStart';
 import { Hausfluegel } from '@/components/konto/Tuerszene';
 import { TuerAuf } from '@/components/konto/TuerAuf';
 import { ladeAnstehendes } from '@/components/mein-bereich/anstehend';
+import { holeHilfeband } from '@/components/mein-bereich/Hilfeband';
 import { Hausbuehne } from '@/components/mein-bereich/Hausbuehne';
 import { Kinderbuehne } from '@/components/mein-bereich/Kinderbuehne';
 import { Lernwegbuehne } from '@/components/mein-bereich/Lernwegbuehne';
@@ -139,11 +140,13 @@ export default async function MeinBereichStart({ searchParams }: PageProps<'/[lo
             gebetKeine={t('start.gebet.keine')}
             gebetAlle={t('start.gebet.alle')}
             gebetHref={p('/gebetszeiten')}
+            band={await holeHilfeband(k, '/mein-bereich', 'kind')}
             lernweg={<Lernwegbuehne konto={k} sprache={sprache} />}
           />
         ) : (
           <Hausbuehne
             {...buehne}
+            band={await holeHilfeband(k, '/mein-bereich', 'haus')}
             fenster={
               <section aria-labelledby="gebet-titel" className="flex flex-col">
                 <h2 id="gebet-titel" className="font-text text-16 leading-tight font-bold md:text-18 md:leading-normal">

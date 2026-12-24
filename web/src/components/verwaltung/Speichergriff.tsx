@@ -54,7 +54,7 @@ export function Speichergriff({
       }}
       className={klassen(
         'inline-grid shrink-0 druck cursor-pointer place-items-center rounded-pill border-2 leading-tight font-bold transition-colors duration-(--dauer-rueckmeldung) aria-disabled:cursor-progress',
-        gross ? 'min-h-14 px-8 text-20' : 'min-h-12 px-6 text-18',
+        gross ? 'min-h-14 px-8 text-20 gross:px-4' : 'min-h-12 px-6 text-18 gross:px-4',
         voll ? 'border-transparent bg-gruen-950 text-weiss hover:bg-gruen-800' : 'border-tinte bg-weiss text-tinte hover:bg-gruen-50',
         className,
       )}

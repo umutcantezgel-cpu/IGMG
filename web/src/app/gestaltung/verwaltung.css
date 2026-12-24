@@ -1964,7 +1964,8 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.25rem 2.5rem;
-    padding: 1rem 0 0;
+    /* Rechts hängt das Band „So geht das“ */
+    padding: 1rem 6rem 0 0;
   }
 }
 /* Mehrere Umschläge neben dem Kalenderblatt: Der Satz rückt darüber, die Umschläge teilen sich die Breite. Zwei passen am großen

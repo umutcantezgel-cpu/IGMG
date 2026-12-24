@@ -2,6 +2,9 @@ import { ArrowRight } from 'lucide-react';
 import Image from 'next/image';
 import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import { Suspense } from 'react';
+import { Hilfeblatt } from '@/components/handbuch/Hilfeblatt';
+import { holeBlatttexte, holeKapiteltexte } from '@/components/handbuch/holeTexte';
 import { KontoMenue } from '@/components/verwaltung/shell/KontoMenue';
 import { Nachtschalter } from '@/components/website/Nachtschalter';
 import { TestBand } from '@/components/vorfuehrung/TestBand';
@@ -37,7 +40,7 @@ const FACHBILD: Record<Fach, DingName> = {
  */
 export default async function GeschuetzterBereich({ children }: LayoutProps<'/[locale]/verwaltung'>) {
   const a = await verlangeSitzung();
-  const t = await getTranslations('verwaltung');
+  const [t, hilfe] = await Promise.all([getTranslations('verwaltung'), getTranslations('verwaltung.hilfe')]);
   // Module mit Personendaten erscheinen nur bei eingeschaltetem Funktionsschalter (ADR 0035)
   const schalter = await ladeSchalter();
   const sichtbar = sichtbareModule(a.rollen, schalter);
@@ -113,7 +116,7 @@ export default async function GeschuetzterBereich({ children }: LayoutProps<'/[l
     eintraege: eintraege.filter((e) => e.fach === f),
   }));
   return (
-    <div className="verwaltung-huelle">
+    <div className="verwaltung-huelle hb-platz">
       <TestBand />
       <MenueZustand>
         <a
@@ -148,6 +151,7 @@ export default async function GeschuetzterBereich({ children }: LayoutProps<'/[l
               </NextLink>
               <Sprungwand
                 spruenge={spruenge}
+                handbuch="/verwaltung/hilfe"
                 texte={{
                   oeffnen: t('sprungwand.oeffnen'),
                   kurz: t('sprungwand.kurz'),
@@ -157,6 +161,7 @@ export default async function GeschuetzterBereich({ children }: LayoutProps<'/[l
                   griffe: t('sprungwand.griffeTitel'),
                   leer: t('sprungwand.leer'),
                   treffer: t('sprungwand.treffer'),
+                  handbuch: hilfe('sprungwand'),
                   fach: fachNamen,
                 }}
               />
@@ -168,7 +173,12 @@ export default async function GeschuetzterBereich({ children }: LayoutProps<'/[l
                 name={a.name}
                 rollen={rollen}
                 abmelden={abmelden}
-                texte={{ kontoMenue: t('shell.kontoMenue'), meinKonto: t('shell.meinKonto'), abmelden: t('konto.abmelden') }}
+                texte={{
+                  kontoMenue: t('shell.kontoMenue'),
+                  meinKonto: t('shell.meinKonto'),
+                  handbuch: hilfe('titel'),
+                  abmelden: t('konto.abmelden'),
+                }}
               />
               <MenueKnopf texte={{ oeffnen: t('shell.menueOeffnen'), schliessen: t('shell.menueSchliessen') }} />
             </div>
@@ -185,11 +195,16 @@ export default async function GeschuetzterBereich({ children }: LayoutProps<'/[l
               nacht: t('shell.nacht'),
               tag: t('shell.tag'),
               suche: t('sprungwand.titel'),
+              handbuch: hilfe('titel'),
             }}
           />
           <ModulUebergang>{children}</ModulUebergang>
         </div>
       </MenueZustand>
+      {/* „So geht das“ (Welle 29): liegt hier, damit es beim Seitenwechsel offen bleibt */}
+      <Suspense>
+        <Hilfeblatt regal="/verwaltung/hilfe" texte={holeBlatttexte(hilfe)} kapiteltexte={holeKapiteltexte(hilfe)} />
+      </Suspense>
     </div>
   );
 }

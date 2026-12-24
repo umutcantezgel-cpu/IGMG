@@ -41,7 +41,7 @@ describe('Handbuch Sprachprüfung: Abgelehnt und Kommentar', () => {
       expect(sprachlichGesperrt('h', [pruefung('korrektur', k)]), k).toBe(istKritisch(k));
     }
     expect(lies('docs/handbuch/lernapp-sprachpruefung.md')).toContain(
-      '**„Abgelehnt“** verbirgt den Eintrag ebenso sofort wie ein kritisches Urteil – mit jeder Kategorie, auch einer leichten.',
+      '**„Abgelehnt“** verbirgt den Eintrag immer sofort, mit jeder Kategorie, auch einer leichten.',
     );
   });
 

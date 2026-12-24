@@ -63,9 +63,9 @@ export async function ImLot({ lage }: { lage: Betriebslage }) {
     return (
       <section
         aria-labelledby="im-lot"
-        className="lot grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 bg-sand px-4 max-md:-mx-4 md:gap-x-8 md:px-8"
+        className="lot grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 bg-sand px-4 max-md:-mx-4 md:gap-x-8 md:px-8 gross:grid-cols-[minmax(0,1fr)]"
       >
-        <Saeule klemmt className="mt-4 h-40 self-end md:h-48" />
+        <Saeule klemmt className="mt-4 h-40 self-end md:h-48 gross:hidden" />
         <div className="flex flex-col gap-2 self-center py-5 md:py-6">
           <h2 id="im-lot" className="text-24 leading-tight font-bold md:text-30">
             {t('klemmtTitel')}
@@ -90,9 +90,9 @@ export async function ImLot({ lage }: { lage: Betriebslage }) {
   return (
     <section
       aria-labelledby="im-lot"
-      className="lot mt-10 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 bg-sand px-4 max-md:-mx-4 md:gap-x-12 md:px-12"
+      className="lot mt-10 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 bg-sand px-4 max-md:-mx-4 md:gap-x-12 md:px-12 gross:grid-cols-[minmax(0,1fr)]"
     >
-      <Saeule klemmt={false} className="-mt-10 h-72 self-end" />
+      <Saeule klemmt={false} className="-mt-10 h-72 self-end gross:order-1 gross:mt-0 gross:h-40 gross:justify-self-center" />
       <div className="flex flex-col gap-2 self-center py-6 md:gap-3 md:py-8">
         <h2 id="im-lot" className="text-30 leading-tight font-bold md:text-48">
           {t('titel')}

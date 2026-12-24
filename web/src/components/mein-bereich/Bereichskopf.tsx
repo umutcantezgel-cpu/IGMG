@@ -30,22 +30,33 @@ export function Bereichskopf({
   untertitel,
   zurueck,
   marke,
+  band,
 }: {
   titel: string;
   untertitel?: string;
   zurueck: { label: string; ziel: Ziel };
   /** Nische des Bereichs oder Sternmarke einer Person */
   marke: ReactNode;
+  /** Stoffband „So geht das“ (`holeHilfeband`), hängt oben neben der Nische */
+  band?: ReactNode;
 }) {
   return (
     <section className="relative isolate overflow-clip bg-licht-1 text-licht-text">
       <Himmel id="bereichskopf" reihen={[1, 3, 5]} auslauf="himmel-auslauf-links" className="-z-10 max-md:hidden" />
-      <div className="mx-auto grid max-w-(--container-inhalt) grid-cols-[minmax(0,1fr)_auto] items-end gap-x-4 px-4 md:gap-x-10 md:px-8 lg:pe-16">
+      <div
+        className={cn(
+          'hb-weiche relative mx-auto grid max-w-(--container-inhalt) grid-cols-[minmax(0,1fr)_auto] items-end gap-x-4 px-4 md:gap-x-10 md:px-8 lg:pe-16',
+          band && 'md:grid-cols-[minmax(0,1fr)_auto_auto]',
+        )}
+      >
         <div className="flex min-w-0 flex-col pt-1 pb-4 md:pt-6 md:pb-12">
           <Link
             href={zurueck.ziel}
             prefetch={false}
-            className="-ms-1 inline-flex min-h-12 max-w-full items-center gap-2 self-start pe-2 text-18 font-bold text-licht-text-2 no-underline outline-licht-text hover:text-licht-text hover:underline print:hidden"
+            className={cn(
+              '-ms-1 inline-flex min-h-12 max-w-full items-center gap-2 self-start pe-2 text-18 font-bold text-licht-text-2 no-underline outline-licht-text hover:text-licht-text hover:underline print:hidden',
+              band && 'max-md:max-w-[calc(100%-6.5rem)] max-md:pe-0 max-[24rem]:text-16 gross:max-w-full',
+            )}
           >
             <ArrowLeft aria-hidden className="size-5 shrink-0" />
             <span className="truncate">{zurueck.label}</span>
@@ -55,7 +66,8 @@ export function Bereichskopf({
             <p className="mt-4 max-w-text text-24 leading-snug text-pretty text-licht-text-2 max-md:hidden">{untertitel}</p>
           ) : null}
         </div>
-        <div aria-hidden className="kopfmarke print:hidden">
+        {band}
+        <div aria-hidden className="hb-weicht kopfmarke print:hidden">
           {marke}
         </div>
       </div>

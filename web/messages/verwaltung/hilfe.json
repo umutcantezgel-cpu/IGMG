@@ -1,0 +1,59 @@
+{
+  "hilfe": {
+    "titel": "Handbuch",
+    "sprungwand": "Im Handbuch",
+    "metaTitel": "Handbuch",
+    "metaBeschreibung": "So geht das: alle Schritte der Verwaltung, mit Bildern.",
+    "regal": {
+      "titel": "Handbuch",
+      "einleitung": "Hier steht Schritt für Schritt, wie alles geht. Such eine Aufgabe oder schlag einen Band auf.",
+      "frage": "Was möchtest du tun?",
+      "beispiel": "z. B. Urkunde drucken",
+      "suchen": "Suchen",
+      "leer": "Dazu gibt es noch kein Kapitel. Versuch es mit einem anderen Wort.",
+      "passt": "Zu der Seite, von der du kommst",
+      "deine": "Für deine Aufgaben",
+      "weitere": "Weitere Bände",
+      "alle": "Alle Bände",
+      "kapitel": "{anzahl, plural, one {ein Kapitel} other {# Kapitel}}"
+    },
+    "band": {
+      "zurueck": "Zum Regal",
+      "inhalt": "Inhalt",
+      "drucken": "Als Heft drucken",
+      "stand": "Stand: {datum}",
+      "vorher": "Voriges Kapitel",
+      "nachher": "Nächstes Kapitel",
+      "heft": "Handbuch der Verwaltung"
+    },
+    "kapitel": {
+      "hinweis": "Hinweis",
+      "imBild": "Schritt {nr} im Bild zeigen",
+      "vergroessern": "Bild groß zeigen",
+      "schliessen": "Schließen"
+    },
+    "blatt": {
+      "band": "So geht das",
+      "schliessen": "Hilfe schließen",
+      "groesser": "Hilfe größer machen",
+      "kleiner": "Hilfe kleiner machen",
+      "laedt": "Das Kapitel wird geholt …",
+      "fehler": "Das Kapitel ließ sich nicht holen.",
+      "nochmal": "Noch einmal versuchen",
+      "zeigen": "Zeig es mir",
+      "wegnehmen": "Sterne wegnehmen",
+      "zurStelle": "Zur Stelle {nr} springen",
+      "markiert0": "Auf dieser Seite ist gerade keine der Stellen zu sehen.",
+      "markiert1": "Eine Stelle ist markiert. Tippe auf den Schritt, dann springt die Seite dorthin.",
+      "markiert2": "Zwei Stellen sind markiert. Tippe auf einen Schritt, dann springt die Seite dorthin.",
+      "markiert3": "Drei Stellen sind markiert. Tippe auf einen Schritt, dann springt die Seite dorthin.",
+      "markiert4": "Vier Stellen sind markiert. Tippe auf einen Schritt, dann springt die Seite dorthin.",
+      "markiert5": "Fünf Stellen sind markiert. Tippe auf einen Schritt, dann springt die Seite dorthin.",
+      "mehr": "Mehr dazu",
+      "zurueck": "Zurück zu dieser Seite",
+      "ganzerBand": "Den ganzen Band lesen",
+      "taste": "Die Taste ? öffnet dieses Blatt",
+      "entwurf": "Diese Übersetzung ist ein Entwurf."
+    }
+  }
+}

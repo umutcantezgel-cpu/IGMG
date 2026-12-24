@@ -3,6 +3,7 @@ import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
+import { HilfeBand } from '@/components/verwaltung/HilfeBand';
 import { Button } from '@/components/ui/button';
 import { Kontaktgriffe } from '@/components/verwaltung/eingaenge/Voranmeldeblatt';
 import { Klappe } from '@/components/verwaltung/Klappe';
@@ -129,6 +130,7 @@ export default async function LernendeAnsehen({ params, searchParams }: PageProp
         <ArrowLeft aria-hidden className="size-5" />
         {t('zurueck')}
       </NextLink>
+      <HilfeBand />
       <Karteikopf
         id={l.id}
         name={l.anzeigename}

@@ -2,6 +2,7 @@ import { ArrowLeft } from 'lucide-react';
 import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { HilfeBand } from '@/components/verwaltung/HilfeBand';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { KommentarFormular } from '@/components/verwaltung/tickets/KommentarFormular';
 import { Statusstern, TICKET_STERN } from '@/components/verwaltung/register/Statusstern';
@@ -46,6 +47,7 @@ export default async function TicketDetail({ params, searchParams }: PageProps<'
         <ArrowLeft aria-hidden className="size-5" />
         {t('zurueck')}
       </NextLink>
+      <HilfeBand />
 
       {/* Laufzettel: Abriss mit der Nummer, daneben worum es geht */}
       <div className="kalenderblatt grid bg-weiss pt-3.5 shadow-s2 md:grid-cols-[auto_minmax(0,1fr)]">

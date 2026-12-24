@@ -5,6 +5,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { connection } from 'next/server';
 import { LeerHinweis, Pille } from '@/components/mein-bereich/Bausteine';
 import { FliesenZeile } from '@/components/mein-bereich/FliesenZeile';
+import { holeHilfeband } from '@/components/mein-bereich/Hilfeband';
 import { MeinBereichRahmen } from '@/components/mein-bereich/MeinBereichRahmen';
 import { Wochenband } from '@/components/mein-bereich/Wochenband';
 import { KNOPF_BLATT, Tagesblatt } from '@/components/unterricht/Tagesblatt';
@@ -72,6 +73,7 @@ export default async function UnterrichtSeite() {
       kopf={
         <Tagesblatt
           id="heute"
+          band={await holeHilfeband(k, '/mein-bereich/unterricht', 'blatt')}
           zurueck={{ label: tm('kennung'), ziel: '/mein-bereich' }}
           titel={t('titel')}
           untertitel={t('untertitel')}

@@ -1,0 +1,1768 @@
+/*
+ * Das Handbuch (Welle 29): Stoffband „So geht das“, das Blatt daneben, die Sternchen von „Zeig es mir“, dazu Kapitel, Band und Regal.
+ * Bausteine in `components/handbuch/`, Regeln in `_lauf/redesign/WELLE-29.md`. Reines CSS ohne Tailwind-Direktiven.
+ */
+
+/* ---------- Kapitel: steht im Band und im Blatt gleich ---------- */
+.hb-kapitel {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  font-size: var(--text-20);
+  line-height: 1.6;
+  & p,
+  & li {
+    max-inline-size: none;
+    text-wrap: pretty;
+  }
+  & strong {
+    font-weight: 700;
+  }
+  & a {
+    color: var(--text-color-gruen-800);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--color-minze);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+    overflow-wrap: anywhere;
+    &:hover {
+      text-decoration-color: currentcolor;
+    }
+  }
+  /* Taste oder Feld: ruhig, aber sofort zu erkennen */
+  & kbd {
+    padding: 0.1em 0.4em;
+    border: 1px solid var(--color-linie);
+    border-block-end-width: 2px;
+    border-radius: var(--radius-sm);
+    background: var(--color-sand);
+    font: inherit;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+    box-decoration-break: clone;
+  }
+  & > section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin-block-start: 1rem;
+  }
+  & > section > h3 {
+    font-size: var(--text-24);
+    line-height: 1.25;
+  }
+}
+/* Adresse, die diese Person nicht öffnen darf */
+.hb-adresse {
+  color: var(--color-tinte-2);
+  overflow-wrap: anywhere;
+}
+
+/* Schritte: die Nummer im Achtstern. Golden ist sie, wenn das Bild dieselbe Ziffer trägt. */
+.hb-schritte {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  & > li {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    column-gap: 0.75rem;
+    margin-inline-start: -0.375rem;
+    padding: 0.375rem 0.5rem 0.375rem 0.375rem;
+    border-radius: var(--radius-md);
+    transition: background-color var(--dauer-rueckmeldung) var(--ease-standard);
+  }
+  & > li[data-schritt] {
+    cursor: pointer;
+  }
+  & > li > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-block-start: 0.5rem;
+  }
+  & > li[data-hervor] {
+    background: var(--color-warnung-toenung);
+  }
+}
+@media (hover: hover) {
+  .hb-schritte > li[data-schritt]:hover {
+    background: var(--color-sand);
+  }
+}
+.hb-nummer {
+  display: grid;
+  inline-size: 3rem;
+  block-size: 3rem;
+  place-items: center;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  & > .sternform {
+    display: grid;
+    inline-size: 2.625rem;
+    block-size: 2.625rem;
+    place-items: center;
+    background: var(--color-gruen-950);
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: var(--text-20);
+    font-weight: 700;
+    line-height: 1;
+  }
+  &[data-gold] {
+    cursor: pointer;
+  }
+  &[data-gold] > .sternform {
+    background: var(--color-gold);
+    color: var(--tag-tinte);
+  }
+}
+/* Ein Schritt im Schritt bekommt kleinere Sterne */
+.hb-schritte .hb-schritte .hb-nummer > .sternform {
+  inline-size: 2rem;
+  block-size: 2rem;
+  font-size: var(--text-16);
+}
+.hb-punkte {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  & > li {
+    position: relative;
+    padding-inline-start: 1.75rem;
+  }
+  & > li::before {
+    position: absolute;
+    inset-block-start: 0.65em;
+    inset-inline-start: 0.375rem;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    background: var(--text-color-gruen-700);
+    rotate: 45deg;
+    content: '';
+  }
+}
+
+/* Hinweis: ein Zettel mit goldener Kante */
+.hb-hinweis {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 1rem 1.25rem 1rem 1rem;
+  border-inline-start: 4px solid var(--color-gold);
+  background: var(--color-warnung-toenung);
+  & > svg {
+    margin-block-start: 0.2em;
+    color: var(--text-color-gold-tief);
+  }
+}
+
+/* Aufnahme: eingeklebt wie in ein Heft, mit Papierrand und zwei Fotoecken */
+.hb-bild {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  margin: 0.25rem 0 0.5rem;
+  & > figcaption {
+    color: var(--color-tinte-2);
+    font-size: var(--text-18);
+    line-height: 1.45;
+  }
+  &[data-telefon] > .hb-blattrand {
+    inline-size: min(100%, 22rem);
+  }
+}
+.hb-blattrand {
+  position: relative;
+  padding: 0.5rem;
+  background: #fff;
+  box-shadow: var(--shadow-s2);
+  outline: 1px solid var(--color-linie);
+  cursor: zoom-in;
+  &::before,
+  &::after {
+    position: absolute;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    background: var(--color-salbei);
+    pointer-events: none;
+    content: '';
+  }
+  &::before {
+    inset-block-start: -0.25rem;
+    inset-inline-start: -0.25rem;
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+  }
+  &::after {
+    inset-block-end: -0.25rem;
+    inset-inline-end: -0.25rem;
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  }
+}
+.hb-aufnahme {
+  position: relative;
+  & > img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+}
+.hb-ziffer {
+  position: absolute;
+  inset-block-start: var(--y);
+  inset-inline-start: var(--x);
+  display: grid;
+  inline-size: 3rem;
+  block-size: 3rem;
+  place-items: center;
+  padding: 0;
+  translate: -50% -50%;
+  cursor: pointer;
+  & > .sternform {
+    display: grid;
+    inline-size: 2rem;
+    block-size: 2rem;
+    place-items: center;
+    background: var(--color-gold);
+    color: var(--tag-tinte);
+    font-family: var(--font-display);
+    font-size: var(--text-18);
+    font-weight: 700;
+    line-height: 1;
+    transition: scale var(--dauer-geste) var(--ease-feder);
+  }
+  &[data-hervor] {
+    z-index: 1;
+  }
+  &[data-hervor] > .sternform {
+    scale: 1.5;
+  }
+}
+@media (hover: hover) {
+  .hb-ziffer:hover > .sternform {
+    scale: 1.2;
+  }
+}
+.hb-lupe {
+  position: absolute;
+  inset-block-end: 0.875rem;
+  inset-inline-start: 0.875rem;
+  display: grid;
+  inline-size: 3rem;
+  block-size: 3rem;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--color-gruen-950);
+  color: #fff;
+  cursor: zoom-in;
+}
+.hb-gross {
+  inline-size: fit-content;
+  max-inline-size: calc(100vw - 1.5rem);
+  max-block-size: calc(100dvh - 1.5rem);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: #fff;
+  overflow: visible;
+  &::backdrop {
+    background: oklch(from var(--color-gruen-950) l c h / 0.86);
+  }
+}
+.hb-grossbild {
+  max-inline-size: calc(100vw - 1.5rem);
+  max-block-size: calc(100dvh - 1.5rem);
+  padding: 0.75rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  /* Am Telefon bleibt ein breites Bild lesbar groß; man schiebt es mit dem Finger */
+  & > .hb-aufnahme {
+    inline-size: max(calc(100vw - 3rem), 44rem);
+    max-inline-size: 80rem;
+  }
+  & > .hb-aufnahme[data-bild] .hb-ziffer {
+    cursor: pointer;
+  }
+}
+.hb-grosszu {
+  position: fixed;
+  inset-block-start: 1rem;
+  inset-inline-end: 1rem;
+  display: grid;
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--color-gold);
+  color: var(--tag-tinte);
+  cursor: pointer;
+}
+
+/* Tabelle; wo wenig Platz ist (Telefon, Blatt), steht jede Zeile als Stapel aus Überschrift und Angabe */
+.hb-tabelle {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-18);
+  line-height: 1.5;
+  text-align: start;
+  & th {
+    padding: 0.625rem 0.75rem;
+    background: var(--color-gruen-950);
+    color: #fff;
+    font-weight: 700;
+    text-align: start;
+  }
+  & td {
+    padding: 0.625rem 0.75rem;
+    border-block-end: 1px solid var(--color-linie);
+    vertical-align: top;
+  }
+  & .hb-spalte {
+    display: none;
+  }
+}
+@container (width < 38rem) {
+  .hb-tabelle {
+    display: block;
+    & thead {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    & tbody,
+    & tr,
+    & td {
+      display: block;
+    }
+    & tr {
+      padding-block: 0.75rem;
+      border-block-end: 2px solid var(--color-linie);
+    }
+    & td {
+      padding: 0.25rem 0;
+      border: 0;
+    }
+    & td:first-of-type {
+      font-weight: 700;
+    }
+    & .hb-spalte {
+      display: block;
+      color: var(--color-tinte-2);
+      font-size: var(--text-16);
+      font-weight: 400;
+    }
+  }
+}
+
+/* ---------- Das Stoffband im Seitenkopf ---------- */
+/* Hängt aus der Kopfzeile, auf jeder Seite an derselben Stelle. Das Fenster darum schneidet oben ab: So sieht es aus, als zöge man es heraus. */
+.hb-aufhaenger {
+  --hb-ueber: 1rem;
+  position: absolute;
+  z-index: 2;
+  inset-block-start: calc(var(--hb-ueber) * -1);
+  inset-inline-end: 0;
+  display: block;
+  padding-block-end: 0.75rem;
+  overflow: clip;
+  pointer-events: none;
+}
+.hb-stoffband {
+  display: grid;
+  min-block-size: 3.5rem;
+  place-items: center;
+  margin-block-start: -0.75rem;
+  padding: 0.875rem 1rem 0.75rem;
+  background:
+    linear-gradient(var(--color-gold), var(--color-gold)) 0.3125rem 0 / 1.5px 100% no-repeat,
+    linear-gradient(var(--color-gold), var(--color-gold)) calc(100% - 0.3125rem) 0 / 1.5px 100% no-repeat,
+    var(--color-gruen-800);
+  color: #fff;
+  font-size: var(--text-16);
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 0.5rem), 0 100%);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: translate var(--dauer-geste) var(--ease-feder);
+  &:hover {
+    color: #fff;
+  }
+  &:focus-visible {
+    outline: 3px solid var(--color-gold);
+    outline-offset: -0.5rem;
+  }
+  &[aria-expanded='true'] {
+    translate: 0 0.625rem;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .hb-stoffband:hover {
+    translate: 0 0.375rem;
+  }
+  .hb-stoffband[aria-expanded='true']:hover {
+    translate: 0 0.25rem;
+  }
+}
+@media (width >= 48rem) {
+  .hb-aufhaenger {
+    --hb-ueber: 1.5rem;
+  }
+  .hb-stoffband {
+    inline-size: 4.75rem;
+    min-block-size: 7.25rem;
+    padding: 1.5rem 0.75rem 1.25rem;
+    font-size: var(--text-18);
+    line-height: 1.15;
+    text-align: center;
+    white-space: normal;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 0.875rem), 0 100%);
+  }
+}
+
+/* Auf der Übersicht hängt es am Brett der Startbühne, neben dem Bestand */
+.hb-brettband {
+  position: relative;
+  grid-area: 3 / 1 / 4 / -1;
+  min-block-size: 3.5rem;
+  pointer-events: none;
+  & > .hb-aufhaenger {
+    --hb-ueber: 0rem;
+    inset-inline-end: 1rem;
+  }
+  @media (width >= 48rem) {
+    min-block-size: 7rem;
+    & > .hb-aufhaenger {
+      inset-inline-end: 0;
+    }
+  }
+}
+
+/* In „Mein Bereich“ hat jede Bühne ihre freie Stelle. Neben der Nische hängt es lang, sonst quer: Darunter beginnt gleich der Titel. */
+.hb-hausband {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 0;
+  inset-inline-end: 1rem;
+  & > .hb-aufhaenger {
+    --hb-ueber: 0rem;
+  }
+  &[data-buehne='kopf'] {
+    inset-inline-end: 6.5rem;
+    @media (width < 48rem) {
+      & .hb-stoffband {
+        padding-inline: 0.75rem;
+      }
+    }
+    @media (width >= 48rem) {
+      position: relative;
+      inset-inline-end: 0;
+      align-self: start;
+      inline-size: 4.75rem;
+    }
+  }
+  &[data-buehne='haus'] {
+    @media (width < 64rem) {
+      position: relative;
+      inset-inline-end: 0;
+      grid-column: 1 / -1;
+      order: 1;
+      & > .hb-aufhaenger {
+        inset-inline-end: 1rem;
+      }
+    }
+    @media (48rem <= width < 64rem) {
+      & > .hb-aufhaenger {
+        inset-inline-end: 2rem;
+      }
+    }
+    @media (width >= 64rem) {
+      inset-inline-end: 2rem;
+    }
+  }
+  &[data-buehne='blatt'] {
+    @media (width >= 48rem) {
+      inset-inline-end: 2rem;
+    }
+    /* Rand der linken Spalte: Rechts hängt der Kalender */
+    @media (width >= 64rem) {
+      inset-inline-end: calc(60% + 1rem);
+    }
+  }
+  &[data-buehne='kind'] {
+    inset-block-start: 100%;
+    inset-inline-end: 0;
+    @media (width >= 48rem) {
+      inset-block-start: -2.5rem;
+      inset-inline-end: 10.5rem;
+    }
+    @media (width >= 64rem) {
+      inset-inline-end: 0;
+    }
+  }
+}
+/* Auf den dunklen Bühnen eine Stufe heller, sonst verschwände der Stoff in der Wand */
+.hb-hausband:is([data-buehne='blatt'], [data-buehne='kind']) .hb-stoffband {
+  background-color: var(--color-gruen-700);
+}
+@media (width >= 48rem) {
+  .hb-hausband:is([data-buehne='blatt'], [data-buehne='kind']) .hb-stoffband {
+    inline-size: auto;
+    min-block-size: 3.5rem;
+    padding: 0.875rem 1rem 0.75rem;
+    white-space: nowrap;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 0.5rem), 0 100%);
+  }
+}
+@media (48rem <= width < 64rem) {
+  .hb-hausband[data-buehne='haus'] .hb-stoffband {
+    inline-size: auto;
+    min-block-size: 3.5rem;
+    padding: 0.875rem 1rem 0.75rem;
+    white-space: nowrap;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 0.5rem), 0 100%);
+  }
+}
+
+/* Große Schrift: Neben Titel und Rückweg ist kein Platz mehr, das Band steht in seiner eigenen Zeile */
+@media (width < 19rem) {
+  .hb-aufhaenger {
+    position: relative;
+    inset: auto;
+    order: -1;
+    inline-size: fit-content;
+    margin-inline-start: auto;
+  }
+  /* Unter dem Brett statt neben dem Bestand */
+  .hb-brettband {
+    grid-area: 5 / 1 / 6 / -1;
+    & > .hb-aufhaenger {
+      inset: auto;
+    }
+  }
+  .hb-hausband:is([data-buehne='kopf'], [data-buehne='blatt'], [data-buehne='kind']) {
+    position: relative;
+    inset: auto;
+    justify-self: end;
+    & > .hb-aufhaenger {
+      inset: auto;
+    }
+  }
+  .hb-hausband:is([data-buehne='kopf'], [data-buehne='blatt']) {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+}
+
+/* ---------- Das Blatt ---------- */
+.hb-blatt {
+  --hb-breite: 26rem;
+  position: fixed;
+  z-index: calc(var(--ebene-kopf) + 2);
+  display: none;
+  flex-direction: column;
+  background: var(--background-color-weiss);
+  color: var(--color-tinte);
+  box-shadow: var(--shadow-s3);
+  transition:
+    translate var(--dauer-wechsel) var(--ease-eintritt),
+    display var(--dauer-wechsel) allow-discrete;
+  &[data-offen] {
+    display: flex;
+  }
+}
+.hb-blattkopf {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.75rem;
+  min-block-size: 4.5rem;
+  padding: 0.75rem 0.75rem 0.75rem 1.25rem;
+  background: var(--color-gruen-800);
+  color: #fff;
+  /* Naht wie am Band */
+  &::after {
+    position: absolute;
+    inset-block-end: 0.3125rem;
+    inset-inline: 0;
+    block-size: 1.5px;
+    background: var(--color-gold);
+    content: '';
+  }
+  & > h2 {
+    flex: 1;
+    color: #fff;
+    font-size: var(--text-24);
+    line-height: 1.2;
+    outline: none;
+  }
+}
+.hb-griff {
+  display: none;
+}
+.hb-blattzu {
+  display: grid;
+  inline-size: 3rem;
+  block-size: 3rem;
+  place-items: center;
+  border: 2px solid rgb(255 255 255 / 0.7);
+  border-radius: 999px;
+  cursor: pointer;
+  &:focus-visible {
+    outline-color: #fff;
+  }
+}
+@media (hover: hover) {
+  .hb-blattzu:hover {
+    background: #fff;
+    color: var(--tag-tinte);
+  }
+}
+.hb-blattfeld {
+  flex: 1;
+  min-block-size: 0;
+  padding: 1.25rem 1.25rem 2.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.hb-laedt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  padding-block: 1rem;
+  color: var(--color-tinte-2);
+  font-size: var(--text-18);
+}
+.hb-blattinhalt {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  &[aria-busy='true'] > :not(nav) {
+    opacity: 0.5;
+  }
+  & .hb-kapitel {
+    font-size: var(--text-18);
+    line-height: 1.55;
+    gap: 1rem;
+  }
+}
+.hb-herkunft {
+  margin-block-end: -0.75rem;
+  color: var(--color-tinte-2);
+  font-size: var(--text-16);
+}
+.hb-blatttitel {
+  font-size: var(--text-30);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.hb-entwurf {
+  font-size: var(--text-16);
+  color: var(--text-color-gold-tief);
+}
+.hb-leise {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.5rem;
+  min-block-size: 3rem;
+  color: var(--text-color-gruen-800);
+  font-size: var(--text-18);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--color-minze);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+  cursor: pointer;
+}
+.hb-zeigen {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  & > p {
+    font-size: var(--text-18);
+    line-height: 1.45;
+  }
+  & > p:empty {
+    display: none;
+  }
+}
+.hb-zeigknopf {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.75rem;
+  min-block-size: 3.5rem;
+  padding-inline: 1rem 1.5rem;
+  border-radius: 999px;
+  background: var(--color-gruen-950);
+  color: #fff;
+  font-size: var(--text-20);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color var(--dauer-rueckmeldung) var(--ease-standard);
+  & > .sternform {
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    background: var(--color-gold);
+    transition: rotate var(--dauer-geste) var(--ease-feder);
+  }
+  &[aria-pressed='true'] > .sternform {
+    rotate: 45deg;
+  }
+}
+@media (hover: hover) {
+  .hb-zeigknopf:hover {
+    background: var(--color-gruen-800);
+  }
+}
+/* Nur für Tastatur und Hilfstechnik: Mit dem Finger tippt man den Schritt selbst an */
+.hb-sprung {
+  align-self: flex-start;
+  min-block-size: 3rem;
+  color: var(--text-color-gruen-800);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  &:not(:focus-visible) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    min-block-size: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+.hb-mehr {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-block-start: 1rem;
+  padding-block-start: 1rem;
+  border-block-start: 2px solid var(--color-tinte);
+  & > h3 {
+    font-size: var(--text-20);
+  }
+  & > ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  & a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-block-size: 3rem;
+    padding-block: 0.375rem;
+    color: var(--color-tinte);
+    font-size: var(--text-18);
+    font-weight: 700;
+    line-height: 1.3;
+    text-decoration: none;
+    & > svg {
+      flex: none;
+      color: var(--text-color-gruen-700);
+    }
+    &:hover {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 6px;
+    }
+  }
+  & li {
+    border-block-end: 1px solid var(--color-linie);
+  }
+  & li a {
+    justify-content: space-between;
+  }
+}
+.hb-taste {
+  display: none;
+  align-items: center;
+  gap: 0.75rem;
+  min-block-size: 3rem;
+  color: var(--color-tinte-2);
+  font-size: var(--text-16);
+  cursor: pointer;
+  & > input {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    accent-color: var(--color-gruen-700);
+  }
+}
+@media (hover: hover) and (width >= 64rem) {
+  .hb-taste {
+    display: flex;
+  }
+}
+
+/* Daneben: rechts, volle Höhe */
+@media (width >= 64rem) {
+  .hb-blatt {
+    inset-block: 0;
+    inset-inline-end: 0;
+    inline-size: var(--hb-breite);
+    translate: 100% 0;
+    &[data-offen] {
+      translate: 0 0;
+      @starting-style {
+        translate: 100% 0;
+      }
+    }
+  }
+}
+/* „Zeig es mir“ findet eine Stelle unter dem Blatt: Die Seite rückt so weit, dass man sie sieht (`zeigen.ts`) */
+@media (64rem <= width < 90rem) {
+  .hb-platz > :not(.hb-blatt) {
+    transition: translate var(--dauer-wechsel) var(--ease-eintritt);
+  }
+  html[data-hilfeschub] .hb-platz > :not(.hb-blatt) {
+    translate: var(--hb-schub) 0;
+  }
+}
+/* Genug Platz: Die Seite rückt zur Seite, statt darunter zu liegen */
+@media (width >= 90rem) {
+  html[data-hilfeblatt] .hb-platz {
+    padding-inline-end: 26rem;
+  }
+  .hb-blatt {
+    box-shadow: none;
+    border-inline-start: 1px solid var(--color-linie);
+  }
+}
+/*
+ * „Mein Bereich“ trägt den Kopf der Website, der so schmal nicht wird. Bis 112rem bleibt er stehen, nur Bühne und Inhalt weichen aus
+ * (`hb-weiche`) und ordnen sich wie am Tablet: eine Spalte, ohne Seitenleiste und Erkerfenster. Nichts liegt unter dem Blatt.
+ */
+@media (64rem <= width < 112rem) {
+  html[data-hilfeblatt] .hb-platz[data-haus] {
+    padding-inline-end: 0;
+    & .hb-weiche {
+      --hb-rand: calc(28rem - max(0px, (100vw - var(--container-inhalt)) / 2));
+      grid-template-columns: minmax(0, 1fr);
+      padding-inline-end: var(--hb-rand);
+      & > * {
+        grid-column: 1;
+        grid-row: auto;
+      }
+      & > .hb-weicht {
+        display: none;
+      }
+      & .hb-hausband:is([data-buehne='kopf'], [data-buehne='haus'], [data-buehne='blatt']) {
+        position: absolute;
+        inset-inline-end: var(--hb-rand);
+        inline-size: auto;
+      }
+    }
+  }
+}
+/* Neben dem Blatt ist die Speicherleiste schmal: Sie ordnet sich wie am Telefon, der Umschalter bekommt seine eigene Zeile */
+@media (width >= 90rem) and (width < 108rem) {
+  html[data-hilfeblatt] .speicherbalken {
+    flex-wrap: wrap;
+    & > .standwahl {
+      order: -1;
+      inline-size: 100%;
+    }
+  }
+}
+/* Von unten: Telefon und Tablet. `--hb-sicht` ist, was vom Blatt zu sehen ist; Seite und Speicherleiste rechnen damit. */
+@media (width < 64rem) {
+  html[data-hilfeblatt] {
+    --hb-sicht: 50dvh;
+    scroll-padding-block-end: calc(var(--hb-sicht) + var(--leiste-hoehe, 0px) + 1rem) !important;
+  }
+  html[data-hilfeblatt='klein'] {
+    --hb-sicht: 5rem;
+  }
+  html[data-hilfeblatt='gross'] {
+    --hb-sicht: 88dvh;
+  }
+  html[data-hilfeblatt] .hb-platz {
+    padding-block-end: var(--hb-sicht);
+    & .speicherbalken,
+    & .sticky.bottom-0 {
+      inset-block-end: var(--hb-sicht);
+    }
+  }
+  /* `--hb-lage`: so weit steht es unten hinaus. Beim Ziehen setzt sie der Finger (`Hilfeblatt.tsx`). */
+  .hb-blatt {
+    --hb-lage: 88dvh;
+    inset-block-end: 0;
+    inset-inline: 0;
+    block-size: 88dvh;
+    border-start-start-radius: var(--radius-lg);
+    border-start-end-radius: var(--radius-lg);
+    translate: 0 var(--hb-lage);
+    &[data-offen] {
+      --hb-lage: 38dvh;
+      @starting-style {
+        translate: 0 88dvh;
+      }
+    }
+    &[data-offen][data-hoehe='klein'] {
+      --hb-lage: calc(88dvh - 5rem - var(--hb-fuss, 0px));
+    }
+    &[data-offen][data-hoehe='gross'] {
+      --hb-lage: 0px;
+    }
+    /* Unter dem Finger folgt es ohne Verzug */
+    &[data-zieht] {
+      transition: none;
+    }
+  }
+  .hb-blattkopf {
+    min-block-size: 5rem;
+    padding-block-start: 1.375rem;
+    border-start-start-radius: var(--radius-lg);
+    border-start-end-radius: var(--radius-lg);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+  .hb-griff {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 30%;
+    display: block;
+    block-size: 1.75rem;
+    cursor: grab;
+    &::before {
+      position: absolute;
+      inset-block-start: 0.625rem;
+      inset-inline: 0;
+      margin-inline: auto;
+      inline-size: 3.5rem;
+      block-size: 0.3125rem;
+      border-radius: 999px;
+      background: var(--color-gold);
+      content: '';
+    }
+  }
+  /* Der verdeckte Teil unten zählt als Rand: Auch auf halber Höhe kommt man bis zum letzten Satz */
+  .hb-blatt[data-hoehe='halb'] .hb-blattfeld {
+    padding-block-end: calc(38dvh + 2.5rem + var(--hb-fuss, 0px));
+  }
+}
+/* Schwebt unten die Leiste von „Mein Bereich“, endet das Blatt über ihr (`--hb-fuss`), und was unten klebt, steigt mit */
+@media (19rem <= width < 64rem) and (height >= 26.01rem) {
+  .hb-platz[data-haus] {
+    --hb-fuss: calc(5.25rem + env(safe-area-inset-bottom));
+  }
+  html[data-hilfeblatt='klein'] .hb-platz[data-haus] {
+    --hb-sicht: calc(5rem + var(--hb-fuss));
+  }
+  .hb-platz[data-haus] > .hb-blatt {
+    inset-inline: 0.5rem;
+    clip-path: inset(0 0 calc(var(--hb-lage) + var(--hb-fuss)) round var(--radius-lg));
+    transition:
+      translate var(--dauer-wechsel) var(--ease-eintritt),
+      clip-path var(--dauer-wechsel) var(--ease-eintritt),
+      display var(--dauer-wechsel) allow-discrete;
+    &[data-offen] {
+      @starting-style {
+        clip-path: inset(0 0 calc(88dvh + var(--hb-fuss)) round var(--radius-lg));
+      }
+    }
+    &[data-zieht] {
+      transition: none;
+    }
+    &[data-hoehe='gross'] .hb-blattfeld {
+      padding-block-end: calc(2.5rem + var(--hb-fuss));
+    }
+  }
+  html[data-hilfeblatt] .hb-platz[data-haus] {
+    & .anwesenheit-balken {
+      inset-block-end: calc(var(--hb-sicht) - var(--hb-fuss));
+    }
+    & .sticky.bottom-26 {
+      inset-block-end: calc(var(--hb-sicht) + 1rem);
+    }
+    & .neues-platz {
+      bottom: calc(var(--hb-sicht) + 0.5rem);
+    }
+  }
+}
+@media (width >= 48rem) and (width < 64rem) {
+  .hb-blattfeld {
+    padding-inline: 2rem;
+  }
+}
+
+/* Seitenwechsel der Website: Das offene Blatt ist eine eigene Ebene und bleibt liegen, die neue Seite zieht darunter durch */
+.hb-platz[data-haus] > .hb-blatt[data-offen] {
+  view-transition-name: hilfeblatt;
+}
+::view-transition-group(hilfeblatt) {
+  z-index: 5;
+}
+
+/* ---------- „Zeig es mir“: die Sternchen auf der Seite ---------- */
+.hb-ebene {
+  position: absolute;
+  z-index: calc(var(--ebene-kopf) - 1);
+  inset-block-start: 0;
+  inset-inline-start: 0;
+}
+.hb-stern {
+  position: absolute;
+  z-index: 3;
+  display: block;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  margin: -1.125rem 0 0 -1.125rem;
+  /* Heller Rand wie bei einem Aufkleber: So verwechselt ihn niemand mit den Sternen der Seite selbst */
+  filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 2px 4px rgb(14 57 41 / 0.5));
+  pointer-events: none;
+  &[hidden] {
+    display: none;
+  }
+  & > .sternform {
+    display: grid;
+    inline-size: 100%;
+    block-size: 100%;
+    place-items: center;
+    background: var(--color-gold);
+    color: var(--tag-tinte);
+    font-family: var(--font-display);
+    font-size: var(--text-18);
+    font-weight: 700;
+    line-height: 1;
+  }
+}
+.hb-flieger {
+  position: fixed;
+  z-index: var(--ebene-dialog);
+  will-change: translate, scale;
+}
+.hb-rahmen {
+  position: absolute;
+  z-index: 2;
+  border: 4px solid var(--color-gold);
+  border-radius: var(--radius-md);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- Der Band, aufgeschlagen ---------- */
+.hb-band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  @media (width >= 64rem) {
+    grid-template-columns: 17rem minmax(0, 46rem);
+    column-gap: 3rem;
+  }
+}
+/* Neben der Seitenleiste von „Mein Bereich“ hat das Verzeichnis erst am breiten Schirm Platz, bis dahin bleibt es eingeklappt */
+.hb-band[data-haus] {
+  @media (64rem <= width < 90rem) {
+    grid-template-columns: minmax(0, 1fr);
+    & > .hb-klappinhalt {
+      display: block;
+    }
+    & > .hb-verzeichnis {
+      display: none;
+    }
+  }
+  @media (width >= 90rem) {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    column-gap: 2.5rem;
+  }
+}
+/* Kinder lesen größer */
+.hb-platz[data-kind] {
+  & .hb-kapitel {
+    font-size: var(--text-24);
+    line-height: 1.5;
+    & > section > h3 {
+      font-size: var(--text-30);
+    }
+  }
+  & .hb-klappinhalt a {
+    font-size: var(--text-20);
+  }
+}
+
+/* Einband: tiefgrünes Leder mit goldener Doppellinie */
+.hb-einband {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.75rem 1.5rem 1.75rem;
+  overflow: clip;
+  border-radius: var(--radius-lg) var(--radius-sm) var(--radius-sm) var(--radius-lg);
+  background: var(--color-gruen-950);
+  color: #fff;
+  /* Goldprägung, wie von Hand gezogen: eine kräftige und eine feine Linie */
+  &::after {
+    position: absolute;
+    z-index: -1;
+    inset: 0.625rem;
+    border: 3px double var(--color-gold);
+    border-radius: calc(var(--radius-lg) - 0.25rem) 2px 2px calc(var(--radius-lg) - 0.25rem);
+    content: '';
+  }
+  & > h1 {
+    color: #fff;
+    font-size: var(--text-display-2);
+    font-weight: 700;
+    line-height: 1.1;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+  & > p {
+    max-inline-size: 38rem;
+    font-size: var(--text-20);
+    line-height: 1.5;
+  }
+  & > .hb-heftname {
+    display: none;
+  }
+  @media (width >= 48rem) {
+    padding: 2.5rem 3rem;
+  }
+  @media (width >= 64rem) {
+    grid-column: 1 / -1;
+  }
+}
+.hb-einbandgitter {
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: 60%;
+  block-size: 100%;
+  color: var(--color-gold);
+  opacity: 0.22;
+  mask-image: linear-gradient(to left, #000 20%, transparent);
+}
+.hb-zumregal {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 3rem;
+  color: #fff;
+  font-size: var(--text-18);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--color-gold);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+  outline-color: #fff;
+  &:hover {
+    color: #fff;
+    text-decoration-color: #fff;
+  }
+}
+.hb-einbandfuss {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin-block-start: 0.5rem;
+  font-size: var(--text-18);
+}
+.hb-druckknopf {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-block-size: 3rem;
+  padding-inline: 1.25rem 1.5rem;
+  border-radius: 999px;
+  background: var(--color-gold);
+  color: var(--tag-tinte);
+  font-size: var(--text-18);
+  font-weight: 700;
+  cursor: pointer;
+  outline-color: #fff;
+}
+@media (hover: hover) {
+  .hb-druckknopf:hover {
+    background: #fff;
+  }
+}
+.hb-heftinhalt {
+  display: none;
+}
+
+/* Verzeichnis am Telefon: eingeklappt über dem Text */
+.hb-klappinhalt {
+  border-block: 2px solid var(--color-tinte);
+  & > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: 3.5rem;
+    font-family: var(--font-display);
+    font-size: var(--text-24);
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+    &::-webkit-details-marker {
+      display: none;
+    }
+    &::after {
+      inline-size: 0.75rem;
+      block-size: 0.75rem;
+      margin-inline-end: 0.375rem;
+      border: solid currentcolor;
+      border-width: 0 3px 3px 0;
+      rotate: 45deg;
+      translate: 0 -0.1875rem;
+      transition: rotate var(--dauer-geste) var(--ease-feder);
+      content: '';
+    }
+  }
+  &[open] > summary::after {
+    rotate: 225deg;
+    translate: 0 0.1875rem;
+  }
+  & > ol {
+    margin: 0;
+    padding: 0 0 0.75rem;
+    list-style: none;
+  }
+  & a {
+    display: flex;
+    align-items: center;
+    min-block-size: 3rem;
+    padding-block: 0.375rem;
+    border-block-start: 1px solid var(--color-linie);
+    color: var(--color-tinte);
+    font-size: var(--text-18);
+    font-weight: 700;
+    line-height: 1.35;
+    text-decoration: none;
+  }
+  @media (width >= 64rem) {
+    display: none;
+  }
+}
+/* Ab 1024 px steht es daneben; das Lesezeichen wandert mit dem Lesen */
+.hb-verzeichnis {
+  display: none;
+  @media (width >= 64rem) {
+    position: sticky;
+    inset-block-start: 1.5rem;
+    display: block;
+    align-self: start;
+    max-block-size: calc(100svh - 3rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  & > ol {
+    margin: 0;
+    padding: 0;
+    border-inline-start: 1px solid var(--color-linie);
+    list-style: none;
+  }
+  & a {
+    display: flex;
+    align-items: center;
+    min-block-size: 3rem;
+    padding: 0.5rem 0.75rem 0.5rem 1.25rem;
+    color: var(--color-tinte-2);
+    font-size: var(--text-18);
+    line-height: 1.3;
+    text-decoration: none;
+    text-wrap: pretty;
+    outline-offset: -3px;
+    &:hover {
+      color: var(--color-tinte);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    &[aria-current] {
+      color: var(--color-tinte);
+      font-weight: 700;
+    }
+  }
+}
+.hb-lesezeichen {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: 0.5rem;
+  background: var(--color-gold);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 0.3125rem), 0 100%);
+  transition: translate var(--dauer-geste) var(--ease-eintritt);
+}
+.hb-seiten {
+  display: flex;
+  flex-direction: column;
+  gap: 3.5rem;
+  min-inline-size: 0;
+  max-inline-size: 46rem;
+  & .hb-kapitel > h2 {
+    padding-block-start: 1.5rem;
+    border-block-start: 2px solid var(--color-tinte);
+    font-size: var(--text-36);
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  & :is(h2, h3) {
+    scroll-margin-block-start: 1.5rem;
+  }
+}
+.hb-blaettern {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem 2rem;
+  margin-block-start: 0.5rem;
+  & > a {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    gap: 0.75rem;
+    min-block-size: 3.5rem;
+    padding-block: 0.375rem;
+    color: var(--color-tinte);
+    font-size: var(--text-18);
+    line-height: 1.3;
+    text-decoration: none;
+    & > svg {
+      flex: none;
+      color: var(--text-color-gruen-700);
+    }
+    & > span > span {
+      display: block;
+      color: var(--color-tinte-2);
+      font-size: var(--text-16);
+      font-weight: 400;
+    }
+    &:hover {
+      color: var(--text-color-gruen-800);
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 6px;
+    }
+  }
+  @media (width >= 48rem) {
+    flex-direction: row;
+    & > a[data-nachher] {
+      justify-content: flex-end;
+      text-align: end;
+    }
+  }
+}
+
+/* Nachts gingen dunkle Knöpfe und Nummern im Nachtgrün unter: eine Stufe heller (wie nacht.css) */
+@media not print {
+  html[data-nacht] :is(.hb-zeigknopf, .hb-suche button, .hb-nummer:not([data-gold]) > .sternform) {
+    background: var(--color-gruen-700);
+  }
+}
+
+/* Auf Papier: ein A4-Heft mit Titelblatt, Inhalt und Bildern */
+@media print {
+  .hb-band,
+  .hb-seiten {
+    display: block;
+    max-inline-size: none;
+  }
+  .hb-verzeichnis,
+  .hb-klappinhalt,
+  .hb-blaettern,
+  .hb-zumregal {
+    display: none;
+  }
+  /* Kopf der Verwaltung und Testband gehören nicht ins Heft */
+  body:has(main .hb-band) :is(header, aside):not(main *) {
+    display: none !important;
+  }
+  .hb-einband {
+    justify-content: center;
+    block-size: 245mm;
+    padding: 24mm;
+    break-after: page;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    & > .hb-heftname {
+      display: block;
+    }
+    & > h1 {
+      color: #fff !important;
+    }
+  }
+  .hb-heftinhalt {
+    display: block;
+    break-after: page;
+    font-size: var(--text-20);
+    & > p {
+      margin-block-end: 6mm;
+      font-family: var(--font-display);
+      font-size: var(--text-36);
+      font-weight: 700;
+    }
+    & > ol {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    & li {
+      padding-block: 2.5mm;
+      border-block-end: 1px solid var(--color-linie);
+    }
+  }
+  .hb-seiten .hb-kapitel {
+    display: block;
+    margin-block-end: 10mm;
+    break-inside: auto;
+    & > section {
+      display: block;
+      margin-block-start: 6mm;
+    }
+    & :is(p, .hb-punkte, .hb-schritte, .hb-hinweis, .hb-tabelle, .hb-bild) {
+      margin-block: 0 4mm;
+    }
+    & li p,
+    & .hb-hinweis p {
+      margin: 0;
+    }
+  }
+  /* Kein leeres Blatt am Ende */
+  body:has(main .hb-band) :is(.hb-platz, main) {
+    min-block-size: 0;
+    padding-block-end: 0;
+  }
+  /* dahinter steht nur noch das Fenster für das große Bild */
+  .hb-seiten > :nth-last-child(2) {
+    margin-block-end: 0;
+    & > :last-child {
+      margin-block-end: 0;
+    }
+  }
+  /* Überschrift und Einleitung bleiben bei ihren Schritten */
+  .hb-kapitel :is(h2, h3, p) {
+    break-after: avoid;
+  }
+  .hb-kapitel p,
+  .hb-schritte > li {
+    break-inside: avoid;
+  }
+  .hb-tabelle th {
+    background: none;
+    color: var(--color-tinte);
+    border-block-end: 2px solid var(--color-tinte);
+  }
+  main button.hb-nummer {
+    display: grid !important;
+  }
+  .hb-nummer,
+  .hb-ziffer,
+  .hb-punkte > li::before {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .hb-hinweis {
+    break-inside: avoid;
+  }
+  .hb-blattrand {
+    outline: 1px solid var(--color-rand);
+  }
+  /* Ein Bild füllt nie eine ganze Seite: Die Schritte dazu bleiben daneben lesbar */
+  .hb-bild {
+    max-inline-size: 150mm;
+    &[data-telefon] {
+      max-inline-size: 72mm;
+    }
+  }
+}
+
+/* ---------- Das Regal ---------- */
+.hb-suche {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-inline-size: 46rem;
+  & label {
+    display: block;
+    margin-block-end: 0.75rem;
+    font-family: var(--font-display);
+    font-size: var(--text-30);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  & form > div {
+    display: flex;
+    align-items: center;
+    border: 2px solid var(--color-tinte);
+    border-radius: var(--radius-pill);
+    background: var(--background-color-weiss);
+    &:focus-within {
+      outline: 3px solid var(--text-color-gruen-700);
+      outline-offset: 3px;
+    }
+  }
+  & input {
+    flex: 1;
+    min-inline-size: 0;
+    min-block-size: 3.75rem;
+    padding-inline: 1.5rem 0.5rem;
+    border: 0;
+    background: none;
+    font-size: var(--text-20);
+    outline: none;
+    &::placeholder {
+      color: var(--color-tinte-3);
+    }
+    &::-webkit-search-cancel-button {
+      display: none;
+    }
+  }
+  & button {
+    display: grid;
+    flex: none;
+    inline-size: 3rem;
+    block-size: 3rem;
+    place-items: center;
+    margin-inline-end: 0.375rem;
+    border-radius: 999px;
+    background: var(--color-gruen-950);
+    color: #fff;
+    cursor: pointer;
+  }
+  & [role='status'] > p {
+    font-size: var(--text-18);
+    color: var(--color-tinte-2);
+  }
+}
+.hb-treffer {
+  margin: 0;
+  padding: 0;
+  border-block-start: 2px solid var(--color-tinte);
+  list-style: none;
+  & a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-block-size: 4rem;
+    padding-block: 0.5rem;
+    border-block-end: 1px solid var(--color-linie);
+    color: var(--color-tinte);
+    font-size: var(--text-20);
+    font-weight: 700;
+    line-height: 1.3;
+    text-decoration: none;
+    & > span > span {
+      display: block;
+      color: var(--color-tinte-2);
+      font-size: var(--text-16);
+      font-weight: 400;
+    }
+    & > svg {
+      flex: none;
+      color: var(--text-color-gruen-700);
+      transition: translate var(--dauer-rueckmeldung) var(--ease-standard);
+    }
+    &:hover {
+      color: var(--text-color-gruen-800);
+    }
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .hb-treffer a:hover > svg {
+    translate: 0.25rem 0;
+  }
+}
+.hb-herkommen {
+  max-inline-size: 46rem;
+  & > h2 {
+    margin-block-end: 0.75rem;
+    font-size: var(--text-20);
+  }
+}
+
+/* Die Wand: hell verputzt, darin die Nischen. Die Tiefe kommt allein aus Farbe und Schatten. */
+.hb-wand {
+  display: grid;
+  gap: 2.5rem 2rem;
+  margin-inline: -1rem;
+  padding: 1.75rem 1rem 2rem;
+  background: var(--minzgrund);
+  @media (width >= 48rem) {
+    margin-inline: 0;
+    padding: 2.5rem;
+  }
+}
+.hb-nische {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-inline-size: 0;
+  & > h2 {
+    font-size: var(--text-24);
+    line-height: 1.2;
+  }
+}
+.hb-wandloch {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 2.5rem 1rem 0;
+  background: linear-gradient(var(--color-gruen-950), oklch(from var(--color-gruen-950) calc(l + 0.05) c h));
+  box-shadow: inset 0 14px 28px -8px rgb(0 0 0 / 0.55);
+  /* Brett, auf dem der Stapel liegt */
+  &::after {
+    block-size: 0.75rem;
+    margin-inline: -1rem;
+    background: var(--color-gold);
+    box-shadow: 0 6px 12px rgb(14 57 41 / 0.25);
+    content: '';
+  }
+  & > ul {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (width >= 48rem) {
+    padding-inline: 2.5rem;
+    &::after {
+      margin-inline: -2.5rem;
+    }
+  }
+}
+/* Nur die vordere Nische trägt einen Bogen */
+.hb-nische[data-vorn] > .hb-wandloch {
+  margin-block-start: 3.5rem;
+  &::before {
+    position: absolute;
+    z-index: -2;
+    inset-block-end: calc(100% - 1px);
+    inset-inline: 0;
+    block-size: 3.5rem;
+    background: var(--color-gruen-950);
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M0 20c0-7 9-10 24-12 14-1.900 22-3 26-8 4 5 12 6.100 26 8 15 2 24 5 24 12z'/%3E%3C/svg%3E");
+    mask-size: 100% 100%;
+    content: '';
+  }
+}
+.hb-nischengitter {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  color: var(--color-gold);
+  opacity: 0.14;
+}
+.hb-buch {
+  position: relative;
+  display: block;
+  margin-inline: calc(var(--links) * 0.4) calc(var(--rechts) * 0.4);
+  padding: 0.5625rem 0 0.5625rem 1.375rem;
+  /* Zwei Deckel und links der Rücken; rechts schaut das Papier zwischen den Deckeln heraus */
+  background:
+    linear-gradient(var(--leder), var(--leder)) 0 0 / 100% 0.5625rem no-repeat,
+    linear-gradient(var(--leder), var(--leder)) 0 100% / 100% 0.5625rem no-repeat,
+    linear-gradient(var(--leder), var(--leder)) 0 0 / 1.375rem 100% no-repeat;
+  border-radius: 0.875rem 0.1875rem 0.1875rem 0.875rem;
+  color: var(--tag-tinte);
+  text-decoration: none;
+  outline-color: var(--color-gold);
+  outline-offset: -4px;
+  transition: translate var(--dauer-geste) var(--ease-feder);
+  &:hover {
+    color: var(--tag-tinte);
+  }
+  @media (width >= 48rem) {
+    margin-inline: var(--links) var(--rechts);
+  }
+}
+/* Der Schnitt: Blatt über Blatt */
+.hb-schnitt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+  min-block-size: var(--dicke);
+  margin-inline-end: 0.625rem;
+  padding: 0.625rem 1rem 0.625rem 0.75rem;
+  background:
+    linear-gradient(to right, rgb(14 57 41 / 0.28), transparent 0.75rem),
+    repeating-linear-gradient(oklch(0.975 0.012 95) 0 3px, oklch(0.93 0.02 95) 3px 4px);
+}
+.hb-titelfeld {
+  padding: 0.375rem 1rem;
+  border: 3px double var(--color-gold);
+  background: oklch(0.985 0.008 95);
+  font-family: var(--font-display);
+  font-size: var(--text-18);
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+  [data-vorn] & {
+    font-size: var(--text-24);
+  }
+  @media (width >= 48rem) {
+    font-size: var(--text-20);
+    [data-vorn] & {
+      font-size: var(--text-30);
+    }
+  }
+}
+.hb-kurz,
+.hb-umfang {
+  padding: 0.125rem 0.5rem;
+  background: oklch(0.985 0.008 95);
+  font-size: var(--text-18);
+  line-height: 1.4;
+}
+.hb-kurz {
+  flex: 1 1 16rem;
+}
+.hb-umfang {
+  margin-inline-end: 1.5rem;
+  font-size: var(--text-16);
+  font-weight: 700;
+}
+@media (width >= 48rem) {
+  .hb-kurz {
+    flex-basis: 100%;
+    order: 1;
+    margin-inline-end: 1.5rem;
+  }
+}
+/* Schließe: goldene Spange über dem Schnitt, rechts am Rand */
+.hb-schliesse {
+  position: absolute;
+  inset-block: 0.1875rem;
+  inset-inline-end: 0.125rem;
+  inline-size: 0.75rem;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--color-gold), oklch(from var(--color-gold) calc(l + 0.1) c h) 45%, var(--color-gold));
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .hb-buch:hover {
+    translate: 0.875rem 0;
+  }
+}
+.hb-buch:focus-visible {
+  translate: 0.875rem 0;
+}

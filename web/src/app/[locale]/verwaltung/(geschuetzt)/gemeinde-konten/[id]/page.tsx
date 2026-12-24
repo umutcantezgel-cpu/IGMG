@@ -2,6 +2,7 @@ import { ArrowLeft, Lock, LockOpen, Save, Trash2 } from 'lucide-react';
 import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { HilfeBand } from '@/components/verwaltung/HilfeBand';
 import { Button } from '@/components/ui/button';
 import { Karteikopf } from '@/components/verwaltung/konten/Karteikopf';
 import { KONTOART_TON } from '@/components/verwaltung/konten/ton';
@@ -68,6 +69,7 @@ export default async function GemeindeKonto({ params, searchParams }: PageProps<
         <ArrowLeft aria-hidden className="size-5" />
         {t('zurueck')}
       </NextLink>
+      <HilfeBand />
       <Karteikopf
         id={k.id}
         name={k.name}

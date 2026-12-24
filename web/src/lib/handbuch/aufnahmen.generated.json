@@ -1,0 +1,128 @@
+{
+ "dienst-anlegen": {
+  "breite": 1600,
+  "hoehe": 1305,
+  "marken": [
+   [
+    29.2,
+    15
+   ],
+   [
+    29.2,
+    32.1
+   ],
+   [
+    29.2,
+    89.2
+   ]
+  ],
+  "pfad": "/verwaltung/ehrenamt/neu",
+  "ziele": [
+   "label:has([name=symbol][value=tee])",
+   "[name=titelDe]",
+   "[name=datum]"
+  ]
+ },
+ "neuigkeit-schreiben": {
+  "breite": 1600,
+  "hoehe": 1710,
+  "marken": [
+   [
+    6.3,
+    18.9
+   ],
+   [
+    6.3,
+    30.9
+   ],
+   [
+    41.1,
+    57.8
+   ],
+   [
+    6.4,
+    84.5
+   ],
+   [
+    45.4,
+    95.7
+   ]
+  ],
+  "pfad": "/verwaltung/neuigkeiten/neu",
+  "ziele": [
+   "[name=titelDe]",
+   "[name=kurztextDe]",
+   "role=button[name=\"Bild wählen\"]",
+   "[id$=\"-inhaltDe\"] [role=group]",
+   "[name=status][aria-label=\"Auf der Website\"]"
+  ]
+ },
+ "schuelertabelle": {
+  "breite": 1600,
+  "hoehe": 1157,
+  "marken": [
+   [
+    2.5,
+    20.9
+   ],
+   [
+    22.3,
+    30.8
+   ],
+   [
+    2.5,
+    41.1
+   ],
+   [
+    2.5,
+    49.1
+   ],
+   [
+    78.6,
+    49.1
+   ]
+  ],
+  "pfad": "/verwaltung/lernende/tabelle",
+  "ziele": [
+   "main [role=tab]",
+   ".klassenbuch-blick",
+   "main .schuelerwerkzeug input[type=search]",
+   ".klassenregister-marke",
+   "role=button[name=\"Ganzer Schirm\"]"
+  ]
+ },
+ "veranstaltung-anlegen": {
+  "breite": 1600,
+  "hoehe": 1834,
+  "marken": [
+   [
+    6.3,
+    19
+   ],
+   [
+    29.7,
+    48.9
+   ],
+   [
+    29.7,
+    60.6
+   ],
+   [
+    29.7,
+    87
+   ],
+   [
+    45.4,
+    96
+   ]
+  ],
+  "pfad": "/verwaltung/veranstaltungen/neu",
+  "ziele": [
+   "[name=titelDe]",
+   "[name=datum]",
+   "[name=beginnZeit]",
+   "[name=ortDe]",
+   "[name=status][aria-label=\"Auf der Website\"]"
+  ]
+ }
+}

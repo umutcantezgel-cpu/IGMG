@@ -1,0 +1,2465 @@
+[
+ {
+  "band": "eltern",
+  "bereich": "mein-bereich",
+  "fuer": [
+   "eltern"
+  ],
+  "kurz": "Çocuğunuz gelemeyince bildirin, defterine bakın, onay verin, öğretmene yazın.",
+  "stand": "2026-12-24",
+  "entwurf": true,
+  "titel": "Veliler için el kitabı",
+  "vorspann": [
+   {
+    "art": "absatz",
+    "text": [
+     "Cemaatin kurslarına gelen çocukların anne babaları ve velayet sahipleri için. “Hesabım” bölümünde yalnızca kendi çocuklarınızı görürsünüz. Diğer aileler sizin bilgilerinizi görmez."
+    ]
+   },
+   {
+    "art": "absatz",
+    "text": [
+     "Resimler Almanca sayfadan alınmıştır. Düğmeler sizde de aynı yerdedir."
+    ]
+   }
+  ],
+  "kapitel": [
+   {
+    "titel": "Çocuğum bugün gelemiyor",
+    "anker": "kind-abmelden",
+    "bloecke": [
+     {
+      "art": "absatz",
+      "text": [
+       {
+        "ziel": "/mein-bereich",
+        "text": [
+         "Hesabım"
+        ]
+       },
+       " sayfasını açın. “Sırada ne var” altında bir sonraki ders yazar. Yanında her çocuk için bir yıldız vardır."
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": true,
+      "punkte": [
+       {
+        "text": [
+         "Gelemeyecek çocuğun yıldızına dokunun. İki çocuk gelemiyorsa ikisine de dokunun."
+        ]
+       },
+       {
+        "text": [
+         "“Neden?” altında nedeni seçin: “hasta”, “ailevi nedenler”, “okul” veya “başka bir neden”."
+        ]
+       },
+       {
+        "text": [
+         "Alttaki düğmeye dokunun, örneğin “Emre: bugün için bildir”."
+        ]
+       }
+      ]
+     },
+     {
+      "art": "bild",
+      "bild": "eltern-stern-abmelden",
+      "alt": "Bir sonraki ders ve her çocuk için bir yıldız, altında dört seçenekli “Neden?” sorusu ve bildirme düğmesi"
+     },
+     {
+      "art": "absatz",
+      "text": [
+       {
+        "fett": [
+         "Bilmekte fayda var"
+        ]
+       }
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": false,
+      "punkte": [
+       {
+        "text": [
+         "Öğretmen, yoklama alırken bildiriminizi görür. Çocuğunuz orada zaten izinli olarak yazar."
+        ]
+       },
+       {
+        "text": [
+         "Çocuğunuz yine de gelecek mi? “Öğretmene yazın”a dokunun. Öğretmen bunu kaydeder."
+        ]
+       },
+       {
+        "text": [
+         "Çocuğunuzun hastalığını yazmanız hiçbir zaman gerekmez. Bu yüzden bunun için bir alan da yoktur."
+        ]
+       }
+      ]
+     }
+    ],
+    "abschnitte": [
+     {
+      "titel": "Sonraki bir dersi şimdiden bildirmek",
+      "anker": "spaeter-abmelden",
+      "bloecke": [
+       {
+        "art": "absatz",
+        "text": [
+         "Önümüzdeki 60 günün bütün dersleri için bildirebilirsiniz. ",
+         {
+          "ziel": "/mein-bereich/kinder",
+          "text": [
+           "Çocuklarım"
+          ]
+         },
+         " sayfasını açın ve çocuğunuzun kartında “Görüntüle”ye dokunun."
+        ]
+       },
+       {
+        "art": "liste",
+        "nummern": true,
+        "punkte": [
+         {
+          "text": [
+           "Altın renkli şeride dokunun. Üzerinde çocuğunuzun adı ve sıradaki gün yazar, örneğin “Emre Perşembe günü gelemiyor”."
+          ]
+         },
+         {
+          "text": [
+           "“Ders” altında günü seçin."
+          ]
+         },
+         {
+          "text": [
+           "“Neden” altında nedeni seçin."
+          ]
+         },
+         {
+          "text": [
+           "En alttaki düğmeye dokunun. Üzerinde çocuğunuzun adı ve gün yazar."
+          ]
+         }
+        ]
+       },
+       {
+        "art": "bild",
+        "bild": "eltern-spaeter-abmelden",
+        "alt": "Çocuğun sayfasında bildirim: üstte ders günleri, altında nedenler ve bildirme düğmesi"
+       },
+       {
+        "art": "absatz",
+        "text": [
+         {
+          "fett": [
+           "Bilmekte fayda var"
+          ]
+         }
+        ]
+       },
+       {
+        "art": "liste",
+        "nummern": false,
+        "punkte": [
+         {
+          "text": [
+           "Daha önce bildirdikleriniz “Bildirilen günler” altında yazar."
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "titel": "Dersler nasıl gidiyor?",
+    "anker": "heft-ansehen",
+    "bloecke": [
+     {
+      "art": "absatz",
+      "text": [
+       {
+        "ziel": "/mein-bereich/kinder",
+        "text": [
+         "Çocuklarım"
+        ]
+       },
+       " sayfasını açın. Her çocuğun bir kartı vardır."
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": true,
+      "punkte": [
+       {
+        "text": [
+         "Çocuğunuzun hangi seviyede olduğunu ve son derslere ne sıklıkla geldiğini kartta bir bakışta görürsünüz."
+        ]
+       },
+       {
+        "text": [
+         "“Görüntüle”ye dokunun. Çocuğunuzun sayfası açılır, “Defter” de oradadır."
+        ]
+       }
+      ]
+     },
+     {
+      "art": "bild",
+      "bild": "eltern-karte-des-kindes",
+      "alt": "Bir çocuğun kartı: grubu, Elifba seviyesi ve yıldızlarla gösterilen son dersler"
+     },
+     {
+      "art": "absatz",
+      "text": [
+       "Defterde şunlar yazar:"
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": false,
+      "punkte": [
+       {
+        "text": [
+         {
+          "fett": [
+           "İlerleme:"
+          ]
+         },
+         " Çocuğunuz şu anda hangi seviyede, hangi konular “oturdu” veya “tamamlandı”."
+        ]
+       },
+       {
+        "text": [
+         {
+          "fett": [
+           "Hıfz:"
+          ]
+         },
+         " Çocuğunuzun ezbere bildiği ayetler. Her sure bir şerittir, ezberlenen yerler altın renklidir. Bu bölüm, öğretmen bir şey kaydedince görünür."
+        ]
+       },
+       {
+        "text": [
+         {
+          "fett": [
+           "Öğrenme uygulaması: öğrenme haftası:"
+          ]
+         },
+         " Çocuğunuz öğrenme uygulamasıyla hangi günlerde çalıştı."
+        ]
+       },
+       {
+        "text": [
+         {
+          "fett": [
+           "Devam durumu:"
+          ]
+         },
+         " Son dersler, her ders için bir yıldız. En yeni yıldız sağdadır."
+        ]
+       }
+      ]
+     },
+     {
+      "art": "bild",
+      "bild": "eltern-heft",
+      "alt": "Çocuğun sayfasındaki defter, “İlerleme” bölümü ve şu anki seviye"
+     },
+     {
+      "art": "absatz",
+      "text": [
+       {
+        "fett": [
+         "Bilmekte fayda var"
+        ]
+       }
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": false,
+      "punkte": [
+       {
+        "text": [
+         "Çocuklar arasında sıralama yoktur. Kimse çocuğunuzu başkalarıyla karşılaştıramaz."
+        ]
+       },
+       {
+        "text": [
+         "Bir şey eksik veya yanlış mı? Öğretmene ",
+         {
+          "ziel": "#lehrkraft-schreiben",
+          "text": [
+           "veli kanalından"
+          ]
+         },
+         " yazın."
+        ]
+       }
+      ]
+     }
+    ],
+    "abschnitte": []
+   },
+   {
+    "titel": "Öğretmene yazmak",
+    "anker": "lehrkraft-schreiben",
+    "bloecke": [
+     {
+      "art": "absatz",
+      "text": [
+       "“Veli kanalı”nda bir grubun velileri ve öğretmenleri birbiriyle yazışır. Yazılanları kanaldaki herkes okur. Kanalı menüde “Mesajlar” altında bulursunuz. Çocuklarınız ayrı gruplardaysa ",
+       {
+        "ziel": "/mein-bereich/kinder",
+        "text": [
+         "Çocuklarım"
+        ]
+       },
+       " sayfasını açın, önce “Görüntüle”ye, sonra “Veli kanalını aç”a dokunun."
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": true,
+      "punkte": [
+       {
+        "text": [
+         "Mesajınızı “Mesaj yaz” alanına yazın."
+        ]
+       },
+       {
+        "text": [
+         "“Gönder”e dokunun."
+        ]
+       }
+      ]
+     },
+     {
+      "art": "absatz",
+      "text": [
+       "İlk seferde önce kurallar çıkar. Okuyun ve “Kuralları okudum”a dokunun."
+      ]
+     },
+     {
+      "art": "bild",
+      "bild": "eltern-elternkanal",
+      "alt": "İki mesajlı veli kanalı, altta “Mesaj yaz” alanı ve “Gönder” düğmesi"
+     },
+     {
+      "art": "absatz",
+      "text": [
+       {
+        "fett": [
+         "Bilmekte fayda var"
+        ]
+       }
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": false,
+      "punkte": [
+       {
+        "text": [
+         "Belirli saatlerde yazabilirsiniz, çoğunlukla 8 ile 20 arasında. Okumak her zaman mümkündür."
+        ]
+       },
+       {
+        "text": [
+         "Başka çocuklar hakkında bir şey yazmayın, telefon numarası da yazmayın. Uygunsuz bir mesaj mı var? O mesajda “Bildir”e dokunun."
+        ]
+       },
+       {
+        "text": [
+         "Mesajı okuyup okumadığınızı kimse görmez. Yeni bir şey olunca “Hesabım”ın ilk sayfasında kırmızı mühürlü bir zarf durur."
+        ]
+       }
+      ]
+     }
+    ],
+    "abschnitte": [
+     {
+      "titel": "Çocuğumun sohbetini okuyabilir miyim?",
+      "anker": "chat-des-kindes",
+      "bloecke": [
+       {
+        "art": "absatz",
+        "text": [
+         "Hayır. “Grup sohbeti” çocuklar ve öğretmenler içindir. Çocuğunuz orada şöyle korunur:"
+        ]
+       },
+       {
+        "art": "liste",
+        "nummern": false,
+        "punkte": [
+         {
+          "text": [
+           "Öğretmenler sohbeti okur ve mesajları kaldırabilir. Özel mesaj, resim ve dosya yoktur."
+          ]
+         },
+         {
+          "text": [
+           "Çocuğunuz önce kuralları okur. Her mesajı bildirebilir."
+          ]
+         },
+         {
+          "text": [
+           "Sizin onayınız olmadan çocuğunuz sohbete giremez. Bakınız: ",
+           {
+            "ziel": "#einwilligung",
+            "text": [
+             "Onaylar"
+            ]
+           },
+           "."
+          ]
+         }
+        ]
+       },
+       {
+        "art": "absatz",
+        "text": [
+         "Bunu çocuğunuzla konuşun: Adres, telefon numarası ve şifre sohbete asla yazılmaz."
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "titel": "Cemaat çocuğum hakkında ne kaydedebilir?",
+    "anker": "einwilligung",
+    "bloecke": [
+     {
+      "art": "absatz",
+      "text": [
+       "Buna siz karar verirsiniz, her konu için ayrı ayrı. ",
+       {
+        "ziel": "/mein-bereich/kinder",
+        "text": [
+         "Çocuklarım"
+        ]
+       },
+       " sayfasını açın, “Görüntüle”ye dokunun ve “Onaylar” bölümüne gidin. Kırmızı mühürlü satır “Verildi”, içi boş yıldızlı satır “Bekliyor” demektir."
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": true,
+      "punkte": [
+       {
+        "text": [
+         "Satıra dokunun ve metni okuyun."
+        ]
+       },
+       {
+        "text": [
+         "Velayet kutusunu işaretleyin. Bundan önce diğer velayet sahibiyle konuşup anlaşın."
+        ]
+       },
+       {
+        "text": [
+         "“Onay ver”e dokunun."
+        ]
+       }
+      ]
+     },
+     {
+      "art": "bild",
+      "bild": "eltern-einwilligung",
+      "alt": "Bekleyen bir onay: metnin tamamı, velayet kutusu ve “Onay ver” düğmesi"
+     },
+     {
+      "art": "tabelle",
+      "kopf": [
+       [
+        "Onay"
+       ],
+       [
+        "Onay verirseniz"
+       ],
+       [
+        "Vermezseniz"
+       ]
+      ],
+      "zeilen": [
+       [
+        [
+         "“Öğrenme platformu”"
+        ],
+        [
+         "Ders günleri, devam durumu ve ilerleme “Hesabım” bölümünde yazar"
+        ],
+        [
+         "Çocuğunuz yine de derslere katılır"
+        ]
+       ],
+       [
+        [
+         "“Çocuğunuz için kendi erişimi”"
+        ],
+        [
+         "Çocuğunuz kendisi giriş yapar, e-posta adresi gerekmez"
+        ],
+        [
+         "Her şeyi kendi hesabınızda görürsünüz"
+        ]
+       ],
+       [
+        [
+         "“Grup sohbeti”"
+        ],
+        [
+         "Çocuğunuz grubun sohbetinde okur ve yazar"
+        ],
+        [
+         "Sohbet yok"
+        ]
+       ],
+       [
+        [
+         "“Çocuğunuz için bildirimler”"
+        ],
+        [
+         "Çocuğunuz kendi cihazında bildirimleri açabilir"
+        ],
+        [
+         "Bildirim yok"
+        ]
+       ],
+       [
+        [
+         "“Hesapla öğrenme uygulaması”"
+        ],
+        [
+         "Uygulamadaki öğrenme durumu kaydedilir, öğrenme haftasını defterde görürsünüz"
+        ],
+        [
+         "Öğrenme durumu yalnızca cihazda kalır"
+        ]
+       ]
+      ]
+     },
+     {
+      "art": "absatz",
+      "text": [
+       {
+        "fett": [
+         "Bilmekte fayda var"
+        ]
+       }
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": false,
+      "punkte": [
+       {
+        "text": [
+         "Onay vermek zorunda değilsiniz. Ders buna bağlı değildir."
+        ]
+       },
+       {
+        "text": [
+         "Onayı aynı yerde geri alırsınız: Satırı açın, “Geri al”a dokunun. Hemen geçerli olur."
+        ]
+       },
+       {
+        "text": [
+         "“Çocuğunuz için kendi erişimi” onayını geri alırsanız erişimi silinir. “Hesapla öğrenme uygulaması” onayını geri alırsanız kaydedilen öğrenme durumu silinir."
+        ]
+       }
+      ]
+     }
+    ],
+    "abschnitte": [
+     {
+      "titel": "Çocuğum 16 yaşını dolduruyor",
+      "anker": "sechzehn",
+      "bloecke": [
+       {
+        "art": "absatz",
+        "text": [
+         "Çocuğunuz 16. doğum gününden sonra “Grup sohbeti”, “Bildirimler” ve “Hesapla öğrenme uygulaması” hakkında kendisi karar verir. Sizin onaylarınız 30 gün daha geçerlidir. Kesin tarih çocuğunuzun sayfasında yazar."
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "titel": "Çocuğum kendisi giriş yapabilsin",
+    "anker": "zugang-kind",
+    "bloecke": [
+     {
+      "art": "absatz",
+      "text": [
+       "Bunun için önce “Çocuğunuz için kendi erişimi” onayı gerekir. Onaydan sonra çocuğunuzun sayfasında “Çocuğunuzun erişimi” bölümü çıkar."
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": true,
+      "punkte": [
+       {
+        "text": [
+         "Bir “Kullanıcı adı” yazın, örneğin bir hayvan ve bir sayı. Lütfen gerçek adını yazmayın."
+        ]
+       },
+       {
+        "text": [
+         "“Şifre öner”e dokunun veya en az 12 karakterli bir şifre düşünün."
+        ]
+       },
+       {
+        "text": [
+         "“Erişim oluştur”a dokunun."
+        ]
+       },
+       {
+        "text": [
+         "“Erişim kartını yazdır”a dokunun veya ikisini de elle yazın. Şifreyi yalnızca şimdi görürsünüz."
+        ]
+       },
+       {
+        "text": [
+         "Kartı çocuğunuza elden verin, mesajla göndermeyin."
+        ]
+       }
+      ]
+     },
+     {
+      "art": "absatz",
+      "text": [
+       "Çocuğunuz şöyle giriş yapar: Web sitesinde “Giriş Yap”a, sonra “Çocuk girişi”ne dokunur. Kullanıcı adını ve şifresini yazar."
+      ]
+     },
+     {
+      "art": "absatz",
+      "text": [
+       {
+        "fett": [
+         "Bilmekte fayda var"
+        ]
+       }
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": false,
+      "punkte": [
+       {
+        "text": [
+         "12 saat sonra çocuğunuz yeniden giriş yapar. Başkasının cihazında işi bitince “Çıkış yap”a dokunur."
+        ]
+       },
+       {
+        "text": [
+         "Şifre yalnızca çocuğunuzundur. Arkadaşlarına da vermez."
+        ]
+       }
+      ]
+     }
+    ],
+    "abschnitte": [
+     {
+      "titel": "Çocuğum şifresini unuttu",
+      "anker": "passwort-kind",
+      "bloecke": [
+       {
+        "art": "absatz",
+        "text": [
+         {
+          "ziel": "/mein-bereich/kinder",
+          "text": [
+           "Çocuklarım"
+          ]
+         },
+         " sayfasını açın, “Görüntüle”ye dokunun ve “Çocuğunuzun erişimi” bölümüne gidin."
+        ]
+       },
+       {
+        "art": "liste",
+        "nummern": true,
+        "punkte": [
+         {
+          "text": [
+           "“Erişim kartı ve şifre” satırına dokunun."
+          ]
+         },
+         {
+          "text": [
+           "“Şifre öner”e dokunun veya alana yeni bir şifre yazın."
+          ]
+         },
+         {
+          "text": [
+           "“Yeni şifre belirle”ye dokunun."
+          ]
+         },
+         {
+          "text": [
+           "Yeni şifreyi hemen bir yere yazın. Sayfa onu bir daha göstermez."
+          ]
+         }
+        ]
+       },
+       {
+        "art": "bild",
+        "bild": "eltern-passwort-kind",
+        "alt": "Açık “Erişim kartı ve şifre” satırı, “Yeni şifre” alanı ve iki düğme"
+       },
+       {
+        "art": "absatz",
+        "text": [
+         {
+          "fett": [
+           "Bilmekte fayda var"
+          ]
+         }
+        ]
+       },
+       {
+        "art": "liste",
+        "nummern": false,
+        "punkte": [
+         {
+          "text": [
+           "Çocuğunuzun oturumu bütün cihazlarda kapanır. Yeni şifresiyle yeniden giriş yapar."
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "titel": "Yeni bir şey olunca haber almak",
+    "anker": "benachrichtigungen",
+    "bloecke": [
+     {
+      "art": "absatz",
+      "text": [
+       "“Hesabım” açıkken yeni bir şey olursa altta kendiliğinden kısa bir uyarı çıkar. Uyarı, siz başka bir sayfaya bakarken de gelebilir. Bunun için ",
+       {
+        "ziel": "/mein-bereich/benachrichtigungen",
+        "text": [
+         "Bildirimler"
+        ]
+       },
+       " sayfasını açın."
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": true,
+      "punkte": [
+       {
+        "text": [
+         "“Tarayıcı bildirimi olarak da göster” seçeneğini açın."
+        ]
+       },
+       {
+        "text": [
+         "Tarayıcı bir kez sorar. İzin verin."
+        ]
+       }
+      ]
+     },
+     {
+      "art": "bild",
+      "bild": "eltern-benachrichtigungen",
+      "alt": "“Hesabım alanında uyarı” altındaki “Tarayıcı bildirimi olarak da göster” seçeneği"
+     },
+     {
+      "art": "absatz",
+      "text": [
+       {
+        "fett": [
+         "Bilmekte fayda var"
+        ]
+       }
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": false,
+      "punkte": [
+       {
+        "text": [
+         "Bu yalnızca açtığınız cihazda çalışır ve “Hesabım” bir yerde açık olduğu sürece."
+        ]
+       },
+       {
+        "text": [
+         "Uyarıda hiçbir zaman isim veya içerik yazmaz."
+        ]
+       },
+       {
+        "text": [
+         "“Daha sonra gelecek” altında yazanları cemaat henüz açmadı."
+        ]
+       }
+      ]
+     }
+    ],
+    "abschnitte": [
+     {
+      "titel": "Bildirim yerine günde bir e-posta",
+      "anker": "email-am-tag",
+      "bloecke": [
+       {
+        "art": "absatz",
+        "text": [
+         "Bunun için hesabınızda onaylanmış bir e-posta adresi olmalıdır."
+        ]
+       },
+       {
+        "art": "liste",
+        "nummern": true,
+        "punkte": [
+         {
+          "text": [
+           {
+            "ziel": "/mein-bereich/benachrichtigungen",
+            "text": [
+             "Bildirimler"
+            ]
+           },
+           " sayfasını açın ve “E-posta ile özet” bölümüne gidin."
+          ]
+         },
+         {
+          "text": [
+           "İstediğiniz konuları işaretleyin."
+          ]
+         },
+         {
+          "text": [
+           "“Seçimi kaydet”e dokunun."
+          ]
+         }
+        ]
+       },
+       {
+        "art": "absatz",
+        "text": [
+         {
+          "fett": [
+           "Bilmekte fayda var"
+          ]
+         }
+        ]
+       },
+       {
+        "art": "liste",
+        "nummern": false,
+        "punkte": [
+         {
+          "text": [
+           "E-posta günde en fazla bir kez gelir, o da yeni bir şey varsa."
+          ]
+         },
+         {
+          "text": [
+           "Artık istemiyorsanız bütün işaretleri kaldırın ve kaydedin."
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "titel": "Bir görevde yardım etmek",
+    "anker": "mithelfen",
+    "bloecke": [
+     {
+      "art": "absatz",
+      "text": [
+       {
+        "ziel": "/mein-bereich/ehrenamt",
+        "text": [
+         "Gönüllü ol"
+        ]
+       },
+       " sayfasını açın."
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": true,
+      "punkte": [
+       {
+        "text": [
+         "Size uyan bir görev arayın. Her boş çizim bir boş yer demektir."
+        ]
+       },
+       {
+        "text": [
+         "“Ben yaparım”a dokunun. Yeriniz renklenir ve görev “Hesabım”ın ilk sayfasında yazar."
+        ]
+       }
+      ]
+     },
+     {
+      "art": "bild",
+      "bild": "eltern-mithelfen",
+      "alt": "Yerleriyle birlikte iki görev ve “Ben yaparım” düğmesi"
+     },
+     {
+      "art": "absatz",
+      "text": [
+       {
+        "fett": [
+         "Bilmekte fayda var"
+        ]
+       }
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": false,
+      "punkte": [
+       {
+        "text": [
+         "Gelemeyecekseniz “Vazgeçtim”e dokunun. Az zaman kaldıysa lütfen cemaate de haber verin."
+        ]
+       },
+       {
+        "text": [
+         "Görev iptal olursa veya saati değişirse size e-posta gelir."
+        ]
+       }
+      ]
+     }
+    ],
+    "abschnitte": []
+   },
+   {
+    "titel": "Hatme katılmak",
+    "anker": "hatim",
+    "bloecke": [
+     {
+      "art": "absatz",
+      "text": [
+       "Bir hatimde birçok kişi Kur’an’ın tamamını birlikte okur. Herkes 30 cüzden birini veya birkaçını üstlenir."
+      ]
+     },
+     {
+      "art": "absatz",
+      "text": [
+       {
+        "ziel": "/mein-bereich/hatim",
+        "text": [
+         "Hatim"
+        ]
+       },
+       " sayfasını açın."
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": true,
+      "punkte": [
+       {
+        "text": [
+         "Boş bir cüze dokunun. Boş cüzler altın kenarlı yıldızlardır. O cüz artık sizindir."
+        ]
+       },
+       {
+        "text": [
+         "Kutunun altında şimdi “Cüzleriniz” yazar. Okumak için orada örneğin “19. cüzü oku”ya dokunun."
+        ]
+       },
+       {
+        "text": [
+         "Bitirince “Okudum”a dokunun."
+        ]
+       }
+      ]
+     },
+     {
+      "art": "bild",
+      "bild": "eltern-hatim",
+      "alt": "30 cüzlü kutu: Beyazlar okundu, altın kenarlılar boş"
+     },
+     {
+      "art": "absatz",
+      "text": [
+       {
+        "fett": [
+         "Bilmekte fayda var"
+        ]
+       }
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": false,
+      "punkte": [
+       {
+        "text": [
+         "Aynı anda en fazla üç cüz alabilirsiniz. Yetiştiremezseniz “Geri ver”e dokunun."
+        ]
+       },
+       {
+        "text": [
+         "Kimin hangi cüzü okuduğunu yalnızca cemaatin yönetimi görür."
+        ]
+       }
+      ]
+     }
+    ],
+    "abschnitte": []
+   },
+   {
+    "titel": "Henüz hesabım yok",
+    "anker": "konto-anlegen",
+    "bloecke": [
+     {
+      "art": "absatz",
+      "text": [
+       "Çocuk kursa kabul edilince velilere e-postayla bir davet gelir. Çocuğunuz henüz kayıtlı değil mi? Bunu ",
+       {
+        "ziel": "/bildung/voranmeldung",
+        "text": [
+         "Öğrenci Ön Kayıt"
+        ]
+       },
+       " sayfasında yapabilirsiniz."
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": true,
+      "punkte": [
+       {
+        "text": [
+         "E-postayı açın ve “Daveti kabul et”e dokunun."
+        ]
+       },
+       {
+        "text": [
+         "En az 12 karakterli bir şifre düşünün. Birkaç kelimelik bir cümle akılda kolay kalır."
+        ]
+       },
+       {
+        "text": [
+         "Gizlilik bildirimini okuyun ve kutuyu işaretleyin."
+        ]
+       },
+       {
+        "text": [
+         "“Hesap oluştur”a dokunun. Sonra giriş yapın."
+        ]
+       }
+      ]
+     },
+     {
+      "art": "absatz",
+      "text": [
+       {
+        "fett": [
+         "Bilmekte fayda var"
+        ]
+       }
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": false,
+      "punkte": [
+       {
+        "text": [
+         "E-posta gelmedi mi? Spam klasörüne bakın. Orada da yoksa cemaate sorun: ",
+         {
+          "ziel": "/kontakt",
+          "text": [
+           "İletişim"
+          ]
+         },
+         "."
+        ]
+       },
+       {
+        "text": [
+         "Şifrenizi mi unuttunuz? ",
+         {
+          "ziel": "/passwort-vergessen",
+          "text": [
+           "Şifremi unuttum"
+          ]
+         },
+         " sayfasında yeni şifre için bir bağlantı alırsınız. Bağlantı 60 dakika geçerlidir."
+        ]
+       }
+      ]
+     }
+    ],
+    "abschnitte": [
+     {
+      "titel": "Hesabı daha iyi korumak",
+      "anker": "zweiter-faktor",
+      "bloecke": [
+       {
+        "art": "absatz",
+        "text": [
+         "İki faktörlü girişte çalınmış bir şifre tek başına yetmez. Telefonunuzda sayı kodları gösteren bir uygulama gerekir (kimlik doğrulama uygulaması). Uygulama hazırsa ",
+         {
+          "ziel": "/mein-bereich/konto",
+          "text": [
+           "Hesap"
+          ]
+         },
+         " sayfasını açın."
+        ]
+       },
+       {
+        "art": "liste",
+        "nummern": true,
+        "punkte": [
+         {
+          "text": [
+           "“İki faktörlü giriş”e dokunun."
+          ]
+         },
+         {
+          "text": [
+           "Şifrenizi girin."
+          ]
+         },
+         {
+          "text": [
+           "“Devam”a dokunun."
+          ]
+         },
+         {
+          "text": [
+           "Uygulamayı sayfada gösterildiği gibi bağlayın ve uygulamadaki kodu girin."
+          ]
+         },
+         {
+          "text": [
+           "Yedek kodları bir yere yazın. Telefon yanınızda değilse onlarla girersiniz."
+          ]
+         }
+        ]
+       },
+       {
+        "art": "bild",
+        "bild": "eltern-zweiter-faktor",
+        "alt": "Açık “İki faktörlü giriş” satırı, şifre alanı ve “Devam” düğmesi"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "titel": "Verilerimi görmek veya silmek",
+    "anker": "meine-daten",
+    "bloecke": [
+     {
+      "art": "absatz",
+      "text": [
+       {
+        "ziel": "/mein-bereich/konto",
+        "text": [
+         "Hesap"
+        ]
+       },
+       " sayfasını açın."
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": false,
+      "punkte": [
+       {
+        "text": [
+         {
+          "fett": [
+           "Görmek:"
+          ]
+         },
+         " Önce “Verilerim”e, sonra “Verileri indir”e dokunun. Hesabınızla ilgili kayıtlı her şey bir dosya olarak iner."
+        ]
+       },
+       {
+        "text": [
+         {
+          "fett": [
+           "Silmek:"
+          ]
+         },
+         " Önce “Hesabı sil”e, sonra “Silinmesini talep et”e dokunun. Sayfa size hesabın en geç hangi gün silineceğini söyler."
+        ]
+       },
+       {
+        "text": [
+         {
+          "fett": [
+           "Çocuğunuzun verileri:"
+          ]
+         },
+         " Çocuğunuzun erişimini onayı geri alarak silersiniz, bakınız: ",
+         {
+          "ziel": "#einwilligung",
+          "text": [
+           "Onaylar"
+          ]
+         },
+         ". Diğer her şey için cemaate yazın."
+        ]
+       }
+      ]
+     },
+     {
+      "art": "absatz",
+      "text": [
+       "Daha fazla bilgi ",
+       {
+        "ziel": "/datenschutz",
+        "text": [
+         "gizlilik bildiriminde"
+        ]
+       },
+       " yazar."
+      ]
+     }
+    ],
+    "abschnitte": []
+   },
+   {
+    "titel": "Kime sorabilirim?",
+    "anker": "hilfe",
+    "bloecke": [
+     {
+      "art": "tabelle",
+      "kopf": [
+       [
+        "Soru"
+       ],
+       [
+        "Buradan yardım alırsınız"
+       ]
+      ],
+      "zeilen": [
+       [
+        [
+         "Ders, ders günleri, ilerleme"
+        ],
+        [
+         {
+          "ziel": "#lehrkraft-schreiben",
+          "text": [
+           "Veli kanalında"
+          ]
+         },
+         " öğretmen"
+        ]
+       ],
+       [
+        [
+         "Hesap, davet, teknik"
+        ],
+        [
+         "Cemaat, ",
+         {
+          "ziel": "/kontakt",
+          "text": [
+           "İletişim"
+          ]
+         },
+         " sayfasından"
+        ]
+       ],
+       [
+        [
+         "Bir çocuk için endişeleniyorsunuz"
+        ],
+        [
+         "Çocuk koruma sorumlusu, ",
+         {
+          "ziel": "/kontakt",
+          "text": [
+           "İletişim"
+          ]
+         },
+         " sayfasından ulaşırsınız"
+        ]
+       ],
+       [
+        [
+         "Çocuğunuz biriyle konuşmak istiyor"
+        ],
+        [
+         "Nummer gegen Kummer, ücretsiz: ",
+         {
+          "ziel": "tel:116111",
+          "text": [
+           "116 111"
+          ]
+         }
+        ]
+       ],
+       [
+        [
+         "Siz biriyle konuşmak istiyorsunuz"
+        ],
+        [
+         "Veli hattı (Elterntelefon), ücretsiz: ",
+         {
+          "ziel": "tel:08001110550",
+          "text": [
+           "0800 111 0 550"
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    ],
+    "abschnitte": []
+   }
+  ]
+ },
+ {
+  "band": "lernapp-lernende",
+  "bereich": "mein-bereich",
+  "fuer": [
+   "kind",
+   "eltern"
+  ],
+  "kurz": "Ders yapın, internetsiz öğrenin, tekrar edin ve grubunuzun görevlerini bulun.",
+  "stand": "2026-12-24",
+  "entwurf": true,
+  "titel": "Öğrenme uygulaması: dil öğrenmek",
+  "vorspann": [
+   {
+    "art": "absatz",
+    "text": [
+     {
+      "ziel": "/lern-app/tr",
+      "text": [
+       "Öğrenme uygulaması"
+      ]
+     },
+     " ile öğrenen herkes için, çocuklar ve yetişkinler. Ücretsizdir. Hesap gerekmez. Süre sınırı yoktur, yanlış cevabın cezası da yoktur."
+    ]
+   },
+   {
+    "art": "absatz",
+    "text": [
+     "Uygulama Almanca, Türkçe ve Arapça açılır. Düğmelerin adlarını burada Türkçe yazıyoruz. Resimler Almanca sayfadan alınmıştır, düğmeler aynı yerdedir."
+    ]
+   }
+  ],
+  "kapitel": [
+   {
+    "titel": "Nasıl başlarım?",
+    "anker": "anfangen",
+    "bloecke": [
+     {
+      "art": "absatz",
+      "text": [
+       {
+        "ziel": "/lern-app/tr",
+        "text": [
+         "Öğrenme uygulaması"
+        ]
+       },
+       " sayfasını açın."
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": true,
+      "punkte": [
+       {
+        "text": [
+         "“Dil öğren” altında bir dil seçin."
+        ]
+       },
+       {
+        "text": [
+         "Altın renkli “İlk ders” çubuğuna dokunun. Ders hemen başlar."
+        ]
+       }
+      ]
+     },
+     {
+      "art": "bild",
+      "bild": "lernapp-anfangen",
+      "alt": "“Türkçe” dilinin kutusu ve altın renkli “İlk ders” çubuğu"
+     },
+     {
+      "art": "absatz",
+      "text": [
+       {
+        "fett": [
+         "Bilmekte fayda var"
+        ]
+       }
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": false,
+      "punkte": [
+       {
+        "text": [
+         "Çubuğa değil de kutuya dokunursanız bütün dersleri görürsünüz. İstediğiniz yerden başlayabilirsiniz."
+        ]
+       },
+       {
+        "text": [
+         "Düğmelerin Almanca mı, Türkçe mi, Arapça mı olacağını sayfanın en altında seçersiniz."
+        ]
+       },
+       {
+        "text": [
+         "Bir dahaki sefere üstte “Öğrenmeye devam et” yazar. Oradan kaldığınız yere dönersiniz."
+        ]
+       }
+      ]
+     }
+    ],
+    "abschnitte": [
+     {
+      "titel": "Almanca öğrenmek istiyorum",
+      "anker": "deutsch-lernen",
+      "bloecke": [
+       {
+        "art": "absatz",
+        "text": [
+         "Türkçe veya Arapça mı konuşuyorsunuz? O zaman açıklamalar sizin dilinizde gelir. Uygulama Türkçe açıksa “Almanca” kutusu zaten “Dil öğren” altındadır. Açıklamaları başka bir dilde istiyorsanız:"
+        ]
+       },
+       {
+        "art": "liste",
+        "nummern": true,
+        "punkte": [
+         {
+          "text": [
+           "Başlangıç sayfasında “Başka bir ana dille öğren” bölümüne gidin."
+          ]
+         },
+         {
+          "text": [
+           "İstediğiniz dile dokunun."
+          ]
+         },
+         {
+          "text": [
+           "Altında “Almanca”ya dokunun."
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "titel": "Biraz biliyorum. Nereden başlayayım?",
+      "anker": "einstufungstest",
+      "bloecke": [
+       {
+        "art": "liste",
+        "nummern": true,
+        "punkte": [
+         {
+          "text": [
+           "Dilinizin kutusuna, sonra “Seviye testi”ne dokunun."
+          ]
+         },
+         {
+          "text": [
+           "“Teste başla”ya dokunun. En fazla 9 soru gelir."
+          ]
+         },
+         {
+          "text": [
+           "Bir şeyi bilmiyorsanız “Bilmiyorum”a dokunun."
+          ]
+         },
+         {
+          "text": [
+           "Sonunda uygulama size bir öneri yapar. “Buradan başla”ya dokunun. Size zor gelirse “Daha kolaydan başla”yı seçin."
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "titel": "Uygulamayı telefonun ana ekranına koymak",
+      "anker": "startbildschirm",
+      "bloecke": [
+       {
+        "art": "liste",
+        "nummern": true,
+        "punkte": [
+         {
+          "text": [
+           "Öğrenme uygulamasını tarayıcıda açın."
+          ]
+         },
+         {
+          "text": [
+           "Tarayıcının menüsünü açın. iPhone’da bu, paylaşma simgesidir."
+          ]
+         },
+         {
+          "text": [
+           "“Ana ekrana ekle”ye dokunun."
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "titel": "Bir dersi nasıl yaparım?",
+    "anker": "lektion",
+    "bloecke": [
+     {
+      "art": "absatz",
+      "text": [
+       "Bir derste yalnızca birkaç görev vardır. Üstte dokuma bir şerit görürsünüz. Her görevle biraz daha uzar."
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": true,
+      "punkte": [
+       {
+        "text": [
+         "Görevi okuyun."
+        ]
+       },
+       {
+        "text": [
+         "Cevabınıza dokunun veya cevabınızı yazın."
+        ]
+       },
+       {
+        "text": [
+         "“Kontrol et”e dokunun. Doğru olup olmadığını hemen görürsünüz."
+        ]
+       },
+       {
+        "text": [
+         "“Devam”a dokunun."
+        ]
+       }
+      ]
+     },
+     {
+      "art": "bild",
+      "bild": "lernapp-lektion",
+      "alt": "Birkaç cevaplı bir görev, biri seçili, altında “Kontrol et” düğmesi"
+     },
+     {
+      "art": "absatz",
+      "text": [
+       {
+        "fett": [
+         "Bilmekte fayda var"
+        ]
+       }
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": false,
+      "punkte": [
+       {
+        "text": [
+         "Yanlış mı oldu? O zaman uygulama doğru cevabı gösterir. Görev en sonda bir kez daha gelir."
+        ]
+       },
+       {
+        "text": [
+         "Küçük bir yazım hatası çoğu zaman sorun olmaz. O zaman “Neredeyse doğru – bu da sayılır.” yazar."
+        ]
+       },
+       {
+        "text": [
+         "Bilgisayarda her şey klavyeyle de olur: Cevabı rakamlarla seçersiniz."
+        ]
+       }
+      ]
+     }
+    ],
+    "abschnitte": [
+     {
+      "titel": "Artık vaktim yok",
+      "anker": "pause",
+      "bloecke": [
+       {
+        "art": "absatz",
+        "text": [
+         "Uzun derslerin ortasında uygulama sorar: “Devam mı, sonra mı?”"
+        ]
+       },
+       {
+        "art": "liste",
+        "nummern": true,
+        "punkte": [
+         {
+          "text": [
+           "“Sonra”ya dokunun."
+          ]
+         },
+         {
+          "text": [
+           "Vaktiniz olunca dersi yeniden açın. Tam kaldığınız yerden devam eder."
+          ]
+         }
+        ]
+       },
+       {
+        "art": "absatz",
+        "text": [
+         "Sayfayı kapatmanız da yeter. Uygulama yerinizi yedi gün boyunca aklında tutar."
+        ]
+       }
+      ]
+     },
+     {
+      "titel": "Bir şey dinlemem gerekiyor",
+      "anker": "hoeren",
+      "bloecke": [
+       {
+        "art": "liste",
+        "nummern": true,
+        "punkte": [
+         {
+          "text": [
+           "“Dinle”ye dokunun. Çok mu hızlıydı? “Yavaş dinle”ye dokunun."
+          ]
+         },
+         {
+          "text": [
+           "Duyduğunuzu seçin veya yazın."
+          ]
+         },
+         {
+          "text": [
+           "“Kontrol et”e dokunun."
+          ]
+         }
+        ]
+       },
+       {
+        "art": "absatz",
+        "text": [
+         "Bulunduğunuz yer gürültülü mü? “Şu an dinleyemiyorum”a dokunun. O zaman bu derste dinleme alıştırması gelmez. “Ses kaydı gelecek” yazıyorsa henüz ses kaydı yoktur."
+        ]
+       }
+      ]
+     },
+     {
+      "titel": "Bir şey söylemem gerekiyor",
+      "anker": "sprechen",
+      "bloecke": [
+       {
+        "art": "liste",
+        "nummern": true,
+        "punkte": [
+         {
+          "text": [
+           "“Kayda başla”ya dokunun ve cümleyi söyleyin. Tarayıcı belki mikrofon için izin ister. “İzin ver”e dokunun."
+          ]
+         },
+         {
+          "text": [
+           "“Kaydı bitir”e dokunun."
+          ]
+         },
+         {
+          "text": [
+           "Kaydınızı dinleyin."
+          ]
+         },
+         {
+          "text": [
+           "Nasıl geçtiğini kendiniz söyleyin: “Daha çalışmalıyım”, “İdare eder” veya “İyi”."
+          ]
+         }
+        ]
+       },
+       {
+        "art": "absatz",
+        "text": [
+         "Kaydınız cihazınızda kalır. Başka kimse duymaz. Şu an konuşmak istemiyorsanız “Şu anda konuşamıyorum”a dokunun."
+        ]
+       },
+       {
+        "art": "absatz",
+        "text": [
+         "Almanca ve Türkçede uygulama sizi dinleyip hangi kelimeleri anladığını gösterebilir. Bu bir not değildir. Bunun için bir kez “Konuşma kontrolünü yükle”ye dokunun, en iyisi Wi-Fi varken. İstemiyorsanız “Konuşma kontrolü olmadan çalış”a dokunun."
+        ]
+       }
+      ]
+     },
+     {
+      "titel": "Bir metin yazmam gerekiyor",
+      "anker": "schreiben",
+      "bloecke": [
+       {
+        "art": "absatz",
+        "text": [
+         "Bu görevler A2 seviyesinden itibaren gelir."
+        ]
+       },
+       {
+        "art": "liste",
+        "nummern": true,
+        "punkte": [
+         {
+          "text": [
+           "Metninizi alana yazın. Uygulama altta kelimeleri sayar."
+          ]
+         },
+         {
+          "text": [
+           "“Metni kontrol et”e dokunun. Önemli bir kelime eksikse uygulama gösterir."
+          ]
+         },
+         {
+          "text": [
+           "“Örnek cevap” altındaki metni okuyun ve karşılaştırın."
+          ]
+         },
+         {
+          "text": [
+           "Metninizden ne kadar memnun olduğunuzu kendiniz söyleyin."
+          ]
+         }
+        ]
+       },
+       {
+        "art": "absatz",
+        "text": [
+         "Metniniz cihazınızda kalır. İsterseniz onu ",
+         {
+          "ziel": "#text-senden",
+          "text": [
+           "öğretmeninize gönderebilirsiniz"
+          ]
+         },
+         "."
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "titel": "İnternet olmadan nasıl öğrenirim?",
+    "anker": "offline",
+    "bloecke": [
+     {
+      "art": "absatz",
+      "text": [
+       "Dersleri önceden kaydedin, en iyisi Wi-Fi varken. ",
+       {
+        "ziel": "/lern-app/tr",
+        "text": [
+         "Öğrenme uygulaması"
+        ]
+       },
+       " sayfasını açın ve dilinizin kutusuna dokunun."
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": true,
+      "punkte": [
+       {
+        "text": [
+         "Öğrenmek istediğiniz üniteyi bulun."
+        ]
+       },
+       {
+        "text": [
+         "“Üniteyi çevrimdışı kaydet”e dokunun. Uygulama ne kadar yer gerektiğini önceden yazar."
+        ]
+       },
+       {
+        "text": [
+         "“Çevrimdışı kaydedildi” yazana kadar bekleyin."
+        ]
+       }
+      ]
+     },
+     {
+      "art": "bild",
+      "bild": "lernapp-offline",
+      "alt": "Öğrenme yolunda bir ünite, altta “Üniteyi çevrimdışı kaydet” düğmesi ve gereken yer"
+     },
+     {
+      "art": "absatz",
+      "text": [
+       {
+        "fett": [
+         "Bilmekte fayda var"
+        ]
+       }
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": false,
+      "punkte": [
+       {
+        "text": [
+         "Her seviyenin sonunda hepsini birden kaydeden bir düğme vardır, örneğin “A1: tüm seviyeyi çevrimdışı kaydet”."
+        ]
+       },
+       {
+        "text": [
+         "“Yeniden kaydet” yazıyorsa hâlâ bir şey eksiktir. Wi-Fi’ye bağlanın ve ona dokunun."
+        ]
+       }
+      ]
+     }
+    ],
+    "abschnitte": []
+   },
+   {
+    "titel": "Bugün neyi tekrar etmeliyim?",
+    "anker": "wiederholen",
+    "bloecke": [
+     {
+      "art": "absatz",
+      "text": [
+       "Uygulama yakında unutabileceklerinizi takip eder ve size tam onları bir daha sorar. ",
+       {
+        "ziel": "/lern-app/tr",
+        "text": [
+         "Öğrenme uygulaması"
+        ]
+       },
+       " sayfasını açın."
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": true,
+      "punkte": [
+       {
+        "text": [
+         "“Bugün” altında kaç tekrarın beklediği yazar."
+        ]
+       },
+       {
+        "text": [
+         "“Şimdi tekrar et”e dokunun."
+        ]
+       },
+       {
+        "text": [
+         "Kısa turu sonuna kadar yapın."
+        ]
+       }
+      ]
+     },
+     {
+      "art": "absatz",
+      "text": [
+       {
+        "fett": [
+         "Bilmekte fayda var"
+        ]
+       }
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": false,
+      "punkte": [
+       {
+        "text": [
+         "Orada “Tekrar edilecek bir şey yok” yazıyorsa her şey yolunda. Yeni bir şey öğrenin."
+        ]
+       }
+      ]
+     }
+    ],
+    "abschnitte": [
+     {
+      "titel": "Daha önce öğrendiğim bir kelimeyi arıyorum",
+      "anker": "wortschatz",
+      "bloecke": [
+       {
+        "art": "liste",
+        "nummern": true,
+        "punkte": [
+         {
+          "text": [
+           "Üstte “Kelimeler”e dokunun. Bildiğiniz bütün kelimeler oradadır."
+          ]
+         },
+         {
+          "text": [
+           "“Kelime ara” alanına yazın veya listeye göz atın."
+          ]
+         },
+         {
+          "text": [
+           "Kendinizi denemek isterseniz “Çevirileri gizle”ye dokunun."
+          ]
+         }
+        ]
+       },
+       {
+        "art": "absatz",
+        "text": [
+         "Her kelimede ne kadar iyi bildiğinizi görürsünüz: “tanıştın”, “pekişiyor” veya “biliyorsun”."
+        ]
+       }
+      ]
+     },
+     {
+      "titel": "Şimdiye kadar neler başardım?",
+      "anker": "fortschritt",
+      "bloecke": [
+       {
+        "art": "absatz",
+        "text": [
+         "Üstte “İlerleme”ye dokunun. Orada öğrendiğiniz günleri, derslerinizi, rozetlerinizi ve XP’lerinizi görürsünüz. XP puan demektir. Çalıştıkça puan alırsınız."
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "titel": "Günde ne kadar öğrenmek istiyorum?",
+    "anker": "tagesziel",
+    "bloecke": [
+     {
+      "art": "absatz",
+      "text": [
+       "Hedefi siz belirlersiniz. Ulaşamazsanız hiçbir şey olmaz. ",
+       {
+        "ziel": "/lern-app/tr",
+        "text": [
+         "Öğrenme uygulaması"
+        ]
+       },
+       " sayfasını açın ve üstteki dişli simgesine dokunun."
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": true,
+      "punkte": [
+       {
+        "text": [
+         "“Günlük hedef” bölümüne gidin."
+        ]
+       },
+       {
+        "text": [
+         "Size uyanı seçin, örneğin “Günde 1 ders” veya “Günlük hedef yok”. Hemen geçerli olur."
+        ]
+       }
+      ]
+     },
+     {
+      "art": "bild",
+      "bild": "lernapp-tagesziel",
+      "alt": "“Günlük hedef” ayarı, günlük puan veya ders sayısıyla"
+     }
+    ],
+    "abschnitte": [
+     {
+      "titel": "Tatildeyim veya hastayım",
+      "anker": "ruhezeit",
+      "bloecke": [
+       {
+        "art": "absatz",
+        "text": [
+         "Uygulama kaç gün arka arkaya öğrendiğinizi sayar. Buna “Seri” denir. Ara verince seri bitmek zorunda değildir."
+        ]
+       },
+       {
+        "art": "liste",
+        "nummern": true,
+        "punkte": [
+         {
+          "text": [
+           "Üstteki dişli simgesine dokunun ve “Dinlenme zamanı” bölümüne gidin."
+          ]
+         },
+         {
+          "text": [
+           "“İlk gün” ve “Son gün”ü seçin. Bunu sonradan da yapabilirsiniz."
+          ]
+         },
+         {
+          "text": [
+           "“Dinlenme zamanı ekle”ye dokunun."
+          ]
+         }
+        ]
+       },
+       {
+        "art": "absatz",
+        "text": [
+         "Yılda 30 gün dinlenme zamanınız vardır. Ayrıca her hafta iki mola günü kendiliğinden eklenir. Bunu “Seri” altında değiştirebilirsiniz."
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "titel": "Burada bir yanlışlık var",
+    "anker": "fehler-melden",
+    "bloecke": [
+     {
+      "art": "absatz",
+      "text": [
+       "Bir hata mı buldunuz? Bize bildirin. Bunun için hesap gerekmez. Görevi cevaplayın ve “Kontrol et”e dokunun. Altta “Hata bildir” çıkar. Ona dokunun."
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": true,
+      "punkte": [
+       {
+        "text": [
+         "Neyin yanlış olduğunu seçin, örneğin “Cevabım doğru sayılmalıydı”."
+        ]
+       },
+       {
+        "text": [
+         "“Bildirimi gönder”e dokunun."
+        ]
+       }
+      ]
+     },
+     {
+      "art": "bild",
+      "bild": "lernapp-melden",
+      "alt": "Nedenler ve “Bildirimi gönder” düğmesiyle “Hata bildir” penceresi"
+     },
+     {
+      "art": "absatz",
+      "text": [
+       {
+        "fett": [
+         "Bilmekte fayda var"
+        ]
+       }
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": false,
+      "punkte": [
+       {
+        "text": [
+         "Bize yalnızca görev ve neden gelir. Kim olduğunuzu öğrenmeyiz."
+        ]
+       },
+       {
+        "text": [
+         "“Henüz anadili konuşanlarca kontrol edilmedi.” şu demektir: Cümleleri bir bilgisayar yazdı ve kontrol etti. İnsanların kontrolü henüz bitmedi."
+        ]
+       }
+      ]
+     }
+    ],
+    "abschnitte": [
+     {
+      "titel": "“İslami bilgi” kursunda “Taslak” ne demek?",
+      "anker": "entwurf",
+      "bloecke": [
+       {
+        "art": "absatz",
+        "text": [
+         "Bu kursu cemaatin âlimleri inceler. Bir derste “Taslak” yazıyorsa o dersi henüz incelemediler. İncelenmiş bir derste inceleme tarihi yazar. Emin değilseniz öğretmeninize, imama veya hocaya sorun."
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "titel": "Yeni bir telefonum var",
+    "anker": "neues-geraet",
+    "bloecke": [
+     {
+      "art": "absatz",
+      "text": [
+       "Hesabınız yoksa öğrenme durumunuz yalnızca cihazınızda durur. Onu dosya olarak yanınıza alın."
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": true,
+      "punkte": [
+       {
+        "text": [
+         "Eski cihazda üstteki dişli simgesine dokunun."
+        ]
+       },
+       {
+        "text": [
+         "“Verilerin” bölümüne gidin ve “Dosya olarak kaydet”e dokunun."
+        ]
+       },
+       {
+        "text": [
+         "Dosyayı yeni cihaza gönderin."
+        ]
+       },
+       {
+        "text": [
+         "Yeni cihazda aynı yerde “Dosyayı içe aktar”a dokunun ve dosyayı seçin."
+        ]
+       }
+      ]
+     },
+     {
+      "art": "absatz",
+      "text": [
+       {
+        "fett": [
+         "Bilmekte fayda var"
+        ]
+       }
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": false,
+      "punkte": [
+       {
+        "text": [
+         "Yeni cihazda zaten olanlar silinmez."
+        ]
+       },
+       {
+        "text": [
+         "Tarayıcının gizli penceresinde hiçbir şey kaydedilmez. Pencereyi kapatınca hepsi gider."
+        ]
+       },
+       {
+        "text": [
+         "Sizinle aynı tarayıcıyı kullanan kişi öğrenme durumunuzu görür."
+        ]
+       }
+      ]
+     }
+    ],
+    "abschnitte": [
+     {
+      "titel": "Hesapla birkaç cihazda öğrenmek",
+      "anker": "konto",
+      "bloecke": [
+       {
+        "art": "liste",
+        "nummern": true,
+        "punkte": [
+         {
+          "text": [
+           "Üstteki dişli simgesine dokunun ve “Hesap ve eşitleme” bölümüne gidin."
+          ]
+         },
+         {
+          "text": [
+           "“Hesabımla bağla”ya dokunun ve giriş yapın."
+          ]
+         },
+         {
+          "text": [
+           "Bunu her cihazda bir kez yapın."
+          ]
+         }
+        ]
+       },
+       {
+        "art": "absatz",
+        "text": [
+         "Bunun için “Öğrenme uygulaması” onayı gerekir. 16 yaşından küçükseniz onayı anne babanız “Hesabım” bölümünde ",
+         {
+          "ziel": "/mein-bereich/kinder",
+          "text": [
+           "Çocuklarım"
+          ]
+         },
+         " altında verir. 16 yaşından itibaren onayı kendiniz ",
+         {
+          "ziel": "/mein-bereich/konto",
+          "text": [
+           "Hesap"
+          ]
+         },
+         " sayfasında verirsiniz. Orada geri de alabilirsiniz. O zaman bizde kayıtlı olanı sileriz. Cihazınızdaki her şey kalır."
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "titel": "Öğretmenim bana hangi görevleri verdi?",
+    "anker": "gruppe",
+    "bloecke": [
+     {
+      "art": "absatz",
+      "text": [
+       "Bunun için hesabınız gerekir. ",
+       {
+        "ziel": "/lern-app/tr",
+        "text": [
+         "Öğrenme uygulaması"
+        ]
+       },
+       " sayfasını açın."
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": true,
+      "punkte": [
+       {
+        "text": [
+         "En altta “Grup”a dokunun."
+        ]
+       },
+       {
+        "text": [
+         "“Grubumu göster”e dokunun. Giriş yapmadıysanız “Giriş yap”a dokunun. Çocuklar “Çocuk girişi”ni seçer."
+        ]
+       },
+       {
+        "text": [
+         "“Görevler” altında ne öğreneceğiniz ve son gün yazar. “Aç”a dokunun."
+        ]
+       }
+      ]
+     },
+     {
+      "art": "absatz",
+      "text": [
+       {
+        "fett": [
+         "Bilmekte fayda var"
+        ]
+       }
+      ]
+     },
+     {
+      "art": "liste",
+      "nummern": false,
+      "punkte": [
+       {
+        "text": [
+         "Aynı görevler ",
+         {
+          "ziel": "/mein-bereich",
+          "text": [
+           "Hesabım"
+          ]
+         },
+         " sayfasında da yazar."
+        ]
+       },
+       {
+        "text": [
+         "“Bu haftanın grup hedefi” hepinizin puanlarını toplar. İsimler orada yazmaz."
+        ]
+       },
+       {
+        "text": [
+         "Öğretmeniniz neleri bitirdiğinizi görür. Cevaplarınızı ve hatalarınızı görmez."
+        ]
+       }
+      ]
+     }
+    ],
+    "abschnitte": [
+     {
+      "titel": "Öğretmenime bir metin göndermek istiyorum",
+      "anker": "text-senden",
+      "bloecke": [
+       {
+        "art": "absatz",
+        "text": [
+         "Bu yalnızca öğretmeninizin size verdiği görevlerde olur."
+        ]
+       },
+       {
+        "art": "liste",
+        "nummern": true,
+        "punkte": [
+         {
+          "text": [
+           "Metninizi yazın ve “Metni kontrol et”e dokunun."
+          ]
+         },
+         {
+          "text": [
+           "“Hesabımla kontrol et” düğmesi varsa ona dokunun."
+          ]
+         },
+         {
+          "text": [
+           "“Öğretmene gönder”e dokunun."
+          ]
+         },
+         {
+          "text": [
+           "Cevabı daha sonra “Grup” altında “Gönderdiğim yazılar”da bulursunuz."
+          ]
+         }
+        ]
+       },
+       {
+        "art": "absatz",
+        "text": [
+         "Metni yalnızca öğretmeniniz okur. 12 ay sonra silinir. Daha önce silmek için “Gönderiyi sil”e dokunun."
+        ]
+       }
+      ]
+     },
+     {
+      "titel": "Başarı listesinde görünmek istiyor muyum?",
+      "anker": "bestenliste",
+      "bloecke": [
+       {
+        "art": "absatz",
+        "text": [
+         "Başarı listesi yalnızca 16 yaşından itibaren vardır, o da siz kabul ederseniz. O zaman başkaları adınızı, soyadınızın ilk harfini ve haftalık puanınızı görür."
+        ]
+       },
+       {
+        "art": "liste",
+        "nummern": true,
+        "punkte": [
+         {
+          "text": [
+           "En altta “Grup”a dokunun ve “Başarı listelerinde görün” bölümüne gidin."
+          ]
+         },
+         {
+          "text": [
+           "“Kabul ediyorum”a dokunun. “Beni gizle” ile hemen listeden çıkarsınız."
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "titel": "Bir şey çalışmıyor",
+    "anker": "hilfe",
+    "bloecke": [
+     {
+      "art": "tabelle",
+      "kopf": [
+       [
+        "Ne oldu?"
+       ],
+       [
+        "Bu yardım eder"
+       ]
+      ],
+      "zeilen": [
+       [
+        [
+         "İnternet olmadan ders açılmıyor"
+        ],
+        [
+         "Üniteyi önceden ",
+         {
+          "ziel": "#offline",
+          "text": [
+           "kaydedin"
+          ]
+         }
+        ]
+       ],
+       [
+        [
+         "Mikrofon çalışmıyor"
+        ],
+        [
+         "Tarayıcıya mikrofon için izin verin veya “Şu anda konuşamıyorum”a dokunun"
+        ]
+       ],
+       [
+        [
+         "Öğrenme durumum kayboldu"
+        ],
+        [
+         "Gizli bir pencere miydi? Dosya kaydettiyseniz “Dosyayı içe aktar”a dokunun"
+        ]
+       ],
+       [
+        [
+         "Cevabım aslında doğruydu"
+        ],
+        [
+         "“Hata bildir”e, sonra “Cevabım doğru sayılmalıydı”ya dokunun"
+        ]
+       ],
+       [
+        [
+         "“Eşitleme şu anda kullanılamıyor.”"
+        ],
+        [
+         "Cemaat hesapla öğrenmeyi henüz açmadı. Hesap olmadan öğrenmeye devam edin"
+        ]
+       ],
+       [
+        [
+         "Grupta görev yok"
+        ],
+        [
+         "Öğretmeninize sorun. Belki henüz görev vermedi"
+        ]
+       ],
+       [
+        [
+         "Sayfada “Bir şeyler ters gitti” yazıyor"
+        ],
+        [
+         "“Tekrar dene”ye dokunun. Öğrendikleriniz kaybolmaz"
+        ]
+       ]
+      ]
+     },
+     {
+      "art": "absatz",
+      "text": [
+       "Cümlelerin, resimlerin ve seslerin nereden geldiği uygulamanın en altında “Kaynaklar ve lisanslar” altında yazar. Cemaate ",
+       {
+        "ziel": "/kontakt",
+        "text": [
+         "İletişim"
+        ]
+       },
+       " sayfasından ulaşırsınız."
+      ]
+     }
+    ],
+    "abschnitte": []
+   }
+  ]
+ }
+]

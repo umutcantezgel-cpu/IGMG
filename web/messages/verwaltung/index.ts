@@ -55,6 +55,10 @@ import sprungwand from './sprungwand.json';
 import zeitzeile from './zeitzeile.json';
 // Dienstwand (Welle 25)
 import ehrenamt from './ehrenamt.json';
+// Gemeinsame Tafel (Welle 30)
+import tafel from './tafel.json';
+// Handbuch (Welle 29)
+import hilfe from './hilfe.json';
 
 type Teil = Record<string, unknown>;
 
@@ -104,4 +108,6 @@ export const VERWALTUNG: Record<string, Teil> = {
   sprungwand,
   zeitzeile,
   ehrenamt,
+  tafel,
+  hilfe,
 };

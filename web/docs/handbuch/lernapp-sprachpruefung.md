@@ -1,129 +1,169 @@
-# Handbuch für die Sprachprüfung der Lern-App
+---
+band: lernapp-sprachpruefung
+bereich: verwaltung
+fuer: sprachpruefung, bildung, administration
+kurz: Sätze und Übersetzungen der Lern-App prüfen, Prüfende eintragen, Meldungen erledigen.
+stand: 2026-12-24
+---
 
-Für Muttersprachlerinnen und Muttersprachler (Deutsch, Türkisch, Arabisch), die Inhalte der Lern-App stichprobenweise prüfen. Dazu ein kurzer Teil für die Redaktion der Lern-App, die Prüfende einrichtet (Abschnitt 7).
+# Die Sprachen der Lern-App prüfen
 
-**Stand:** 21.10.2026. Die Prüfoberfläche (Verwaltung → „Lern-App“ → „Sprachprüfung“) und die Seite „Prüfende“ sind gebaut; dieses Handbuch beschreibt sie so, wie sie sind. Bildschirmfotos folgen (Marke **[Bildschirmfoto folgt]**). Schaltflächen stehen in „Anführungszeichen“.
+Für Menschen, die Deutsch, Türkisch oder Arabisch als Muttersprache sprechen oder sehr gut können. Ein Computer hat die Sätze der Lern-App
+geschrieben. Sie lesen eine Auswahl davon und sagen, ob man das wirklich so sagt.
 
-**Die Prüfoberfläche gibt es auf Deutsch, Türkisch und Arabisch.** Oben wählen Sie die **„Sprache der Prüfoberfläche“**. Die Texte auf Türkisch und Arabisch sind Entwürfe; melden Sie Fehler bitte der Redaktion.
+Ab [Kapitel 5](#pruefende) geht es um die Aufgaben der Redaktion.
 
-## 1. Worum es geht
+<!-- intern -->
 
-- Die Sätze, Wörter und Übersetzungen der Sprachkurse sind **Entwürfe einer künstlichen Intelligenz**. Programme haben sie schon geprüft (Rechtschreibung, Grammatik, Satzlänge, Dubletten).
-- Bis Menschen sie geprüft haben, zeigt die Lern-App bei der Einheit den Hinweis **„Noch nicht von Muttersprachlern geprüft“**.
-- Sie prüfen **nicht alles**, sondern eine **Stichprobe** je Einheit. Besteht sie, fällt der Hinweis weg.
-- Sie prüfen nur in **Ihren Prüfsprachen** (Muttersprache oder sehr gute Kenntnisse).
-- **Religiöser Bezug:** Einträge mit religiösem Bezug (zum Beispiel eine Grußformel) brauchen zusätzlich zwei Freigaben von Imam und Hoca. Ihr Urteil ersetzt diese Freigaben nie; bis dahin bleiben solche Einträge in der App unsichtbar.
+Recht `lernapp.bearbeiten`: Rolle „Bildung“ oder Administration. Je Sprache mindestens zwei Personen (LM-01), geschätzt 60 Stunden je Sprache,
+verteilt auf mehrere. Die Texte der Prüfoberfläche auf Türkisch und Arabisch sind Entwürfe. Befunde übernimmt die Technik mit
+`pnpm lernapp:export-korrekturen` und der Inhalts-Pipeline; eine Korrektur eines Menschen ist danach eingefroren, kein neuer KI-Entwurf
+überschreibt sie. Hinweis der Sicherheitsprüfung S-L3, H-8: Auch die Administration darf prüfen, wenn unter „Prüfende“ eine Sprache für sie
+eingetragen ist, und kann sich selbst eintragen. Mit dem Vorstand vereinbaren, dass sie es nicht tut; jede Änderung steht im Protokoll.
 
-## 2. Ihr Konto
+Kein Bild zum Beurteilen: In der Vorführung hat kein Konto eine Prüfsprache und es gibt keine offene Stichprobe.
 
-1. Sie bekommen eine **Einladung per E-Mail**. Tippen Sie auf den Link.
-2. Legen Sie ein **Passwort** fest (mindestens 12 Zeichen).
-3. Richten Sie die **Zwei-Faktor-Anmeldung** ein (Pflicht): Authenticator-App, QR-Code scannen, Code eintippen, die **10 Ersatzcodes** auf Papier sicher aufbewahren.
-4. Melden Sie sich unter **`/verwaltung`** an. Sie landen direkt in der **Sprachprüfung**.
+<!-- /intern -->
 
-Ihre Rolle heißt **„Sprachprüfung“**. Sie sehen nur die Prüfoberfläche; Mediathek, Postfach und andere Bereiche der Verwaltung sind für Sie nicht sichtbar. Steht oben „Für Sie ist noch keine Prüfsprache hinterlegt“, fehlt der Eintrag unter „Prüfende“ (Abschnitt 7).
+## 1. Was soll ich heute prüfen? {#warteschlange}
 
-## 3. Die Warteschlange
+Öffnen Sie die [Sprachprüfung](/verwaltung/lernapp/sprachpruefung). Unter „Warteschlange“ stehen alle Einheiten in Ihren Sprachen.
 
-Unter **„Warteschlange“** sehen Sie alle Einheiten in Ihren Prüfsprachen. [Bildschirmfoto folgt]
+1. Oben können Sie wählen, ob die Seite Deutsch, Türkisch oder Arabisch ist.
+2. Steht bei einer Einheit schon „Stichprobe öffnen“, tippen Sie darauf. Dort hat jemand angefangen.
+3. Sonst tippen Sie auf „Stichprobe ziehen“. Die Website sucht dann Einträge zum Prüfen aus. Danach steht dort „Stichprobe öffnen“.
 
-| Spalte      | Bedeutung                                                                                                                                   |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Einheit     | Kurs und Einheit, zum Beispiel A1                                                                                                           |
-| Art         | **Zieltext** (Sätze und Wörter der Sprache), **Übersetzung** (in eine Ausgangssprache) oder **Audio** (Aufnahme bzw. Sprachausgabe)         |
-| Prüfsprache | die Sprache, die Sie beurteilen                                                                                                             |
-| Stand       | „noch keine Stichprobe“, „offen: x von y beurteilt“, „bestanden“, „nachbessern“; „Inhalt seitdem geändert“ heißt: es gibt einen neuen Stand |
-| Aktion      | „Stichprobe ziehen“, „Stichprobe öffnen“ oder „Ergebnis ansehen“                                                                            |
+**Gut zu wissen**
 
-**Stichprobe ziehen:** Die Plattform wählt die Einträge zufällig, aber nachvollziehbar aus:
+- Jede Einheit trägt ein Kürzel. „ar.a1.e03“ heißt: Arabisch, Stufe A1, Einheit 3.
+- „Zieltext“ ist die Sprache, die man lernt. „Übersetzung“ ist die Erklärung dazu. „Audio“ sind Aufnahmen.
+- Sie prüfen nur einen Teil, mindestens 20 Einträge. Alles, was Lernende gemeldet haben, ist immer dabei.
 
-- Text: mindestens **20 Einträge** oder **10 %** der Einheit, je nachdem, was mehr ist.
-- Audio: **10 %**, bei Arabisch **20 %**.
-- Die **ersten drei Einheiten** einer Sprache werden mit **30 %** geprüft („Einlauf: erhöhte Quote“). Nach drei bestandenen Einheiten in Folge gilt die normale Quote.
-- Einträge, die in der App **gemeldet** wurden, sind immer dabei.
+## 2. Wie prüfe ich einen Eintrag? {#beurteilen}
 
-## 4. Einträge beurteilen
+Oben sehen Sie alle Einträge als Sterne mit Nummern. Darunter liegt der Eintrag, der gerade dran ist.
 
-1. Tippen Sie auf **„Stichprobe öffnen“**. Sie sehen „Eintrag 1 von …“. [Bildschirmfoto folgt]
-2. Lesen Sie den **Zieltext** bzw. die **Übersetzung**. Bei Übersetzungen sehen Sie auch die **„Weiteren angenommenen Fassungen“** (Antworten, die die App als richtig gelten lässt).
-3. Bei Audio: **„Anhören“** oder **„Langsam anhören“**.
-4. Wählen Sie ein **Urteil**:
+1. Lesen Sie den Text und die Übersetzung. Bei Audio tippen Sie auf „Anhören“.
+2. Fragen Sie sich: Stimmt das? Und würde man es im Alltag so sagen?
+3. Wählen Sie „In Ordnung“, „Korrektur“ oder „Abgelehnt“.
+4. Ist etwas falsch, wählen Sie auch die „Fehlerkategorie“. Bei „Korrektur“ schreiben Sie die richtige Fassung in „Korrekturvorschlag“.
+5. Tippen Sie auf „Urteil speichern“. Der nächste offene Eintrag kommt von selbst.
 
-| Urteil         | Wann                                                         | Pflicht                                                                   |
-| -------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------- |
-| **In Ordnung** | Der Eintrag ist richtig und natürlich                        | –                                                                         |
-| **Korrektur**  | Er ist fast richtig; Sie wissen die richtige Fassung         | **Fehlerkategorie** und **Korrekturvorschlag** (nur der korrigierte Text) |
-| **Abgelehnt**  | Er ist falsch oder unpassend und nicht einfach zu verbessern | **Fehlerkategorie**                                                       |
+**Gut zu wissen**
 
-5. Freiwillig: ein **Kommentar**.
-6. Tippen Sie auf **„Urteil speichern“**, dann **„Nächster Eintrag“**.
+- Stehen „Weitere angenommene Fassungen“ dabei, lesen Sie auch diese. Die App lässt sie als richtige Antwort gelten.
+- Sie sind unsicher? Schreiben Sie es in den „Kommentar“.
+- Schreiben Sie keine Namen in den Kommentar, auch nicht den einer Kollegin.
 
-**Fehlerkategorien:**
+### Welches Urteil passt? {#urteile}
 
-- **Kritisch:** Bedeutung, Grammatik, anstößig, Aussprache (bei Audio). Ein kritisches Urteil **verbirgt den Eintrag sofort** in der App, bis eine Korrektur geprüft ist.
-- **Leicht:** Natürlichkeit, Zeichensetzung.
+| Ihr Urteil   | Wann                                                         | Das gehört dazu                        |
+| ------------ | ------------------------------------------------------------ | -------------------------------------- |
+| „In Ordnung“ | Der Eintrag ist richtig und klingt natürlich                 | Nichts weiter                          |
+| „Korrektur“  | Fast richtig, und Sie wissen, wie es heißen muss             | Fehlerkategorie und Korrekturvorschlag |
+| „Abgelehnt“  | Falsch oder unpassend, und es lässt sich nicht leicht ändern | Fehlerkategorie                        |
 
-**„Abgelehnt“** verbirgt den Eintrag ebenso sofort wie ein kritisches Urteil – mit jeder Kategorie, auch einer leichten.
+Fehler bei Bedeutung, Grammatik oder Aussprache gelten als kritisch, ebenso alles Anstößige. Dann verschwindet der Eintrag sofort aus der App, bis
+er verbessert ist. Natürlichkeit und Zeichensetzung gelten als leicht.
 
-**Sie bearbeiten nichts selbst.** Ihr Korrekturvorschlag geht an die Redaktion; sie arbeitet ihn in die Inhalte ein. Ihre Korrektur ist danach „eingefroren“: Ein neuer Entwurf der künstlichen Intelligenz überschreibt sie nicht.
+**„Abgelehnt“** verbirgt den Eintrag immer sofort, mit jeder Kategorie, auch einer leichten.
 
-**Texte mit religiöser Formel oder geschützter Wortfolge** nimmt das Korrekturfeld nicht an („Solche Einträge bearbeitet nur die religiöse Prüfung“). Wählen Sie dann „Abgelehnt“ mit einer Kategorie und schreiben Sie Ihren Hinweis in den Kommentar, **ohne die Formel oder die Wortfolge zu zitieren** – der Kommentar wird genauso geprüft und sonst nicht gespeichert. Beschreiben Sie die Stelle mit eigenen Worten (z. B. „zweites Wort“).
+Kommen Alkohol, Schweinefleisch oder Ähnliches vor, als wäre es selbstverständlich, nehmen Sie „Anstößig“.
 
-### Tastenkürzel
+### Die Seite nimmt meinen Text nicht an {#religioese-formel}
 
-Mit **„Tastenkürzel verwenden“** geht alles ohne Maus:
+Enthält Ihr Vorschlag eine religiöse Formel oder eine geschützte Wortfolge aus den religiösen Texten, speichert die Seite ihn nicht. Solche Einträge
+bearbeiten nur Imam und Hoca.
 
-| Taste | Wirkung               |
-| ----- | --------------------- |
-| 1     | In Ordnung und weiter |
-| 2     | Korrektur             |
-| 3     | Abgelehnt             |
-| N     | nächster Eintrag      |
-| P     | vorheriger Eintrag    |
+1. Wählen Sie „Abgelehnt“ und eine Fehlerkategorie.
+2. Beschreiben Sie die Stelle im Kommentar mit eigenen Worten, zum Beispiel „zweites Wort“, **ohne die Formel oder die Wortfolge zu zitieren**.
+3. Tippen Sie auf „Urteil speichern“.
 
-Die Kürzel wirken nur, solange der Fokus im Prüfbereich liegt, und nie in Eingabefeldern.
+### Schneller mit der Tastatur {#tasten}
 
-## 5. Das Ergebnis
+Neben dem Eintrag steht „Tastenkürzel verwenden“. Das Häkchen ist schon gesetzt. Tippen Sie einmal in den Eintrag, dann gehen diese Tasten.
 
-Sobald alle Einträge der Stichprobe ein Urteil haben, entscheidet die Plattform **selbst** nach einer festen Regel:
+| Taste | Was passiert                              |
+| ----- | ----------------------------------------- |
+| `1`   | In Ordnung, und der nächste Eintrag kommt |
+| `2`   | Korrektur                                 |
+| `3`   | Abgelehnt                                 |
+| `N`   | Nächster Eintrag                          |
+| `P`   | Vorheriger Eintrag                        |
 
-- **Bestanden:** 0 kritische und höchstens 2 leichte Fehler je 20 Einträge. Die geprüften Einträge der Einheit sind **veröffentlicht**; der Hinweis „noch nicht geprüft“ fällt weg.
-- **Nachbessern:** sonst. Die Befunde gehen an die Redaktion. Sie sucht dasselbe Muster in der ganzen Einheit und bessert nach. Danach gibt es eine **neue Stichprobe**.
+In einem Textfeld schreiben die Tasten ganz normal.
 
-Ändert sich eine bestandene Einheit später nur wenig (weniger als 10 % der Einträge, jeder geänderte einzeln geprüft), bleibt sie bestanden. Sonst wird neu gezogen.
+## 3. Was passiert, wenn ich fertig bin? {#ergebnis}
 
-## 6. Gute Praxis
+Sind alle Einträge beurteilt, rechnet die Website das Ergebnis selbst aus.
 
-- Prüfen Sie **nur Ihre Sprachen**. Sind Sie unsicher, wählen Sie „In Ordnung“ nicht aus Höflichkeit – schreiben Sie einen Kommentar.
-- Achten Sie auf **Natürlichkeit**: Würde man das im Alltag so sagen?
-- Achten Sie auf **unpassende Inhalte** (Inhaltsleitfaden der Gemeinde): Alkohol, Schwein und Ähnliches kommen nicht als Alltagsnormalität vor. Kategorie „Anstößig“.
-- **Zeit:** etwa 60 Stunden je Sprache insgesamt, verteilt auf mehrere Personen. Kleine Runden von 20 bis 30 Minuten sind besser als lange.
-- **Keine Personendaten** in Kommentaren (keine Namen von Lernenden oder Kolleginnen).
+- **„bestanden“:** Es gab keinen kritischen Fehler und höchstens zwei leichte je 20 Einträge. In der App verschwindet der Hinweis „Noch nicht von
+  Muttersprachlern geprüft.“
+- **„nachbessern“:** Es gab mehr Fehler. Die Redaktion sucht dieselben Fehler in der ganzen Einheit. Danach gibt es eine neue Stichprobe.
 
-## 7. Für die Redaktion der Lern-App: Prüfende einrichten
+Steht „Inhalt seitdem geändert“ dabei, gibt es einen neuen Text. Dann können Sie wieder eine Stichprobe ziehen.
 
-Recht: `lernapp.bearbeiten` (Rolle „Bildung“ oder Administration).
+**Gut zu wissen**
 
-1. Die Person bekommt ein Konto mit der Rolle **„Sprachprüfung“** (Verwaltung → „Benutzer“). Je Sprache sollen es **mindestens zwei Personen** sein (MENSCHEN LM-01).
-2. Unter Verwaltung → „Lern-App“ → **„Prüfende“** tragen Sie je Person und Sprache die **Ebene** ein: „Muttersprache“, „sehr gut“ oder „keine“. Tippen Sie auf **„Prüfsprachen speichern“**. [Bildschirmfoto folgt]
-3. Die Person sieht danach in der Sprachprüfung nur diese Sprachen.
+- Mit „Ergebnis ansehen“ öffnen Sie eine fertige Stichprobe noch einmal.
+- Bei den ersten drei Einheiten einer Sprache prüfen Sie mehr Einträge. Das heißt auf der Seite „Einlauf“.
+- Sätze mit religiösem Bezug prüfen zusätzlich Imam und Hoca. Vorher zeigt die App sie nicht, auch wenn Sie „In Ordnung“ wählen.
 
-**Hinweis zur Administration (Sicherheitsprüfung S-L3, H-8):** Auch Konten mit der Rolle **Administration** dürfen Sprache prüfen – aber nur in den Sprachen, die unter „Prüfende“ für sie eingetragen sind. Die Administration kann sich **selbst** Prüfsprachen eintragen und dann allein Stichproben bestehen lassen (eine Prüfung genügt). Das ist so gewollt, damit die Arbeit nicht stockt, aber:
+## 4. Zum ersten Mal anmelden {#erste-anmeldung}
 
-- Vereinbaren Sie mit dem Vorstand, dass **nur Muttersprachlerinnen und Muttersprachler** mit der Rolle „Sprachprüfung“ prüfen und die Administration sich keine Prüfsprachen gibt.
-- Jede Änderung der Prüfsprachen steht im **Audit-Log** der Verwaltung mit Person und Zeit. Sehen Sie es bei der Durchsicht des Cockpits mit an.
+Sie bekommen eine Einladung per E-Mail. Legen Sie Ihr Telefon bereit: Sie brauchen eine App, die Zahlencodes anzeigt (Authentifizierungs-App).
 
-**Was danach mit den Befunden passiert:** Unter Verwaltung → „Lern-App“ → **„Befunde“** stehen Korrekturvorschläge, Ablehnungen und Kommentare zum aktuellen Stand – ohne Namen der Prüfenden. Die Redaktion arbeitet sie in die Inhaltsdateien ein (`pnpm lernapp:export-korrekturen`, dann die Inhalts-Pipeline). **Meldungen aus der App** stehen unter „Meldungen“: dort eine weitere richtige Fassung ergänzen oder einen Eintrag sperren.
+1. Tippen Sie auf den Link in der E-Mail.
+2. Denken Sie sich ein Passwort mit mindestens 12 Zeichen aus.
+3. Verbinden Sie die App mit dem Bild auf dem Bildschirm und geben Sie den Code aus der App ein.
+4. Schreiben Sie die 10 Ersatzcodes auf Papier. Sie helfen, wenn das Telefon weg ist.
+5. Melden Sie sich in der [Verwaltung](/verwaltung) an. Sie landen gleich in der Sprachprüfung.
 
-## 8. Wenn etwas nicht klappt
+## 5. Für die Redaktion: Wer darf welche Sprache prüfen? {#pruefende}
 
-| Problem                                                | Was Sie tun                                                            |
-| ------------------------------------------------------ | ---------------------------------------------------------------------- |
-| „Für Sie ist noch keine Prüfsprache hinterlegt“        | Redaktion bitten, Sie unter „Prüfende“ einzutragen                     |
-| „Zurzeit wartet nichts in Ihren Prüfsprachen“          | Es gibt noch keine Einheiten in dieser Sprache, oder alle sind geprüft |
-| „Zum aktuellen Stand gibt es schon eine Stichprobe“    | Eine neue gibt es erst nach einer Änderung der Inhalte                 |
-| „Der Clip lässt sich nicht laden“                      | Seite neu laden; sonst Technik                                         |
-| „Dieser Eintrag ist inzwischen gesperrt oder entfernt“ | Er zählt nicht; weiter mit dem nächsten                                |
-| Zwei-Faktor-Code verloren                              | Ersatzcode nehmen; sonst Administration                                |
+Zuerst braucht die Person ein Konto mit der Rolle „Sprachprüfung“. Das legen Sie unter [Benutzer](/verwaltung/benutzer) an. Öffnen Sie danach
+[Prüfende](/verwaltung/lernapp/pruefende).
 
-**Kontakte:** Redaktion der Lern-App [Name, E-Mail] · Technik [Name, Telefon].
+1. Wählen Sie bei der Person zu jeder Sprache „Muttersprache“, „sehr gut“ oder „keine“.
+2. Tippen Sie auf „Prüfsprachen speichern“.
+
+![Eine Person mit den drei Sprachen, bei Türkisch steht „Muttersprache“, darunter der Knopf „Prüfsprachen speichern“](bild:sprachpruefung-pruefende)
+
+**Gut zu wissen**
+
+- Die Person sieht danach nur Einheiten in diesen Sprachen.
+- Suchen Sie für jede Sprache mindestens zwei Personen.
+- Tragen Sie sich nicht selbst ein, nur damit es schneller geht. Prüfen sollen Menschen, die mit der Sprache leben.
+
+## 6. Für die Redaktion: Jemand hat einen Fehler gemeldet {#meldungen}
+
+Lernende können in der App auf „Fehler melden“ tippen. Öffnen Sie [Meldungen](/verwaltung/lernapp/meldungen).
+
+1. Lesen Sie die Aufgabe, den Grund und die Lösung.
+2. War die Antwort auch richtig, schreiben Sie sie in „Weitere richtige Fassung“ und tippen auf „Fassung ergänzen“.
+3. Ist der Eintrag falsch, tippen Sie auf den Knopf „Aufgabe sperren“ oder „Eintrag sperren“ und dann auf „Ja, sperren“.
+4. Ist alles richtig, tippen Sie auf „Ohne Änderung erledigen“.
+
+**Gut zu wissen**
+
+- Wer gemeldet hat, sehen Sie nicht.
+- Was Sie sperren, verschwindet sofort aus der App. Unter „Gesperrt“ holen Sie es mit „Wieder freigeben“ zurück.
+
+### Wo stehen die Korrekturen der Prüfenden? {#befunde}
+
+Unter [Befunde](/verwaltung/lernapp/befunde), ohne Namen. Dort sehen Sie jeden Vorschlag, jede Ablehnung und jeden Kommentar. Sie müssen dort
+nichts eintippen: Die technische Betreuung übernimmt die Korrekturen in die nächste Fassung.
+
+## 7. Es klappt etwas nicht {#hilfe}
+
+| Was ist los?                                             | Das hilft                                                                            |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| „Für Sie ist noch keine Prüfsprache hinterlegt.“         | Die Redaktion trägt Ihre Sprache unter „Prüfende“ ein                                |
+| „Zurzeit wartet nichts in Ihren Prüfsprachen.“           | Alles ist geprüft, oder es gibt in dieser Sprache noch nichts                        |
+| „Zum aktuellen Stand gibt es schon eine Stichprobe.“     | Eine neue gibt es erst, wenn sich der Text ändert                                    |
+| „Bitte eine Fehlerkategorie wählen.“                     | Bei „Korrektur“ und „Abgelehnt“ gehört sie dazu                                      |
+| „Der Clip lässt sich nicht laden.“                       | Die Seite neu laden. Hilft das nicht, der Redaktion Bescheid geben                   |
+| „Dieser Eintrag ist inzwischen gesperrt oder entfernt …“ | Er zählt nicht. Tippen Sie auf „Nächster Eintrag“                                    |
+| Das Telefon ist weg und damit der Code                   | Beim Anmelden einen Ersatzcode nehmen. Gibt es keinen mehr, hilft die Administration |
+
+Die Gemeinde erreichen Sie unter [Kontakt](/kontakt).

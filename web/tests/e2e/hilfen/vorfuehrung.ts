@@ -7,7 +7,7 @@ export async function istVorfuehrung(page: Page): Promise<boolean> {
 }
 
 /** Anmeldung mit einem Testzugang; Benutzernamen und Passwort stehen auf der Seite selbst */
-export async function testzugang(page: Page, name: 'eltern' | 'lehrkraft' | 'admin') {
+export async function testzugang(page: Page, name: 'eltern' | 'lehrkraft' | 'kind' | 'admin') {
   await page.goto('/verwaltung/anmelden');
   await page.locator('[name=benutzername]').fill(name);
   await page.locator('[name=passwort]').fill('igmg2026');

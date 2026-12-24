@@ -68,8 +68,8 @@ async function nimmAuf(kennung, bild) {
     await s.goto(basis + bild.pfad, { waitUntil: 'load' });
     await s.waitForTimeout(800);
     await bild.schritt?.(s);
-    // Was nicht zur Seite gehört: die Marke des Entwicklungsservers
-    await s.addStyleTag({ content: 'nextjs-portal{display:none!important}' });
+    // Was nicht ins Bild gehört: die Marke des Entwicklungsservers und das Band „So geht das“ (aus ihm schlägt man das Bild ja auf)
+    await s.addStyleTag({ content: 'nextjs-portal{display:none!important}.hb-aufhaenger{visibility:hidden}' });
     const ziel = s.locator(bild.ausschnitt ?? 'main').first();
     await ziel.scrollIntoViewIfNeeded();
     await s.waitForTimeout(400);

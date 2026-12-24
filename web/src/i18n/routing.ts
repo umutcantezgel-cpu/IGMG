@@ -145,6 +145,13 @@ export const routing = defineRouting({
     },
     '/mein-bereich/hatim': { de: '/mein-bereich/hatim', tr: '/hesabim/hatim', en: '/my-account/khatm' },
     '/mein-bereich/ehrenamt': { de: '/mein-bereich/ehrenamt', tr: '/hesabim/gonullu', en: '/my-account/volunteering' },
+    // Handbuch der eigenen Kontoart (Welle 29)
+    '/mein-bereich/hilfe': { de: '/mein-bereich/hilfe', tr: '/hesabim/yardim', en: '/my-account/help' },
+    '/mein-bereich/hilfe/[band]': {
+      de: '/mein-bereich/hilfe/[band]',
+      tr: '/hesabim/yardim/[band]',
+      en: '/my-account/help/[band]',
+    },
   },
 });
 

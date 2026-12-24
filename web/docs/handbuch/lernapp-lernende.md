@@ -1,151 +1,267 @@
-# Handbuch für Lernende: die Lern-App
+---
+band: lernapp-lernende
+bereich: mein-bereich
+fuer: kind, eltern
+kurz: Eine Lektion machen, ohne Internet lernen, wiederholen und Aufgaben der Gruppe finden.
+stand: 2026-12-24
+---
 
-Für alle, die mit der Lern-App der Gemeinde lernen. Kurze Sätze, kurze Schritte. Du brauchst kein Konto.
+# Die Lern-App: Sprachen lernen
 
-**Stand:** 23.12.2026. Die Lern-App ist gebaut; dieses Handbuch beschreibt sie so, wie sie ist. Bildschirmfotos folgen (Marke **[Bildschirmfoto folgt]**). Schaltflächen stehen in „Anführungszeichen“.
+Für alle, die mit der [Lern-App](/lern-app) lernen, Kinder und Erwachsene. Sie kostet nichts. Du brauchst kein Konto. Es gibt keine Zeitgrenze und
+keine Strafe für Fehler.
 
-**Wichtig vorab:** Was in der Lern-App **noch nicht eingeschaltet** ist, steht in diesem Handbuch mit dem Zeichen **(noch aus)**. Das betrifft alles, wofür die Gemeinde Daten über dich speichern müsste: Abgleich mit dem Konto, Gruppe, Bestenliste. Die Gemeinde schaltet es erst ein, wenn Datenschutz und Einwilligung geklärt sind.
+<!-- intern -->
 
-## 1. Das Wichtigste in fünf Sätzen
+Schalter in der Produktion: Abgleich mit dem Konto, Gruppen der Lern-App und Bestenliste sind zuerst aus; dann zeigt die App „Der Abgleich ist
+gerade nicht verfügbar.“ und unter „Gruppe“ keine Aufgaben. Die Vorschau des Wissenskurses ist auf Zeit an. Lernstand liegt im Browser
+(IndexedDB). Die Sprachprüfung lädt ein Modell von rund 95 MB und rechnet nur auf dem Gerät. Die Inhalte stehen unter CC BY-SA 4.0. Einzelheiten:
+`_lernapp/GO-LIVE.md`, `_lernapp/ENTSCHEIDUNGEN.md`.
 
-1. Die Lern-App ist kostenlos, ohne Werbung und ohne Tracker.
-2. Du brauchst **kein Konto**. Dein Fortschritt bleibt auf deinem Gerät.
-3. Du lernst in **kleinen Lektionen**. Es gibt keine Zeitgrenze und keine Strafe für Fehler.
-4. Gespeicherte Einheiten gehen auch **ohne Internet**.
-5. Wenn etwas falsch ist, tippe auf **„Fehler melden“**.
+<!-- /intern -->
 
-## 2. So startest du
+## 1. Wie fange ich an? {#anfangen}
 
-1. Öffne die Adresse **[Adresse der Website]/lern-app** im Browser. Oder auf der Website: „Lernen“ → „Zur Lern-App“. [Bildschirmfoto folgt]
-2. Wähle oben die **Sprache der Oberfläche**: Deutsch, Türkisch oder Arabisch.
-3. Wähle einen **Kurs**:
-   - **Sprachen lernen:** Deutsch, Türkisch oder Arabisch, Stufen A1 bis C1.
-   - **Islamisches Wissen:** auf Deutsch. Eine Lektion erscheint erst, wenn zwei Gelehrte der Gemeinde sie geprüft haben.
-   - **Koran-Arabisch verstehen:** häufige Wörter. Bedeutungen erscheinen erst nach Prüfung.
-4. Tippe auf **„Kurs öffnen“**. Du siehst den **Lernpfad**: Jede Einheit ist ein Feld aus Fliesen, jede Fliese eine Lektion. Was geschafft ist, bekommt einen Haken; ist ein Feld voll, schließt sich sein Rahmen.
+Öffne die [Lern-App](/lern-app).
 
-**Als App auf dem Telefon:** Öffne das Browser-Menü und wähle „Zum Startbildschirm hinzufügen“ (auf dem iPhone: Teilen-Symbol → „Zum Home-Bildschirm“). Dann startet die Lern-App wie eine App.
+1. Such dir unter „Sprachen lernen“ eine Sprache aus.
+2. Tippe auf den goldenen Balken „Erste Lektion“. Es geht sofort los.
 
-**Schon Vorwissen?** Im Lernpfad gibt es den **„Einstufungstest“**. Er schlägt dir vor, wo du einsteigst. Du kannst trotzdem überall anfangen.
+![Der Kasten „Türkisch“ mit dem goldenen Balken „Erste Lektion“](bild:lernapp-anfangen)
 
-## 3. Eine Lektion
+**Gut zu wissen**
 
-1. Tippe im Lernpfad auf eine Lektion. Eine Lektion hat nur wenige Aufgaben. Solange sie läuft, ist der Bildschirm leer bis auf die Aufgabe, das gewebte Band oben (es zeigt, wie weit du bist) und den Weg zurück. [Bildschirmfoto folgt]
-2. Lies die Aufgabe. Wähle oder schreibe deine Antwort.
-3. Tippe auf **„Prüfen“**. Du siehst sofort, ob es stimmt.
-4. Tippe auf **„Weiter“**.
-5. Was nicht geklappt hat, kommt **am Ende noch einmal**. Ohne Strafe.
+- Tippst du auf den Kasten statt auf den Balken, siehst du alle Lektionen. Du darfst überall anfangen.
+- Ganz unten auf der Seite wählst du, ob die Knöpfe Deutsch, Türkisch oder Arabisch sind.
+- Beim nächsten Mal steht oben „Weiter lernen“. Damit geht es dort weiter, wo du aufgehört hast.
 
-**Pause:** Längere Lektionen machen unterwegs **Halt**: „Weiter oder später?“ Tippst du auf **„Später“**, geht es beim nächsten Öffnen genau dort weiter. Das gilt sieben Tage auf diesem Gerät, auch wenn du die Lektion einfach verlässt.
+### Ich will Deutsch lernen {#deutsch-lernen}
 
-**Tippfehler:** Ein kleiner Fehler zählt oft trotzdem („Fast richtig – das zählt“). Die App zeigt dir, worauf du achten sollst.
+Sprichst du Türkisch oder Arabisch? Dann bekommst du die Erklärungen in deiner Sprache.
 
-**Mit der Tastatur:** Jede Aufgabe geht auch ohne Maus. Ziffern 1 bis 4 wählen eine Antwort, Pfeiltasten wechseln.
+1. Geh auf der Startseite zu „Mit einer anderen Ausgangssprache lernen“.
+2. Tippe auf die Sprache, die du schon sprichst.
+3. Tippe darunter auf „Deutsch“.
 
-### Hören
+### Ich kann schon etwas. Wo steige ich ein? {#einstufungstest}
 
-- **„Anhören“** spielt den Satz ab, **„Langsam anhören“** spielt ihn langsamer.
-- Kannst du gerade nicht hören? Tippe auf **„Ich kann gerade nicht hören“**. Die Hörübungen der Lektion werden übersprungen.
-- **„Audio folgt“** heißt: Für diese Übung gibt es noch keine Aufnahme. Die Übung wird übersprungen.
-- Die Stimme für Deutsch ist eine **synthetische Stimme** (Sprachausgabe), vorher erzeugt und geprüft. Zu religiösen Inhalten gibt es nie eine Computerstimme.
+1. Tippe auf den Kasten deiner Sprache und dann auf „Einstufungstest“.
+2. Tippe auf „Test beginnen“. Es sind höchstens 9 Fragen.
+3. Weißt du etwas nicht, tippe auf „Weiß ich nicht“.
+4. Am Ende macht die App einen Vorschlag. Tippe auf „Hier einsteigen“. Ist dir das zu schwer, nimm „Lieber leichter beginnen“.
 
-### Sprechen
+### Die Lern-App wie eine App auf dem Telefon {#startbildschirm}
 
-1. Tippe auf **„Aufnehmen“** und sprich den Satz. Tippe auf **„Aufnahme beenden“**.
-2. Hör dir deine Aufnahme an und vergleiche sie mit dem Satz. Sag selbst, wie es ging: „Noch üben“, „Ging so“ oder „Gut“.
-3. Kannst du gerade nicht sprechen? Tippe auf **„Ich kann gerade nicht sprechen“**.
+1. Öffne die Lern-App im Browser.
+2. Öffne das Menü des Browsers. Auf dem iPhone ist es das Zeichen zum Teilen.
+3. Tippe auf „Zum Startbildschirm hinzufügen“. Auf dem iPhone heißt es „Zum Home-Bildschirm“.
 
-Deine Aufnahme **verlässt das Gerät nie**.
+## 2. Wie mache ich eine Lektion? {#lektion}
 
-**Sprachprüfung (Deutsch und Türkisch, seit 27.10.2026):** Vor der ersten Sprechübung bietet die App **„Sprachprüfung laden (≈ 95 MB)“** an. Sie läuft nur auf deinem Gerät, wird einmal geladen und bleibt gespeichert – am besten im WLAN laden. Danach markiert die App die Wörter des Satzes, die sie sicher erkannt hat. Die Markierung ist **keine Note**. Lieber ohne? Tippe auf **„Ohne Sprachprüfung üben“**. Ist das Gerät zu schwach, übst du mit deiner eigenen Aufnahme. Für Arabisch gibt es noch keine automatische Rückmeldung. Die Gemeinde prüft die Sprachprüfung noch auf mehreren Telefonen.
+Eine Lektion hat nur wenige Aufgaben. Oben ist ein gewebtes Band. Es wächst mit jeder Aufgabe.
 
-### Schreiben (ab B1)
+1. Lies die Aufgabe.
+2. Tippe auf deine Antwort oder schreib sie auf.
+3. Tippe auf „Prüfen“. Du siehst sofort, ob es stimmt.
+4. Tippe auf „Weiter“.
 
-Schreibe einen kurzen Text zur Aufgabe. Die App zählt die Wörter und prüft, ob die Pflichtwörter vorkommen. Danach siehst du eine **Musterantwort** und eine **Prüfliste**. Du schätzt dich selbst ein. Dein Text bleibt auf dem Gerät – außer du schickst ihn bewusst an deine Lehrkraft (Abschnitt 10).
+![Eine Aufgabe mit mehreren Antworten, eine ist ausgewählt, darunter der Knopf „Prüfen“](bild:lernapp-lektion)
 
-## 4. Offline lernen
+**Gut zu wissen**
 
-1. Öffne im Lernpfad eine Einheit.
-2. Tippe auf **„Einheit offline speichern“**. Die App zeigt vorher, wie viele MB es sind.
-3. Wenn „Offline gespeichert“ erscheint, geht die Einheit auch ohne Internet – mit Tönen, Lektionen und Wiederholen.
+- War etwas falsch? Dann zeigt die App die richtige Lösung. Die Aufgabe kommt am Ende noch einmal.
+- Ein kleiner Tippfehler macht oft nichts. Dann steht da „Fast richtig – das zählt.“
+- Am Computer geht alles mit der Tastatur: Mit den Ziffern wählst du eine Antwort.
 
-**Eine ganze Stufe auf einmal:** Am Ende jeder Stufe (z. B. A1, nach ihrer letzten Einheit) steht **„A1: ganze Stufe offline speichern“**. Die App nennt vorher, wie viele Einheiten und wie viele MB es sind. Du kannst das Speichern jederzeit **abbrechen**; was schon gespeichert ist, bleibt auf dem Gerät. Als gespeichert gilt eine Einheit erst, wenn auch ihre Töne da sind – fehlt nach einem Abbruch noch etwas, steht der Knopf wieder da und speichert nur den Rest. Erst beim bewussten Speichern bittet die App den Browser, die Daten dauerhaft zu behalten.
+### Ich habe keine Zeit mehr {#pause}
 
-**Nach einer Aktualisierung der App** holt die App die Seiten für das Lernen ohne Internet beim nächsten Öffnen mit Internet selbst neu. Solange steht bei der Einheit „Wird für die Nutzung ohne Verbindung aktualisiert …“. Klappt das gerade nicht (kein Internet), steht dort „Für die Nutzung ohne Verbindung fehlt noch etwas …“ mit dem Knopf **„Erneut speichern“** – derselbe Hinweis erscheint, wenn schon beim ersten Speichern die Verbindung abriss. Bis dahin funktionieren deine gespeicherten Einheiten ohne Internet trotzdem weiter.
+In der Mitte einer längeren Lektion fragt die App: „Weiter oder später?“
 
-Ohne gespeicherte Einheit siehst du ohne Internet den Hinweis „Ohne Verbindung ist diese Einheit noch nicht auf dem Gerät“.
+1. Tippe auf „Später“.
+2. Öffne die Lektion wieder, wenn du Zeit hast. Es geht genau dort weiter.
 
-## 5. Wiederholen, Fortschritt, Wortschatz
+Du kannst die Seite auch einfach schließen. Die App merkt sich deine Stelle sieben Tage lang.
 
-- **Wiederholen:** Auf der Startseite steht, wie viele Wiederholungen fällig sind. Tippe auf **„Jetzt wiederholen“**. Die App wählt Wörter und Sätze, die du bald vergessen würdest.
-- **Fortschritt:** Lerntage, XP, geschaffte Lektionen und deine **Abzeichen**. Abzeichen zeigen deinen Weg; sie sind kein Zeugnis.
-- **Wortschatz:** alle Wörter, die du schon kennengelernt hast.
+### Ich soll etwas hören {#hoeren}
 
-## 6. Tagesziel und Serie – ohne Druck
+1. Tippe auf „Anhören“. War es zu schnell? Tippe auf „Langsam anhören“.
+2. Wähle oder schreib, was du gehört hast.
+3. Tippe auf „Prüfen“.
 
-- **Tagesziel:** zum Beispiel 10 XP oder 1 Lektion am Tag. Oder **„Kein Tagesziel“**. Wenn du es nicht schaffst, passiert nichts.
-- **Serie:** zählt deine Lerntage in Folge. **Pausetage** (bis zu 3 je Woche, du wählst) und eine **Ruhezeit** (bis zu 30 Tage im Jahr, für Urlaub oder Krankheit) tragen die Serie weiter.
-- Es gibt **keine** Herzen, keine Leben, keine Ligen und keine Käufe.
+Ist es gerade laut? Tippe auf „Ich kann gerade nicht hören“. Dann kommen in dieser Lektion keine Hörübungen mehr. Steht da „Audio folgt“, gibt es
+noch keine Aufnahme.
 
-Einstellen kannst du beides unter **„Einstellungen“**.
+### Ich soll etwas sagen {#sprechen}
 
-## 7. Einstellungen
+1. Tippe auf „Aufnehmen“ und sprich den Satz. Der Browser fragt vielleicht, ob er das Mikrofon benutzen darf. Tippe auf „Zulassen“.
+2. Tippe auf „Aufnahme beenden“.
+3. Hör dir deine Aufnahme an.
+4. Sag selbst, wie es war: „Noch üben“, „Ging so“ oder „Gut“.
 
-Unter **„Einstellungen“** wählst du: [Bildschirmfoto folgt]
+Deine Aufnahme bleibt auf deinem Gerät. Niemand sonst hört sie. Magst du gerade nicht sprechen, tippe auf „Ich kann gerade nicht sprechen“.
 
-| Einstellung               | Wozu                                                                       |
-| ------------------------- | -------------------------------------------------------------------------- |
-| Sprache der Oberfläche    | In dieser Sprache stehen Knöpfe und Hinweise                               |
-| Ausgangssprache           | Aus dieser Sprache lernst du (Übersetzungen, Erklärungen)                  |
-| Tagesziel                 | XP oder Lektionen am Tag, oder kein Ziel                                   |
-| Ziffern                   | nur in der arabischen Oberfläche: östlich-arabische oder westliche Ziffern |
-| Hörübungen, Sprechübungen | ausschalten, wenn du gerade nicht hören oder sprechen kannst               |
-| Serie, Ruhezeit           | Pausetage je Woche, Ruhezeit eintragen                                     |
-| Deine Daten               | „Als Datei sichern“ und „Datei einlesen“                                   |
+Bei Deutsch und Türkisch kann die App mithören und zeigen, welche Wörter sie verstanden hat. Das ist keine Note. Tippe dafür einmal auf
+„Sprachprüfung laden“, am besten im WLAN. Sonst tippe auf „Ohne Sprachprüfung üben“.
 
-Bewegungen auf dem Bildschirm folgen deinem Gerät: Ist dort „Bewegung reduzieren“ an, bleiben Übergänge aus.
+### Ich soll einen Text schreiben {#schreiben}
 
-## 8. Deine Daten
+Solche Aufgaben gibt es ab der Stufe A2.
 
-- **Ohne Konto bleibt alles auf diesem Gerät.** Die Lern-App setzt keine Cookies und lädt nichts von fremden Firmen.
-- **Neues Gerät?** Tippe in den Einstellungen auf **„Als Datei sichern“**. Auf dem neuen Gerät: **„Datei einlesen“**. Was dort schon ist, bleibt erhalten.
-- **Privates Fenster:** Dort wird nichts dauerhaft gespeichert. Nach dem Schließen ist der Lernstand weg.
-- **Gemeinsames Gerät:** Wer denselben Browser nutzt, sieht denselben Lernstand. Ein eigenes Browser-Profil je Person hilft.
+1. Schreib deinen Text in das Feld. Darunter zählt die App die Wörter.
+2. Tippe auf „Text prüfen“. Die App zeigt dir, ob ein wichtiges Wort fehlt.
+3. Lies die „Musterantwort“ und vergleiche.
+4. Sag selbst, wie zufrieden du bist.
 
-## 9. Fehler melden
+Dein Text bleibt auf deinem Gerät. Du kannst ihn aber [deiner Lehrkraft schicken](#text-senden).
 
-1. Tippe in der Aufgabe auf **„Fehler melden“**.
-2. Wähle, was nicht stimmt, zum Beispiel „Fehler in der Übersetzung“ oder „Meine Antwort hätte stimmen sollen“.
-3. Tippe auf **„Meldung senden“**.
+## 3. Wie lerne ich ohne Internet? {#offline}
 
-Gesendet werden **nur die Aufgabe und die Kategorie**, nichts über dich. Dein Gerät rechnet dabei kurz (Schutz vor Missbrauch, ohne Cookies). Ohne Internet geht das Melden nicht; melde es später noch einmal.
+Speichere die Lektionen vorher, am besten im WLAN. Öffne die [Lern-App](/lern-app) und tippe auf den Kasten deiner Sprache.
 
-**„Noch nicht von Muttersprachlern geprüft“** heißt: Die Einheit ist automatisch geprüft, aber noch nicht von Menschen mit dieser Muttersprache. Deine Meldungen helfen dabei.
+1. Such die Einheit, die du lernen willst.
+2. Tippe auf „Einheit offline speichern“. Die App sagt vorher, wie viel Platz sie braucht.
+3. Warte, bis „Offline gespeichert“ da steht.
 
-## 10. Mit Konto (noch aus)
+![Eine Einheit im Lernpfad, unten der Knopf „Einheit offline speichern“ und der Platz, den sie braucht](bild:lernapp-offline)
 
-Mit einem Konto der Gemeinde kannst du später:
+**Gut zu wissen**
 
-- den Lernstand auf **mehreren Geräten** abgleichen (Einstellungen → „Konto und Abgleich“),
-- unter **„Gruppe“** sehen, was deine Lehrkraft dir zugewiesen hat, und das **Gruppenziel** der Woche,
-- Texte aus Schreibübungen mit **„An die Lehrkraft senden“** an deine Lehrkraft schicken, wenn sie dir die Lektion zugewiesen hat. Ist die Lern-App nicht mit deinem Konto verbunden, wähle zuerst **„Mit meinem Konto prüfen“** (dafür genügt die Anmeldung auf der Website). Ihre Rückmeldung (Prüfliste, Einstufung ohne Note, ab 16 auch ein Kommentar) findest du unter **„Gruppe“** → **„Meine Schreibabgaben“**; dort kannst du jede Abgabe löschen – alle auf einmal auch unter **„Mein Bereich“ → „Konto“** → **„Schreibabgaben der Lern-App“**, selbst wenn die Gruppen gerade ausgeschaltet sind. Verlässt du die Gruppe, sieht die Lehrkraft deine Texte nicht mehr. Sonst wird eine Abgabe 12 Monate nach dem Senden gelöscht,
-- ab 16 Jahren freiwillig in der **Bestenliste** deiner Gruppe oder Familie erscheinen (nur Vorname mit Initial, nur mit deiner Zustimmung; unter 16 nie).
+- Am Ende jeder Stufe gibt es einen Knopf für alles auf einmal, zum Beispiel „A1: ganze Stufe offline speichern“.
+- Steht da „Erneut speichern“, fehlt noch etwas. Geh ins WLAN und tippe darauf.
 
-Dafür braucht es deine **Einwilligung „Lern-App“** im Konto (bei Kindern die der Eltern). Ab 16 gibst du sie selbst unter **„Mein Bereich“ → „Konto“ → „Lern-App“** (die Einstellungen der App führen mit „Einwilligung „Lern-App“ in „Mein Bereich“ verwalten“ dorthin). Dort kannst du sie auch jederzeit **widerrufen**: Dann werden dein Lernstand auf dem Server, deine Schreibabgaben und deine Zustimmung zur Bestenliste sofort gelöscht; auf deinem Gerät bleibt alles. Auch die Zustimmung zur **Bestenliste** allein kannst du dort zurücknehmen. Bis die Gemeinde das einschaltet, zeigt die App „Der Abgleich ist gerade nicht verfügbar“. Ohne Konto funktioniert alles andere genauso.
+## 4. Was soll ich heute wiederholen? {#wiederholen}
 
-**Kinder** melden sich mit dem **Benutzernamen** an, den ihre Eltern bekommen haben („Kinderzugang“). Eltern sehen später in „Mein Bereich“ nur die **Lernwoche** ihres Kindes (XP, Lektionen, Lerntage), keine einzelnen Antworten.
+Die App merkt sich, was du bald vergessen würdest. Genau das fragt sie dich noch einmal. Öffne die [Lern-App](/lern-app).
 
-## 11. Wenn etwas nicht klappt
+1. Unter „Heute“ steht, wie viele Wiederholungen fällig sind.
+2. Tippe auf „Jetzt wiederholen“.
+3. Mach die kleine Runde bis zum Ende.
 
-| Problem                                     | Was du tust                                                                               |
-| ------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Lektion lädt nicht ohne Internet            | Einheit oder ganze Stufe vorher mit Internet „offline speichern“                          |
-| „Audio folgt“                               | Für diese Übung gibt es noch keine Aufnahme; sie wird übersprungen                        |
-| Mikrofon geht nicht                         | Im Browser das Mikrofon für die Lern-App erlauben; sonst „Ich kann gerade nicht sprechen“ |
-| Lernstand ist weg                           | Warst du in einem privaten Fenster? Hast du eine Sicherung („Datei einlesen“)?            |
-| Eine Antwort war richtig, die App sagt nein | „Fehler melden“ → „Meine Antwort hätte stimmen sollen“                                    |
-| Seite zeigt Fehler                          | „Erneut versuchen“; dein Fortschritt bleibt erhalten                                      |
+**Gut zu wissen**
 
-**Quellen und Lizenzen:** Unten in der Lern-App unter „Quellen und Lizenzen“ (auch ohne Internet). Die Lerninhalte stehen unter CC BY-SA 4.0. Unter „Namensnennung je Satz und Eintrag“ stehen für jede Einheit auf deinem Gerät die übernommenen Sätze und Wörterbuchangaben mit ihren Urhebern.
+- Steht dort „Keine Wiederholung fällig“, ist alles gut. Lern etwas Neues.
 
-**Kontakt:** Bildung [Name, E-Mail] · Technik [Name, E-Mail].
+### Ich suche ein Wort, das ich schon gelernt habe {#wortschatz}
+
+1. Tippe oben auf „Wortschatz“. Dort stehen alle Wörter, die du kennst.
+2. Schreib in das Feld „Wort suchen“, oder blättere durch die Liste.
+3. Willst du dich selbst abfragen, tippe auf „Übersetzungen verdecken“.
+
+An jedem Wort siehst du, wie sicher du bist: „kennengelernt“, „wird sicher“ oder „sitzt“.
+
+### Was habe ich schon geschafft? {#fortschritt}
+
+Tippe oben auf „Fortschritt“. Dort siehst du deine Lerntage, deine Lektionen, deine Abzeichen und deine XP. XP sind Punkte. Du bekommst sie fürs
+Üben.
+
+## 5. Wie viel will ich am Tag lernen? {#tagesziel}
+
+Das Ziel bestimmst du selbst. Schaffst du es nicht, passiert nichts. Öffne die [Lern-App](/lern-app) und tippe oben auf das Zahnrad.
+
+1. Geh zu „Tagesziel“.
+2. Wähle, was zu dir passt, zum Beispiel „1 Lektion am Tag“ oder „Kein Tagesziel“. Es gilt sofort.
+
+![Die Einstellung „Tagesziel“ mit Punkten oder Lektionen am Tag](bild:lernapp-tagesziel)
+
+### Ich mache Urlaub oder bin krank {#ruhezeit}
+
+Die App zählt, wie viele Tage du hintereinander gelernt hast. Das heißt „Serie“. Eine Pause muss sie nicht beenden.
+
+1. Tippe oben auf das Zahnrad und geh zu „Ruhezeit“.
+2. Wähle „Erster Tag“ und „Letzter Tag“. Das geht auch hinterher.
+3. Tippe auf „Ruhezeit eintragen“.
+
+Du hast 30 Tage Ruhezeit im Jahr. Dazu kommen zwei Pausetage in jeder Woche, von ganz allein. Unter „Serie“ kannst du das ändern.
+
+## 6. Da stimmt etwas nicht {#fehler-melden}
+
+Du hast einen Fehler gefunden? Sag es uns. Dafür brauchst du kein Konto. Beantworte die Aufgabe und tippe auf „Prüfen“. Unten steht dann „Fehler
+melden“. Tippe darauf.
+
+1. Wähle, was nicht stimmt, zum Beispiel „Meine Antwort hätte stimmen sollen“.
+2. Tippe auf „Meldung senden“.
+
+![Das Fenster „Fehler melden“ mit den Gründen und dem Knopf „Meldung senden“](bild:lernapp-melden)
+
+**Gut zu wissen**
+
+- Wir bekommen nur die Aufgabe und den Grund. Wer du bist, erfahren wir nicht.
+- „Noch nicht von Muttersprachlern geprüft.“ heißt: Ein Computer hat die Sätze geschrieben und geprüft. Menschen lesen sie noch.
+
+### Was heißt „Entwurf“ beim Kurs „Islamisches Wissen“? {#entwurf}
+
+Den Kurs prüfen Gelehrte der Gemeinde. Steht bei einer Lektion „Entwurf“, haben sie diese Lektion noch nicht geprüft. Bei einer geprüften
+Lektion steht, wann sie geprüft wurde. Im Zweifel frag deine Lehrkraft, den Imam oder die Hoca.
+
+## 7. Ich habe ein neues Telefon {#neues-geraet}
+
+Ohne Konto ist dein Lernstand nur auf deinem Gerät. Nimm ihn als Datei mit.
+
+1. Tippe auf dem alten Gerät oben auf das Zahnrad.
+2. Geh zu „Deine Daten“ und tippe auf „Als Datei sichern“.
+3. Schick dir die Datei auf das neue Gerät.
+4. Tippe dort an derselben Stelle auf „Datei einlesen“ und wähle die Datei.
+
+**Gut zu wissen**
+
+- Was auf dem neuen Gerät schon da ist, bleibt erhalten.
+- In einem privaten Fenster des Browsers wird nichts gespeichert. Nach dem Schließen ist dort alles weg.
+- Wer denselben Browser benutzt wie du, sieht deinen Lernstand.
+
+### Mit Konto auf mehreren Geräten lernen {#konto}
+
+1. Tippe oben auf das Zahnrad und geh zu „Konto und Abgleich“.
+2. Tippe auf „Mit meinem Konto verbinden“ und melde dich an.
+3. Mach das auf jedem Gerät einmal.
+
+Dafür braucht es die Einwilligung „Lern-App“. Bist du unter 16, geben sie deine Eltern in „Mein Bereich“ bei [Meine
+Kinder](/mein-bereich/kinder). Ab 16 gibst du sie selbst bei [Konto](/mein-bereich/konto). Dort kannst du sie auch zurücknehmen. Dann löschen wir,
+was bei uns gespeichert ist. Auf deinem Gerät bleibt alles.
+
+## 8. Was hat mir meine Lehrkraft aufgegeben? {#gruppe}
+
+Dafür brauchst du dein Konto. Öffne die [Lern-App](/lern-app).
+
+1. Tippe ganz unten auf „Gruppe“.
+2. Tippe auf „Meine Gruppe anzeigen“. Bist du nicht angemeldet, tippe auf „Anmelden“. Kinder nehmen „Kinderzugang“.
+3. Unter „Aufgaben“ steht, was du lernen sollst und bis wann. Tippe auf „Öffnen“.
+
+**Gut zu wissen**
+
+- Dieselben Aufgaben stehen in [Mein Bereich](/mein-bereich).
+- „Gruppenziel dieser Woche“ zählt die Punkte von euch allen zusammen. Namen stehen dort nicht.
+- Deine Lehrkraft sieht, was du erledigt hast. Deine Antworten und Fehler sieht sie nicht.
+
+### Ich will meiner Lehrkraft einen Text schicken {#text-senden}
+
+Das geht nur bei Aufgaben, die dir deine Lehrkraft gegeben hat.
+
+1. Schreib deinen Text und tippe auf „Text prüfen“.
+2. Tippe auf „Mit meinem Konto prüfen“, wenn der Knopf da ist.
+3. Tippe auf „An die Lehrkraft senden“.
+4. Die Antwort findest du später unter „Gruppe“ bei „Meine Schreibabgaben“.
+
+Nur deine Lehrkraft liest den Text. Nach 12 Monaten wird er gelöscht. Mit „Abgabe löschen“ nimmst du ihn früher weg.
+
+### Will ich in der Bestenliste stehen? {#bestenliste}
+
+Die Bestenliste gibt es nur ab 16 und nur, wenn du selbst zustimmst. Andere sehen dann deinen Vornamen, den ersten Buchstaben deines Nachnamens und
+deine Punkte der Woche.
+
+1. Tippe ganz unten auf „Gruppe“ und geh zu „In Bestenlisten erscheinen“.
+2. Tippe auf „Zustimmen“. Mit „Mich ausblenden“ bist du sofort wieder weg.
+
+## 9. Es klappt etwas nicht {#hilfe}
+
+| Was ist los?                               | Das hilft                                                                              |
+| ------------------------------------------ | -------------------------------------------------------------------------------------- |
+| Ohne Internet lädt die Lektion nicht       | Die Einheit vorher [speichern](#offline)                                               |
+| Das Mikrofon geht nicht                    | Dem Browser das Mikrofon erlauben, oder „Ich kann gerade nicht sprechen“ antippen      |
+| Mein Lernstand ist weg                     | War es ein privates Fenster? Hast du eine Datei gesichert, tippe auf „Datei einlesen“  |
+| Meine Antwort war doch richtig             | „Fehler melden“ und dann „Meine Antwort hätte stimmen sollen“ antippen                 |
+| „Der Abgleich ist gerade nicht verfügbar.“ | Die Gemeinde hat das Lernen mit Konto noch nicht eingeschaltet. Lern ohne Konto weiter |
+| Bei der Gruppe steht keine Aufgabe         | Frag deine Lehrkraft. Vielleicht hat sie noch keine gegeben                            |
+| Die Seite sagt „Etwas ist schiefgelaufen“  | „Erneut versuchen“ antippen. Was du gelernt hast, bleibt da                            |
+
+Woher Sätze, Bilder und Töne kommen, steht ganz unten in der Lern-App unter „Quellen und Lizenzen“. Die Gemeinde erreichst du unter
+[Kontakt](/kontakt).

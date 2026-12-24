@@ -1,6 +1,7 @@
 import {
   ArrowRight,
   Bell,
+  BookOpenText,
   BookMarked,
   HandHelping,
   House,
@@ -22,21 +23,14 @@ import { KontoHuelle } from '@/components/konto/KontoHuelle';
 import type { PfadEintrag } from '@/components/website/Breadcrumbs';
 import { pfadFuer, type Ziel } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
-import { elternpost } from '@/lib/chat/dienst';
-import { funktionAn } from '@/lib/funktionen';
-import { kindDarfPush } from '@/lib/push/abo';
-import { ladeGruppenKontext, type Konto } from '@/lib/rechte/gemeinde';
-import {
-  bereicheFuer,
-  leistenFaecher,
-  type BereichEintrag,
-  type BereichFunktion,
-  type BereichLage,
-  type BereichSchluessel,
-} from './eintraege';
+import { eigeneBaende } from '@/lib/handbuch/mein-bereich';
+import type { Konto } from '@/lib/rechte/gemeinde';
+import { bereicheFuer, leistenFaecher, type BereichEintrag, type BereichSchluessel } from './eintraege';
 import { TEXTLINK } from './Bausteine';
 import { BereichLeiste } from './BereichLeiste';
+import { holeHilfeband } from './Hilfeband';
 import { Bereichskopf, Kopfnische } from './Bereichskopf';
+import { bereichLage } from './lage';
 import { MerkeLernweg } from './Lernwegrueckweg';
 import { Sternmarke } from './Sternmarke';
 import { NeuesHinweis } from './NeuesHinweis';
@@ -53,31 +47,8 @@ const BEREICH_ICON: Record<BereichSchluessel, LucideIcon> = {
   lesezeichen: BookMarked,
   benachrichtigungen: Bell,
   konto: UserCog,
+  hilfe: BookOpenText,
 };
-
-/**
- * Lage für die Navigation: ausgeschaltete Funktionen (ADR 0035), Push-Freigabe eines Kinderkontos (ADR 0034), die eigene
- * Gruppe eines Schülers (Ziel „Meine Gruppe“) und der Elternkanal (Ziel „Nachrichten“). Der Gruppenkontext und die Kanäle
- * sind je Anfrage zwischengespeichert.
- */
-async function bereichLage(konto: Konto): Promise<BereichLage> {
-  const funktionen: BereichFunktion[] = ['lernplattform', 'push', 'ehrenamt', 'hatim'];
-  const an = await Promise.all(funktionen.map((f) => funktionAn(f)));
-  const aus = funktionen.filter((_, i) => !an[i]);
-  const hat = (r: Konto['gemeindeRollen'][number]) => konto.gemeindeRollen.includes(r) && !aus.includes('lernplattform');
-  const [kindPush, kontext, kanal] = await Promise.all([
-    konto.istKind ? kindDarfPush(konto.benutzerId) : Promise.resolve(false),
-    hat('schueler') ? ladeGruppenKontext(konto.benutzerId) : null,
-    hat('eltern') && (await funktionAn('chat')) ? ladeGruppenKontext(konto.benutzerId).then(elternpost) : [],
-  ]);
-  const eigene = kontext ? [...kontext.eigeneGruppen][0] : undefined;
-  return {
-    aus,
-    kindPush,
-    gruppe: kontext ? (eigene ? { pathname: '/mein-bereich/gruppen/[id]', params: { id: eigene } } : null) : undefined,
-    post: kanal[0] && { pathname: '/mein-bereich/gruppen/[id]/chat', params: { id: kanal[0].gruppeId }, query: { kanal: 'eltern' } },
-  };
-}
 
 /** Ziel der Gruppen-Hinweise (F-38): Unterricht (Lehrkraft), Kinder (Eltern), eigene Gruppe (Schüler), sonst die Übersicht. */
 function gruppenZiel(eintraege: BereichEintrag[], sprache: Locale): string {
@@ -121,8 +92,10 @@ export async function MeinBereichRahmen({
   children: ReactNode;
 }) {
   const sprache = (await getLocale()) as Locale;
-  const [t, lage] = await Promise.all([getTranslations('meinBereich'), bereichLage(konto)]);
-  const eintraege = bereicheFuer(konto.gemeindeRollen, konto.istKind, lage);
+  const [t, th, lage] = await Promise.all([getTranslations('meinBereich'), getTranslations('bereichshilfe'), bereichLage(konto)]);
+  const eintraege = bereicheFuer(konto.gemeindeRollen, konto.istKind, { ...lage, hilfe: eigeneBaende(konto, sprache).length > 0 });
+  // Das Handbuch hat eigene Texte; Kinder lesen dort, was sie fragen würden
+  const nameVon = (s: BereichSchluessel) => (s === 'hilfe' ? th(konto.istKind ? 'titelKind' : 'titel') : t(`nav.${s}`));
   const zurueck = zwischen.findLast((z) => z.ziel);
   const inLeiste = leistenFaecher(eintraege, aktuell);
   // Wer einen Lernweg hat, kommt von jeder Seite dorthin zurück
@@ -132,7 +105,7 @@ export async function MeinBereichRahmen({
     aktuell === 'start'
       ? [
           ...eintraege.flatMap((e) =>
-            e.gebaut && e.ziel && !inLeiste.has(e.schluessel) ? [{ name: t(`nav.${e.schluessel}`), href: pfadFuer(e.ziel, sprache) }] : [],
+            e.gebaut && e.ziel && !inLeiste.has(e.schluessel) ? [{ name: nameVon(e.schluessel), href: pfadFuer(e.ziel, sprache) }] : [],
           ),
           ...(konto.verwaltungsRollen.length ? [{ name: t('nav.verwaltung'), href: '/verwaltung' }] : []),
         ]
@@ -155,10 +128,11 @@ export async function MeinBereichRahmen({
           untertitel={untertitel}
           zurueck={{ label: zurueck?.label ?? t(lernweg ? 'zumLernweg' : 'kennung'), ziel: zurueck?.ziel ?? '/mein-bereich' }}
           marke={marke ?? <Kopfnische schluessel={aktuell} />}
+          band={await holeHilfeband(konto, sprachZiel)}
         />
       )}
-      <div className="mx-auto grid max-w-(--container-inhalt) grid-cols-[minmax(0,1fr)] gap-6 px-4 pt-6 pb-abschnitt md:gap-8 md:px-8 md:pt-10 lg:raster-seitenleiste lg:gap-12 print:block">
-        <aside className="max-lg:contents lg:sticky lg:top-6 lg:flex lg:min-w-0 lg:flex-col lg:gap-4 lg:self-start print:hidden">
+      <div className="hb-weiche mx-auto grid max-w-(--container-inhalt) grid-cols-[minmax(0,1fr)] gap-6 px-4 pt-6 pb-abschnitt md:gap-8 md:px-8 md:pt-10 lg:raster-seitenleiste lg:gap-12 print:block">
+        <aside className="hb-weicht max-lg:contents lg:sticky lg:top-6 lg:flex lg:min-w-0 lg:flex-col lg:gap-4 lg:self-start print:hidden">
           <div className="hidden items-center gap-3 pb-2 lg:flex">
             <Sternmarke name={konto.anzeigename} className="size-16 text-24" />
             <span className="flex min-w-0 flex-col">
@@ -176,13 +150,13 @@ export async function MeinBereichRahmen({
                     <li key={e.schluessel} className="max-lg:hidden">
                       <span className="flex min-h-12 items-center gap-3 rounded-pill px-4 text-18 text-tinte-3">
                         <Icon aria-hidden className="size-5 shrink-0" />
-                        <span className="flex-1">{t(`nav.${e.schluessel}`)}</span>
+                        <span className="flex-1">{nameVon(e.schluessel)}</span>
                         <span className="rounded-pill bg-sand px-2 py-0.5 text-16 text-tinte-2">{t('nav.bald')}</span>
                       </span>
                     </li>
                   );
                 }
-                const kurz = t(`nav.kurz.${e.schluessel}`);
+                const kurz = e.schluessel === 'hilfe' ? th('kurz') : t(`nav.kurz.${e.schluessel}`);
                 return (
                   <li key={e.schluessel} className={inLeiste.has(e.schluessel) ? undefined : 'max-lg:hidden'}>
                     <NextLink
@@ -194,7 +168,7 @@ export async function MeinBereichRahmen({
                       <span aria-hidden className="leistenzeichen max-lg:sternform">
                         <Icon />
                       </span>
-                      <span className="max-lg:hidden">{t(`nav.${e.schluessel}`)}</span>
+                      <span className="max-lg:hidden">{nameVon(e.schluessel)}</span>
                       <span className="lg:hidden">{kurz}</span>
                     </NextLink>
                   </li>

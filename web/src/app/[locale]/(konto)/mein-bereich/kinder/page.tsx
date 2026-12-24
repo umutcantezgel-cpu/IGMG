@@ -98,12 +98,12 @@ export default async function KinderSeite({ searchParams }: PageProps<'/[locale]
             </h2>
             {buendel.length ? (
               <ul
-                className={cn('mt-3 grid divide-gruen-700 max-lg:divide-y-2 md:mt-5', buendel.length > 1 && 'lg:grid-cols-2 lg:divide-x-2')}
+                className={cn('mt-3 grid divide-gruen-700 max-xl:divide-y-2 md:mt-5', buendel.length > 1 && 'xl:grid-cols-2 xl:divide-x-2')}
               >
                 {buendel.map((b) => (
                   <li
                     key={b.schluessel}
-                    className="grid grid-cols-[auto_minmax(0,1fr)] content-start items-center gap-x-4 gap-y-3 py-4 first:pt-0 last:pb-0 md:gap-x-6 md:gap-y-5 md:py-6 lg:py-0 lg:not-first:ps-8 lg:not-last:pe-8"
+                    className="grid grid-cols-[auto_minmax(0,1fr)] content-start items-center gap-x-4 gap-y-3 py-4 first:pt-0 last:pb-0 md:gap-x-6 md:gap-y-5 md:py-6 xl:py-0 xl:not-first:ps-8 xl:not-last:pe-8"
                   >
                     <p className="flex flex-col items-center">
                       <span className="sr-only">{datumText(b.termin.datum, sprache, 'tag')}</span>

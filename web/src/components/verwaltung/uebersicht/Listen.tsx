@@ -134,7 +134,7 @@ export async function Listen({
               {neuigkeiten.map((z) => (
                 <li
                   key={z.id}
-                  className="group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 border-t-2 border-tinte py-3 transition-colors duration-(--dauer-rueckmeldung) md:grid-cols-[minmax(0,1fr)_auto_auto] md:py-4"
+                  className="group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 border-t-2 border-tinte py-3 transition-colors duration-(--dauer-rueckmeldung) md:grid-cols-[minmax(0,1fr)_auto_auto] md:py-4 gross:grid-cols-[minmax(0,1fr)]"
                 >
                   <span className="text-20 leading-snug font-bold break-words">
                     <NextLink
@@ -149,7 +149,7 @@ export async function Listen({
                   </time>
                   <span
                     className={cn(
-                      'shrink-0 rounded-pill px-3 py-0.5 text-16 font-bold whitespace-nowrap max-md:col-start-2 max-md:row-span-2 max-md:row-start-1',
+                      'shrink-0 rounded-pill px-3 py-0.5 text-16 font-bold whitespace-nowrap max-md:col-start-2 max-md:row-span-2 max-md:row-start-1 gross:col-start-1 gross:row-start-3 gross:mt-1 gross:justify-self-start',
                       z.status === 'veroeffentlicht' ? 'bg-gruen-100 text-gruen-800' : 'bg-gold text-tinte',
                     )}
                   >

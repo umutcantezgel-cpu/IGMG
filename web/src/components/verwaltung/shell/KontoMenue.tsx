@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronDown, LogOut, UserRound, UserRoundCog } from 'lucide-react';
+import { BookMarked, ChevronDown, LogOut, UserRound, UserRoundCog } from 'lucide-react';
 import NextLink from 'next/link';
 import { useRef, useState } from 'react';
 import { loescheEntwuerfe } from '@/components/chat/entwurf';
@@ -30,7 +30,7 @@ export function KontoMenue({
   name: string;
   rollen: string;
   abmelden: () => Promise<void>;
-  texte: { kontoMenue: string; meinKonto: string; abmelden: string };
+  texte: { kontoMenue: string; meinKonto: string; handbuch: string; abmelden: string };
 }) {
   const formular = useRef<HTMLFormElement>(null);
   const [offen, setOffen] = useState(false);
@@ -55,6 +55,13 @@ export function KontoMenue({
             <NextLink href="/verwaltung/konto">
               <UserRoundCog aria-hidden className="size-5" />
               {texte.meinKonto}
+            </NextLink>
+          </DropdownMenuItem>
+          {/* Auf dem Tablet hat die Leiste nur Fächer: Dort führt dieser Weg ins Handbuch */}
+          <DropdownMenuItem asChild className="min-h-12 cursor-pointer">
+            <NextLink href="/verwaltung/hilfe" prefetch={false}>
+              <BookMarked aria-hidden className="size-5" />
+              {texte.handbuch}
             </NextLink>
           </DropdownMenuItem>
           <DropdownMenuItem className="min-h-12 cursor-pointer" onSelect={() => formular.current?.requestSubmit()}>

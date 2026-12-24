@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight, ChevronDown, Search } from 'lucide-react';
+import { ArrowRight, BookMarked, ChevronDown, Search } from 'lucide-react';
 import { Fragment, type ReactNode, useDeferredValue, useEffect, useRef, useState } from 'react';
 import NextLink from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -79,7 +79,7 @@ export function Seitenleiste({
 }: {
   oben: SeitenleistenEintrag[];
   faecher: Fachangabe[];
-  texte: { navName: string; zurWebsite: string; nacht: string; tag: string; suche: string };
+  texte: { navName: string; zurWebsite: string; nacht: string; tag: string; suche: string; handbuch: string };
 }) {
   const pfad = usePathname();
   const { offen, setOffen, sprungwand } = useMenue();
@@ -257,15 +257,27 @@ export function Seitenleiste({
                 })}
               </div>
             ) : null}
-            {/* Nur auf dem Telefon: die Rückkehr zur Website und Tag/Nacht stehen im Menü, weil die Kopfzeile dafür zu schmal ist */}
-            <ul className="border-t-2 border-tinte pt-1 menu:hidden">
+            <ul className="border-t-2 border-tinte pt-1 menu:border-t menu:border-linie">
               <li>
+                <NextLink
+                  href="/verwaltung/hilfe"
+                  prefetch={false}
+                  onClick={schliessen}
+                  aria-current={aktiv('/verwaltung/hilfe') ? 'page' : undefined}
+                  className={cn(EINTRAG, aktiv('/verwaltung/hilfe') ? 'bg-gruen-950 text-weiss hover:text-weiss' : RUHE)}
+                >
+                  <BookMarked aria-hidden className={cn('size-5 shrink-0', !aktiv('/verwaltung/hilfe') && 'text-gruen-700')} />
+                  <span className="min-w-0 flex-1 hyphens-none">{texte.handbuch}</span>
+                </NextLink>
+              </li>
+              {/* Nur auf dem Telefon: die Rückkehr zur Website und Tag/Nacht stehen im Menü, weil die Kopfzeile dafür zu schmal ist */}
+              <li className="menu:hidden">
                 <NextLink href="/" prefetch={false} onClick={schliessen} className={cn(EINTRAG, RUHE)}>
                   <ArrowRight aria-hidden className="size-5 shrink-0" />
                   <span className="min-w-0 flex-1 hyphens-none">{texte.zurWebsite}</span>
                 </NextLink>
               </li>
-              <li>
+              <li className="menu:hidden">
                 <Nachtschalter texte={texte} beschriftet className={cn(EINTRAG, RUHE, 'w-full cursor-pointer')} />
               </li>
             </ul>

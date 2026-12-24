@@ -1,8 +1,9 @@
 'use client';
 
-import { ArrowRight, Search, X } from 'lucide-react';
+import { ArrowRight, BookMarked, Search, X } from 'lucide-react';
 import NextLink from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useKapitelsuche } from '@/components/handbuch/useKapitelsuche';
 import { cn } from '@/lib/utils';
 import { useMenue } from './MenueZustand';
 import { FAECHER, type Fach, type ModulIcon, zaehlerText } from './module';
@@ -37,13 +38,17 @@ export function rang(s: Pick<Sprung, 'label' | 'auch'>, suche: string): number {
 /**
  * Sprungwand der Verwaltung (Strg+K): alle Bereiche und Handgriffe als Fliesenwand, nach Fächern gefärbt wie die
  * Seitenleiste. Tippen filtert, Enter öffnet den ersten Treffer, die Pfeiltasten gehen von Fliese zu Fliese.
- * Zeigt nur, was die Rolle darf (die Liste kommt fertig vom Layout).
+ * Zeigt nur, was die Rolle darf (die Liste kommt fertig vom Layout). Nach den Bereichen stehen Kapitel des Handbuchs: Auch
+ * „urkunde drucken“ findet eine Antwort. Ihr Verzeichnis lädt erst beim Tippen.
  */
 export function Sprungwand({
   spruenge,
+  handbuch,
   texte,
 }: {
   spruenge: Sprung[];
+  /** Adresse des Regals */
+  handbuch: string;
   texte: {
     oeffnen: string;
     kurz: string;
@@ -53,6 +58,7 @@ export function Sprungwand({
     griffe: string;
     leer: string;
     treffer: string;
+    handbuch: string;
     fach: Record<Fach, string>;
   };
 }) {
@@ -82,6 +88,8 @@ export function Sprungwand({
         .sort((a, b) => a.r - b.r)
         .map((x) => x.s)
     : [];
+  const kapitel = useKapitelsuche(`${handbuch}/verzeichnis`, suche, 5);
+  const nichts = sucht && treffer.length === 0 && kapitel?.length === 0;
   const reihen = sucht
     ? [{ schluessel: 'treffer', titel: texte.treffer, liste: treffer }]
     : [
@@ -171,8 +179,8 @@ export function Sprungwand({
           </button>
         </form>
         <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain p-4 md:p-6">
-          <p role="status" className={cn('text-20 text-tinte-2', (!sucht || treffer.length > 0) && 'sr-only')}>
-            {sucht && treffer.length === 0 ? texte.leer : null}
+          <p role="status" className={cn('text-20 text-tinte-2', !nichts && 'sr-only')}>
+            {nichts ? texte.leer : null}
           </p>
           {reihen.map((r) => (
             <section key={r.schluessel} aria-labelledby={`sprung-${r.schluessel}`} className={cn(r.liste.length === 0 && 'hidden')}>
@@ -216,6 +224,35 @@ export function Sprungwand({
               </ul>
             </section>
           ))}
+          {kapitel?.length ? (
+            <section aria-labelledby="sprung-handbuch">
+              <h3 id="sprung-handbuch" className="pb-2 text-18 font-bold text-tinte-2">
+                {texte.handbuch}
+              </h3>
+              <ul className="grid gap-x-8 border-t-2 border-tinte md:grid-cols-2">
+                {kapitel.map((k, i) => (
+                  <li key={`${k.band}#${k.anker}`} className="flex border-b border-linie">
+                    <NextLink
+                      href={`${handbuch}/${k.band}#${k.anker}`}
+                      prefetch={false}
+                      data-sprung
+                      onClick={schliessen}
+                      className={cn(
+                        'flex min-h-14 w-full items-center gap-4 px-2 py-2 text-18 leading-tight font-bold text-tinte no-underline hover:bg-gruen-100 hover:text-tinte',
+                        treffer.length === 0 && i === 0 && 'outline-3 outline-gruen-950',
+                      )}
+                    >
+                      <BookMarked aria-hidden className="size-6 shrink-0 text-gruen-700" />
+                      <span className="min-w-0 flex-1">
+                        {k.titel}
+                        <span className="block text-16 font-normal text-tinte-2">{k.kapitel ?? k.bandtitel}</span>
+                      </span>
+                    </NextLink>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
         </div>
       </dialog>
     </>

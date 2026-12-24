@@ -30,6 +30,8 @@ export function internesZiel(e: Event): Weg | null {
   const link = e.target instanceof Element ? e.target.closest('a[href]') : null;
   if (!(link instanceof HTMLAnchorElement)) return null;
   if ((link.target && link.target !== '_self') || link.hasAttribute('download')) return null;
+  // Das Band „So geht das“ und die Verweise in seinem Blatt bleiben auf dieser Seite. Nur ohne JavaScript führen sie weg.
+  if (link.matches('[role="button"], [data-kapitelsprung]')) return null;
   const url = new URL(link.href, location.href);
   const ziel = url.pathname + url.search;
   if (url.origin !== location.origin || ziel === location.pathname + location.search || ohneUebergang(url.pathname)) return null;

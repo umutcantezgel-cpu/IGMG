@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server';
+import { HilfeBand } from '@/components/verwaltung/HilfeBand';
 import { Abstaende } from '@/components/verwaltung/styleguide/Abstaende';
 import { Bewegung } from '@/components/verwaltung/styleguide/Bewegung';
 import { Barrierefreiheit } from '@/components/verwaltung/styleguide/Barrierefreiheit';
@@ -27,7 +28,8 @@ export default async function Styleguide() {
   const t = await getTranslations('verwaltung.styleguide');
   return (
     <div className="flex flex-col gap-16">
-      <header className="flex flex-col gap-3">
+      <header className="flex flex-col gap-3 md:pr-24">
+        <HilfeBand />
         <p className="text-16 font-bold text-gruen-800">{t('eyebrow')}</p>
         <h1 className="text-display-1 font-bold">{t('titel')}</h1>
         <p className="max-w-text text-18 text-tinte-2">{t('einleitung')}</p>

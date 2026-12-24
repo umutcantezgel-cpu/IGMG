@@ -6,6 +6,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { connection } from 'next/server';
 import { Abschnitt } from '@/components/mein-bereich/Abschnitt';
 import { DatumsMarke, KNOPF_SEKUNDAER, Pille } from '@/components/mein-bereich/Bausteine';
+import { holeHilfeband } from '@/components/mein-bereich/Hilfeband';
 import { MeinBereichRahmen } from '@/components/mein-bereich/MeinBereichRahmen';
 import { Sternmarke } from '@/components/mein-bereich/Sternmarke';
 import { Schlussblatt } from '@/components/unterricht/Schlussblatt';
@@ -207,6 +208,7 @@ export default async function GruppeSeite({ params }: PageProps<'/[locale]/mein-
       kopf={
         <Tagesblatt
           id="stunde"
+          band={await holeHilfeband(k, { pathname: '/mein-bereich/unterricht/[gruppe]', params: { gruppe: g.id } }, 'blatt')}
           ankunft="abschluss"
           zurueck={{ label: t('titel'), ziel: '/mein-bereich/unterricht' }}
           titel={name}

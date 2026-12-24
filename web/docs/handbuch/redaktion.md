@@ -1,343 +1,930 @@
-# Handbuch für die Redaktion
-
-Für alle, die auf der Website der Gemeinde Nachrichten, Seiten, Menüs und die Anzeige im Gebetsraum pflegen. Du brauchst kein Technikwissen. Die Schritte sind kurz.
-
-**Stand:** 15.10.2026, Abschnitt 12 vom 28.10.2026, Springen und Aushänge (2, 9.1), Vorschau beim Schreiben, Termin aus einem Satz, Newsletter und Medien (3, 3.1, 4, 9) vom 23.12.2026. **Nachrichten, Veranstaltungen, Ankündigungen, Medien, Seiten mit Bausteinen, Menüs, Startseite, Islamisches Wissen, Weiterleitungen, Freigaben und Anzeige-Folien** gibt es in der Verwaltung; dieses Handbuch beschreibt die Bildschirme so, wie sie sind. Bildschirmfotos folgen (Marke **[Bildschirmfoto folgt]**).
-
-## 1. Das Wichtigste vorab
-
-1. **Religiöse Texte schreibst du nicht.** Keine Koranverse, keine Hadithe, keine Bittgebete, keine Übersetzungen, keine Wortbedeutungen, keine Erklärungen zu Tajwid oder Fiqh. Das schreibt und prüft nur der Imam oder die Hoca. Im Seiten-Editor setzt du nur **Verweise** auf freigegebene Inhalte.
-2. **Fotos von Personen** nur mit Einwilligung. Bei Kindern brauchen wir die Einwilligung der Eltern. Frage vor dem Hochladen [Ansprechperson – Vorstand]. In der Mediathek setzt du dafür „Auf dem Bild sind Personen erkennbar.“ und bestätigst die Zustimmung (siehe 9).
-3. **Keine Namen und Daten von Kindern** in Nachrichten, Bildunterschriften und Bildnamen.
-4. **Jedes Bild braucht einen Alt-Text** (was ist zu sehen?). Der hilft Menschen, die den Bildschirm vorlesen lassen.
-5. **Rechte beachten:** Wer hat das Foto gemacht, und darf die Gemeinde es zeigen? Das trägst du bei „Bildrechte“ ein.
-
-## 2. Anmelden
-
-1. Öffne die Einladungs-E-Mail und tippe auf den Link.
-2. Lege ein Passwort fest (mindestens 12 Zeichen).
-3. Richte die **Zwei-Faktor-Anmeldung** ein (Authenticator-App, QR-Code scannen, Code eintippen, Ersatzcodes aufschreiben). Sie ist in der Verwaltung **Pflicht**.
-4. Danach: Adresse `/verwaltung` → E-Mail, Passwort, Code.
+---
+band: redaktion
+bereich: verwaltung
+fuer: redaktion, organisationsredaktion, administration
+kurz: Neuigkeiten, Termine, Seiten, Aushänge, Anfragen und Konten: Schritt für Schritt.
+stand: 2026-12-24
+---
 
-Die Sitzung dauert höchstens **8 Stunden**. Danach meldest du dich neu an.
+# Redaktion: Website, Aushang und Post
 
-Die Rolle bestimmt, was du siehst. **Redaktion** darf Nachrichten, Veranstaltungen, Ankündigungen, Seiten, Menüs, Weiterleitungen, Anzeige, Medien und mehr. **Organisationsredaktion** darf nur Inhalte der **eigenen Organisation** ändern.
+Für alle, die in der Verwaltung etwas schreiben, planen, drucken oder beantworten. Du brauchst kein Technikwissen. Jedes Kapitel
+beantwortet eine Frage und beginnt mit den Schritten. Was du nicht siehst, gehört nicht zu deiner Rolle.
 
-**Schnell dorthin:** Oben steht **„Springen“** (Tasten `Strg` + `K`, am Mac `⌘` + `K`). Tippe, was du suchst – auch „Flyer“, „Excel“ oder „Namaz“ führt zum richtigen Bereich. Darüber liegen die häufigsten Handgriffe, zum Beispiel „Neuigkeit schreiben“.
-
-## 3. Nachrichten schreiben (Neuigkeiten)
+## Das Wichtigste vorab {#das-wichtigste}
 
-1. Verwaltung → **„Neuigkeiten“** → **„Neuigkeit schreiben“**. [Bildschirmfoto folgt]
-2. Fülle aus:
-   - **Titel** und **Kurztext** (höchstens 400 Zeichen; erscheint auf den Karten),
-   - **Text** (Enter macht einen neuen Absatz; Links nur mit https://, mailto:, tel: oder als Seite dieser Website, zum Beispiel /kontakt),
-   - **Kategorie**, **Organisation** (nur bei Organisationsredaktion die eigene),
-   - **Bild** aus der Mediathek,
-   - **Schlagwörter**, durch Kommas getrennt.
-3. **Entwurf | Auf der Website:** Der Umschalter liegt in der Leiste am unteren Rand. „Entwurf“ sieht nur die Verwaltung.
-4. **Veröffentlichen am:** leer lassen = erscheint sofort beim Speichern. Mit Datum und Uhrzeit erscheint sie später.
-5. **Empfohlen** oder **Wichtig** hebt die Nachricht hervor.
-6. **Übersetzungen (Türkisch, Englisch)** sind optional. Fehlt eine, zeigt die Website den deutschen Text mit dem Hinweis „Nur auf Deutsch verfügbar“. Die Zeilenzahl muss wie im Deutschen sein.
-7. Die **Vorschau** neben dem Formular zeigt beim Tippen, wie die Karte aussieht (am Telefon: das Auge in der Leiste).
-8. Tippe auf **„Speichern“**. Der Stern links in der Leiste wird grün und nennt die Uhrzeit; Gold heißt: noch nicht gespeichert.
-   Mit **„Öffentlich ansehen“** prüfst du das Ergebnis.
+1. **Religiöse Texte schreibst du nicht.** Verse, Hadithe, Bittgebete, Übersetzungen und Erklärungen dazu schreibt und prüft nur der
+   Imam oder die Hoca.
+2. **Fotos von Menschen** zeigst du nur mit ihrer Zustimmung. Bei Kindern stimmen die Eltern zu. Frag im Zweifel vor dem Hochladen
+   [Ansprechperson im Vorstand].
+3. **Namen und Daten von Kindern** gehören nie in eine Neuigkeit, eine Bildbeschreibung oder einen Dateinamen.
+4. **Nichts ausdenken.** Fehlt eine Angabe, lass sie weg oder schreib sie in eckige Klammern. Solche Stellen lässt die Website weg. Nur in Impressum,
+   Datenschutz und Barrierefreiheit bleiben sie sichtbar, bis der richtige Text da ist.
+5. **Du kannst wenig kaputt machen.** Entwürfe sieht nur die Verwaltung, und was du wegwirfst, liegt 30 Tage im Papierkorb.
 
-**Papierkorb:** „In den Papierkorb“ nimmt eine Nachricht aus der Website. Nach **30 Tagen** wird sie endgültig gelöscht. Bis dahin kannst du sie **wiederherstellen**.
-
-**Veranstaltungen** und **Ankündigungen** funktionieren ähnlich (Verwaltung → „Veranstaltungen“, „Ankündigungen“). Bei Ankündigungen zeigt die Vorschau auch, **von wann bis wann** sie zu sehen ist, und warnt, wenn das Ende schon vorbei ist.
-
-**Termin aus einem Satz.** Über dem Formular einer Veranstaltung steht **„Wann ist es?“**. Schreib den Termin so, wie du ihn jemandem sagen
-würdest, auf Deutsch oder Türkisch: „Fr nach Asr“, „Sa 10–12“, „jeden Freitag 20:30“, „her cuma 20:30“. Das Kalenderblatt daneben zeigt sofort,
-was verstanden wurde. Ist etwas unklar (zwei Tage, „8 Uhr“ morgens oder abends), kommt eine **Frage mit Antwortknöpfen**; geraten wird nicht.
-**„Übernehmen“** trägt Datum, Uhrzeit und Wiederholung ins Formular ein, gespeichert ist damit noch nichts. Zeiten „nach dem Gebet“ rechnen mit
-den Gebetszeiten der Website; bei Serien gilt die Uhrzeit des ersten Termins, sie wandert nicht mit der Jahreszeit.
-Steht im Formular schon eine wöchentliche Wiederholung und der neue Tag passt nicht dazu, fragt die Zeile: **verlegen** oder **nur einmal**?
+> Steht oben ein goldenes Band mit „Testversion mit Beispieldaten“? Dann darfst du alles ausprobieren. Änderungen bleiben dort nicht.
 
-**Nachricht einfügen.** Bei einer neuen Veranstaltung kannst du eine Chatnachricht einfügen. Das Formular füllt daraus die leeren Felder und legt
-den Eintrag als **Entwurf** an. Danach steht der fertige Termin groß auf der Tafel: **„Stimmt alles so?“** Ein Tipp auf **„Alles stimmt“** genügt.
-Soll etwas anders sein, tippe die Angabe an und ändere sie im Feld. Steht der Titel noch auf Türkisch, bleibt er offen, bis du ihn auf Deutsch
-geschrieben hast. Telefonnummern, E-Mail-Adressen und IBANs werden weggelassen. Die Nachricht wird nur auf deinem Gerät gelesen.
+## Zum ersten Mal anmelden {#anmelden}
 
-**Noch einmal.** Kermes, Iftar oder Frühstück kommen jedes Jahr fast gleich wieder. Tippe beim alten Termin auf **„Noch einmal“** (in der Liste
-oder im Termin selbst): Titel, Text, Ort, Uhrzeit und Bild stehen schon da, du schreibst nur den neuen Tag. Auf der Tafel sind Angaben mit Zahlen
-noch offen, denn Uhrzeiten, Preise und Jahre veralten. Der neue Termin beginnt als **Entwurf**, der alte bleibt, wie er ist.
+Du bekommst eine E-Mail mit dem Betreff „Einladung zur Verwaltung der IGMG Wetzlar“.
 
-**Benachrichtigung bei Ankündigungen:** Ist Web Push in der Gemeinde eingeschaltet, geht beim **ersten Veröffentlichen** einer Ankündigung ein Hinweis **ohne Inhalt** („Neue Ankündigung der Moschee“) an alle, die Ankündigungen abonniert haben. Hat die Ankündigung einen späteren Beginn („Sichtbar ab“), geht der Hinweis erst dann hinaus, und zwar ein bis zwei Minuten danach: Zuerst wird die Nachrichtenseite aufgefrischt, damit die Ankündigung dort schon steht, wenn jemand den Hinweis antippt. Dafür muss der Takt des lokalen Servers laufen. Auslösen können **Redaktion** und **Administration**; die Organisationsredaktion veröffentlicht ohne Hinweis. Erneutes Veröffentlichen derselben Ankündigung innerhalb von drei Tagen sendet nicht noch einmal.
+1. Tippe in der E-Mail auf „Einladung annehmen“.
+2. Denk dir ein Passwort mit mindestens 12 Zeichen aus. Ein Satz aus mehreren Wörtern ist sicher und leicht zu merken.
+3. Tippe auf „Konto anlegen“.
+4. Lade eine Authentifizierungs-App auf dein Telefon. Sie zeigt alle 30 Sekunden einen neuen Code mit sechs Ziffern.
+5. Scanne mit der App das Bild am Bildschirm und tippe den Code ein.
+6. Schreib die Ersatzcodes auf Papier und leg sie sicher weg. Damit kommst du hinein, wenn das Telefon fehlt.
 
-### 3.1 Newsletter schreiben und versenden
+**Gut zu wissen**
 
-1. Verwaltung → **„Newsletter“** → **„Neue Ausgabe“**. Oben steht, wie viele bestätigte Empfänger es gibt. Adressen siehst du nie.
-2. **Betreff** und **Inhalt** schreiben. Daneben liegt der Brief, wie er im Postfach ankommt; auf Türkisch und Englisch schaltest du ihn oben um.
-3. **Themen** wählen: Nur wer eines davon bestellt hat, bekommt die Ausgabe. Ohne Auswahl geht sie an alle.
-4. **Übersetzungen** sind freiwillig. Fehlt eine, geht die deutsche Fassung hinaus.
-5. **„Entwurf speichern“**. Solange etwas nicht gespeichert ist, bleibt „Jetzt versenden“ gesperrt: Verschickt wird nur, was gespeichert ist.
-6. Alles gelesen? Haken bei „Ich habe die Ausgabe in allen Sprachen geprüft“, dann **„Jetzt versenden“**. Das lässt sich nicht zurückholen.
+- Der Link in der E-Mail ist nur für dich und gilt ein paar Tage. Ist er abgelaufen, bitte die Administration um eine neue Einladung.
+- In der Testversion stehen Benutzername und Passwort direkt auf der Anmeldeseite.
 
-## 4. Seiten bauen mit Bausteinen
+### Jeden Tag anmelden {#jeden-tag-anmelden}
 
-Mit dem Seiten-Editor baust du freie Seiten aus **Bausteinen**, zum Beispiel „Moscheeführung“ oder „Ramadan-Hinweise“, ohne Entwickler. [Bildschirmfoto folgt]
+1. Öffne `/verwaltung`.
+2. Trag „E-Mail“ und „Passwort“ ein und tippe auf „Anmelden“.
+3. Tippe den sechsstelligen Code aus der App ein und dann auf „Bestätigen“.
 
-**So legst du eine Seite an:**
+Nach acht Stunden meldet dich die Verwaltung von selbst ab.
 
-1. Verwaltung → **„Seiten“** → **„Neue Seite“**.
-2. Gib **Titel** und **Adresse** (Slug) an. Erlaubt sind Kleinbuchstaben, Ziffern und Bindestriche. Einige Adressen sind **reserviert** (zum Beispiel /quran, /hadith); die Plattform sagt es dir.
-3. Tippe auf **„Baustein hinzufügen“** und wähle einen Baustein.
-4. Fülle den Baustein aus. Die Vorschau daneben zeichnet die Seite beim Tippen so, wie sie auf der Website steht (am Telefon: das Auge in der Leiste). Verschiebe Bausteine mit **„Nach oben“** und **„Nach unten“** oder zieh sie am Griff; „Entfernen“ lässt sich mit „Rückgängig“ zurücknehmen.
-5. Türkisch und Englisch trägst du je Baustein ein; der **Übersetzungsstand** steht beim Baustein (zum Beispiel „1 von 2 übersetzt“).
-6. **Speichern** legt eine **Fassung** an (siehe 4.2).
+### Passwort vergessen oder Telefon weg {#passwort-vergessen}
 
-### 4.1 Die Blöcke
+- **Passwort vergessen:** Tippe auf der Anmeldeseite auf „Passwort vergessen?“ und dann auf „Link senden“. Der Link gilt 60 Minuten.
+- **Telefon nicht dabei:** Tippe bei der Frage nach dem Code auf „Stattdessen einen Wiederherstellungscode verwenden“ und nimm einen
+  Ersatzcode von deinem Papier. Jeder Code geht nur einmal.
+- **Telefon verloren, keine Codes:** Ruf die Administration an. Sie setzt den zweiten Schritt zurück, danach richtest du ihn neu ein.
 
-| Baustein                    | Wofür                                                                                                                                         |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Text                        | Absätze, Zwischenüberschriften, Listen und Links                                                                                              |
-| Bild                        | ein Foto aus der Mediathek mit Beschreibung                                                                                                   |
-| Bildergalerie               | mehrere Fotos in einem ruhigen Raster                                                                                                         |
-| Hinweis mit Knopf           | hervorgehobener Kasten, der zu einer anderen Seite führt (zum Beispiel „Jetzt anmelden“)                                                      |
-| Fragen und Antworten        | aufklappbare Fragen mit Antworten                                                                                                             |
-| Trennlinie                  | Linie mit Achtstern zwischen zwei Abschnitten                                                                                                 |
-| Spalten                     | zwei oder drei Textkästen nebeneinander                                                                                                       |
-| Nächste Termine             | die nächsten Veranstaltungen, automatisch aktuell                                                                                             |
-| Neueste Nachrichten         | die neuesten Beiträge, automatisch aktuell                                                                                                    |
-| Kontakt                     | Adresse, Telefon, E-Mail und Öffnungszeiten                                                                                                   |
-| Datei zum Herunterladen     | ein PDF aus der Mediathek, zum Beispiel ein Flyer                                                                                             |
-| Gebetszeiten heute          | die heutigen Gebetszeiten der Moschee, kompakt                                                                                                |
-| Koranvers, Hadith (Verweis) | **nur Verweise** auf Einträge der Datenbank; der Text erscheint erst nach der **Freigabe**. Du wählst den Eintrag aus, du schreibst ihn nicht |
+### Mein Passwort ändern {#mein-konto}
 
-Einen Baustein „Karte“ gibt es nicht.
+Öffne [Mein Konto](/verwaltung/konto). Der Weg dorthin führt auch über deinen Namen oben rechts.
 
-### 4.2 Entwurf, Prüfung, Veröffentlichen, Zeitplan
+1. Trag bei „Aktuelles Passwort“ das alte ein.
+2. Schreib das neue zweimal: bei „Neues Passwort“ und „Neues Passwort wiederholen“.
+3. Tippe auf „Passwort ändern“. Alle anderen Geräte werden dabei abgemeldet.
 
-1. Eine neue Seite ist ein **Entwurf**. Niemand sieht sie.
-2. Mit **„Vorschau-Link erzeugen“** erhältst du einen Link, der **24 Stunden** gilt und die gespeicherte Fassung ohne Anmeldung zeigt. Gib ihn nur an die Person, die lesen soll.
-3. **„Zur Prüfung geben“** gibt die Seite an eine zweite Person [Wer prüft? – Vorstand].
-4. Die Prüfperson **gibt frei** (die Seite wird veröffentlicht) oder **weist zurück** – mit Kommentar.
-5. **Zeitplan:** „Veröffentlichen am“ – mit Datum und Uhrzeit erscheint die Seite automatisch zu diesem Zeitpunkt. Ein automatisches Ende gibt es nicht; nimm die Seite dann von Hand zurück.
-6. **Frühere Fassungen:** Jedes Speichern legt eine Fassung an; die letzten 30 bleiben. Unter **„Frühere Fassungen“** holst du eine zurück („Diese Fassung zurückholen“).
+![Mein Konto mit den drei Feldern für das neue Passwort](bild:passwort-aendern)
 
-Enthält die Seite Vers- oder Hadith-Blöcke, ist zusätzlich die **religiöse Freigabe** nötig (siehe 7).
+**Gut zu wissen**
 
-## 5. Menüs, Startseite und Islamisches Wissen
+- Neue Ersatzcodes bekommst du weiter unten mit „Neue Ersatzcodes erzeugen“. Die alten gelten dann nicht mehr.
+- Name und E-Mail-Adresse ändert die Administration.
 
-- **Menüs:** Verwaltung → **„Menüs“**. Wähle das Menü: **Hauptmenü (Kopf)** aus Gruppen (höchstens 6 Gruppen mit je 12 Einträgen) oder **Schnellzugriff (Fuß)** (höchstens 12 Einträge). „Gruppe hinzufügen“, „Eintrag hinzufügen“; die Reihenfolge änderst du mit „Nach oben“ und „Nach unten“. Jeder Eintrag zeigt auf eine Seite der Website. [Bildschirmfoto folgt] Gibt es kein Menü in der Datenbank, nutzt die Website das feste Standardmenü.
-- **Startseite:** Verwaltung → **„Startseite“**. [Bildschirmfoto folgt] Oben steht immer der **Kopf mit dem Tagesbogen**; er lässt sich nicht verschieben. Darunter legst du die Reihenfolge der Abschnitte fest: **Unsere neue Moschee**, **Veranstaltungen**, **Neuigkeiten**, **Aus dem Dachverband** (Freitagspredigt und Aktionen der IGMG, siehe 12.3) und **Vers und Hadith des Tages** (dieser erscheint nur, wenn die religiöse Prüfung Einträge freigegeben hat). In einer schon gespeicherten Reihenfolge steht „Aus dem Dachverband“ zuerst ganz unten; verschiebe ihn bei Bedarf.
-  1. Verschiebe einen Abschnitt mit **„Nach oben“** und **„Nach unten“** (geht auch mit der Tastatur: Tab bis zum Knopf, dann Enter; der Bildschirmleser sagt die neue Stelle an).
-  2. Nimm den Haken bei **„Anzeigen“** weg, wenn ein Abschnitt vorübergehend nicht erscheinen soll.
-  3. Tippe auf **„Reihenfolge speichern“**. Die Startseite zeigt die neue Reihenfolge sofort, in allen Sprachen.
-  4. **Frühere Fassungen:** Die letzten zehn Fassungen stehen darunter; mit „Zurückholen“ gilt eine wieder. **„Standardreihenfolge wiederherstellen“** entfernt deine Reihenfolge; dann gilt wieder die Standardreihenfolge (alle Abschnitte wie oben genannt). Dieselbe Standardreihenfolge gilt, solange die Website ohne Datenbank läuft.
+## Was wartet heute auf mich? {#uebersicht}
 
-  Was **in** den Abschnitten steht, steuerst du über die Inhalte selbst: Bei den Nachrichten macht „Empfohlen“ einen Beitrag bis zu 30 Tage nach der Veröffentlichung zum Aufmacher (sonst steht der neueste oben); dazu kommen die nächsten Veranstaltungen und die Seiteninhalte.
+Öffne die [Übersicht](/verwaltung).
 
-- **Islamisches Wissen:** Verwaltung → **„Islamisches Wissen“**. [Bildschirmfoto folgt] Hier stehen die Themen der Seite „Islamisches Wissen“ mit dem Stand der religiösen Prüfung, ob sie öffentlich sind, und dem Übersetzungsstand (zum Beispiel „TR 1 von 3“).
-  1. **„Neues Thema“**: Adresse (Kurzname, zum Beispiel „testthema“; lässt sich später nicht ändern), Titel, Kurztext und Einführung, unter „Übersetzungen“ Türkisch und Englisch.
-  2. **Religiöse Texte schreibst du nicht** (siehe 1). Ein Thema wird erst öffentlich, wenn die religiöse Prüfung es freigegeben hat: „Speichern und zur Prüfung geben“ legt es dem Imam oder der Hoca vor (siehe 7).
-  3. **Jede Änderung** an Titel, Kurztext oder Einführung eines geprüften Themas geht zurück in die Prüfung; bis zur Freigabe ist das Thema **nicht öffentlich**.
-  4. **„Auf der Website zeigen, sobald es geprüft ist“**: ohne Haken bleibt ein Thema verborgen, auch wenn es geprüft ist (keine Prüfung nötig).
-  5. **Reihenfolge:** Ansicht „Reihenfolge“, „Nach oben“ und „Nach unten“, dann „Reihenfolge speichern“. Das ist keine inhaltliche Änderung.
-  6. **Frühere Fassungen** beim Thema; **Papierkorb** (30 Tage), endgültig löschen nur aus dem Papierkorb und nach einer Rückfrage.
-  7. Themen mit dem Vermerk **„Bestand, nicht einzeln geprüft“** stammen von der bisherigen Website und bleiben öffentlich, bis jemand sie ändert.
+1. Der Satz unter deinem Namen zählt, was offen ist. Jeder Umschlag führt zu einem Stapel, zum Beispiel „Eingänge“ oder „Tickets“.
+2. Mit den großen Kacheln fängst du gleich an, zum Beispiel mit „Neuigkeit schreiben“.
+3. Darunter stehen der Unterricht von heute, die nächsten Termine und die letzten Neuigkeiten.
 
-## 6. Weiterleitungen
+![Die Übersicht: Umschläge mit offenen Vorgängen, darunter die Kacheln für die häufigsten Handgriffe](bild:uebersicht-der-verwaltung)
 
-Wenn sich die Adresse einer Seite ändert, leite die **alte Adresse** auf die neue um. So laufen alte Links und Lesezeichen weiter.
+**Gut zu wissen**
 
-1. Verwaltung → **„Weiterleitungen“** → **„Neue Weiterleitung“**. [Bildschirmfoto folgt]
-2. **Alte Adresse** eintragen (zum Beispiel `/alte-seite`).
-3. **Neue Adresse** eintragen (eine Adresse dieser Website, zum Beispiel `/gebetszeiten`).
-4. „Weiterleitung speichern“. Sie gilt ab sofort. Öffne die alte Adresse selbst und prüfe, dass sie ankommt.
+- Welche Kacheln du siehst, hängt von deiner Rolle ab.
+- Die Administration sieht unten „Alles im Lot“ oder „Hier klemmt etwas“. Mehr dazu steht unter [Was fehlt noch zum Start?](#startklar)
 
-Keine Schleifen: Leitet die neue Adresse wieder zurück, lehnt die Plattform die Weiterleitung ab.
+## Wie komme ich schnell irgendwohin? {#springen}
 
-## 7. Freigaben
+1. Tippe oben auf „Springen“. Am Computer gehen auch die Tasten `Strg` und `K`, am Mac `⌘` und `K`.
+2. Schreib, was du suchst. Auch Alltagswörter gehen: „Flyer“, „Excel“ oder „Namaz“.
+3. Tippe auf den Treffer.
 
-Es gibt **zwei Arten** der Freigabe:
+![Das Suchfenster „Wohin möchten Sie?“ mit dem Wort Flyer und dem Treffer Aushänge & Bilder](bild:springen)
 
-| Art              | Wofür                                                                                                                                                                                                                                                | Wer gibt frei                                                         |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| **Redaktionell** | freie Seiten, die zur Prüfung gegeben wurden (Nachrichten, Veranstaltungen und Ankündigungen haben keinen Prüfschritt)                                                                                                                               | eine zweite Person, die Seiten veröffentlichen darf [Wer? – Vorstand] |
-| **Religiös**     | Wortbedeutungen, Tajwid-Texte, Hadith-Übersetzungen, besondere Tage, Vers- und Hadith-Listen, Folien mit Vers oder Hadith, Seiten mit Vers- oder Hadith-Bausteinen, Themen unter „Islamisches Wissen“; Elifbe-Lektionen, wenn sie zur Prüfung stehen | **nur** die Rolle „religiöse Prüfung“ (Imam, Hoca)                    |
+**Gut zu wissen**
 
-Der Weg: **Entwurf → zur Prüfung → geprüft**. Eine Änderung an einem geprüften Eintrag setzt die Freigabe zurück. **Öffentlich** ist nur, was **geprüft** ist. Für **Elifbe-Lektionen** gibt es in der Verwaltung keine Bearbeitung. In der Warteschlange „Freigaben“ gibt eine **zweite Person** frei: Wer einen Inhalt verfasst oder zuletzt geändert hat, kann ihn dort nicht selbst freigeben (Vier-Augen-Prinzip).
+- Ohne Suchwort zeigt das Fenster die häufigsten Handgriffe und alle Bereiche, die du öffnen darfst.
+- Fehlt dir ein Schritt? Oben rechts hängt auf jeder Seite das Band „So geht das“. Es schlägt das passende Kapitel auf, und „Zeig es mir“
+  markiert die Stellen auf der Seite. Alle Bände stehen im [Handbuch](/verwaltung/hilfe), dort geht auch „Als Heft drucken“.
+- Links stehen dieselben Bereiche in Fächern: „Website“, „Unterricht“, „Gebet & Koran“, „Aushang & Druck“, „Post“ und „Betrieb“. Am
+  Telefon öffnest du sie über das Menü.
 
-Unter Verwaltung → **„Freigaben“** siehst du, was wartet, und den Verlauf. Zur Prüfung gibst du einen Inhalt dort, wo du ihn bearbeitest (zum Beispiel bei Seiten „Zur Prüfung geben“). Redaktionelle Freigaben für Seiten erteilt, wer Seiten veröffentlichen darf; die religiöse Freigabe erteilst du **nicht**. [Bildschirmfoto folgt]
+## Eine Neuigkeit schreiben {#neuigkeit-schreiben}
 
-## 8. Anzeige-Folien im Gebetsraum
+Öffne [Neuigkeiten](/verwaltung/neuigkeiten) und tippe auf „Neuigkeit schreiben“.
 
-Der Bildschirm im Gebetsraum zeigt die Gebetszeiten und dazwischen **Folien**. Du pflegst sie unter Verwaltung → **„Anzeige“**. [Bildschirmfoto folgt]
+1. Schreib den „Titel“. Er sagt in einem Satz, was los ist.
+2. Schreib den „Kurztext“, höchstens 400 Zeichen. Er steht auf der Karte und verrät das Wichtigste.
+3. Tippe auf „Bild wählen“. Ohne Foto erscheint ein Fliesenmuster, das sieht auch gut aus.
+4. Schreib den „Text“. Mit der Leiste darüber machst du Zwischenüberschriften, Listen und Links.
+5. Stell unten von „Entwurf“ auf „Auf der Website“ und tippe auf „Erstellen“.
 
-1. **„Neue Folie“** → **Art** wählen: Text, Bild, Veranstaltung, Spende, Hinweis; **Koranvers** und **Hadith** nur als Verweis (sichtbar erst nach der religiösen Freigabe durch eine zweite Person).
-2. Fülle die Folie aus. Halte den Text **kurz**: wenige Zeilen, große Schrift, Alt-Text beim Bild.
-3. **Zeitplan:** Von/Bis (Datum, Uhrzeit) und **Wochentage**. Kein Tag gewählt = jeden Tag.
-4. **Reihenfolge** in der Liste mit „Nach oben“ und „Nach unten“ festlegen.
-5. **Status:** Entwurf oder Sichtbar.
+![Das Formular „Neuigkeit schreiben“ mit Titel, Kurztext, Bild und Text](bild:neuigkeit-schreiben)
 
-**Gut zu wissen:**
+**Gut zu wissen**
 
-- Im **Gebetsfenster** (vom Ezan bis zur Iqama plus Ruhezeit, vorgesehen 15 Minuten) zeigt der Bildschirm **keine Folien**.
-- **Iqama-Abstände**, Ruhezeit und **Freitagsmodus** stehen unter Anzeige → „Einstellungen“ und werden nach den Angaben des Imams gepflegt [MN-14]. Ohne Iqama-Angabe zeigt die Anzeige keine Iqama. Am Freitag wechselt die Anzeige in den **Freitagsmodus**. Änderungen übernimmt der Bildschirm spätestens nach fünf Minuten.
-- Fällt das Internet aus, läuft die Anzeige mit den gespeicherten Zeiten weiter.
-- Prüfe eine neue Folie am Bildschirm: Wird sie lesbar von hinten im Raum angezeigt?
+- Beim Schreiben siehst du neben dem Formular, wie die Karte aussieht. Am Telefon zeigt das der Knopf „Ansehen“.
+- Der Stern in der unteren Leiste ist golden, solange etwas nicht gespeichert ist. Ist alles gespeichert, steht dort die Uhrzeit.
+- Unter „Zuordnung“ wählst du die Kategorie und die Organisation, zu der die Neuigkeit gehört.
 
-**Es läuft auch ohne eigene Folien:** Die Anzeige zeigt von selbst die nächsten Termine, den nächsten besonderen Tag, eine Wochenübersicht und einen QR-Code zur Website. Was gerade läuft und in welcher Reihenfolge, steht unter „Anzeige › Diese Runde läuft gerade“; ein- und ausschalten lässt es sich unter „Einstellungen“ der Anzeige. Eigene Folien reihen sich dazwischen ein.
+### Jetzt oder erst später zeigen {#spaeter-zeigen}
 
-## 9. Medien (Bilder und PDF)
+- **Noch nicht zeigen:** Lass „Entwurf“ stehen. Das sieht nur die Verwaltung.
+- **Sofort zeigen:** Wähl „Auf der Website“ und lass „Veröffentlichen am“ leer.
+- **Später zeigen:** Wähl „Auf der Website“ und trag bei „Veröffentlichen am“ Tag und Uhrzeit ein. Dann erscheint die Neuigkeit von selbst.
 
-1. Verwaltung → **„Medien“** → **Hochladen**, oder zieh eine Datei auf die Fläche. Deine Bilder hängen dort als Wand, das neueste zuerst. Bilder werden verkleinert; Standort und Kamera-Angaben (EXIF/GPS) werden entfernt. PDF-Dateien bis 10 MB.
-2. **Alt-Text** auf Deutsch, Türkisch, Englisch (Pflicht).
-3. **Bildrechte** eintragen, zum Beispiel „Foto: [Name], mit Erlaubnis“.
-4. Bei Fotos mit Personen „Auf dem Bild sind Personen erkennbar.“ setzen und bestätigen, dass die abgebildeten Personen zugestimmt haben (bei Kindern unter 16 die Eltern). Ohne diese Bestätigung speichert die Plattform das Bild nicht; die Bestätigung wird mit Datum gespeichert.
-5. Ein Bild, das **verwendet** wird, kannst du nicht in den Papierkorb legen. Entferne es zuerst aus den Inhalten, in denen es steht.
-6. **Papierkorb:** nach 30 Tagen endgültig gelöscht.
+### Weg damit, oder doch nicht {#papierkorb}
 
-**Widerruft jemand die Einwilligung für ein Foto?** Entferne das Foto aus allen Inhalten, lege es in den Papierkorb **und** lösche es endgültig. Sage der Technik Bescheid, damit die Kopie auf dem lokalen Server auch gelöscht wird.
+1. Tippe in der Liste neben der Neuigkeit auf den Papierkorb. Sie verschwindet sofort von der Website.
+2. Willst du sie zurück, öffne oben den Reiter „Papierkorb“ und tippe auf „Wiederherstellen“.
 
-### 9.1 Aushang, Beitrag und Story aus einem Termin
+Nach 30 Tagen im Papierkorb wird sie endgültig gelöscht. Genauso geht es bei Veranstaltungen, Seiten, Medien und Wissensthemen.
 
-Aus jedem Termin macht die Verwaltung ein fertiges Bild im Aussehen der Website – kein Zeichenprogramm nötig.
+### Auch auf Türkisch und Englisch {#uebersetzen}
 
-1. Verwaltung → **„Aushänge & Bilder“** (oder in der Veranstaltung auf **„Aushang & Bild“**).
-2. **Termin** wählen und **„Übernehmen“**. Ohne Termin: „Eigener Text ohne Termin“.
-3. **Wofür?** „Aushang A4“ zum Ausdrucken, „Beitrag“ für Instagram, „Status & Story“ für WhatsApp und Instagram.
-4. **Aufbau**, **Farbe** und **Sprache** aussuchen. „Andere Fliesen“ legt ein neues Muster.
-5. **Text** prüfen: Tag, Uhrzeit und Ort müssen stimmen. Eine zweite Zeile, zum Beispiel auf Türkisch, ist möglich. Der **QR-Code** führt zur Seite des Termins.
-6. **„Drucken“**, **„Als Bild speichern“** oder am Telefon **„Teilen“**.
+1. Öffne im Formular die Klappe „Übersetzungen (Türkisch, Englisch)“.
+2. Schreib die Texte in die Felder der Sprache.
 
-Das Bild wird für dich gezeichnet und nicht auf der Website abgelegt; speichere es selbst, wenn du es behalten willst. Koranverse und Hadithe gehören nicht auf den Aushang (siehe 1).
+Fehlt eine Sprache, zeigt die Website den deutschen Text mit dem Hinweis „Nur auf Deutsch verfügbar“. Das ist in Ordnung.
 
-### 9.2 Druckwerkstatt: Schilder, Listen, Briefbogen
+## Eine Veranstaltung anlegen {#veranstaltung-anlegen}
 
-Unter **„Inhalte › Druckwerkstatt“** entstehen das Moschee-Faltblatt, Türschilder, Namensschilder, Regalnummern, Tischkarten, Briefbögen, Listen, Girlanden, QR-Schilder, Urkunden, Lesezeichen, Geldumschläge und Laternen zum Basteln.
-
-1. Vorlage antippen, Text schreiben, Farbe wählen.
-2. **„Drucken“**. Im Druckfenster **„Tatsächliche Größe“** oder 100 % wählen, sonst stimmen die Maße nicht.
-3. Viele Namen auf einmal: als Liste einfügen, eine Person je Zeile, die Aufgabe hinter einem Strichpunkt. Zeilen aus Excel gehen auch.
+Öffne [Veranstaltungen](/verwaltung/veranstaltungen) und tippe auf „Neue Veranstaltung“.
 
-**Urkunden für eine ganze Klasse:** Anlass antippen, die Namen untereinander ins Feld schreiben (oder aus Excel kopieren) – jeder Name bekommt ein eigenes Blatt. Ohne Namen bleibt eine Linie zum Beschriften. Der **Geldumschlag** wird aus einem Blatt A4 geschnitten und gefaltet; jeder Geldschein passt ungefaltet hinein. Die **Laterne** gibt es auch nur mit Linien, dann malen Kinder die Sterne selbst aus.
+1. Schreib bei „1 Was“ den „Titel“ und zwei Sätze als „Kurzbeschreibung“.
+2. Trag bei „2 Wann“ das „Datum“ ein. Schneller geht es mit [einem Satz](#termin-aus-satz).
+3. Trag „Startzeit“ und „Endzeit“ ein. Für einen ganzen Tag setzt du das Häkchen bei „Ganztägig“.
+4. Schreib bei „3 Wo“ den „Ort“.
+5. Stell unten auf „Auf der Website“ und tippe auf „Erstellen“.
 
-**Faltblatt:** Texte, Öffnungszeiten und Angebote sind schon eingetragen, du änderst nur, was anders sein soll. Leere Felder werden nicht gedruckt. Mit „Aufklappen“ siehst du, was beim Falten wo steht. Eigener Drucker: A4 quer, beidseitig, **über die kurze Kante wenden**, dann zuerst die Klappe, danach den Titel falten. Für die Druckerei „Eine Druckerei“ wählen: Der Bogen hat dann Beschnitt und Falzmarken. Frag vorher, ob die Falzmaße 100, 100 und 97 mm passen, und scanne den QR-Code einmal vom Probedruck.
+![Das Formular einer Veranstaltung mit Titel, Datum, Uhrzeit und Ort](bild:veranstaltung-anlegen)
 
-Alles bleibt in deinem Browser: Nichts wird gespeichert, und beim Schließen der Seite ist der Text weg. Schreibe keine Telefonnummern auf Listen, die offen aushängen, und nimm für das WLAN-Schild nur das Gäste-WLAN. Notausgänge und Fluchtwege brauchen genormte Schilder; dafür ist die Druckwerkstatt nicht gedacht.
+**Gut zu wissen**
 
-## 10. Checkliste vor dem Veröffentlichen
-
-- ☐ Keine religiösen Texte von mir; Vers/Hadith nur als Verweis.
-- ☐ Keine Namen oder Daten von Kindern.
-- ☐ Fotos mit Personen: Einwilligung liegt vor.
-- ☐ Alt-Text bei jedem Bild.
-- ☐ Rechtschreibung geprüft; Türkisch und Englisch, wenn vorhanden, von jemandem gegengelesen.
-- ☐ Links geprüft.
-- ☐ Auf dem Telefon angesehen (Vorschau).
-- ☐ Bei Veranstaltungen: Datum, Uhrzeit und Ort stimmen.
+- Der Termin steht danach auch im Kalender der Website, auf dem Bildschirm im Gebetsraum und zur Auswahl für einen Aushang.
+- Programm, Ansprechperson und Anmeldung liegen in der Klappe „Alles Weitere“.
+- Aus dem fertigen Termin kommst du oben mit einem Tipp zu „Aushang & Bild“ und zu „Helfende suchen“.
 
-## 11. Wenn etwas nicht klappt
+### Den Termin einfach hinschreiben {#termin-aus-satz}
 
-| Problem                             | Was du tust                                                      |
-| ----------------------------------- | ---------------------------------------------------------------- |
-| Speichern geht nicht, rote Hinweise | Lies die Hinweise an den Feldern und korrigiere                  |
-| Du siehst einen Menüpunkt nicht     | Deine Rolle erlaubt es nicht; frage die Administration           |
-| Seite ist nicht öffentlich          | Status prüfen: Entwurf? Zeitplan in der Zukunft? Freigabe offen? |
-| Etwas ist weg                       | Papierkorb oder „Verlauf“ (Revisionen) ansehen                   |
-| Passwort oder Zwei-Faktor           | Administration bittet, es zurückzusetzen                         |
+Über dem Formular steht die Frage „Wann ist es?“.
 
-**Kontakte:** Administration [Name, Telefon] · Technik [Name, Telefon] · Imam/Hoca für religiöse Freigaben [Name].
+1. Schreib in die große Zeile, wann es ist, auf Deutsch oder Türkisch. Zum Beispiel „Fr nach Asr“, „Sa 10–12“ oder „jeden Freitag 20:30“.
+2. Schau auf das Kalenderblatt daneben. Es zeigt sofort, was verstanden wurde. Ist etwas unklar, kommt eine Frage zum Antippen.
+3. Stimmt es, tippe auf „Übernehmen“. Datum und Uhrzeit stehen dann im Formular.
 
-## 12. Inhalte vom Dachverband (Marktstart IGMG, Stand 28.10.2026)
+![Die Zeile „Wann ist es?“ mit „Sa 14–16 Uhr“ und dem Kalenderblatt daneben](bild:termin-aus-satz)
 
-Seit Oktober 2026 nutzt die Website Inhalte der Islamischen Gemeinschaft Millî Görüş (IGMG): Zahlen und Kontakt auf `/igmg`, Freitagspredigten und Aktionen, die Seite „Hadsch & Umra“, die Gebetszeiten aus dem IGMG-Gebetskalender und vier Erklärtexte als Entwurf. Die IGMG hat zugestimmt (ADR 0046); der schriftliche Nachweis folgt (MENSCHEN M-099).
+**Gut zu wissen**
 
-### 12.1 Schreibregeln (Suche, Antwortmaschinen, KI-Suche)
+- Gespeichert ist damit noch nichts. Das passiert erst unten mit „Erstellen“.
+- „Nach Asr“ rechnet mit den Gebetszeiten dieses Tages. Bei einer Reihe gilt die Uhrzeit des ersten Termins für alle.
 
-Diese Regeln gelten für jeden neuen Text auf der Website, in allen drei Sprachen.
+### Aus einer Nachricht im Chat {#termin-aus-nachricht}
 
-1. **Selbst formulieren.** Nie acht oder mehr Wörter am Stück von igmg.org, igmgreisen.com oder einer anderen Seite übernehmen. Erlaubt sind nur Eigennamen, Titel (etwa der Titel einer Freitagspredigt) und gekennzeichnete Zitate. Sonst gilt der Text als Doppel-Inhalt und schadet in der Suche.
-2. **Die Antwort zuerst.** Der erste Satz beantwortet die Frage, Einzelheiten folgen. Zwischenüberschriften dürfen Fragen sein, so wie Menschen suchen: „Wann muss ich mich für Hadsch 2027 anmelden?“
-3. **Namen beim ersten Nennen ganz ausschreiben:** „Islamische Gemeinschaft Millî Görüş (IGMG)“, danach „IGMG“. Die Gemeinde heißt als Marke „IGMG Wetzlar“, die Moschee „Fatih-Moschee Wetzlar“ (TR „Wetzlar Fatih Camii“, EN „Fatih Mosque Wetzlar“), immer mit „Wetzlar“.
-4. **Ortsbezug:** Wetzlar, Lahn-Dill-Kreis, Mittelhessen, Hessen – wo es passt, nicht in jedem Satz.
-5. **Quelle und Stand zeigen.** Zahlen und Termine vom Dachverband stehen nur mit Quelle und Datum („Angaben nach …, Stand …“). Zahlen der IGMG stehen nur auf `/igmg`, nie neben Zahlen der Gemeinde.
-6. **Nur Belegtes.** Was kein Beleg trägt, bleibt Platzhalter in eckigen Klammern. Keine Personennamen und keine Telefonnummern aus den Seiten der IGMG (G-04); Ansprechpersonen nur mit deren Einverständnis.
-7. **Keine Politik:** keine Pressemitteilungen und keine politischen Themen aus dem Dachverband.
-8. **Titel und Beschreibung für die Suche:** Titel höchstens 60 Zeichen, Beschreibung 120 bis 155 Zeichen, mit dem Suchbegriff vorn (etwa „Gebetszeiten Wetzlar“, „Wetzlar namaz vakitleri“, „Umra Anmeldung Hessen“). Die Überschrift auf der Seite darf anders lauten als der Titel.
-9. **Datiert statt „aktuell“:** „Freitagspredigt vom 23. Oktober 2026“, nie „Predigt der Woche“. So bleibt jede Aussage richtig, auch wenn die Seite einmal älter ist.
-10. **Religiöses wie bisher (siehe 1):** keine Verse, Hadithe, Bittgebete, Übersetzungen und keine arabische Schrift. Versangaben nur, wenn die verlinkte IGMG-Seite sie selbst nennt.
+Jemand schickt den Termin per WhatsApp? Kopiere die Nachricht im Chat: lange darauf drücken, dann „Kopieren“.
 
-### 12.2 Glossar Deutsch, Türkisch, Englisch
+1. Tippe über dem Formular auf „Nachricht einfügen“ und füg den Text ein.
+2. Lies unter „Das steht darin“, was erkannt wurde: Titel, Ort, Tag und Uhrzeit.
+3. Tippe auf „Übernehmen“. Die leeren Felder sind gefüllt, der Eintrag ist ein Entwurf.
+4. Geh die Tafel „Stimmt alles so?“ durch. Passt es, tippe auf „Alles stimmt“. Passt etwas nicht, tippe die Angabe an und ändere sie.
 
-So schreiben wir die Begriffe überall gleich. Wer eine neue Übersetzung braucht, nimmt sie von hier. Abweichungen bitte an die Technik melden (MENSCHEN M-102).
+![Eine eingefügte Chatnachricht am Telefon, darunter „Das steht darin“ mit Titel und Ort](bild:termin-aus-nachricht)
 
-| Deutsch                                           | Türkisch                                 | Englisch                                        | Hinweis                                                         |
-| ------------------------------------------------- | ---------------------------------------- | ----------------------------------------------- | --------------------------------------------------------------- |
-| Islamische Gemeinschaft Millî Görüş (IGMG)        | İslam Toplumu Millî Görüş (IGMG)         | Islamic Community Millî Görüş (IGMG)            | beim ersten Nennen ganz                                         |
-| IGMG Wetzlar                                      | IGMG Wetzlar                             | IGMG Wetzlar                                    | Marke der Gemeinde                                              |
-| Fatih-Moschee Wetzlar                             | Wetzlar Fatih Camii                      | Fatih Mosque Wetzlar                            | Name der Moschee, immer mit „Wetzlar“                           |
-| Moscheegemeinde                                   | cami cemiyeti                            | mosque community                                |                                                                 |
-| Region Hessen (Regionalverband)                   | Hessen bölgesi                           | Hesse region                                    | Zugehörigkeit belegt 2008, Bestätigung M-103                    |
-| Zweigstelle                                       | şube                                     | branch                                          |                                                                 |
-| Schura                                            | Şura                                     | Shura                                           | oberstes Organ der IGMG                                         |
-| Vorstand (der IGMG)                               | Yönetim Kurulu                           | Board of Directors                              |                                                                 |
-| Präsidium                                         | Başkanlık Divanı                         | Presidium                                       |                                                                 |
-| Erweiterter Vorstand                              | Merkez Yürütme Kurulu                    | Central Executive Committee                     |                                                                 |
-| Kuratorium                                        | Mütevelli Heyeti                         | Board of Trustees                               |                                                                 |
-| Wahlrat                                           | Seçim Kurulu                             | Electoral Council                               |                                                                 |
-| Gelehrtenrat                                      | **Din İstişare Kurulu**                  | Religious Advisory Council                      | TR wie in der Broschüre der IGMG; EN noch uneinheitlich (M-102) |
-| Prüfungsausschuss                                 | Denetim Kurulu                           | Audit Committee                                 |                                                                 |
-| Frauenorganisation (KT)                           | Kadınlar Teşkilatı                       | women’s organisation                            |                                                                 |
-| Jugendorganisation (GT)                           | Gençlik Teşkilatı                        | youth organisation                              |                                                                 |
-| Frauenjugendorganisation (KGT)                    | Kadınlar Gençlik Teşkilatı               | young women’s organisation                      |                                                                 |
-| Ana Teşkilatı (AT)                                | Ana Teşkilatı                            | [englischer Name offen]                         | M-105                                                           |
-| Freitagspredigt (Hutba)                           | cuma hutbesi                             | Friday sermon                                   |                                                                 |
-| Aktion                                            | kampanya                                 | campaign                                        | Art im Abschnitt „Aus dem Dachverband“                          |
-| Hadsch, Umra                                      | hac, umre                                | Hajj, Umrah                                     | Seite: „Hadsch & Umra“, „Hac ve Umre“, „Hajj & Umrah“           |
-| IGMG Reisen                                       | IGMG Hac ve Umre                         | IGMG Reisen                                     | Reiseveranstalter der IGMG (igmgreisen.com)                     |
-| Zakat, Fitra, Kurban                              | zekât, fitre, kurban                     | zakat, fitra, qurban                            | über Hasene; die Fitra nimmt auch die Gemeinde entgegen (E-046) |
-| Hasene                                            | Hasene                                   | Hasene                                          | Hilfsorganisation, Eigenname                                    |
-| Fördermitglied der IGMG                           | IGMG destekçi üyeliği                    | supporting member of IGMG                       | Mitgliedschaft im Dachverband, nicht in der Gemeinde            |
-| IGMG-Gebetskalender                               | IGMG namaz takvimi                       | IGMG prayer calendar                            | offizielle Quelle der Gebetszeiten                              |
-| berechnet (vorläufig)                             | hesaplanmış (geçici)                     | calculated (provisional)                        | Gebetszeiten ohne IGMG-Tabelle                                  |
-| Ramadan-Begleiter                                 | Ramazan Yoldaşım                         | Ramadan companion                               | Eigenname der IGMG-Broschüre; Schreibweise noch uneinheitlich   |
-| Umra-Begleiter                                    | Umre Yoldaşım                            | Umrah companion                                 | Eigenname der IGMG-Broschüre                                    |
-| Entwurf zur Prüfung – noch nicht vom Imam geprüft | İnceleme taslağı – imam henüz incelemedi | Draft for review – not yet reviewed by the imam | Marke der Erklärtexte (12.6)                                    |
+**Gut zu wissen**
 
-### 12.3 Aus dem Dachverband und Freitagspredigten pflegen
+- Die Nachricht wird nur auf deinem Gerät gelesen. Telefonnummern, E-Mail-Adressen und Kontonummern werden weggelassen.
+- Stehen Namen im Text, nimm sie vor dem Veröffentlichen heraus.
 
-Verwaltung → **„Seiteninhalte“** → **„Aus dem Dachverband“**. Die Einträge erscheinen auf der Startseite (Abschnitt „Aus dem Dachverband“), auf `/nachrichten`, auf `/islamisches-wissen` (die neueste Predigt) und auf den Seiten der Organisationen (nach Art).
+### Jede Woche, außer in den Ferien {#termin-serie}
 
-1. **Freitagspredigten kommen von selbst.** Die Website holt sie jeden Morgen aus dem Feed der IGMG. Mit **„Jetzt aus dem Feed holen“** geht es sofort (höchstens einmal in fünf Minuten).
-2. **Nur Titel, Datum und Link.** Eine Predigt hat keinen Kurztext, keine Versangaben und keine Anführungszeichen; die Verwaltung lehnt das ab. Der Text der Predigt steht nur bei der IGMG.
-3. **Ausblenden statt löschen.** Soll eine Predigt oder Aktion nicht erscheinen, nimm den Haken bei **„sichtbar“** weg. Eine gelöschte Predigt holt der nächste Abgleich wieder zurück.
-4. **„Freitagspredigt eintragen“**, falls der Feed einmal ausfällt: Datum ist der Freitag (JJJJ-MM-TT), Titel wie bei der IGMG, Link auf igmg.org. Türkisch und Englisch nur, wenn es eine eigene Fassung gibt.
-5. **Aktionen und Bildungsangebote** (Tag der offenen Moschee, Ramadan-Begleiter, Qalam …) legst du selbst an: Art wählen, Titel, ein Kurztext in eigenen Worten (zwei bis drei Sätze), Link. Mit **„Anzeigen bis“** verschwindet ein Eintrag von selbst.
-6. **Was nicht hineingehört:** Pressemitteilungen und politische Themen. Wer unsicher ist, fragt den Vorstand (die Liste der erlaubten Themen bestätigt der Vorstand, MENSCHEN).
-7. Höchstens 60 Einträge; ältere Predigten aus dem Feed fallen dann weg.
+1. Wähl bei „Wiederholt sich“ zum Beispiel „Wöchentlich“.
+2. Setz das Häkchen bei den Wochentagen und wähl bei „Endet“, wann Schluss ist.
+3. Fällt ein Termin aus, trag das Datum unter „Ausfallende Termine“ ein und tippe auf „Ausfall hinzufügen“.
+4. Prüfe die Liste „Nächste Termine“ darunter.
 
-### 12.4 Hadsch & Umra pflegen
+### Dasselbe wie letztes Jahr {#noch-einmal}
 
-Verwaltung → **„Seiteninhalte“** → **„Hadsch & Umra“**. Die Angaben stammen von IGMG Reisen; verbindlich ist immer IGMG Reisen.
+Kermes, Iftar oder Frühstück kommen fast gleich wieder. Dann schreibst du nicht alles neu. Öffne den alten Termin.
 
-1. **Jedes Jahr nach der Ausschreibung** (Hadsch meist im Herbst): Hinweise mit Frist, Reiseprogramme (nur als Link, **ohne Preise**), Abflüge ab Frankfurt mit Gruppe, Flughafen-Kürzel und Daten, dazu **Stand** und Quelle.
-2. **Hinweise mit „Anzeigen bis“** und vergangene Abflüge blendet die Website von selbst aus. Die Seite erneuert sich stündlich.
-3. **Ansprechperson:** Name und Telefon nur mit Einverständnis der Person. Keine Telefonnummern der Regionalstellen; dafür steht der Link auf IGMG Reisen.
-4. **Unterlagen:** nur aktuelle Formulare und Ratgeber verlinken, mit Sprache und Ausgabe.
-5. **Videos:** nur von IGMG Reisen; die elfstellige ID oder die kopierte YouTube-Adresse eintragen. Videos laden erst nach einem Klick. Bevor weitere Videos dazukommen, muss die Datenschutzerklärung geprüft sein (MENSCHEN M-111).
-6. **Fragen und Antworten:** nur Organisatorisches (Anmeldung, Fristen, Abflug, Unterlagen). Religiöse Erklärungen stehen im Wissensthema „Hadsch und Umra“ (12.6).
+1. Tippe oben auf „Noch einmal“. In der Liste ist es das zweite Zeichen in der Zeile.
+2. Schreib bei „Wann ist es diesmal?“ den neuen Tag.
+3. Geh die goldenen Stellen „Bitte prüfen“ durch. Uhrzeiten, Preise und Jahreszahlen veralten schnell. Passt es, tippe auf „Stimmt“.
+4. Stell unten auf „Auf der Website“ und tippe auf „Erstellen“.
 
-### 12.5 Gebetszeiten aus dem IGMG-Gebetskalender übernehmen
+![Der Knopf „Noch einmal“ oben an einem Termin, neben „Helfende suchen“ und „Aushang & Bild“](bild:termin-noch-einmal)
 
-Der IGMG-Gebetskalender ist die offizielle Quelle (Wetzlar, Stadt-ID 20238). Solange es keinen automatischen Abgleich gibt, überträgst du einen Monat von Hand:
+Der alte Termin bleibt, wie er ist. Der neue beginnt als Entwurf.
 
-1. Verwaltung → **„Gebetszeiten“** → **„Tabelle aus dem IGMG-Gebetskalender einfügen“**.
-2. **„IGMG-Gebetskalender für Wetzlar öffnen“**, Jahr und Monat wählen.
-3. Die Tabelle mit der Maus markieren – vom Ortsnamen „Wetzlar (DE)“ bis zur letzten Zeile – und kopieren. Kopf und Ortsname dürfen mit.
-4. Ins Feld **„Kopierte Tabelle“** einfügen und **„Tabelle prüfen“** wählen. Die Verwaltung erkennt die Spalten İmsak, Güneş, Öğle, İkindi, Akşam, Yatsı und prüft, ob die Tabelle zu Wetzlar gehört.
-5. Die ersten Tage mit der Seite der IGMG vergleichen, dann übernehmen. Öffentlich steht danach „Quelle: IGMG-Gebetskalender, Stand …“.
-6. **Vor dem Ende des Monats** den nächsten Monat übertragen; das Startklar-Cockpit warnt, wenn weniger als 30 der nächsten Tage aus einer Tabelle stammen. Tage ohne IGMG-Tabelle zeigt die Website als „berechnet (vorläufig)“.
-7. Läuft später der **automatische Abgleich**, überschreibt er deine Tabelle nie. Weicht der IGMG-Kalender ab, zeigt die Verwaltung die Tage unter „Abweichungen zum Import der Gemeinde“; dort übernimmst du die IGMG-Werte oder entfernst den Import.
+### Mit Anmeldung {#mit-anmeldung}
 
-### 12.6 Erklärtexte als „Entwurf zur Prüfung“ und ihre Freigabe
+1. Öffne die Klappe „Alles Weitere“.
+2. Setz das Häkchen bei „Anmeldung erforderlich“.
+3. Trag bei „Maximale Teilnehmerzahl“ die Plätze ein. Leer heißt: ohne Grenze.
 
-Vier Themen unter „Islamisches Wissen“ – Hadsch und Umra, Islamischer Kalender, Zakat, Fitra und Kurban, Freitagsgebet – hat eine KI aus Quellen der IGMG geschrieben (ADR 0047). Sie stehen schon öffentlich, aber sichtbar als **„Entwurf zur Prüfung – noch nicht vom Imam geprüft“**.
+Die Anmeldungen landen bei den [Eingängen](/verwaltung/eingaenge). In der Liste der Veranstaltungen steht, wie viele es schon sind.
 
-1. **Die Redaktion ändert diese Texte nicht inhaltlich.** Fehler meldest du dem Imam oder der Hoca.
-2. **Freigabe:** Verwaltung → **„Freigaben“**. Die religiöse Prüfung gibt einen Text frei; dann verschwindet die Kennzeichnung. **„Zurückweisen“** nimmt den Text sofort von der Website.
-3. **Alle Entwürfe auf einmal verbergen** kann die Technik mit dem Schalter `website_wissen_vorschau` (Verwaltung › Einstellungen › Funktionen oder `FUNKTION_WEBSITE_WISSEN_VORSCHAU=aus`). Ob die Vorschau beim öffentlichen Start an bleibt, entscheidet der Vorstand.
-4. Beträge (Fitra, Fidya) nennen die Texte bewusst nicht; die gibt die IGMG jedes Jahr bekannt.
-5. **Endgültig löschen ist endgültig:** Löschst du einen dieser Entwürfe aus dem Papierkorb (oder leert sich der Papierkorb nach 30 Tagen), kommt er auch mit einer neuen Version der Website nicht zurück. Willst du ihn wiederhaben, lege das Thema neu an.
+## Schnell etwas ankündigen {#ankuendigung}
+
+Für kurze Hinweise, die nicht warten können: Heizung aus, Parkplatz gesperrt, Gebet verlegt. Öffne
+[Ankündigungen](/verwaltung/ankuendigungen) und tippe auf „Neue Ankündigung“.
+
+1. Schreib den „Titel“, höchstens 120 Zeichen.
+2. Schreib bei „Text“ einen oder zwei Sätze dazu.
+3. Wähl die „Priorität“. „Hoch“ nur, wenn es wirklich eilt.
+4. Setz mit einem Tipp ein Ende, zum Beispiel „3 Tage“ oder „1 Woche“. Danach verschwindet der Hinweis von selbst.
+5. Stell unten auf „Auf der Website“ und tippe auf „Erstellen“.
+
+![Das Formular „Neue Ankündigung“ mit Titel, Text, Priorität und den Knöpfen für das Ende](bild:ankuendigung-schreiben)
+
+**Gut zu wissen**
+
+- Die Ankündigung steht auf der Website über den Neuigkeiten.
+- Mit „Sichtbar ab“ erscheint sie erst später.
+- Wer Hinweise auf dem Telefon bestellt hat, bekommt beim ersten Veröffentlichen eine kurze Meldung ohne den Inhalt.
+
+<!-- intern -->
+
+Web Push: Schalter und Schlüssel siehe `docs/GO-LIVE.md`. Der Hinweis „Neue Ankündigung der Moschee“ geht nur beim ersten Veröffentlichen durch
+Redaktion oder Administration hinaus (Organisationsredaktion: ohne Hinweis), bei späterem Beginn ein bis zwei Minuten nach „Sichtbar ab“;
+dafür muss der Takt laufen. Dieselbe Ankündigung meldet sich innerhalb von drei Tagen nicht noch einmal.
+
+<!-- /intern -->
+
+## Die Startseite umstellen {#startseite}
+
+Öffne [Startseite](/verwaltung/startseite).
+
+1. Nimm das Häkchen bei „Anzeigen“ weg, wenn ein Abschnitt verschwinden soll.
+2. Schieb einen Abschnitt mit den Pfeilen nach oben oder unten. Am Computer kannst du ihn auch am Griff ziehen.
+3. Tippe auf „Reihenfolge speichern“. Das gilt sofort, in allen Sprachen.
+
+![Die Liste der Abschnitte mit dem Häkchen „Anzeigen“ und den Pfeilen](bild:startseite-ordnen)
+
+**Gut zu wissen**
+
+- „Kopf mit Tagesbogen“ steht immer ganz oben.
+- Gefällt es dir vorher besser, hol unter „Frühere Fassungen“ einen alten Stand mit „Zurückholen“ wieder.
+- Was in den Abschnitten steht, änderst du dort, wo es herkommt: bei den Neuigkeiten, den Veranstaltungen oder den Seiteninhalten.
+
+## Adresse, Telefon oder Öffnungszeiten ändern {#seiteninhalte}
+
+Die festen Texte der Website stehen unter [Seiteninhalte](/verwaltung/seiteninhalte): Über uns, Vorstand, Projekte, IGMG, Impressum,
+Datenschutz, Kontakt und die vier Organisationen. Als Beispiel die Kontaktdaten: Tippe bei „Kontaktdaten und Footer“ auf „Bearbeiten“.
+
+1. Tippe in der Liste links auf den Abschnitt. Eine Zahl dort heißt: So viele Angaben fehlen noch.
+2. Schreib in das Feld. Steht darunter „Platzhalter ersetzen“, fehlt hier noch etwas.
+3. Tippe unten auf „Speichern“. Die Änderung ist sofort auf der Website.
+
+![Die Kontaktdaten: links die Abschnitte mit der Zahl offener Angaben, rechts die Felder](bild:kontaktdaten-aendern)
+
+**Gut zu wissen**
+
+- Öffnungszeiten brauchen Wochentage, Beginn und Ende. Nur dann steht unten auf der Website „Jetzt geöffnet“.
+- Bei Texten schaltest du oben im Abschnitt zwischen Deutsch, Türkisch und Englisch um.
+- Impressum und Datenschutz sind Rechtstexte. Ändere sie nur, wenn der Vorstand den neuen Text freigegeben hat.
+
+### Freitagspredigten und Aktionen vom Dachverband {#dachverband}
+
+Öffne unter „Seiteninhalte“ den Eintrag [Aus dem Dachverband](/verwaltung/seiteninhalte/dachverband). Neue Freitagspredigten holt die
+Website jeden Tag selbst, mit Titel, Datum und Link.
+
+1. Fehlt eine Predigt, tippe auf „Jetzt aus dem Feed holen“.
+2. Kommt sie so nicht, tippe auf „Freitagspredigt eintragen“ und schreib Datum, Titel und den Link zur Seite der IGMG.
+3. Tippe unten auf „Speichern“.
+
+![Die Seite „Aus dem Dachverband“ mit den Knöpfen zum Holen und Eintragen](bild:freitagspredigt-eintragen)
+
+**Gut zu wissen**
+
+- Soll ein Eintrag nicht erscheinen, nimm das Häkchen bei „Sichtbar“ weg. Gelöschte Predigten kommen am nächsten Tag wieder.
+- Aus Predigten kommt kein Text auf die Website, auch kein Zitat. Der Text steht nur bei der IGMG.
+- Pressemitteilungen und politische Themen gehören nicht hinein.
+
+### Hadsch & Umra: einmal im Jahr auffrischen {#hadsch-umra}
+
+Öffne unter „Seiteninhalte“ den Eintrag [Hadsch & Umra](/verwaltung/seiteninhalte/hadsch-umra), sobald IGMG Reisen die neuen Reisen
+bekannt gibt.
+
+1. Ändere „Fristen und Hinweise“. Mit „Anzeigen bis“ verschwindet ein Hinweis von selbst.
+2. Trag die neuen „Abflüge“ ein und prüfe die „Programme bei IGMG Reisen“. Preise nennt die Seite nicht.
+3. Prüfe „Unterlagen“ und „Häufige Fragen“.
+4. Ändere zuletzt „Stand der Angaben“ und tippe auf „Speichern“.
+
+Name und Telefonnummer der Ansprechperson stehen dort nur, wenn sie zugestimmt hat.
+
+<!-- intern -->
+
+Die IGMG hat der Übernahme zugestimmt (ADR 0046); der schriftliche Nachweis folgt (MENSCHEN M-099). Der Feed-Abgleich läuft höchstens einmal in fünf
+Minuten, höchstens 60 Einträge; ältere Predigten fallen weg. Neue Videos bei „Hadsch & Umra“ erst nach geprüfter Datenschutzerklärung (M-111).
+Die Liste der erlaubten Themen aus dem Dachverband bestätigt der Vorstand.
+
+<!-- /intern -->
+
+## Eine eigene Seite bauen {#eigene-seite}
+
+Für alles, was keine Neuigkeit und kein Termin ist, zum Beispiel „Unsere Bücherei“. Öffne [Seiten](/verwaltung/seiten) und tippe auf
+„Neue Seite“.
+
+1. Schreib „Titel der Seite“ und darunter ein bis zwei Sätze als „Kurzbeschreibung“.
+2. Schreib in den ersten Baustein „Text“.
+3. Tippe auf „Baustein hinzufügen“ und wähl aus, was dazukommen soll.
+4. Wähl in der unteren Leiste „Veröffentlichen“ und tippe auf „Seite anlegen“.
+
+![Der Editor einer neuen Seite mit Titel und dem ersten Baustein](bild:seite-anlegen)
+
+**Gut zu wissen**
+
+- Die Seite steht noch in keinem Menü. Das machst du danach unter [Einen Menüpunkt hinzufügen](#menues).
+- Die Adresse entsteht aus dem Titel. Ändere sie später nicht mehr, sonst gehen geteilte Links ins Leere.
+
+### Welche Bausteine gibt es? {#bausteine}
+
+![Die Auswahl der Bausteine mit kleinen Zeichnungen](bild:bausteine-auswahl)
+
+| Baustein                                                                  | Wofür                                                            |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| „Text“, „Spalten“, „Trennlinie“                                           | Schreiben und gliedern                                           |
+| „Bild“, „Bildergalerie“                                                   | Fotos aus der Mediathek                                          |
+| „Hinweis mit Knopf“                                                       | Ein Kasten, der zu einer anderen Seite führt                     |
+| „Fragen und Antworten“                                                    | Fragen zum Aufklappen                                            |
+| „Datei zum Herunterladen“                                                 | Ein PDF aus der Mediathek                                        |
+| „Nächste Termine“, „Neueste Nachrichten“, „Gebetszeiten heute“, „Kontakt“ | Bleibt von selbst aktuell                                        |
+| „Koranvers (Verweis)“, „Hadith (Verweis)“                                 | Du wählst nur die Stelle. Der Text kommt aus den geprüften Daten |
+
+Tippst du auf den Titel eines Bausteins, klappt er auf und zu. Mit den Pfeilen ändert sich die Reihenfolge.
+
+### Jemand soll vorher drüberschauen {#seite-pruefen}
+
+- **Zur Prüfung geben:** Wähl in der unteren Leiste „Zur Prüfung geben“. Eine zweite Person sieht die Seite unter „Freigaben“ und
+  veröffentlicht sie.
+- **Nur zeigen:** Öffne die gespeicherte Seite und tippe auf „Vorschau-Link erzeugen“. Den Link kann jeder ohne Konto öffnen, 24 Stunden lang.
+- **Zurück zum alten Stand:** Unter „Frühere Fassungen“ steht, wie die Seite vorher war.
+
+## Einen Menüpunkt hinzufügen {#menues}
+
+Öffne [Menüs](/verwaltung/menues). Oben wählst du „Hauptmenü (Kopf)“ oder „Schnellzugriff (Fuß)“.
+
+1. Tippe auf die Gruppe, in die der Punkt gehört, zum Beispiel „Moschee“.
+2. Tippe unten auf „Eintrag hinzufügen“. Willst du einen vorhandenen Eintrag ändern, tippe bei ihm auf „Bearbeiten“.
+3. Schreib die „Beschriftung“ und wähl bei „Führt zu“ die Seite.
+4. Tippe auf „Menü speichern“.
+
+![Das Menü mit den Gruppen als Reiter und einem geöffneten Eintrag](bild:menuepunkt-hinzufuegen)
+
+**Gut zu wissen**
+
+- Das Hauptmenü hat Platz für sechs Gruppen mit je zwölf Einträgen. Kürzer ist besser.
+- Führt ein Punkt zu einem Entwurf, erscheint er erst, wenn die Seite veröffentlicht ist.
+
+## Ein Foto oder PDF hochladen {#medien}
+
+Öffne [Medien](/verwaltung/medien). Das geht auch direkt vom Telefon.
+
+1. Tippe auf „Foto oder PDF auswählen“. Am Computer kannst du die Datei auch einfach auf die Seite ziehen.
+2. Schreib bei „Alt-Text (Deutsch)“, was zu sehen ist. Das hören Menschen, die sich die Seite vorlesen lassen.
+3. Trag bei „Bildrechte“ ein, wer das Foto gemacht hat.
+4. Sind Menschen erkennbar, setz das Häkchen und bestätige, dass sie zugestimmt haben.
+5. Tippe auf „Hochladen“.
+
+![Ein ausgewähltes Foto mit den Feldern Alt-Text, Bildrechte und dem Häkchen für Personen](bild:foto-hochladen)
+
+**Gut zu wissen**
+
+- Erlaubt sind Fotos und PDF bis 10 MB, eine Datei auf einmal. Ort und Kameradaten entfernt die Website aus Fotos, aus einem PDF nicht.
+- Tippst du ein Bild an, steht unter „Verwendet in“, wo es vorkommt. Wegwerfen geht erst, wenn es nirgends mehr steht.
+
+## Eine alte Adresse führt ins Leere {#weiterleitungen}
+
+Steht auf einem Flyer eine Adresse, die es nicht mehr gibt? Dann schick die Leute auf die neue Seite. Öffne
+[Weiterleitungen](/verwaltung/weiterleitungen).
+
+1. Trag bei „Alte Adresse“ den Teil hinter dem Namen der Website ein, zum Beispiel `/alte-seite`.
+2. Trag bei „Neue Adresse“ ein, wohin es gehen soll, zum Beispiel `/unsere-moschee`.
+3. Tippe auf „Weiterleitung speichern“ und probier die alte Adresse aus.
+
+![Zwei Felder für die alte und die neue Adresse](bild:weiterleitung-anlegen)
+
+## Woher kommen die Gebetszeiten? {#gebetszeiten}
+
+Öffne [Gebetszeiten](/verwaltung/gebetszeiten). Oben stehen die Zeiten von heute, so wie sie auf der Website stehen. Es gibt drei Quellen:
+
+| Quelle                 | Was das heißt                                                        |
+| ---------------------- | -------------------------------------------------------------------- |
+| „IGMG-Gebetskalender“  | Die Zeiten der IGMG für Wetzlar                                      |
+| „Tabelle der Gemeinde“ | Eure eigene Tabelle. Sie geht vor                                    |
+| „Berechnung“           | Nur ausgerechnet. Auf der Website steht dann „berechnet (vorläufig)“ |
+
+Fehlen in einer Tabelle Tage, rechnet die Website sie aus.
+
+### Einen Monat aus dem IGMG-Kalender übernehmen {#igmg-kalender}
+
+1. Tippe unter „Woher kommen die Zeiten?“ auf „IGMG-Gebetskalender“. Darunter öffnet sich die Anleitung.
+2. Tippe auf „IGMG-Gebetskalender für Wetzlar öffnen“ und wähl Jahr und Monat.
+3. Markiere dort die Tabelle vom Ortsnamen „Wetzlar (DE)“ bis zur letzten Zeile, kopiere sie und füg sie bei „Kopierte Tabelle“ ein.
+4. Tippe auf „Tabelle prüfen“.
+5. Vergleich die ersten Tage mit der Seite der IGMG und tippe auf „Import übernehmen“.
+6. Gilt noch eine andere Quelle, tippe oben auf „Quelle speichern“.
+
+![Die Auswahl der Quelle und darunter das Feld für die kopierte Tabelle](bild:gebetszeiten-uebernehmen)
+
+**Gut zu wissen**
+
+- Mach das für den nächsten Monat, bevor der alte zu Ende ist.
+- „Die Gemeinde hat diese Quelle bestätigt“ setzt nur, wer es mit den Verantwortlichen geklärt hat.
+- War eine Tabelle falsch, tippe unter „Bisherige Importe“ auf „Tage entfernen“.
+
+### Eine eigene Tabelle laden {#eigene-tabelle}
+
+1. Tippe auf „Tabelle der Gemeinde“.
+2. Wähl unter „Tabellen-Import“ die Datei. Welche Spalten sie braucht, steht darunter.
+3. Tippe auf „Datei prüfen“, vergleich die Zeiten und übernimm sie.
+
+<!-- intern -->
+
+Wetzlar hat im IGMG-Kalender die Stadt-ID 20238. Der automatische Abgleich („IGMG-Abgleich“) wartet auf einen offiziellen Zugang der IGMG; er überschreibt
+Tabellen der Gemeinde nie, Abweichungen stehen unter „Abweichungen zum Import der Gemeinde“. Das Startklar-Cockpit warnt, wenn weniger als 30 der nächsten
+Tage aus einer Tabelle stammen. Tabellen-Import: CSV oder JSON, höchstens 800 Zeilen und 200 kB.
+
+<!-- /intern -->
+
+## Kandil, Ramadan und Bayram eintragen {#besondere-tage}
+
+Öffne [Besondere Tage](/verwaltung/besondere-tage). Die Website rechnet die Tage für jedes Jahr vor.
+
+1. Wähl oben das Jahr.
+2. Vergleich die Vorschläge mit dem Kalender der IGMG und tippe auf „Vorschläge übernehmen“. Vor dem Wort steht die Anzahl.
+3. Fehlt ein Tag, tippe auf „Eigenen Tag anlegen“.
+
+![Die berechneten Tage eines Jahres mit dem Knopf zum Übernehmen](bild:besondere-tage-uebernehmen)
+
+**Gut zu wissen**
+
+- Bis der Imam oder die Hoca einen Tag bestätigt hat, steht auf der Website „vorläufig“ dabei.
+- Bei Nächten zählt der Tag, an dessen Abend die Nacht beginnt.
+- Jede spätere Änderung braucht eine neue Bestätigung.
+
+## Vers und Hadith des Tages auswählen {#koran-hadith}
+
+Hier arbeitet vor allem die religiöse Prüfung. Öffne [Koran & Hadith](/verwaltung/koran) und tippe auf „Des Tages“.
+
+1. Schreib bei „Stelle (Sure:Vers)“ die Stelle in Zahlen und tippe auf „Hinzufügen“.
+2. Für den Hadith tippe auf „Zu den Hadith-Listen“ und trag dort die Nummer ein.
+
+![Die Seite „Vers und Hadith des Tages“ mit dem Feld für die Stelle](bild:vers-des-tages)
+
+**Gut zu wissen**
+
+- Du wählst nur Stellen aus. Den arabischen Text und die Übersetzung holt die Website aus den geprüften Daten.
+- Jeden Tag um Mitternacht ist der nächste Eintrag der Liste dran. Ist die Liste leer, fehlt der Abschnitt auf der Startseite.
+
+### Was steckt noch in „Koran & Hadith“? {#koran-bereiche}
+
+- **„Ausgaben“:** Übersetzungen des Korans, die auf der Website stehen dürfen.
+- **„Wortbedeutungen“:** was ein einzelnes Wort heißt, Sure für Sure.
+- **„Tajwid“:** kurze Texte zu den Leseregeln.
+- **„Hadith“:** Übersetzungen zu einzelnen Nummern.
+
+Was hier geschrieben wird, prüft immer eine zweite Person. Vorher erscheint es nicht auf der Website.
+
+## Eine Rezitation auf die Website bringen {#rezitationen}
+
+Öffne [Rezitationen](/verwaltung/rezitationen) und tippe auf „Neue Rezitation“.
+
+1. Schreib bei „Name (Deutsch)“, wie die Rezitation im Koran-Leser heißen soll.
+2. Schreib den „Rezitator“ so, wie er genannt werden möchte. Er muss einverstanden sein.
+3. Wähl die „Art“: „Eigene Aufnahme“ oder „Lizenzierter Satz“.
+4. Schreib bei „Lizenz“ in einem Satz, wer die Aufnahme erlaubt hat, und tippe auf „Rezitation anlegen“.
+
+![Das Formular „Neue Rezitation“ mit Name, Rezitator, Art und Lizenz](bild:rezitation-anlegen)
+
+Danach zeigt „Der Weg in den Koran-Leser“ vier Schritte: „Vereinbarung“, „Aufnahmen“, „Abgleich“ und „Freigabe“. Tippe auf den Schritt, der
+gerade dran ist.
+
+**Gut zu wissen**
+
+- Die Vereinbarung ist ein unterschriebenes PDF über Rechte und Stimme. Ohne sie geht nichts auf die Website.
+- Fang mit Al-Fatiha an, dann kommen die kurzen Suren 78 bis 114.
+- Zu hören ist die Rezitation erst, wenn die religiöse Prüfung auf „Aktivieren“ getippt hat.
+
+## Eine gemeinsame Hatim starten {#hatim}
+
+Öffne [Hatim](/verwaltung/hatim) und tippe auf „Neue Hatim“.
+
+1. Schreib den „Titel“, zum Beispiel „Hatim zum Ramadan 2027“.
+2. Schreib bei „Anlass“ einen Satz, wenn es einen gibt.
+3. Trag „Beginn“ und „Vollendung geplant bis“ ein.
+4. Tippe auf „Hatim anlegen“ und auf der nächsten Seite auf „Veröffentlichen“.
+
+![Das Formular „Neue Hatim anlegen“ mit Titel, Anlass und Zeitraum](bild:hatim-anlegen)
+
+Jetzt können Mitglieder in „Mein Bereich“ einen Cüz übernehmen und als gelesen markieren.
+
+**Gut zu wissen**
+
+- Die Website zeigt nur Zahlen, keine Namen. Tippst du auf „Namen anzeigen“, wird das im Protokoll vermerkt.
+- Sind alle 30 gelesen, tippe auf „Als vollendet abschließen“.
+
+## Ein Thema unter „Islamisches Wissen“ anlegen {#wissen}
+
+Den Inhalt schreibt der Imam oder die Hoca. Du kannst ihn eintragen. Öffne [Islamisches Wissen](/verwaltung/wissen) und tippe auf
+„Neues Thema“.
+
+1. Schreib bei „Adresse (Kurzname)“ ein kurzes Wort ohne Umlaute. Es lässt sich später nicht ändern.
+2. Trag „Titel“ und „Kurztext“ ein, dann die „Einführung“.
+3. Tippe auf „Speichern und zur Prüfung geben“.
+
+![Das Formular „Neues Thema“ mit Kurzname, Titel und Kurztext](bild:wissensthema-anlegen)
+
+**Gut zu wissen**
+
+- Ein Thema ist erst öffentlich, wenn die religiöse Prüfung es freigegeben hat. Änderst du ein Wort, prüft sie noch einmal.
+- Die Reihenfolge der Themen änderst du im Reiter „Reihenfolge“. Dafür braucht es keine Prüfung.
+- Vier Themen stehen schon auf der Website mit der Marke „Entwurf zur Prüfung“: Hadsch und Umra, der islamische Kalender, Zakat und Kurban,
+  das Freitagsgebet. Ändere ihren Inhalt nicht. Fehler meldest du dem Imam oder der Hoca.
+
+<!-- intern -->
+
+Die vier Entwürfe hat eine KI aus Quellen der IGMG geschrieben (ADR 0047). „Zurückweisen“ unter „Freigaben“ nimmt einen Text sofort von der Website. Alle
+auf einmal verbirgt der Schalter `website_wissen_vorschau` (`FUNKTION_WEBSITE_WISSEN_VORSCHAU=aus`); ob sie zum Start an bleiben, entscheidet der
+Vorstand. Aus dem Papierkorb gelöschte Entwürfe kommen auch mit einer neuen Version nicht zurück.
+
+<!-- /intern -->
+
+## Etwas freigeben oder zurückweisen {#freigaben}
+
+Öffne [Freigaben](/verwaltung/freigaben). Unter „Offen“ liegt alles, was auf eine zweite Person wartet, wie Blätter auf einem Stapel.
+
+1. Wähl links ein Blatt, oder blätter mit „Nächstes“ durch den Stapel.
+2. Lies den Inhalt ganz. „Zur Entscheidung“ bringt dich danach nach unten.
+3. Soll etwas anders werden, schreib es in den „Kommentar“ und tippe auf „Zurückweisen“.
+4. Ist alles richtig, tippe auf „Freigeben“. Der Inhalt ist dann öffentlich.
+
+![Ein Blatt aus dem Stapel mit den Knöpfen „Zurückweisen“ und „Freigeben“](bild:freigeben-oder-zurueckweisen)
+
+**Gut zu wissen**
+
+- Seiten der Website gibt frei, wer selbst Seiten veröffentlichen darf. Religiöse Inhalte gibt nur der Imam oder die Hoca frei.
+- Was schon entschieden ist, steht unter „Verlauf“, mit Name, Tag und Kommentar.
+
+## Einen Aushang drucken {#aushang}
+
+Öffne [Aushänge & Bilder](/verwaltung/aushang).
+
+1. Wähl den „Termin“ und tippe auf „Übernehmen“. Titel, Tag, Uhrzeit und Ort stehen dann schon da.
+2. Tippe unter „Wofür?“ auf „Aushang A4“.
+3. Such „Aufbau“ und „Farbe“ aus. „Andere Fliesen“ mischt das Muster neu.
+4. Prüfe den Text. „Zweite Zeile“ ist gut für Türkisch.
+5. Tippe auf „Drucken“.
+
+![Der Aushang mit Vorschau und den Feldern für Termin, Aufbau und Text](bild:aushang-drucken)
+
+**Gut zu wissen**
+
+- Der QR-Code auf dem Aushang führt zur Seite des Termins. Der Termin muss dafür auf der Website stehen.
+- Ohne Termin geht es auch: Wähl „Eigener Text ohne Termin“.
+
+### Ein Bild für WhatsApp oder Instagram {#bild-fuer-whatsapp}
+
+1. Wähl den Termin wie oben.
+2. Tippe unter „Wofür?“ auf „Status & Story“ für den Status oder auf „Beitrag“ für Instagram.
+3. Tippe am Telefon auf „Teilen“ und wähl WhatsApp. Am Computer heißt der Knopf „Als Bild speichern“.
+
+![Am Telefon: der Termin als hohes Bild für den Status](bild:bild-fuer-den-status)
+
+## Schilder, Listen und Urkunden drucken {#druckwerkstatt}
+
+Öffne die [Druckwerkstatt](/verwaltung/druckwerkstatt). Sie hat Vorlagen für fast alles: Türschild, Namensschilder, Tischkarten, Briefbogen,
+„Liste zum Aushängen“, Girlande, Urkunden, Lesezeichen und mehr. Hier am Beispiel Türschild:
+
+1. Wähl unter „Was möchten Sie drucken?“ die Vorlage.
+2. Tippe einen fertigen Vorschlag an oder schreib selbst.
+3. Wähl die „Farbe“. „Nur Linien“ spart Tinte.
+4. Tippe auf „Drucken“. Stell im Druckfenster „Tatsächliche Größe“ oder 100 % ein, dann stimmen die Maße.
+
+![Das Türschild mit den Vorschlägen zum Antippen und der Vorschau](bild:tuerschild-drucken)
+
+**Gut zu wissen**
+
+- Hier wird nichts gespeichert. Schließt du das Fenster, ist dein Text weg.
+- Mehrere Namen auf einmal: Schreib einen Namen je Zeile. Zeilen aus Excel kannst du einfach hineinkopieren.
+- Auf einen Aushang gehören keine Telefonnummern. Den liest jeder.
+
+### Ein Faltblatt für Gäste {#faltblatt}
+
+1. Wähl die Vorlage „Faltblatt“.
+2. Tippe im Bild auf eine Seite und ändere den Text daneben.
+3. Wähl bei „Wer druckt?“ euren Drucker oder „Eine Druckerei“.
+4. Druck beidseitig, quer, und wende über die kurze Kante. Wie du faltest, steht unter „Drucken und falten“.
+
+## Was läuft auf dem Bildschirm im Gebetsraum? {#anzeige}
+
+Öffne [Anzeige](/verwaltung/anzeige).
+
+1. „Jetzt auf dem Bildschirm“ zeigt, was gerade zu sehen ist.
+2. „Anzeige öffnen“ zeigt den Bildschirm in groß. Diese Adresse öffnest du auch auf dem Gerät im Gebetsraum.
+3. Unter „Diese Runde läuft gerade“ siehst du alle Bilder, die sich abwechseln.
+
+![Die Seite „Anzeige“ mit den Bildern, die gerade laufen](bild:anzeige-runde)
+
+**Gut zu wissen**
+
+- Bilder mit „von selbst“ macht die Website aus den Terminen und den besonderen Tagen. Dafür musst du nichts tun.
+- Zum Gebet wird der Bildschirm ruhig: Uhr und Gebetszeiten, keine wechselnden Bilder.
+- Eine Änderung ist nach höchstens fünf Minuten zu sehen.
+
+### Einen eigenen Hinweis zeigen {#folie-anlegen}
+
+Tippe bei der Anzeige auf „Neue Folie“.
+
+1. Wähl die Art: „Text“ oder „Bild“.
+2. Schreib die „Überschrift“ kurz, sie muss von hinten lesbar sein, und darunter den „Text“.
+3. Trag unter „Zeitplan“ ein, von wann bis wann. Ohne Datum läuft die Folie immer.
+4. Tippe auf „Folie anlegen“ und auf der nächsten Seite auf „Sichtbar schalten“.
+
+![Das Formular „Neue Folie“ mit Art, Überschrift, Text und Zeitplan](bild:folie-anlegen)
+
+Folien mit „Koranvers“ oder „Hadith“ gibt eine zweite Person aus der religiösen Prüfung frei. Vorher laufen sie nicht.
+
+### Wann soll der Bildschirm ruhig sein? {#anzeige-einstellen}
+
+Tippe bei der Anzeige auf „Einstellungen“.
+
+1. Trag bei „Iqama“ je Gebet die Minuten nach dem Ezan ein. Lass sie leer, bis der Imam sie bestätigt hat.
+2. Stell unter „Ruhe im Gebetsfenster“ und „Freitagsmodus“ ein, wie lange keine Bilder laufen.
+3. Tippe auf „Einstellungen speichern“.
+
+## Eine Anfrage beantworten {#eingaenge}
+
+Was Menschen auf der Website abschicken, liegt unter [Eingänge](/verwaltung/eingaenge): Voranmeldungen, Mitgliedsanfragen, Kontaktanfragen und
+Anmeldungen zu Terminen.
+
+1. Tippe auf ein Fach, zum Beispiel „Kontaktanfrage“. Dann siehst du nur diese Art.
+2. Tippe auf einen Eintrag. Erst jetzt siehst du Namen und Angaben.
+3. Tippe unten auf „Antworten“. Dein E-Mail-Programm öffnet sich.
+4. Ist alles geklärt, tippe auf „Erledigt“.
+
+![Die Eingänge am Telefon: oben die Fächer mit Zahlen, darunter die Liste ohne Namen](bild:eingaenge-faecher)
+
+**Gut zu wissen**
+
+- Jedes Öffnen steht im Protokoll. Öffne nur, was du bearbeitest.
+- Was andere wissen sollen, schreibst du unter „Interne Notizen“. Die Notiz sieht nur die Verwaltung.
+- Mit „Erledigt“ beginnt die Löschfrist. Danach löscht die Website den Eintrag von selbst.
+
+### Ein Kind aus der Voranmeldung aufnehmen {#kind-aufnehmen}
+
+Öffne unter „Eingänge“ die „Schüler-Voranmeldung“ und geh zum Abschnitt „Aufnahme“.
+
+1. Wähl eine Gruppe oder „Später zuordnen“.
+2. Lass das Häkchen bei den Eltern stehen, wenn sie gleich eine Einladung bekommen sollen.
+3. Tippe auf „Aufnehmen“. Das Kind steht dann bei den Lernenden.
+
+![Der Abschnitt „Aufnahme“ mit den Gruppen und der Einladung für die Eltern](bild:kind-aufnehmen)
+
+## Jemandem in der Verwaltung schreiben {#nachrichten}
+
+Öffne [Nachrichten](/verwaltung/postfach) und tippe auf „Neue Unterhaltung“.
+
+1. Schreib den „Betreff“.
+2. Wähl die Empfänger.
+3. Schreib die „Nachricht“ und tippe auf „Senden“.
+
+![Eine neue Unterhaltung mit Betreff, Empfängern und Nachricht](bild:nachricht-senden)
+
+**Gut zu wissen**
+
+- Nur wer beteiligt ist, kann mitlesen.
+- Es geht keine E-Mail hinaus. Die andere Person sieht die Nachricht, wenn sie die Verwaltung öffnet. Eilt es, ruf an.
+
+## Etwas ist kaputt, wer kümmert sich? {#tickets}
+
+Dafür gibt es das Zettelbrett. Öffne [Tickets](/verwaltung/tickets).
+
+1. Tippe auf „Neues Ticket“, schreib, was los ist, und tippe auf „Ticket erstellen“.
+2. Kümmerst du dich, tippe auf dem Zettel auf „In Arbeit nehmen“. Er wandert in die mittlere Spalte.
+3. Ist es geschafft, tippe auf „Gelöst“.
+
+![Das Zettelbrett mit den Spalten Offen, In Bearbeitung und Gelöst](bild:zettelbrett)
+
+**Gut zu wissen**
+
+- Die Knöpfe auf den Zetteln hat nur die Administration. Du legst Zettel an und schreibst etwas dazu: Tippe auf den Titel, dann öffnet sich
+  der Zettel.
+- Mit dem Häkchen „Intern (nur für die Verwaltung)“ sieht deinen Kommentar sonst niemand.
+- Ältere und geschlossene Zettel stehen unter „Alle als Liste, mit Filtern“.
+
+## Einen Newsletter verschicken {#newsletter}
+
+Öffne [Newsletter](/verwaltung/newsletter) und tippe auf „Neue Ausgabe“.
+
+1. Wähl die „Themen“. Den Brief bekommt nur, wer eines davon bestellt hat. Ohne Auswahl geht er an alle.
+2. Schreib den „Betreff“ kurz und freundlich.
+3. Schreib den „Inhalt“. Daneben siehst du den Brief, wie er ankommt.
+4. Tippe auf „Entwurf anlegen“.
+5. Lies alles noch einmal, setz das Häkchen „Ich habe die Ausgabe in allen Sprachen geprüft“ und tippe auf „Jetzt versenden“.
+
+![Eine neue Ausgabe mit Themen, Betreff und Inhalt](bild:newsletter-schreiben)
+
+**Gut zu wissen**
+
+- Verschickt ist verschickt. Eine Ausgabe lässt sich nicht zurückholen.
+- Du siehst nie Adressen, nur die Zahl der Empfänger.
+- Den Link zum Abmelden setzt die Website selbst unter jeden Brief.
+
+## Wie läuft es in der Gemeinde? {#gemeinde-im-blick}
+
+Für den Vorstand: Zahlen ohne Namen. Öffne [Gemeinde im Blick](/verwaltung/gemeinde-im-blick).
+
+1. Wähl den Zeitraum: „letzte 30 Tage“, „letzte 90 Tage“ oder „letzte 12 Monate“.
+2. Tippe auf „Bericht drucken“, wenn du die Zahlen für eine Sitzung brauchst.
+
+![Gemeinde im Blick mit den Zeiträumen und dem Knopf „Bericht drucken“](bild:gemeinde-im-blick)
+
+**Gut zu wissen**
+
+- Zahlen von 1 bis 4 erscheinen als „< 5“. So lässt sich niemand erkennen.
+- Besuche auf der Website werden nicht gezählt.
+
+## Jemanden in die Verwaltung einladen {#person-einladen}
+
+Öffne [Benutzer und Rollen](/verwaltung/benutzer) und tippe auf „Person einladen“. Das kann nur die Administration.
+
+1. Trag die „E-Mail-Adresse“ ein.
+2. Schreib den „Name“ so, wie ihn die anderen kennen.
+3. Setz bei „Rollen“ das Häkchen. Gib nur so viel, wie die Person wirklich braucht.
+4. Tippe auf „Einladung senden“. Die Person bekommt eine E-Mail mit einem Link.
+
+![Das Formular „Person einladen“ mit E-Mail-Adresse, Name und Rollen](bild:person-einladen)
+
+| Rolle                    | Darf                                                                    |
+| ------------------------ | ----------------------------------------------------------------------- |
+| „Redaktion“              | Neuigkeiten, Termine, Ankündigungen, Seiten, Medien, Anzeige            |
+| „Organisationsredaktion“ | Dasselbe, aber nur für die eigene Organisation                          |
+| „Bildung“                | Kurse, Gruppen, Lernende und Voranmeldungen                             |
+| „Mitgliederverwaltung“   | Mitgliedsanfragen                                                       |
+| „Leitung“                | „Gemeinde im Blick“ lesen und wichtige Rollen bestätigen                |
+| „Religiöse Prüfung“      | Religiöse Inhalte schreiben und freigeben                               |
+| „Kinderschutz“           | Meldungen aus den Gruppen bearbeiten                                    |
+| „Sprachprüfung“          | Sprachkurse der Lern-App prüfen                                         |
+| „Administration“         | Alle Bereiche, Konten und Einstellungen. Religiöses gibt sie nicht frei |
+
+**Gut zu wissen**
+
+- Kommt die E-Mail nicht an, gib den angezeigten Link persönlich weiter. Er steht nur einmal da.
+- „Wer hat welchen Schlüssel?“ zeigt auf einen Blick, wie viele Menschen welche Rolle haben.
+
+### Jemand hört auf oder hat das Telefon verloren {#konto-verwalten}
+
+Tippe in der Liste der Konten auf den Namen.
+
+- **Pause oder Verdacht:** „Konto sperren“. Die Person ist sofort abgemeldet, nichts geht verloren. Mit „Konto freigeben“ darf sie wieder.
+- **Telefon verloren:** „Zwei-Faktor zurücksetzen“. Beim nächsten Anmelden richtet die Person die App neu ein.
+- **Andere Aufgabe:** Ändere die Häkchen und tippe auf „Rollen speichern“.
+- **Für immer weg:** „Konto endgültig löschen“. Das lässt sich nicht zurücknehmen.
+
+### Warum gilt die Rolle noch nicht? {#zweite-person}
+
+Drei Rollen sind besonders heikel: „Leitung“, „Religiöse Prüfung“ und „Kinderschutz“. Sie gelten erst, wenn eine zweite Person zustimmt. Das
+kann, wer selbst die Rolle „Leitung“ oder „Kinderschutz“ hat.
+
+1. Die zweite Person öffnet „Benutzer und Rollen“.
+2. Unter „Bestätigen (Vier-Augen-Prinzip)“ tippt sie auf „Bestätigen“ oder „Ablehnen“.
+
+## Eltern oder Lehrkräfte einladen {#gemeinde-konten}
+
+Diese Konten gelten für „Mein Bereich“, nicht für die Verwaltung. Öffne [Gemeinde-Konten](/verwaltung/gemeinde-konten) und tippe auf
+„Einladen“.
+
+1. Wähl die „Kontoart“: „Eltern“, „Lehrkraft“ oder „Schüler ab 16“.
+2. Trag den „Name“ ein.
+3. Trag die „E-Mail-Adresse“ ein.
+4. Wähl bei Eltern unter „Bezug auf Lernende“ das Kind. Dann sehen sie es sofort in „Mein Bereich“.
+5. Wähl die „Sprache der E-Mail“ und tippe auf „Einladung senden“.
+
+![Das Formular „Einladen“ für Eltern, Lehrkräfte und Schüler](bild:eltern-einladen)
+
+**Gut zu wissen**
+
+- In der E-Mail steht nichts über das Kind.
+- Oben in der Liste filterst du nach „Unbestätigt“, „Gesperrt“ und „Löschantrag“.
+- Wer sein Konto löschen möchte, steht unter „Löschantrag“. Schau dort einmal in der Woche nach.
+
+## Wer hat was gesehen oder geändert? {#protokoll}
+
+Öffne das [Protokoll](/verwaltung/audit). Es zeigt nur an, ändern kann hier niemand etwas.
+
+1. Wähl den Zeitraum, zum Beispiel „Heute“ oder „Woche“.
+2. Tippe unter „Personendaten angesehen“ auf das, was dich interessiert, zum Beispiel „Eingänge“ oder „Bankdaten“.
+3. Suchst du eine bestimmte Person oder Handlung, öffne „Weitere Filter“.
+
+![Das Protokoll mit den Knöpfen für Zeitraum und Personendaten](bild:protokoll-filtern)
+
+## Was fehlt noch zum Start? {#startklar}
+
+Öffne das [Startklar-Cockpit](/verwaltung/startklar). Es prüft selbst, was schon in Ordnung ist.
+
+1. Oben steht, wie viele Punkte erledigt sind.
+2. Geh die offenen Punkte durch. Jeder nennt, wo du ihn behebst. „Von Hand prüfen“ heißt: Das kann nur ein Mensch beurteilen.
+3. Tippe auf „Erneut prüfen“, wenn du etwas geändert hast.
+
+![Das Startklar-Cockpit mit der Zahl der erledigten Punkte](bild:startklar-pruefen)
+
+**Gut zu wissen**
+
+- Punkte unter „Umgebung“, „Auslieferung“ und „Datenbank“ sind Sache der Technik. Gib sie einfach weiter.
+- Punkte unter „Inhalte“ und „Recht“ klärt ihr in der Gemeinde.
+
+## Das Spendenkonto eintragen {#einstellungen}
+
+Öffne die [Einstellungen](/verwaltung/einstellungen) und geh zum Abschnitt „Spenden“.
+
+1. Schreib bei „Empfänger (Kontoinhaber)“ den Namen genau wie bei der Bank.
+2. Trag die „IBAN“ ein. Die Website merkt, wenn du dich vertippst.
+3. Öffne „Zweck 1“ und schreib, wofür gespendet wird. Bis zu vier Zwecke gehen.
+4. Tippe auf „Spenden speichern“.
+
+![Der Abschnitt „Spenden“ mit Empfänger, IBAN und Zweck](bild:spendenkonto-eintragen)
+
+**Gut zu wissen**
+
+- Lass die Kassenführung noch einmal darüberschauen, bevor du speicherst. Nach dem Speichern steht das Konto auf der Website.
+- Ist die IBAN leer, zeigt die Website kein Spendenkonto.
+
+### Wie lange werden Anfragen aufgehoben? {#loeschfristen}
+
+Unter „Löschfristen“ steht für jede Art von Anfrage, nach wie vielen Tagen sie gelöscht wird. Gezählt wird ab „Erledigt“. Ändere die Zahlen
+nur, wenn der Vorstand es beschlossen hat, und tippe dann auf „Löschfristen speichern“.
+
+## Farben und Knöpfe der Website {#styleguide}
+
+Der [Styleguide](/verwaltung/styleguide) ist ein Musterbuch: Farben, Schrift, Knöpfe und Muster der Website auf einer Seite. Schau hinein, wenn
+eine Druckerei oder eine Grafikerin nach den Farben fragt. Ändern kannst du dort nichts.
+
+## Gut schreiben {#gut-schreiben}
+
+1. **Das Wichtigste zuerst.** Was, wann, wo steht im ersten Satz.
+2. **Kurze Sätze.** Schreib so, wie du es jemandem am Telefon sagen würdest.
+3. **Mit Datum statt „aktuell“.** „Am 9. Januar“ stimmt auch noch in einem Jahr, „diese Woche“ nicht.
+4. **Namen ausschreiben.** Beim ersten Mal „Islamische Gemeinschaft Millî Görüş (IGMG)“, danach „IGMG“. Die Moschee heißt „Fatih-Moschee Wetzlar“.
+5. **Eigene Worte.** Kopiere keine Texte von anderen Seiten, auch nicht von der IGMG. Titel und Namen sind erlaubt.
+6. **Quelle nennen.** Zu Zahlen und Terminen vom Dachverband gehört, woher sie kommen und von wann sie sind.
+
+<!-- intern -->
+
+Für die Suche: Titel höchstens 60 Zeichen, Beschreibung 120 bis 155 Zeichen, Suchbegriff vorn („Gebetszeiten Wetzlar“, „Wetzlar namaz vakitleri“).
+Nie acht oder mehr Wörter am Stück von igmg.org oder igmgreisen.com. Ortsbezug Wetzlar, Lahn-Dill-Kreis, Mittelhessen, Hessen, wo es passt. Zahlen der
+IGMG stehen nur auf `/igmg`, nie neben Zahlen der Gemeinde. Keine Personennamen und Telefonnummern aus Seiten der IGMG (G-04). ADR 0046.
+
+<!-- /intern -->
+
+### Dieselben Wörter in allen Sprachen {#woerterliste}
+
+| Deutsch                                    | Türkisch                         | Englisch                             |
+| ------------------------------------------ | -------------------------------- | ------------------------------------ |
+| Islamische Gemeinschaft Millî Görüş (IGMG) | İslam Toplumu Millî Görüş (IGMG) | Islamic Community Millî Görüş (IGMG) |
+| Fatih-Moschee Wetzlar                      | Wetzlar Fatih Camii              | Fatih Mosque Wetzlar                 |
+| Moscheegemeinde                            | cami cemiyeti                    | mosque community                     |
+| Region Hessen                              | Hessen bölgesi                   | Hesse region                         |
+| Frauenorganisation (KT)                    | Kadınlar Teşkilatı               | women’s organisation                 |
+| Jugendorganisation (GT)                    | Gençlik Teşkilatı                | youth organisation                   |
+| Frauenjugendorganisation (KGT)             | Kadınlar Gençlik Teşkilatı       | young women’s organisation           |
+| Freitagspredigt                            | cuma hutbesi                     | Friday sermon                        |
+| Hadsch und Umra                            | hac ve umre                      | Hajj and Umrah                       |
+| Zakat, Fitra, Kurban                       | zekât, fitre, kurban             | zakat, fitra, qurban                 |
+| Gebetskalender der IGMG                    | IGMG namaz takvimi               | IGMG prayer calendar                 |
+| Fördermitglied der IGMG                    | IGMG destekçi üyeliği            | supporting member of IGMG            |
+| berechnet (vorläufig)                      | hesaplanmış (geçici)             | calculated (provisional)             |
+
+<!-- intern -->
+
+Weitere Begriffe der Organe: Schura, Şura, Shura · Vorstand der IGMG, Yönetim Kurulu, Board of Directors · Präsidium, Başkanlık Divanı, Presidium ·
+Erweiterter Vorstand, Merkez Yürütme Kurulu, Central Executive Committee · Kuratorium, Mütevelli Heyeti, Board of Trustees · Wahlrat, Seçim Kurulu,
+Electoral Council · Gelehrtenrat, Din İstişare Kurulu, Religious Advisory Council · Prüfungsausschuss, Denetim Kurulu, Audit Committee · Zweigstelle,
+şube, branch · Aktion, kampanya, campaign · IGMG Reisen, IGMG Hac ve Umre, IGMG Reisen · Ramadan-Begleiter, Ramazan Yoldaşım, Ramadan companion ·
+Umra-Begleiter, Umre Yoldaşım, Umrah companion · Entwurf zur Prüfung – noch nicht vom Imam geprüft, İnceleme taslağı – imam henüz incelemedi, Draft for
+review – not yet reviewed by the imam. Offen: englischer Name der Ana Teşkilatı (M-105), Schreibweisen des Dachverbands (M-102), Zugehörigkeit zur Region
+Hessen (M-103). Die Verwaltung schreibt „Kadın Teşkilatı“, die IGMG „Kadınlar Teşkilatı“.
+
+<!-- /intern -->
+
+## Vor dem Veröffentlichen {#vor-dem-veroeffentlichen}
+
+Sechs Fragen, eine Minute:
+
+1. Stimmen Tag, Uhrzeit und Ort?
+2. Steht das Wichtigste im ersten Satz?
+3. Hat das Bild einen Alt-Text, und dürfen wir es zeigen?
+4. Haben alle erkennbaren Menschen zugestimmt? Bei Kindern die Eltern?
+5. Steht nirgends der Name eines Kindes?
+6. Hat jemand anderes den Text gelesen?
+
+Danach öffnest du die Seite einmal am Telefon. Dort lesen die meisten.
+
+## Wenn etwas nicht klappt {#wenn-etwas-nicht-klappt}
+
+| Das siehst du                                 | Das hilft                                                                              |
+| --------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Ein Bereich fehlt links                       | Deine Rolle darf ihn nicht öffnen. Frag die Administration.                            |
+| „Bitte prüfen Sie die markierten Felder.“     | Rot markierte Felder ausfüllen oder kürzen, dann noch einmal speichern.                |
+| Der Text ist gespeichert, aber nicht zu sehen | Schau, ob unten noch „Entwurf“ steht oder „Veröffentlichen am“ in der Zukunft liegt.   |
+| Der Code aus der App wird nicht angenommen    | Warte auf den nächsten Code. Stell am Telefon die Uhrzeit auf automatisch.             |
+| Das Foto lässt sich nicht hochladen           | Es darf höchstens 10 MB groß sein. Schick es dir selbst per E-Mail in mittlerer Größe. |
+| Ein Bild lässt sich nicht wegwerfen           | Es wird noch gebraucht. Unter „Verwendet in“ steht, wo.                                |
+| Die Startseite zeigt eine Neuigkeit nicht     | Dort stehen nur Beiträge aus den letzten zwölf Monaten.                                |
+| Du bist plötzlich abgemeldet                  | Nach acht Stunden ist das normal. Melde dich neu an.                                   |
+
+Hilft nichts davon, leg ein [Ticket](/verwaltung/tickets) an: Welche Seite, was hast du getippt, was ist passiert? Ein Bildschirmfoto hilft,
+aber ohne Namen darauf.

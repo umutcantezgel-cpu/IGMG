@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import type { CSSProperties, ReactNode } from 'react';
+import { HilfeBand } from '@/components/verwaltung/HilfeBand';
 import { Himmel } from '@/components/website/ornament/Himmel';
 import { hijriText } from '@/lib/gebetszeiten/hijri';
 import { berlinerDatum, berlinTeile, zeitpunkt } from '@/lib/gebetszeiten/naechstes';
@@ -86,6 +87,7 @@ export async function Tagesbuehne({
           <span className="text-16 leading-snug text-tinte-2 max-md:sr-only">{hijriText(heute, 'de')}</span>
         </time>
         {children}
+        <HilfeBand amBrett />
       </div>
     </div>
   );
