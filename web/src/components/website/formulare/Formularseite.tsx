@@ -20,7 +20,8 @@ export function FormularKopf({
   darunter,
 }: {
   titel: string;
-  untertitel?: string;
+  /** ein Satz; ein Baustein, wenn er sich ändern kann (`Klassenkopf`) */
+  untertitel?: ReactNode;
   kennung?: string;
   oben?: ReactNode;
   weiter?: ReactNode;
@@ -49,7 +50,11 @@ export function FormularKopf({
           <h1 className="text-display-1 font-bold text-balance">
             <Titeltext>{titel}</Titeltext>
           </h1>
-          {untertitel ? <p className="max-w-text text-20 leading-einleitung text-pretty text-licht-text-2">{untertitel}</p> : null}
+          {typeof untertitel === 'string' ? (
+            <p className="max-w-text text-20 leading-einleitung text-pretty text-licht-text-2">{untertitel}</p>
+          ) : (
+            untertitel
+          )}
           {weiter ? <div className="pt-3">{weiter}</div> : null}
         </div>
         {zierde ? (

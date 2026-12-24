@@ -592,3 +592,5 @@ Die sechste Jury hat keine neue Schauseite verlangt, sondern Ordnung in den vorh
 - **„Und Ihr Tag?“ im Mondjahr** (`kalender/MeinTag.tsx`, `lib/kalender/wiederkehr.ts`): Ein eigenes Datum dreht den großen Mond in seine Phase und nennt
   Hidschri-Datum, nächste Wiederkehr und die Jahre nach Sonne und Mond. Zehn Wiederkehren gehen als Datei in den Kalender des Telefons, der kein Mondjahr
   kennt. Alles rechnet der Browser; das Datum wird nicht gespeichert und nicht gesendet.
+- **Die Klassentür kommt mit** (`formulare/Klassenkopf.tsx`, `lib/lernen/klassenstand.ts`, `klassenkopf.css`): Im Kopf der Voranmeldung geht die Tür der
+  gewählten Klasse auf, mit Alter, Beitrag und „Warteliste“, statt des Einleitungssatzes. Eine andere Wahl im Formular öffnet oben die andere Tür.

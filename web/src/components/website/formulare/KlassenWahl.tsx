@@ -2,11 +2,12 @@
 
 import '@/app/gestaltung/formular.css';
 import { CircleAlert } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 import { gleite, ladeBewegung } from '@/lib/gestaltung/spaeter';
 import { klassen } from '@/lib/klassen';
 import { klasseFuerGeburt } from '@/lib/lernen/klassenalter';
+import { meldeKlassenstand } from '@/lib/lernen/klassenstand';
 
 type Klassenoption = { wert: string; label: string; kurz: string; beschreibung: string; zusatz?: string };
 
@@ -64,6 +65,8 @@ export function KlassenWahl({
   const [angetippt, setAngetippt] = useState<string>();
   const vorwahl = optionen.some((o) => o.wert === (wert ?? adresse)) ? (wert ?? adresse) : '';
   const gewaehlt = angetippt ?? vorwahl;
+  // Der Kopf der Seite zeigt die Tür dieser Klasse (`Klassenkopf`)
+  useLayoutEffect(() => meldeKlassenstand(gewaehlt), [gewaehlt]);
   const passt = zuJung === '0' ? optionen.find((o) => o.wert === klasse) : undefined;
   const reihe = passt ? [passt, ...optionen.filter((o) => o !== passt)] : optionen;
   const siegel = texte.siegel.replace('{jahre}', jahre ?? '');

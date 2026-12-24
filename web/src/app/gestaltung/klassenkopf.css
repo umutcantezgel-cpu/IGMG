@@ -1,0 +1,73 @@
+/* Gestaltung „klassenkopf“ (Welle 27): die mitgebrachte Klassentür im Kopf der Voranmeldung. Bewegung immer mit reduzierter Variante. */
+
+.klassenkopf {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  @media (width >= 48rem) {
+    gap: 1.5rem;
+    padding-block-start: 0.75rem;
+  }
+}
+.klassenkopf-tuer {
+  --auf: 1;
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: end center;
+  inline-size: 4.75rem;
+  block-size: 5.25rem;
+  margin: 3px;
+  overflow: clip;
+  outline: 3px solid var(--color-gold);
+  background: linear-gradient(to bottom, var(--color-lampe), var(--tag-papier) 70%);
+  perspective: 28rem;
+  & > svg {
+    inline-size: 76%;
+    block-size: auto;
+    padding-block-end: 0.25rem;
+  }
+  & > .klassentuer-fluegel {
+    padding: 0.1875rem;
+    & > span {
+      outline-width: 1px;
+    }
+    &::before {
+      inline-size: 0.25rem;
+      block-size: 0.75rem;
+    }
+    &[data-seite='links']::before {
+      inset-inline-end: 0.1875rem;
+    }
+    &[data-seite='rechts']::before {
+      inset-inline-start: 0.1875rem;
+    }
+  }
+  @media (width >= 48rem) {
+    inline-size: 6.25rem;
+    block-size: 7rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .klassenkopf-tuer > .klassentuer-fluegel,
+  .klassenkopf-tuer > .klassentuer-fluegel::after {
+    transition-delay: 320ms;
+    @starting-style {
+      transform: rotateY(0);
+    }
+  }
+  .klassenkopf-tuer > .klassentuer-fluegel::after {
+    @starting-style {
+      opacity: 0;
+    }
+  }
+  .klassenkopf {
+    transition:
+      opacity var(--dauer-wechsel) var(--ease-eintritt),
+      translate var(--dauer-wechsel) var(--ease-eintritt);
+    @starting-style {
+      opacity: 0;
+      translate: 0 0.75rem;
+    }
+  }
+}

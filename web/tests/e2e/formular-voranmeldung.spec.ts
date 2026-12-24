@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { randomBytes } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import formulare from '../../messages/bereiche/formulare.json';
+import korankurse from '../../messages/bereiche/korankurse.json';
 import bereich from '../../messages/bereiche/voranmeldung.json';
 import { ALTCHA_MS } from './hilfen/altcha';
 import { angemeldetesKonto } from './hilfen/konto';
@@ -185,4 +186,22 @@ test('Voranmeldung Schritt für Schritt bis zur Bestätigung (vier Schritte, mit
   await expect(erfolg).toHaveCount(0);
   await expect(form.locator('[name="strasse"]')).toHaveValue('');
   expect(konsole).toEqual([]);
+});
+
+test('Von der Klassentür: die Klasse ist gewählt und steht im Kopf; eine andere Wahl wechselt die Tür', async ({ page }) => {
+  await page.goto('/bildung/korankurse');
+  const alter = korankurse.de.korankurse.alter;
+  await page.getByRole('link', { name: alter.voranmelden, exact: true }).filter({ visible: true }).click();
+  await expect(page).toHaveURL(/\/bildung\/voranmeldung\?klasse=vorbereitung$/);
+  const kopf = page.locator('.klassenkopf');
+  const name = (klasse: keyof typeof v.beitrag.klasseKurz) => v.beitrag.klasseKurz[klasse].split(' – ')[0];
+  await expect(kopf).toContainText(name('vorbereitung'));
+  await expect(kopf).toContainText(alter.schild.vorbereitung);
+  await expect(page.locator('input[name="klasse"][value="vorbereitung"]')).toBeChecked();
+  await page.locator('input[name="klasse"][value="grundkurs"]').check();
+  await expect(kopf).toContainText(name('grundkurs'));
+  // Ohne Tür in der Adresse bleibt der Einleitungssatz stehen
+  await page.goto('/bildung/voranmeldung');
+  await expect(page.getByText(v.untertitel, { exact: true })).toBeInViewport();
+  await expect(kopf).toHaveCount(0);
 });
