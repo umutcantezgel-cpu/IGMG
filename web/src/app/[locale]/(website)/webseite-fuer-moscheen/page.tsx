@@ -6,6 +6,7 @@ import { FormularTestHinweis } from '@/components/formular/FormularTestHinweis';
 import { FormularMosaik } from '@/components/website/formulare/FormularMosaik';
 import { Formularblatt } from '@/components/website/formulare/Formularseite';
 import { MoscheeAnfrageFormular } from '@/components/website/formulare/MoscheeAnfrageFormular';
+import { Entwurfsblatt } from '@/components/website/moschee-anfrage/Entwurfsblatt';
 import { Film } from '@/components/website/moschee-anfrage/Film';
 import { Modell } from '@/components/website/moschee-anfrage/Modell';
 import { Lichtgruss } from '@/components/website/moschee-anfrage/Lichtgruss';
@@ -41,7 +42,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * Webseite für Moscheen (design/MosqueRequest.dc.html, Blatt S22, B07). Die Seite zeigt statt zu versprechen (ADR 0055): Oben entsteht aus
- * dem Namen der eigenen Moschee ein Entwurf (`Modell`), der sich verschicken und gleich anfragen lässt. Darunter die sechs
+ * dem Namen der eigenen Moschee ein Entwurf (`Modell`), der sich verschicken und gleich anfragen lässt; dann liegt er als Blatt vor dem
+ * Formular (`Entwurfsblatt`). Darunter die sechs
  * Himmel der Gebetszeiten, Muster aus dem Namen und Schrift aus Licht sind die eingebauten Bauteile selbst, danach die Funktionen
  * mit Weg zur echten Seite und das Formular (FormWizard, drei Schritte, Erfolgsbox). Laut ist nur das goldene Schaufenster mit den
  * echten Bildschirmen; die übrigen Abschnitte stehen ruhig auf Papier und Sand (Welle 21).
@@ -88,7 +90,9 @@ export default async function WebseiteFuerMoscheenSeite() {
               <h2 id="anfrage-titel" className="text-display-1 font-bold text-balance">
                 {t('schau.anfrageTitel')}
               </h2>
-              <FormularMosaik kennung="kontakt" schritte={3} className="mt-4 max-lg:hidden" />
+              <Entwurfsblatt titel={t('modell.ihrEntwurf')} aendern={t('modell.aendern')}>
+                <FormularMosaik kennung="kontakt" schritte={3} className="mt-4 max-lg:hidden" />
+              </Entwurfsblatt>
             </>
           }
         >

@@ -594,3 +594,12 @@ Die sechste Jury hat keine neue Schauseite verlangt, sondern Ordnung in den vorh
   kennt. Alles rechnet der Browser; das Datum wird nicht gespeichert und nicht gesendet.
 - **Die Klassentür kommt mit** (`formulare/Klassenkopf.tsx`, `lib/lernen/klassenstand.ts`, `klassenkopf.css`): Im Kopf der Voranmeldung geht die Tür der
   gewählten Klasse auf, mit Alter, Beitrag und „Warteliste“, statt des Einleitungssatzes. Eine andere Wahl im Formular öffnet oben die andere Tür.
+- **Das Lesebändchen** (`quran/buchband.ts`, `quran.css`): „Lesezeichen bei Vers n“ lässt ein grünes Stoffband vom Buchkopf bis in die erste Zeile
+  des Verses fallen. Das Ende folgt per CSS-Ankerpositionierung Schriftgröße, Lesemodus und Pult; ohne Ankerpositionierung steht ein kurzes Stück am Vers.
+  Das Band läuft im Rand, nie hinter dem Korantext.
+- **Üben nach der Lektion** (`lib/elifbe/lektionsvorrat.ts`): `/elifbe/ueben#lektion-<n>` spielt eine Leserunde nur mit den Silben dieser Lektion und
+  führt danach in die nächste. Es kommen nur vorhandene Silben vor.
+- **Der Rahmen lässt sich ziehen** (`moschee-anfrage/rahmen.ts`, `modell.css`): Der gezeichnete Browser wird unter der Hand vom Rechner zum Tablet und
+  zum Telefon; die Stufen hängen am Seitenverhältnis des Fensters (Container-Abfrage), nicht am Skript. Knöpfe führen denselben Weg ohne Ziehen. Die
+  Breite wird hier ausnahmsweise je Bild als Layout gerechnet, weil sich der Text wirklich neu umbricht. Beim Anfragen fliegt der Entwurf aufs Blatt
+  vor dem Formular und füllt Name und Notiz; eigene Worte dort bleiben stehen.

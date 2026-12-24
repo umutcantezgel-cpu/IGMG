@@ -55,8 +55,12 @@ export async function Modell() {
           fehler: tm('fehler'),
           unterschrift: tm.raw('unterschrift') as string,
           notiz: tm.raw('notiz') as string,
+          entwurfZeile: tm.raw('entwurfZeile') as string,
           willkommen: ts('willkommen'),
           beitreten: ts('beitreten'),
+          geraet: tm('geraet'),
+          geraete: { rechner: tm('geraete.rechner'), tablet: tm('geraete.tablet'), telefon: tm('geraete.telefon') },
+          ziehen: tm('ziehen'),
           punkte: [tk('gebetszeiten'), tk('veranstaltungen'), tk('quran'), tk('lernen')],
         }}
       />

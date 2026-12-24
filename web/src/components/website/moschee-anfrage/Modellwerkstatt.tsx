@@ -1,11 +1,15 @@
 'use client';
 
 import '@/app/gestaltung/modell.css';
-import { ArrowDown, Share2 } from 'lucide-react';
-import { type CSSProperties, type ReactNode, useState, useSyncExternalStore } from 'react';
+import { ArrowDown, Monitor, Share2, Smartphone, Tablet } from 'lucide-react';
+import { flushSync } from 'react-dom';
+import { type CSSProperties, type ReactNode, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from 'react';
 import { GEBETE, type Gebet } from '@/lib/gebetszeiten/typen';
 import { adresse, alsAnker, ANFANG, ausAnker, EIGENER_TON, type Entwurf, NAME_LAENGE, tonName, type Ton } from '@/lib/ornament/entwurf';
 import { flaeche, FLAECHEN, FORM, form, GLASUREN, mitte, musterAus, nummer, ring, WAND } from '@/lib/ornament/werkstatt';
+import { insFormular, setzeEntwurf } from './entwurfstand';
+import { fliege } from './flug';
+import { BREITE, type Geraet, GERAETE, useRahmen } from './rahmen';
 
 export type ModellTexte = {
   name: string;
@@ -21,10 +25,15 @@ export type ModellTexte = {
   fehler: string;
   unterschrift: string;
   notiz: string;
+  entwurfZeile: string;
   willkommen: string;
   beitreten: string;
   punkte: string[];
+  geraet: string;
+  geraete: Record<Geraet, string>;
+  ziehen: string;
 };
+const SYMBOL = { rechner: Monitor, tablet: Tablet, telefon: Smartphone } as const;
 
 const abonniere = (neu: () => void) => {
   window.addEventListener('hashchange', neu);
@@ -46,14 +55,6 @@ const ORTE = Array.from({ length: FLAECHEN }, (_, nr) => {
   return { art: f.art, x, y, ring: Math.round(ring(nr)) };
 });
 
-/** Trägt den Entwurf in die Anfrage weiter unten ein; alle Schritte des Formulars stehen schon im Dokument */
-function insFormular(feld: string, wert: string) {
-  const el = document.querySelector<HTMLInputElement | HTMLTextAreaElement>(`#anfrage [name="${feld}"]`);
-  if (!el || !wert) return;
-  el.value = wert;
-  el.dispatchEvent(new Event('input', { bubbles: true }));
-}
-
 /**
  * Modellwerkstatt: Name, Farbton und Himmel, daneben steht die Startseite der eigenen Moschee im Browser und ihr Muster auf dem Telefon.
  * Der Farbton dreht nur Variablen (`modell.css`). Ein verschickter Entwurf steht im Teil der Adresse hinter `#`, den kein Server sieht.
@@ -64,10 +65,19 @@ export function Modellwerkstatt({ kopf, tor, himmel, texte }: { kopf: ReactNode;
   const [meldung, setMeldung] = useState('');
   const entwurf = eigener ?? ausAnker(anker) ?? ANFANG;
   const { name, ton, licht } = entwurf;
+  const { platz, regler, geraet, ziehe, taste, waehle } = useRahmen();
   const aendere = (neu: Partial<Entwurf>) => {
     setEigener({ ...entwurf, ...neu });
     setMeldung('');
   };
+
+  // Wer schon tippt, bevor die Seite wach ist, behält seinen Namen
+  const feld = useRef<HTMLInputElement>(null);
+  const uebernimm = useEffectEvent(() => {
+    const getippt = feld.current?.value ?? '';
+    if (getippt !== name) aendere({ name: getippt });
+  });
+  useEffect(() => uebernimm(), []);
 
   const anzeige = name.trim() || texte.ersatz;
   const farbe = texte.toene[tonName(ton)];
@@ -75,6 +85,18 @@ export function Modellwerkstatt({ kopf, tor, himmel, texte }: { kopf: ReactNode;
   const farben = musterAus(anzeige);
   const laengstes = Math.max(...anzeige.split(/[\s-]+/).map((w) => Array.from(w).length));
   const link = () => window.location.href.split('#')[0] + alsAnker(entwurf);
+
+  // Einmal angefragt oder als Link geöffnet, begleitet der Entwurf die Anfrage: Blatt und Felder zeigen immer denselben Stand
+  const [angefragt, setAngefragt] = useState(false);
+  const dabei = angefragt || anker !== '';
+  const zeile = fuelle(texte.entwurfZeile, werte);
+  useEffect(() => {
+    if (!dabei) return;
+    setzeEntwurf({ name: anzeige, zeile, ton, licht });
+    insFormular('mosqueName', name.trim());
+    insFormular('additionalInfo', fuelle(texte.notiz, { farbe, himmel: texte.gebete[licht], link: link() }));
+  });
+  useEffect(() => () => setzeEntwurf(null), []);
 
   async function teile() {
     const url = link();
@@ -98,9 +120,10 @@ export function Modellwerkstatt({ kopf, tor, himmel, texte }: { kopf: ReactNode;
     <div className="modellraster">
       <div className="modellkopf">{kopf}</div>
       <div className="modellwahl">
-        <label className="flex flex-col gap-2">
+        <label id="modellwerkstatt" className="modellwahl-name flex flex-col gap-2">
           <span className="font-display text-24 leading-tight font-bold">{texte.name}</span>
           <input
+            ref={feld}
             type="text"
             value={name}
             maxLength={NAME_LAENGE}
@@ -146,8 +169,9 @@ export function Modellwerkstatt({ kopf, tor, himmel, texte }: { kopf: ReactNode;
           <a
             href="#anfrage"
             onClick={() => {
-              insFormular('mosqueName', name.trim());
-              insFormular('additionalInfo', fuelle(texte.notiz, { ...werte, link: link() }));
+              flushSync(() => setAngefragt(true));
+              insFormular('mosqueName', name.trim(), true);
+              fliege();
             }}
             className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-gold px-7 text-20 font-bold text-(--tag-tinte) no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-lampe hover:text-(--tag-tinte) max-sm:w-full max-sm:justify-center"
           >
@@ -173,69 +197,103 @@ export function Modellwerkstatt({ kopf, tor, himmel, texte }: { kopf: ReactNode;
         data-ton={ton === EIGENER_TON ? undefined : ''}
         data-benannt={name.trim() ? '' : undefined}
       >
-        <div aria-hidden className="modell-tisch" style={{ '--ton': ton } as CSSProperties}>
-          <div className="modell-farben">
-            <div className="modell-schirm">
-              <div className="modell-zeile">
-                <i />
-                <i />
-                <i />
-                <span>{adresse(anzeige)}</span>
+        <fieldset className="modell-geraete">
+          <legend className="sr-only">{texte.geraet}</legend>
+          {GERAETE.map((g) => {
+            const Symbol = SYMBOL[g];
+            return (
+              <label key={g} data-geraet={g}>
+                <input type="radio" name="modellgeraet" value={g} checked={g === geraet} onChange={() => waehle(g)} />
+                <Symbol aria-hidden className="size-5" />
+                {texte.geraete[g]}
+              </label>
+            );
+          })}
+        </fieldset>
+        <div ref={platz} className="modell-platz">
+          <div aria-hidden className="modell-tisch" style={{ '--ton': ton } as CSSProperties}>
+            <div className="modell-farben">
+              <div className="modell-schirm">
+                <div className="modell-zeile">
+                  <i />
+                  <i />
+                  <i />
+                  <span>{adresse(anzeige)}</span>
+                </div>
+                <div className="modell-seite">
+                  {himmel}
+                  <div className="modell-kopfzeile">
+                    <svg viewBox={`0 0 ${WAND} ${WAND}`} className="modell-zeichen">
+                      <use href="#modell-wand" />
+                    </svg>
+                    <b>{anzeige}</b>
+                    {texte.punkte.map((p) => (
+                      <span key={p}>{p}</span>
+                    ))}
+                    <i className="modell-menue" />
+                  </div>
+                  <div
+                    data-teil="gruss"
+                    className="modell-gruss"
+                    style={{ '--laenge': laengstes, '--zeichen': Array.from(anzeige).length } as CSSProperties}
+                  >
+                    <span>{texte.willkommen}</span>
+                    <strong>{anzeige}</strong>
+                    <em>{texte.beitreten}</em>
+                  </div>
+                  <div className="modell-tor">{tor}</div>
+                  <div className="modell-zeiten">
+                    {GEBETE.map((g) => (
+                      <span key={g} data-teil="zeit" data-jetzt={g === licht ? '' : undefined}>
+                        {texte.gebete[g]}
+                      </span>
+                    ))}
+                  </div>
+                </div>
               </div>
-              <div className="modell-seite">
-                {himmel}
-                <div className="modell-kopfzeile">
-                  <svg viewBox={`0 0 ${WAND} ${WAND}`} className="modell-zeichen">
+              <div className="modell-telefon">
+                <svg viewBox={`${WAND * 0.285} 0 ${WAND * 0.43} ${WAND}`} preserveAspectRatio="xMidYMid slice">
+                  <defs>
+                    {FORMEN.map(({ art, d }) => (
+                      <path key={art} id={`modell-${art}`} d={d} />
+                    ))}
+                  </defs>
+                  <g id="modell-wand" className="modell-wand">
+                    <rect width={WAND} height={WAND} />
+                    {ORTE.map(({ art, x, y, ring: r }, nr) => (
+                      <use
+                        key={nr}
+                        href={`#modell-${art}`}
+                        x={x}
+                        y={y}
+                        style={{ fill: `var(--color-${GLASUREN[farben[nr] ?? 0] ?? 'papier'})`, '--r': r } as CSSProperties}
+                      />
+                    ))}
+                  </g>
+                </svg>
+                <span className="modell-app">
+                  <svg viewBox={`${WAND / 2 - 150} ${WAND / 2 - 150} 300 300`}>
                     <use href="#modell-wand" />
                   </svg>
                   <b>{anzeige}</b>
-                  {texte.punkte.map((p) => (
-                    <span key={p}>{p}</span>
-                  ))}
-                </div>
-                <div className="modell-gruss" style={{ '--laenge': laengstes, '--zeichen': Array.from(anzeige).length } as CSSProperties}>
-                  <span>{texte.willkommen}</span>
-                  <strong>{anzeige}</strong>
-                  <em>{texte.beitreten}</em>
-                </div>
-                {tor}
-                <div className="modell-zeiten">
-                  {GEBETE.map((g) => (
-                    <span key={g} data-jetzt={g === licht ? '' : undefined}>
-                      {texte.gebete[g]}
-                    </span>
-                  ))}
-                </div>
+                </span>
               </div>
             </div>
-            <div className="modell-telefon">
-              <svg viewBox={`${WAND * 0.285} 0 ${WAND * 0.43} ${WAND}`} preserveAspectRatio="xMidYMid slice">
-                <defs>
-                  {FORMEN.map(({ art, d }) => (
-                    <path key={art} id={`modell-${art}`} d={d} />
-                  ))}
-                </defs>
-                <g id="modell-wand" className="modell-wand">
-                  <rect width={WAND} height={WAND} />
-                  {ORTE.map(({ art, x, y, ring: r }, nr) => (
-                    <use
-                      key={nr}
-                      href={`#modell-${art}`}
-                      x={x}
-                      y={y}
-                      style={{ fill: `var(--color-${GLASUREN[farben[nr] ?? 0] ?? 'papier'})`, '--r': r } as CSSProperties}
-                    />
-                  ))}
-                </g>
-              </svg>
-              <span className="modell-app">
-                <svg viewBox={`${WAND / 2 - 150} ${WAND / 2 - 150} 300 300`}>
-                  <use href="#modell-wand" />
-                </svg>
-                <b>{anzeige}</b>
-              </span>
-            </div>
           </div>
+          <input
+            ref={regler}
+            type="range"
+            min={BREITE.telefon}
+            max={BREITE.rechner}
+            step="any"
+            defaultValue={BREITE.rechner}
+            aria-label={texte.ziehen}
+            aria-valuetext={texte.geraete[geraet ?? 'rechner']}
+            onChange={(e) => ziehe(Number(e.target.value))}
+            onKeyDown={taste}
+            className="modell-regler"
+          />
+          <span aria-hidden className="modell-griff" />
         </div>
         <figcaption>
           <output>{fuelle(texte.unterschrift, werte)}</output>
