@@ -253,11 +253,37 @@ test.describe('Projekte', () => {
           ).length,
       );
     expect(leer).toBe(0);
-    // Ohne Bankverbindung: ein Satz mit dem Weg zur Kontaktseite, „Jetzt spenden“ führt zur Seite „Spenden“
-    const konto = page.locator('#spendenkonto');
-    await expect(konto).toContainText(PR.spenden.aufAnfrage);
-    await expect(konto.getByRole('link')).toHaveAttribute('href', '/kontakt');
-    await expect(page.getByRole('link', { name: new RegExp(`^${PR.spenden.jetzt}`) })).toHaveAttribute('href', '/spenden');
+    // Ohne Bankverbindung: ein Satz und ein einziger Weg, „Jetzt spenden“ zur Seite „Spenden“ (Welle 25)
+    const aufruf = page.getByRole('region', { name: PR.unterstuetzen.titel, exact: true });
+    await expect(aufruf.locator('#spendenkonto')).toContainText(PR.spenden.aufAnfrage);
+    await expect(aufruf.getByRole('link')).toHaveCount(1);
+    await expect(aufruf.getByRole('link', { name: new RegExp(`^${PR.spenden.jetzt}`) })).toHaveAttribute('href', '/spenden');
+  });
+
+  test('Meilensteine: am Tablet hochkant stehen zwei zugleich unter der Bühne; durch die offene Tür geht es hinein (Welle 25)', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 820, height: 1180 });
+    await page.goto('/projekte');
+    const schritte = page.locator('.bau-schritt');
+    const buehne = page.locator('.bau-buehne');
+    for (const i of [1, 2, 3, 4]) {
+      // Der Titel steht gleich unter der Bühne: Der nächste ist dann auch ganz zu sehen
+      await schritte.nth(i).evaluate((e) => {
+        const unten = document.querySelector('.bau-buehne')!.getBoundingClientRect().height;
+        scrollBy({ top: e.getBoundingClientRect().top - unten - 60, behavior: 'instant' });
+      });
+      const kante = await buehne.evaluate((b) => b.getBoundingClientRect().bottom);
+      for (const k of [i, i + 1]) {
+        const titel = (await schritte.nth(k).getByRole('heading').boundingBox())!;
+        expect(titel.y, `Meilenstein ${k + 1}`).toBeGreaterThanOrEqual(kante);
+        expect(titel.y + titel.height, `Meilenstein ${k + 1}`).toBeLessThanOrEqual(1180);
+      }
+    }
+    const einlass = page.locator('.bau-einlass');
+    await expect(einlass.getByRole('link', { name: PR.einlass.besuch })).toHaveAttribute('href', '/kontakt');
+    await einlass.getByRole('link').first().click();
+    await expect(page).toHaveURL(/\/moschee-entdecken$/);
   });
 
   test('fertiggestellt: Name und Status im ersten Bildschirm, „Abgeschlossen“ nur für Screenreader (PR-4, PR-5)', async ({ page }) => {

@@ -36,8 +36,8 @@ export type WissenInhalteProps = {
   videos: VideoAnzeige[];
   /** Experten gelten für alle Themen. */
   experten: ExpertenAnzeige[];
-  /** Übersicht: Suchfeld auch bei wenigen Einträgen, ab lg links neben den Inhalten. */
-  mitSuche?: boolean;
+  /** Übersicht: Darüber steht schon eine Überschrift (die Themenwand), die Suche steht ab lg links neben den Inhalten. */
+  uebersicht?: boolean;
   /** Reiter beim Öffnen; Vorgabe Artikel. */
   start?: Reiter;
 };
@@ -46,18 +46,22 @@ const REITER_ICON = { artikel: FileText, videos: Play, experten: Users } as cons
 
 type Dialog = { art: 'artikel' | 'video' | 'experte'; schluessel: string };
 
-/** Ab so vielen Artikeln und Videos lohnt die Suche; darunter steht alles auf einen Blick da. */
+/** Ab so vielen Artikeln und Videos lohnen Suche und Reiter; darunter steht alles untereinander auf einen Blick da. */
 const SUCHE_AB = 5;
 
 /**
- * Suche und Reiter Artikel, Videos und Experten mit Dialogen – für die Übersicht (`WissenInsel`) und für die Themenseite. Alle Felder stehen bereits im HTML; inaktive Reiter tragen nur `hidden`.
+ * Artikel, Videos und Experten mit Dialogen – für die Übersicht (`WissenInsel`) und für die Themenseite. Bei wenigen Einträgen liegt der
+ * erste Artikel als offenes Buch da, darunter der Rest; ab `SUCHE_AB` kommen Suche und Reiter von selbst dazu (Welle 25). Alle Felder
+ * stehen bereits im HTML; inaktive Reiter tragen nur `hidden`.
  * Tastatur nach WAI-ARIA: Pfeiltasten, Pos1 und Ende. Dialoge sind native `<dialog>`-Elemente mit Fokusrückgabe. Videos
  * werden nie eingebettet (K-14). Ohne Experten gibt es den Reiter nicht.
  */
-export function WissenInhalte({ sprache, texte, themen, artikel, videos, experten, mitSuche, start }: WissenInhalteProps) {
+export function WissenInhalte({ sprache, texte, themen, artikel, videos, experten, uebersicht, start }: WissenInhalteProps) {
   const id = useId();
   const [suche, setSuche] = useState('');
-  const [reiter, setReiter] = useState<Reiter>(start ?? 'artikel');
+  // Nur was Einträge hat, bekommt einen Reiter; der erste davon steht am Anfang vorn
+  const reiterListe = REITER.filter((r) => ({ artikel, videos, experten })[r].length);
+  const [reiter, setReiter] = useState<Reiter>(start ?? reiterListe[0] ?? 'artikel');
   /** Seite, von der das neue Feld kommt (1 rechts, -1 links); 0 beim ersten Laden: Dann steht es sofort da. */
   const [seite, setSeite] = useState(0);
   const [dialog, setDialog] = useState<Dialog | null>(null);
@@ -103,15 +107,11 @@ export function WissenInhalte({ sprache, texte, themen, artikel, videos, experte
     ? gefArtikel.filter((a) => a.thema === artikelOffen.thema && a.schluessel !== artikelOffen.schluessel).slice(0, 2)
     : [];
 
-  // Ohne Experten (solange ihre Namen Platzhalter der Gemeinde sind) entfällt der Reiter samt Feld; auf der Themenseite jeder leere.
-  // Bleibt dort nur einer, steht sein Feld ohne Reiter da.
-  // Zu Experten gehört der Reiter „Artikel“, weil ihr Dialog dorthin führt.
-  const reiterListe = REITER.filter((r) =>
-    r === 'experten' ? experten.length : mitSuche || (r === 'videos' ? videos.length : artikel.length || experten.length),
-  );
-  const nurEiner = reiterListe.length < 2;
+  // Kein leeres Bedienelement: Was es nicht gibt, hat weder Reiter noch Feld (Experten, solange ihre Namen Platzhalter sind).
+  const viele = artikel.length + videos.length >= SUCHE_AB;
+  const mitReitern = viele && reiterListe.length > 1;
   // Auf der Übersicht steht die Themenwand mit ihrer Überschrift darüber, auf der Themenseite gleich der Seitentitel
-  const Ebene = mitSuche ? 'h3' : 'h2';
+  const Ebene = uebersicht ? 'h3' : 'h2';
   const reiterText: Record<Reiter, string> = {
     artikel: texte.reiterArtikel,
     videos: texte.reiterVideos,
@@ -131,8 +131,7 @@ export function WissenInhalte({ sprache, texte, themen, artikel, videos, experte
 
   const feld = (r: Reiter) => ({
     id: `${id}-feld-${r}`,
-    ...(nurEiner ? {} : { role: 'tabpanel', 'aria-labelledby': `${id}-reiter-${r}` }),
-    hidden: reiter !== r,
+    ...(mitReitern ? { role: 'tabpanel', 'aria-labelledby': `${id}-reiter-${r}`, hidden: reiter !== r } : {}),
     className: reiter === r && seite ? 'reiterfeld' : undefined,
     style: { '--seite': seite || 1 } as CSSProperties,
   });
@@ -172,8 +171,10 @@ export function WissenInhalte({ sprache, texte, themen, artikel, videos, experte
   }
 
   function alleArtikel() {
-    ausloeser.current = reiterKnoepfe.current.artikel;
-    zeige('artikel');
+    // Ohne Reiter liegen die Artikel weiter oben: Der Fokus geht zum ersten
+    ausloeser.current =
+      reiterKnoepfe.current.artikel ?? document.getElementById(`${id}-feld-artikel`)?.querySelector<HTMLElement>('article button') ?? null;
+    if (mitReitern) zeige('artikel');
     schliesse();
   }
 
@@ -213,8 +214,8 @@ export function WissenInhalte({ sprache, texte, themen, artikel, videos, experte
     );
 
   return (
-    <div className={mitSuche ? 'themeninhalt' : 'flex min-w-0 flex-col gap-4 md:gap-8'}>
-      {mitSuche || artikel.length + videos.length > SUCHE_AB ? (
+    <div className={uebersicht && viele ? 'themeninhalt' : 'flex min-w-0 flex-col gap-4 md:gap-8'}>
+      {viele ? (
         <div className="relative self-start">
           <label htmlFor={`${id}-suche`} className="sr-only">
             {texte.suchLabel}
@@ -263,7 +264,7 @@ export function WissenInhalte({ sprache, texte, themen, artikel, videos, experte
             </ul>
           </div>
         ) : null}
-        {nurEiner ? null : (
+        {mitReitern ? (
           <div className="relative">
             <span aria-hidden className="absolute inset-x-0 bottom-3 h-0.5 bg-tinte" />
             <div
@@ -302,46 +303,57 @@ export function WissenInhalte({ sprache, texte, themen, artikel, videos, experte
               <span aria-hidden className="reiter-stern" />
             </div>
           </div>
-        )}
+        ) : null}
 
-        <div {...feld('artikel')}>
-          <Ebene className={klassen('text-18 font-bold text-tinte-2 md:text-20', !nurEiner && 'pt-4 md:pt-6')}>{texte.artikelTitel}</Ebene>
-          <div role="status" data-gleitet={gefArtikel.length === 0 ? 'leer-artikel' : undefined}>
-            {gefArtikel.length === 0 ? leer(texte.artikelLeer) : null}
+        {artikel.length ? (
+          <div {...feld('artikel')}>
+            {/* Liegt nur ein Artikel da, ist das Buch selbst die Überschrift */}
+            <Ebene
+              className={
+                artikel.length > 1 ? klassen('text-18 font-bold text-tinte-2 md:text-20', mitReitern && 'pt-4 md:pt-6') : 'sr-only'
+              }
+            >
+              {texte.artikelTitel}
+            </Ebene>
+            <div role="status" data-gleitet={gefArtikel.length === 0 ? 'leer-artikel' : undefined}>
+              {gefArtikel.length === 0 ? leer(texte.artikelLeer) : null}
+            </div>
+            <ul>
+              {gefArtikel.map((a, i) => {
+                const auf = (ausloesend: HTMLElement) => oeffne({ art: 'artikel', schluessel: a.schluessel }, ausloesend);
+                return (
+                  <li key={a.schluessel} data-gleitet={`artikel-${a.schluessel}`}>
+                    {i === 0 && !(uebersicht && viele) ? (
+                      <ArtikelAufmacher artikel={a} texte={texte} onOeffnen={auf} />
+                    ) : (
+                      <ArtikelKarte artikel={a} thema={themaVon(a.thema)} texte={texte} gross={i === 0} onOeffnen={auf} />
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
           </div>
-          <ul>
-            {gefArtikel.map((a, i) => {
-              const auf = (ausloesend: HTMLElement) => oeffne({ art: 'artikel', schluessel: a.schluessel }, ausloesend);
-              return (
-                <li key={a.schluessel} data-gleitet={`artikel-${a.schluessel}`}>
-                  {!mitSuche && i === 0 ? (
-                    <ArtikelAufmacher artikel={a} texte={texte} onOeffnen={auf} />
-                  ) : (
-                    <ArtikelKarte artikel={a} thema={themaVon(a.thema)} texte={texte} gross={i === 0} onOeffnen={auf} />
-                  )}
+        ) : null}
+
+        {videos.length ? (
+          <div {...feld('videos')}>
+            {mitReitern ? null : <Ebene className="text-24 leading-tight font-bold md:text-30">{texte.reiterVideos}</Ebene>}
+            <div role="status" data-gleitet={gefVideos.length === 0 ? 'leer-videos' : undefined}>
+              {gefVideos.length === 0 ? leer(texte.videosLeer) : null}
+            </div>
+            <ul className={mitReitern ? undefined : 'lg:grid lg:grid-cols-2 lg:gap-x-16'}>
+              {gefVideos.map((v) => (
+                <li key={v.schluessel} data-gleitet={`video-${v.schluessel}`}>
+                  <VideoKarte
+                    video={v}
+                    texte={texte}
+                    onOeffnen={(ausloesend) => oeffne({ art: 'video', schluessel: v.schluessel }, ausloesend)}
+                  />
                 </li>
-              );
-            })}
-          </ul>
-        </div>
-
-        <div {...feld('videos')}>
-          {nurEiner ? <Ebene className="text-18 font-bold text-tinte-2 md:text-20">{texte.reiterVideos}</Ebene> : null}
-          <div role="status" data-gleitet={gefVideos.length === 0 ? 'leer-videos' : undefined}>
-            {gefVideos.length === 0 ? leer(texte.videosLeer) : null}
+              ))}
+            </ul>
           </div>
-          <ul>
-            {gefVideos.map((v) => (
-              <li key={v.schluessel} data-gleitet={`video-${v.schluessel}`}>
-                <VideoKarte
-                  video={v}
-                  texte={texte}
-                  onOeffnen={(ausloesend) => oeffne({ art: 'video', schluessel: v.schluessel }, ausloesend)}
-                />
-              </li>
-            ))}
-          </ul>
-        </div>
+        ) : null}
 
         {experten.length ? (
           <div {...feld('experten')}>

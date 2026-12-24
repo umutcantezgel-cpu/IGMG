@@ -194,8 +194,8 @@ describe('Reiter-Insel auf dem Server', () => {
         ]}
       />,
     );
-    expect(html).toMatch(/aria-selected="true"[^>]*>Überblick/);
-    expect(html).toMatch(/aria-selected="false"[^>]*>Geschichte/);
+    expect(html).toMatch(/aria-selected="true"[^>]*>(?:<span[^>]*>)*Überblick/);
+    expect(html).toMatch(/aria-selected="false"[^>]*>(?:<span[^>]*>)*Geschichte/);
     expect(html.match(/hidden=""/g)).toHaveLength(1);
   });
 });

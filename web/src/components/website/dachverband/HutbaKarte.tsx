@@ -20,7 +20,7 @@ const GUERTEL_LINK =
  * Woche“ – im Beispielmodus friert die Seite auf dem Stand des Baus ein. Gezeigt werden nur Titel, Datum und Links zur
  * Predigt und zur Übersicht aller Predigten bei der IGMG; kein Auszug, kein Zitat (G-06), keine Anfrage beim Aufruf
  * (K-14). Server-Komponente ohne Client-JavaScript (K-12). Als Schrifttafel (Levha, ADR 0055): der Titel der Predigt in der
- * Federschrift im Feld, die beiden Wege im Gürtel. Ohne Predigt dieser Woche (`frischeHutba`) bleibt die Tafel hängen und führt
+ * Federschrift im Feld, die beiden Wege im Gürtel. Ohne Predigt dieser Woche (`frischeHutba`) bleibt eine kleinere Tafel hängen und führt
  * zu allen Predigten, ohne Datum und ohne alten Titel.
  */
 export async function HutbaKarte({
@@ -51,10 +51,12 @@ export async function HutbaKarte({
   const Ueberschrift = stufe;
   // Ohne Predigt dieser Woche ist die große Zeile selbst die Überschrift
   const Zeile = eintrag ? 'p' : stufe;
+  // Trägt sie keine Predigt, ist die Tafel auch kleiner: nur die Zeile und der Weg (Welle 25)
+  const klein = knapp || !eintrag;
   return (
     <article aria-labelledby={id} className={cn('@container', className)}>
       <Tafel
-        className={knapp ? '[&>div]:py-6 md:[&>div]:py-7 lg:[&>figcaption]:py-1.5' : undefined}
+        className={klein ? '[&>div]:py-6 md:[&>div]:py-7 lg:[&>figcaption]:py-1.5' : undefined}
         guertel={
           <>
             {predigt ? (
@@ -85,7 +87,7 @@ export async function HutbaKarte({
         }
       >
         <div className="flex flex-col items-center gap-4 text-center">
-          {knapp ? null : <p className="text-16 font-bold text-tinte-2">{t('hutba.kennung')}</p>}
+          {klein ? null : <p className="text-16 font-bold text-tinte-2">{t('hutba.kennung')}</p>}
           {eintrag ? (
             <Ueberschrift id={id} className="text-20 leading-snug font-bold text-balance">
               {t('hutba.titel', { datum: datumAnzeige(eintrag.datum, sprache) })}
@@ -97,14 +99,14 @@ export async function HutbaKarte({
               lang={titel.rueckfall ? 'de' : undefined}
               className={cn(
                 'font-feder text-balance text-gruen-950',
-                knapp ? 'text-[clamp(1.75rem,6.2cqi,2.75rem)] leading-tight' : 'text-[clamp(1.75rem,7.5cqi,3.5rem)] leading-tight',
+                klein ? 'text-[clamp(1.75rem,6.2cqi,2.75rem)] leading-tight' : 'text-[clamp(1.75rem,7.5cqi,3.5rem)] leading-tight',
               )}
             >
               {titel.text}
             </span>
             {titel.rueckfall ? <span className="text-16 text-tinte-2">{texte.aufDeutsch}</span> : null}
           </Zeile>
-          {knapp ? null : <p className="max-w-text text-18 leading-snug text-pretty text-tinte-2">{t('hutba.hinweis')}</p>}
+          {klein ? null : <p className="max-w-text text-18 leading-snug text-pretty text-tinte-2">{t('hutba.hinweis')}</p>}
         </div>
       </Tafel>
     </article>

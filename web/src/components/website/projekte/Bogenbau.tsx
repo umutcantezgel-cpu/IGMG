@@ -31,6 +31,9 @@ const bogenlinie = (r: number, unten: number) =>
   `M${ACHSE - r + VERSATZ} ${unten}V${KAEMPFER}A${r} ${r} 0 0 1 ${ACHSE} ${scheitel(r).toFixed(1)}A${r} ${r} 0 0 1 ${ACHSE + r - VERSATZ} ${KAEMPFER}V${unten}`;
 const OEFFNUNG = `${bogenlinie(INNEN, BODEN)}Z`;
 const [RAHMEN_L, RAHMEN_O] = [70, 118];
+/** Lichtkeil vor der Tür: wie weit er je Einheit nach unten breiter wird, dieselbe Neigung wie `--neigung` in `bau.css` */
+const NEIGUNG = 0.8;
+const TIEFE = 1200;
 const RAHMEN = `M${RAHMEN_L} ${BODEN}V${RAHMEN_O}H${640 - RAHMEN_L}V${BODEN}`;
 
 type Schritt = { schritt: number; k?: number };
@@ -200,8 +203,14 @@ export function Bogenbau({
         </g>
       ) : null}
 
-      {/* 6 Das Licht fällt über die Schwelle */}
-      {an(5) ? <path d={`M${L} ${BODEN + 3}H${R}L${R + 120} 800H${L - 120}Z`} style={z(5)} className="bau-schein fill-lampe" /> : null}
+      {/* 6 Das Licht fällt über die Schwelle. Es reicht weit unter die Zeichnung; die Bühne schneidet es ab, `Einlass` nimmt es auf */}
+      {an(5) ? (
+        <path
+          d={`M${L} ${BODEN + 3}H${R}l${NEIGUNG * TIEFE} ${TIEFE}H${L - NEIGUNG * TIEFE}Z`}
+          style={z(5)}
+          className="bau-schein fill-lampe"
+        />
+      ) : null}
     </svg>
   );
 }

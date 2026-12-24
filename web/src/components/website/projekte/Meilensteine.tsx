@@ -8,6 +8,7 @@ import type { Sprache } from '@/lib/i18n/inhalt';
 import { cn } from '@/lib/utils';
 import type { ProjekteInhalt } from '@/lib/validierung/seiteninhalte/projekte';
 import { Bogenbau } from './Bogenbau';
+import { Einlass } from './Einlass';
 import { brauchtRueckfall, sichtbareMeilensteine } from './hilfen';
 
 /** Bauschritte des Bogens (`Bogenbau`) */
@@ -25,6 +26,7 @@ function jahrAus(datum: string): string {
  * Projekt und gepflegtem Jahr). Hinter dem letzten erledigten Meilenstein ist die Linie gestrichelt, und vom Bogen bleibt dort
  * nur der Riss. Ohne Einträge entfällt der Abschnitt.
  * Sind alle erledigt, sagt der Stand „6 von 6“ schon alles – „Abgeschlossen“ steht dann nur für Screenreader (PR-5).
+ * Steht die Tür offen, fällt ihr Licht über die Schwelle weiter nach unten auf den Weg hinein (`Einlass`).
  * Platzhalter der Gemeinde „[…]“ erscheinen nicht: Ein Datum wie „[Datum]“ entfällt, ein Meilenstein ohne Titel ebenso.
  */
 export async function Meilensteine({ inhalt, sprache }: { inhalt: ProjekteInhalt; sprache: Sprache }) {
@@ -39,7 +41,8 @@ export async function Meilensteine({ inhalt, sprache }: { inhalt: ProjekteInhalt
     sprache,
     liste.flatMap((m) => [m.titel, m.beschreibung, m.datum]),
   );
-  const ende = alleErledigt && inhalt.projekt.status === 'fertiggestellt' ? inhalt.projekt.fertigstellung : null;
+  const offen = alleErledigt && inhalt.projekt.status === 'fertiggestellt';
+  const ende = offen ? inhalt.projekt.fertigstellung : null;
   const daten = liste.map((m) => textMitSprache(m.datum, sprache, { platzhalter: true }));
   const jahre = daten.map((d) => jahrAus(d.text));
   // Ein Jahr steht nur dort, wo es gegenüber dem zuletzt genannten wechselt
@@ -84,13 +87,13 @@ export async function Meilensteine({ inhalt, sprache }: { inhalt: ProjekteInhalt
                   />
                   <div
                     className={cn(
-                      'flex min-w-0 flex-col gap-2',
+                      'bau-feld flex min-w-0 flex-col gap-2',
                       letzte ? null : 'min-h-[30svh] pb-10 md:min-h-[38svh] md:pb-14 lg:min-h-[31svh]',
                     )}
                   >
                     {/* Das Jahr steht groß, das ganze Datum darunter in der Zeile */}
                     {jahrNeu[i] ? (
-                      <p aria-hidden className="mb-3 zeit text-buehne leading-none! font-bold text-gold">
+                      <p aria-hidden className="bau-jahr mb-3 zeit text-buehne leading-none! font-bold text-gold">
                         {jahrNeu[i]}
                       </p>
                     ) : null}
@@ -141,6 +144,7 @@ export async function Meilensteine({ inhalt, sprache }: { inhalt: ProjekteInhalt
           )}
         </div>
       </div>
+      {offen ? <Einlass /> : null}
     </section>
   );
 }
@@ -162,6 +166,7 @@ function Marke({
   tief: boolean;
 }) {
   const offen = stand === 'offen';
+  // Haken und Nummer liegen auf Gold oder Weiß, auch nachts: immer die dunkle Tinte des Tages
   return (
     <div aria-hidden className="flex flex-col items-center">
       <span
@@ -173,9 +178,9 @@ function Marke({
       >
         {offen ? null : <Achtstern viewBox="3.5 3.5 17 17" className="absolute inset-0 size-full" />}
         {stand === 'erledigt' || stand === 'ziel' ? (
-          <Check className="relative size-5 text-tinte md:size-6" strokeWidth={3} />
+          <Check className="relative size-5 text-(--tag-tinte) md:size-6" strokeWidth={3} />
         ) : (
-          <span className={cn('relative text-16 font-bold', offen ? 'text-weiss' : 'text-tinte')}>{nummer}</span>
+          <span className={cn('relative text-16 font-bold', offen ? 'text-weiss' : 'text-(--tag-tinte)')}>{nummer}</span>
         )}
       </span>
       {linie === null ? null : linie === 'voll' ? (

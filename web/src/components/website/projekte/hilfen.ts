@@ -40,3 +40,14 @@ export function fortschritt(gesammelt: number | null, ziel: number | null): numb
   if (gesammelt === null || ziel === null || ziel <= 0) return null;
   return Math.min(100, Math.max(0, Math.round((gesammelt / ziel) * 100)));
 }
+
+/**
+ * True, wenn ein Text nur noch einmal sagt, was schon im Titel steht („Unterstützen Sie uns“ – „Unterstützen Sie unsere Gemeinde.“): Er
+ * enthält alle tragenden Wörter des Titels und ist kaum länger. Dann lässt die Seite ihn weg.
+ */
+export function wiederholtTitel(text: string, titel: string, sprache: Sprache): boolean {
+  const woerter = (s: string): string[] => s.toLocaleLowerCase(sprache).match(/\p{L}+/gu) ?? [];
+  const [imText, imTitel] = [woerter(text), woerter(titel)];
+  const kern = imTitel.filter((w) => w.length > 3);
+  return kern.length > 0 && imText.length <= imTitel.length + 2 && kern.every((w) => imText.includes(w));
+}

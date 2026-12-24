@@ -12,7 +12,11 @@
       },
       "themen": {
         "titel": "Entdecken Sie diese Themen",
-        "vorbereitung": "In Vorbereitung:"
+        "weitere": "{zahl, plural, =1 {Ein weiteres Thema entsteht} =2 {Zwei weitere Themen entstehen} =3 {Drei weitere Themen entstehen} =4 {Vier weitere Themen entstehen} =5 {Fünf weitere Themen entstehen} =6 {Sechs weitere Themen entstehen} =7 {Sieben weitere Themen entstehen} =8 {Acht weitere Themen entstehen} =9 {Neun weitere Themen entstehen} =10 {Zehn weitere Themen entstehen} =11 {Elf weitere Themen entstehen} =12 {Zwölf weitere Themen entstehen} other {# weitere Themen entstehen}}"
+      },
+      "lesen": {
+        "titel": "Zum Lesen und Üben",
+        "app": "Kurze Lektionen in der Lern-App"
       },
       "reiter": {
         "gruppe": "Inhalte",
@@ -87,7 +91,11 @@
       },
       "themen": {
         "titel": "Bu Konuları Keşfedin",
-        "vorbereitung": "Hazırlanıyor:"
+        "weitere": "{zahl, plural, =1 {Bir konu daha hazırlanıyor} =2 {İki konu daha hazırlanıyor} =3 {Üç konu daha hazırlanıyor} =4 {Dört konu daha hazırlanıyor} =5 {Beş konu daha hazırlanıyor} =6 {Altı konu daha hazırlanıyor} =7 {Yedi konu daha hazırlanıyor} =8 {Sekiz konu daha hazırlanıyor} =9 {Dokuz konu daha hazırlanıyor} =10 {On konu daha hazırlanıyor} =11 {On bir konu daha hazırlanıyor} =12 {On iki konu daha hazırlanıyor} other {# konu daha hazırlanıyor}}"
+      },
+      "lesen": {
+        "titel": "Okumak ve çalışmak için",
+        "app": "Öğrenme uygulamasında kısa dersler"
       },
       "reiter": {
         "gruppe": "İçerikler",
@@ -162,7 +170,11 @@
       },
       "themen": {
         "titel": "Explore These Topics",
-        "vorbereitung": "In preparation:"
+        "weitere": "{zahl, plural, =1 {One more topic is on its way} =2 {Two more topics are on their way} =3 {Three more topics are on their way} =4 {Four more topics are on their way} =5 {Five more topics are on their way} =6 {Six more topics are on their way} =7 {Seven more topics are on their way} =8 {Eight more topics are on their way} =9 {Nine more topics are on their way} =10 {Ten more topics are on their way} =11 {Eleven more topics are on their way} =12 {Twelve more topics are on their way} other {# more topics are on their way}}"
+      },
+      "lesen": {
+        "titel": "To read and practise",
+        "app": "Short lessons in the learning app, in German"
       },
       "reiter": {
         "gruppe": "Content",

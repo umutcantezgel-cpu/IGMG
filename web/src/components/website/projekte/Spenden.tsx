@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react';
+import { Heart } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { textMitSprache } from '@/components/website/Text';
 import { Link } from '@/i18n/link';
@@ -10,8 +10,9 @@ import { betrag, brauchtRueckfall, fortschritt } from './hilfen';
  * Spenden (ADR 0055, Sprungziel #spenden): Titel und Text aus dem Seiteninhalt; der Spendenstand steht als große Zahl mit
  * breitem Balken (role="progressbar"), aber nur aus gesammeltem Betrag und Ziel. #spendenkonto führt zur Bankverbindung.
  * Platzhalter der Gemeinde „[…]“ erscheinen nicht (`src/lib/inhalt/platzhalter.ts`): Ohne Beträge entfällt der Spendenstand;
- * ohne Bankverbindung steht dort ein Satz, dass die Gemeinde sie auf Anfrage nennt, mit dem Weg zur Kontaktseite –
- * keine erfundenen Bankdaten.
+ * ohne Bankverbindung steht dort ein Satz, dass die Gemeinde sie auf Anfrage nennt – keine erfundenen Bankdaten.
+ * Darunter der eine Knopf „Jetzt spenden“ zur Seite „Spenden“, wo auch der Weg zum Nachfragen steht (Welle 25). Trägt der Block nur
+ * das Konto, ist sein Titel zum Vorlesen da: Sichtbar sagte er noch einmal, was groß daneben steht.
  */
 export async function Spenden({ inhalt, sprache }: { inhalt: ProjekteInhalt; sprache: Sprache }) {
   const t = await getTranslations('projekte');
@@ -23,9 +24,10 @@ export async function Spenden({ inhalt, sprache }: { inhalt: ProjekteInhalt; spr
   const prozent = fortschritt(s.gesammelt, s.ziel);
   const rueckfall = brauchtRueckfall(sprache, [s.titel, s.text, s.bankverbindung]);
   const beide = s.gesammelt !== null && s.ziel !== null;
+  const spendenTitel = titel.text || t('spenden.titel');
   return (
     <section id="spenden" aria-labelledby="spenden-titel" className="flex scroll-mt-28 flex-col gap-6">
-      <h3 id="spenden-titel" className="text-30 leading-tight font-bold text-balance md:text-36">
+      <h3 id="spenden-titel" className={beide || text.text ? 'text-30 leading-tight font-bold text-balance md:text-36' : 'sr-only'}>
         {titel.text ? <span lang={titel.lang}>{titel.text}</span> : t('spenden.titel')}
       </h3>
       {text.text ? (
@@ -61,26 +63,24 @@ export async function Spenden({ inhalt, sprache }: { inhalt: ProjekteInhalt; spr
           ) : null}
         </div>
       ) : null}
-      <dl id="spendenkonto" className="flex scroll-mt-28 flex-col gap-2 border-y-2 border-tinte py-6">
+      <dl id="spendenkonto" className="flex scroll-mt-28 flex-col gap-2 border-t-2 border-tinte pt-5">
         <dt className="text-18">{t('bezeichnungen.spendenkonto')}</dt>
         {bank.text ? (
           <dd lang={bank.lang} className="font-display text-24 leading-tight font-bold md:text-30">
             {bank.text}
           </dd>
         ) : (
-          <dd className="flex flex-col items-start gap-2 text-20 leading-einleitung">
-            {t('spenden.aufAnfrage')}
-            <Link
-              href="/kontakt"
-              aria-label={t('linkKontext', { sichtbar: t('unterstuetzen.knopf'), titel: t('bezeichnungen.spendenkonto') })}
-              className="inline-flex min-h-12 items-center gap-2 font-bold text-tinte underline decoration-2 underline-offset-6 hover:text-tinte hover:decoration-4"
-            >
-              {t('unterstuetzen.knopf')}
-              <ArrowRight aria-hidden className="size-5" />
-            </Link>
-          </dd>
+          <dd className="max-w-text text-20 leading-einleitung text-pretty">{t('spenden.aufAnfrage')}</dd>
         )}
       </dl>
+      <Link
+        href="/spenden"
+        aria-label={t('linkKontext', { sichtbar: t('spenden.jetzt'), titel: spendenTitel })}
+        className="inline-flex min-h-14 druck items-center justify-center gap-3 rounded-pill bg-gruen-950 px-7 text-20 font-bold text-weiss no-underline transition duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss sm:self-start"
+      >
+        <Heart aria-hidden className="size-6 shrink-0" />
+        {t('spenden.jetzt')}
+      </Link>
     </section>
   );
 }

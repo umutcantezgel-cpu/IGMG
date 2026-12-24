@@ -8,7 +8,6 @@ export function wissenTexte(t: Awaited<ReturnType<typeof getTranslations<'wissen
     suchPlatzhalter: t('suche.platzhalter'),
     suchThemen: t('suche.themen'),
     themenTitel: t('themen.titel'),
-    vorbereitung: t('themen.vorbereitung'),
     reiterGruppe: t('reiter.gruppe'),
     reiterArtikel: t('reiter.artikel'),
     reiterVideos: t('reiter.videos'),

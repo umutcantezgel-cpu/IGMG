@@ -8,8 +8,9 @@ import todesfall from '../../messages/bereiche/todesfall.json';
  */
 test.use({ javaScriptEnabled: false });
 
-test('Islamisches Wissen: Zeile „In Vorbereitung“, Themenseite und ihre Wege führen weiter', async ({ page }) => {
+test('Islamisches Wissen: weitere Themen klappen auf, Themenseite und ihre Wege führen weiter', async ({ page }) => {
   await page.goto('/islamisches-wissen');
+  await page.locator('.themenwand-spaeter > summary').click();
   await page.locator('.themenwand-spaeter a[href$="/mosque"]').click();
   await expect(page).toHaveURL(/\/islamisches-wissen\/mosque$/);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

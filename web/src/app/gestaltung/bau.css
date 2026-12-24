@@ -42,6 +42,15 @@
     & .bau-raster {
       display: none;
     }
+    /* Die Meilensteine laufen unter der Bühne aus, statt an ihrer Kante abzureißen */
+    &::after {
+      content: '';
+      position: absolute;
+      inset: calc(100% + 4px) 0 auto;
+      block-size: 3rem;
+      background: linear-gradient(var(--color-gruen-950), transparent);
+      pointer-events: none;
+    }
   }
 }
 /*
@@ -65,8 +74,122 @@
   .bau-liste {
     padding-block: 4rem var(--spacing-abschnitt);
   }
-  .bau-schritt > div + div {
-    min-height: 30svh;
+  /* Links der Titel, rechts, was geschah und wann: Die Zeile füllt die Breite, und es stehen immer zwei Meilensteine zugleich da */
+  .bau-schritt > .bau-feld {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    align-content: start;
+    column-gap: 2rem;
+    min-height: 20svh;
+    padding-block-end: 2.5rem;
+    & > * {
+      grid-column: 2;
+    }
+    & > .bau-jahr {
+      grid-column: 1 / -1;
+    }
+    & > h3 {
+      grid-area: span 3 / 1;
+      font-size: var(--text-36);
+    }
+    & > h3 + p {
+      margin-block-start: 0.375rem;
+    }
+  }
+}
+/* Neben der Liste (Querformat, Rechner): Das Licht aus der offenen Tür fällt bis an den unteren Rand der Bühne */
+@media (width >= 64rem), (48rem <= width < 64rem) and (orientation: landscape) {
+  .bau-buehne {
+    overflow-y: clip;
+    & > svg {
+      overflow: visible;
+    }
+  }
+}
+/* Hohe, breite Fenster: Der Keil würde bis in die Liste reichen; er bleibt in der Spalte der Bühne und läuft als gerade Bahn weiter */
+@media (width >= 64rem) and (orientation: portrait) {
+  .bau-buehne {
+    overflow: clip;
+  }
+}
+/*
+ * Der Weg hinein (`Einlass`, Welle 25): Der Lichtkeil der Tür läuft unter der Bühne weiter. `--einheit` ist das Maß der Zeichnung in `Bogenbau`
+ * (640 × 800), `--mitte` die Achse der Tür, `--halb` die halbe Breite des Lichts an der Unterkante der Bühne. `cqi` zählt ohne die Innenabstände,
+ * also von der ersten bis zur letzten Spalte.
+ */
+.bau-einlass {
+  --neigung: 0.8;
+  --mitte: 50%;
+  --einheit: calc((46svh - 4px) / 800);
+  --halb: calc(var(--einheit) * (150 + 77 * var(--neigung)) + 4px * var(--neigung));
+  position: relative;
+  z-index: 11;
+  isolation: isolate;
+  container-type: inline-size;
+  /* Ein Bildpunkt Überdeckung: sonst schimmert die Naht zwischen Bühne und Licht durch */
+  margin-block-start: -1px;
+  padding: 5rem 1rem 3.5rem;
+  text-align: center;
+  @media (48rem <= width < 64rem) and (orientation: portrait) {
+    --einheit: calc((45svh - 4px) / 800);
+    padding-block: 6rem 5rem;
+  }
+  @media (width >= 64rem), (48rem <= width < 64rem) and (orientation: landscape) {
+    --spalte: calc((100cqi - 1.5rem) * 5 / 11);
+    --mitte: calc(50% - 50cqi + var(--spalte) / 2);
+    --einheit: min(var(--spalte) / 640, 92svh / 800, 50rem / 800);
+    --halb: calc(var(--einheit) * 150 + (50svh - var(--einheit) * 323) * var(--neigung));
+    padding: 3rem max(2rem, (100% - var(--container-inhalt)) / 2 + 2rem) 5rem;
+    & > .bau-eintritt {
+      inline-size: var(--spalte);
+    }
+  }
+  @media (width >= 64rem) {
+    --spalte: calc((100cqi - 4rem) / 2);
+  }
+  @media (width >= 64rem) and (orientation: portrait) {
+    --neigung: 0;
+    --halb: calc(var(--spalte) / 2);
+  }
+  @media (width >= 112rem) {
+    --einheit: min(var(--spalte) / 640, 92svh / 800);
+  }
+}
+/* Oben 3rem länger und weich: Solange die Liste noch läuft, liegt das Licht nicht abgeschnitten da; an der Tür deckt es sich mit ihrem Keil */
+.bau-strahl {
+  position: absolute;
+  z-index: -1;
+  inset: -3rem 0 0;
+  background: linear-gradient(var(--color-lampe) calc(100% - 4rem), var(--messing));
+  mask-image: linear-gradient(transparent, #000 3rem);
+  clip-path: polygon(
+    calc(var(--mitte) - var(--halb) + 3rem * var(--neigung)) 0,
+    calc(var(--mitte) + var(--halb) - 3rem * var(--neigung)) 0,
+    calc(var(--mitte) + var(--halb) + 97rem * var(--neigung)) 100rem,
+    calc(var(--mitte) - var(--halb) - 97rem * var(--neigung)) 100rem
+  );
+}
+.bau-eintritt {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  color: var(--tag-tinte);
+}
+.bau-besuch {
+  display: inline-flex;
+  min-block-size: 3rem;
+  align-items: center;
+  gap: 0.625rem;
+  color: var(--tag-tinte);
+  font-size: var(--text-20);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--color-gold);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.375rem;
+  outline-color: currentcolor;
+  &:hover {
+    text-decoration-thickness: 4px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

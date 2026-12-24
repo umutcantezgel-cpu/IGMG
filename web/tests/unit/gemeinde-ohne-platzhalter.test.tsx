@@ -33,7 +33,7 @@ const { PersonCard } = await import('@/components/website/PersonCard');
 const { Bauprojekt } = await import('@/components/website/projekte/Bauprojekt');
 const { Meilensteine } = await import('@/components/website/projekte/Meilensteine');
 const { Unterstuetzen } = await import('@/components/website/projekte/Unterstuetzen');
-const { brauchtRueckfall, sichtbareMeilensteine } = await import('@/components/website/projekte/hilfen');
+const { brauchtRueckfall, sichtbareMeilensteine, wiederholtTitel } = await import('@/components/website/projekte/hilfen');
 const { ohneFotoVermerk } = await import('@/components/website/ueber-uns/Bildflaeche');
 const { stationsTitel } = await import('@/components/website/ueber-uns/Zeitleiste');
 const { ersterSatz } = await import('@/components/website/ueber-uns/leitsatz');
@@ -166,22 +166,29 @@ describe('/projekte', () => {
     expect(await alsHtml(<Meilensteine inhalt={standard} sprache="de" />)).toBe('');
   });
 
-  it('ohne Bankverbindung: Satz „auf Anfrage“ mit Link zur Kontaktseite, „Jetzt spenden“ führt zu /spenden, kein Spendenstand', async () => {
+  it('ohne Bankverbindung: Satz „auf Anfrage“, ein einziger Weg „Jetzt spenden“ zu /spenden, kein Spendenstand', async () => {
     const html = await alsHtml(<Unterstuetzen inhalt={beispiel} sprache="de" />);
     expect(lesbar(html)).not.toMatch(PLATZHALTER);
     expect(html).toContain(P.spenden.aufAnfrage);
+    // Ein Spendenweg statt drei (Welle 25): Wie man nachfragt, steht auf /spenden
+    expect(html.match(/<a /g)).toHaveLength(1);
     expect(html).toContain('href="/spenden"');
-    expect(html).not.toContain('#spendenkonto"');
-    // Ein Weg zum Kontakt genügt: Den Knopf „Kontakt aufnehmen“ gibt es nur neben einer Bankverbindung (Welle 22)
-    expect(html.match(/href="\/kontakt"/g)).toHaveLength(1);
     expect(html).not.toContain(P.bezeichnungen.gesammelt);
     expect(html).not.toContain('role="progressbar"');
-    // Vom Aufruf bleibt der Satz ohne Platzhalter; der Dank (Ortsangabe fehlt) entfällt
-    expect(html).toContain('Unterstützen Sie unsere Gemeinde.');
+    // Was vom Aufruf ohne Platzhalter bleibt, sagt nur noch einmal den Titel; der Dank (Ortsangabe fehlt) entfällt
+    expect(html).not.toContain('Unterstützen Sie unsere Gemeinde.');
     expect(html).not.toContain('Wir danken allen');
   });
 
-  it('mit Bankverbindung und Beträgen: Angaben der Gemeinde, „Jetzt spenden“ springt zur Bankverbindung', async () => {
+  it('Aufruf: ein Satz entfällt nur, wenn er den Titel wiederholt', () => {
+    expect(wiederholtTitel('Cemaatimize destek olun.', 'Destek Olun', 'tr')).toBe(true);
+    expect(wiederholtTitel('Support our community.', 'Support Us', 'en')).toBe(true);
+    expect(wiederholtTitel('Unterstützen Sie unsere Gemeinde. Ihre Spende hält das Haus offen.', 'Unterstützen Sie uns', 'de')).toBe(false);
+    expect(wiederholtTitel('Jeder Beitrag hilft.', 'Unterstützen Sie uns', 'de')).toBe(false);
+    expect(wiederholtTitel('', 'Unterstützen Sie uns', 'de')).toBe(false);
+  });
+
+  it('mit Bankverbindung und Beträgen: Angaben der Gemeinde, darunter „Jetzt spenden“', async () => {
     const inhalt = projekteSchema.parse({
       ...PROJEKTE_BEISPIEL,
       spende: { ...PROJEKTE_BEISPIEL.spende, gesammelt: 1000, ziel: 4000, bankverbindung: { de: 'Testbank, Konto der Gemeinde' } },
@@ -189,7 +196,7 @@ describe('/projekte', () => {
     const html = await alsHtml(<Unterstuetzen inhalt={inhalt} sprache="de" />);
     expect(html).toContain('Testbank, Konto der Gemeinde');
     expect(html).not.toContain(P.spenden.aufAnfrage);
-    expect(html).toContain('href="/projekte#spendenkonto"');
+    expect(html.match(/href="\/spenden"/g)).toHaveLength(1);
     expect(html).toContain('role="progressbar"');
     expect(html).toContain(P.spenden.prozent.replace('{prozent}', '25'));
   });
@@ -210,6 +217,16 @@ describe('/projekte', () => {
     const zwei = await alsHtml(<Meilensteine inhalt={mitLuecke} sprache="de" />);
     expect(zwei).toContain(P.meilenstein.stand.replace('{erledigt}', '2').replace('{gesamt}', '2'));
     expect(lesbar(zwei)).not.toMatch(PLATZHALTER);
+  });
+
+  it('Der Weg hinein steht erst da, wenn die Tür offen ist: alles erledigt und fertiggestellt', async () => {
+    const weg = 'href="/moschee-entdecken"';
+    expect(await alsHtml(<Meilensteine inhalt={beispiel} sprache="de" />)).toContain(weg);
+    const imBau = { ...beispiel, projekt: { ...beispiel.projekt, status: 'im_bau' as const } };
+    expect(await alsHtml(<Meilensteine inhalt={imBau} sprache="de" />)).not.toContain(weg);
+    const [erster, ...rest] = beispiel.meilensteine;
+    const eins = { ...beispiel, meilensteine: [{ ...erster!, erledigt: false }, ...rest] };
+    expect(await alsHtml(<Meilensteine inhalt={eins} sprache="de" />)).not.toContain(weg);
   });
 
   it('Hinweis „nur auf Deutsch“ zählt keine Felder, die nur Platzhalter sind', () => {

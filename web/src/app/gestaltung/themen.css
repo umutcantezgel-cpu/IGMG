@@ -171,15 +171,33 @@
     font-size: var(--text-24);
   }
 }
-/* Themen, deren Text noch fehlt: eine ruhige Zeile unter der Wand */
+/* Themen, deren Text noch fehlt: eine ruhige Zeile unter der Wand, darin die Wege zu jedem (Welle 25) */
 .themenwand-spaeter {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: 1.75rem;
-  margin-block-start: 1.75rem;
+  margin-block-start: 1.25rem;
   @media (width >= 64rem) {
-    margin-block-start: 2.5rem;
+    margin-block-start: 2rem;
+  }
+  & > summary {
+    display: inline-flex;
+    min-block-size: 3rem;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+    list-style: none;
+    font-family: var(--font-display);
+    font-size: var(--text-20);
+    font-weight: 700;
+    line-height: 1.2;
+    outline-color: var(--color-weiss);
+    &:hover {
+      color: var(--color-gold);
+    }
+  }
+  & > ul {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.75rem;
+    padding-block-start: 0.25rem;
   }
   & a {
     display: inline-flex;
@@ -198,12 +216,8 @@
     }
   }
 }
-.themenwand-spaeter-titel {
-  font-size: var(--text-18);
-  font-weight: 700;
-  @media (width < 48rem) {
-    inline-size: 100%;
-  }
+.themenwand-spaeter[open] > summary > svg {
+  rotate: 180deg;
 }
 .themennische-an {
   color: var(--color-gold);
@@ -252,6 +266,78 @@
         animation-timeline: view();
         animation-range: entry calc(var(--spalte, 0) * 9%) cover calc(22% + var(--spalte, 0) * 2%);
       }
+    }
+  }
+}
+
+/*
+ * „Zum Lesen und Üben“ (Welle 25): Lesebretter untereinander. Auf jedem steht das Ding seiner Seite, daneben Name und ein Satz; das ganze
+ * Brett ist der Weg dorthin.
+ */
+.lesebrett {
+  position: relative;
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.125rem 1rem;
+  border-block-end: 2px solid var(--color-tinte);
+  padding-block-start: 0.75rem;
+  @media (width >= 48rem) {
+    grid-template-columns: 7rem minmax(0, 1fr) auto;
+    column-gap: 2rem;
+  }
+  @media (width >= 64rem) {
+    grid-template-columns: 8.5rem minmax(0, 5fr) minmax(0, 5fr) auto;
+    column-gap: 2.5rem;
+  }
+}
+.lesebrett-ding {
+  grid-row: 1 / span 2;
+  align-self: end;
+  display: block;
+  inline-size: 100%;
+  overflow: visible;
+  filter: drop-shadow(calc(var(--sonne-r, -0.5) * -0.5rem) 0 0 rgb(0 0 0 / 0.13));
+  @media (width >= 64rem) {
+    grid-row: 1;
+  }
+}
+.lesebrett-name {
+  align-self: end;
+  @media (width >= 64rem) {
+    align-self: center;
+  }
+}
+.lesebrett-satz {
+  grid-column: 2;
+  align-self: start;
+  padding-block-end: 0.75rem;
+  @media (width >= 64rem) {
+    grid-column: 3;
+    align-self: center;
+    padding-block-end: 0;
+  }
+}
+.lesebrett-pfeil {
+  grid-area: 1 / 3 / span 2;
+  @media (width >= 64rem) {
+    grid-area: 1 / 4;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lesebrett-ding {
+    transform-origin: 50% 100%;
+    transition: scale var(--dauer-geste) var(--ease-feder);
+  }
+  .lesebrett-pfeil {
+    transition: translate var(--dauer-rueckmeldung) var(--ease-feder);
+  }
+  .lesebrett:is(:hover, [data-geht-hin]) {
+    & .lesebrett-ding {
+      scale: 1.07;
+    }
+    & .lesebrett-pfeil {
+      translate: 0.25rem;
     }
   }
 }

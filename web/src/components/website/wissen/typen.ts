@@ -9,7 +9,6 @@ export type WissenTexte = {
   /** Überschrift der gefundenen Themen */
   suchThemen: string;
   themenTitel: string;
-  vorbereitung: string;
   reiterGruppe: string;
   reiterArtikel: string;
   reiterVideos: string;
@@ -39,7 +38,7 @@ export type ThemaAnzeige = {
   schluessel: string;
   label: Anzeige;
   marke?: string;
-  /** Das Thema hat einen Text (`hatText`): Es steht als Nische an der Wand, sonst in der Zeile „In Vorbereitung“ */
+  /** Das Thema hat einen Text (`hatText`): Es steht als Nische an der Wand, sonst unter „Weitere Themen entstehen“ */
   fertig?: boolean;
   /** Fertige Adresse der Themenseite für die Treffer der Suche (Übersicht) */
   href?: string;

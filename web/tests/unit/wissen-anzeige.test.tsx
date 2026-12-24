@@ -7,6 +7,8 @@ import { hatText } from '@/components/website/wissen/fertig';
 import { wissenInhalt } from '@/components/website/wissen/inhalt';
 import { themaWeiter } from '@/components/website/wissen/ThemaWeiter';
 import { einbandFuerThema, wegeFuerThema } from '@/components/website/wissen/themenwege';
+import type { WissenTexte } from '@/components/website/wissen/typen';
+import { WissenInhalte } from '@/components/website/wissen/WissenInhalte';
 import { pfadFuer } from '@/i18n/navigation';
 import { NETZWERK_SCHLUESSEL } from '@/lib/dachverband/netzwerk';
 import type { WissensThema } from '@/server/queries/wissen';
@@ -114,6 +116,35 @@ describe('wissenAnzeige', () => {
       );
       expect(texte).not.toMatch(/⟦[^⟧]*⟧/);
     }
+  });
+});
+
+/** Welle 25: Suche und Reiter gibt es erst, wenn es etwas zu suchen gibt */
+describe('WissenInhalte', () => {
+  const eintrag = (i: number) => ({ schluessel: `n${i}`, thema: 'allah', titel: { de: `Eintrag ${i}` }, text: { de: 'Beispieltext.' } });
+  const html = (artikel: number) => {
+    const inhalt = wissenInhalt.parse({
+      artikel: Array.from({ length: artikel }, (_, i) => ({ ...eintrag(i), autor: 'Testperson Eins', lesezeit: '5 min' })),
+      videos: [
+        { schluessel: 'v', thema: 'allah', titel: { de: 'Film' }, dauer: '', beschreibung: { de: 'Ein Film.' }, youtubeId: 'ytTuELK2slU' },
+      ],
+    });
+    const texte = new Proxy({}, { get: (_, k) => String(k) }) as WissenTexte;
+    return renderToStaticMarkup(
+      <WissenInhalte sprache="de-DE" texte={texte} themen={[]} {...wissenAnzeige(inhalt, 'de', TEXTE)} uebersicht />,
+    );
+  };
+  it('unter fünf Einträgen: ein offenes Buch und die Videos, kein Suchfeld, kein Reiter, nichts verborgen', () => {
+    const wenig = html(1);
+    expect(wenig).toContain('class="aufschlag');
+    expect(wenig).toContain('Film');
+    for (const weg of ['type="search"', 'role="tab', 'hidden=""']) expect(wenig).not.toContain(weg);
+  });
+  it('ab fünf Einträgen: Suche und Reiter kommen von selbst wieder', () => {
+    const viel = html(4);
+    expect(viel).toContain('type="search"');
+    expect(viel.match(/role="tab"/g)).toHaveLength(2);
+    expect(viel.match(/role="tabpanel"/g)).toHaveLength(2);
   });
 });
 

@@ -1,5 +1,6 @@
 import '@/app/gestaltung/themen.css';
-import { Check } from 'lucide-react';
+import { Check, ChevronDown } from 'lucide-react';
+import { getTranslations } from 'next-intl/server';
 import type { CSSProperties } from 'react';
 import { Link } from '@/i18n/link';
 import { klassen } from '@/lib/klassen';
@@ -66,15 +67,20 @@ export function Themenregal({
   );
 }
 
-/** Eine Zeile unter der Wand: Themen, deren Text noch fehlt, als schlichte Verweise */
-export function Vorbereitung({ titel, themen }: { titel: string; themen: ThemaAnzeige[] }) {
+/**
+ * Themen, deren Text noch fehlt: eine Zeile unter der Wand mit ihrer Zahl (Welle 25). Wer neugierig ist, klappt sie auf und findet dort
+ * die Wege zu jedem Thema; die Seite zeigt zuerst, was da ist.
+ */
+export async function Vorbereitung({ themen }: { themen: ThemaAnzeige[] }) {
   if (!themen.length) return null;
+  const t = await getTranslations('wissen');
   return (
-    <div className="themenwand-spaeter">
-      <h3 id="themen-spaeter" className="themenwand-spaeter-titel">
-        {titel}
-      </h3>
-      <ul aria-labelledby="themen-spaeter" className="contents">
+    <details className="themenwand-spaeter">
+      <summary>
+        <span id="themen-spaeter">{t('themen.weitere', { zahl: themen.length })}</span>
+        <ChevronDown aria-hidden className="themenwand-spaeter-pfeil" strokeWidth={2.25} />
+      </summary>
+      <ul aria-labelledby="themen-spaeter">
         {themen.map((th) => (
           <li key={th.schluessel}>
             <Link href={{ pathname: '/islamisches-wissen/[thema]', params: { thema: th.schluessel } }} lang={th.label.lang}>
@@ -83,6 +89,6 @@ export function Vorbereitung({ titel, themen }: { titel: string; themen: ThemaAn
           </li>
         ))}
       </ul>
-    </div>
+    </details>
   );
 }

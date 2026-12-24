@@ -7,6 +7,7 @@ import { Verweisliste } from '@/components/website/dachverband/Verweisliste';
 import { textMitSprache } from '@/components/website/Text';
 import { wissenAnzeige } from '@/components/website/wissen/anzeige';
 import { SPRACH_KENNUNG } from '@/components/website/wissen/datum';
+import { LesenUndUeben } from '@/components/website/wissen/LesenUndUeben';
 import { WissenErklaerung } from '@/components/website/wissen/WissenErklaerung';
 import { WissenInsel } from '@/components/website/wissen/WissenInsel';
 import { hatText } from '@/components/website/wissen/fertig';
@@ -28,8 +29,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * Islamisches Wissen (Blatt S14, ADR 0055): die Themen mit Text als Wand voller Nischen, in jeder ein Gegenstand und der Weg zu ihm
- * (Welle 13, 20, 21), darunter eine Zeile mit den Themen in Vorbereitung, die Suche und die Reiter Artikel, Videos und Experten; dann als Bruch die Freitagspredigt auf Tiefgrün mit der Erklärung zum
- * Freitagsgebet, zuletzt „Mehr beim Dachverband“. Themen kommen aus der Tabelle wissen_thema, Artikel, Videos und Experten
+ * (Welle 13, 20, 21), darunter zugeklappt die Themen, die noch entstehen. Dann, was schon da ist (Welle 25): der Artikel als offenes Buch,
+ * die Videos und „Zum Lesen und Üben“ mit den Wegen zu Koran, Hadith, Elifbe, Wissenskurs und Zehn Fragen; Suche und Reiter kommen erst
+ * ab fünf Einträgen. Als Bruch die Freitagspredigt auf Tiefgrün mit der Erklärung zum Freitagsgebet, zuletzt „Mehr beim Dachverband“. Themen kommen aus der Tabelle wissen_thema, Artikel, Videos und Experten
  * aus dem Seiteninhalt „wissen“. Die Seite ist vollständig statisch (K-01, keine Cookies, kein Datum im Render); nur
  * `WissenInhalte` sucht und wechselt die Reiter im Browser (K-12). Videos mit YouTube-ID erscheinen nur als Link; ohne ID und
  * überall, wo noch ein Platzhalter der Gemeinde „[…]“ steht, entfällt der Eintrag bzw. die Angabe (`wissenAnzeige`).
@@ -62,6 +64,7 @@ export default async function IslamischesWissenSeite() {
         videos={anzeige.videos}
         experten={anzeige.experten}
       />
+      <LesenUndUeben />
       {/* Freitagspredigt der IGMG vom {Datum} – nur Titel, Datum und Link, kein Auszug (G-06); daneben die Erklärung dazu */}
       <div className="bg-gruen-950 text-weiss">
         <div className="mx-auto grid max-w-(--container-inhalt) items-center gap-x-16 gap-y-10 px-4 py-abschnitt-klein md:gap-y-12 md:px-8 md:py-abschnitt lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">

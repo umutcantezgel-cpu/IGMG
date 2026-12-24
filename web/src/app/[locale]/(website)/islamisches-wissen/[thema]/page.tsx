@@ -147,13 +147,7 @@ export default async function IslamischesWissenThemaSeite({ params }: PageProps<
       </div>
       {/* Ohne Text stehen die Nachbarn schon im Kopf: keine zweite Wand */}
       {ohneText ? null : (
-        <ThemaNavigation
-          titel={texte.themenTitel}
-          uebersicht={t('breadcrumb')}
-          vorbereitung={texte.vorbereitung}
-          themen={themenAnzeige}
-          aktuell={aktuell}
-        />
+        <ThemaNavigation titel={texte.themenTitel} uebersicht={t('breadcrumb')} themen={themenAnzeige} aktuell={aktuell} />
       )}
     </Seitenrahmen>
   );

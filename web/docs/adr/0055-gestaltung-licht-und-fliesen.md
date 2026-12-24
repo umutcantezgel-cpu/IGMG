@@ -570,3 +570,14 @@ Die sechste Jury hat keine neue Schauseite verlangt, sondern Ordnung in den vorh
 - **Ein Ort für die Ansage:** Anweisung, „Fast!“ und „Geschafft!“ stehen an derselben Stelle über dem Feld. So springt am Telefon nichts, und Feld und
   Zeile bleiben zusammen im Blick.
 - **Papier ist hier wärmer als die Seite** (`--karalama-papier`, ein Hauch Lampenlicht) und bleibt nachts hell. Das gilt nur für den Bogen selbst.
+
+### Hände, die mithelfen, und Seiten, die zeigen, was da ist (Welle 25)
+
+- **Dienstwand** (`components/ehrenamt/Geraete.tsx`, `dienstwand.css`): Ein Dienst ist eine Wand mit Haken. Je Platz hängt ein Gerät, erst als Umriss; sagt
+  jemand zu, läuft die Farbe von unten hinein. So sieht man ohne Zählen, wie viele noch fehlen. Der Vorrat steht einmal als `<symbol>`, jeder Platz ist
+  ein `<use>`. Namen stehen nie an der Wand.
+- **Offene Tür** (`projekte/Meilensteine.tsx`): Ist alles gebaut, fällt das Licht aus dem fertigen Bogen auf den Boden, und darin steht der Weg in die Moschee.
+  Der Bogen ist schon die Tür, eine zweite wird nicht gezeichnet.
+- **Werkzeuge erst, wenn es etwas zu tun gibt** (`wissen/WissenInhalte.tsx`): Suche und Reiter erscheinen ab fünf Einträgen, davor liegen die Dinge einfach da.
+- **Tabelle am Telefon** (`unterricht/FortschrittErfassen.tsx`): Der Name steht über seinen Stufen, alle Felder passen in eine Reihe. Was beim Tippen sofort
+  gespeichert wird, bekommt „Rückgängig“.

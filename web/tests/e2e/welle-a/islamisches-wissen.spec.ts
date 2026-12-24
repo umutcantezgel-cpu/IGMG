@@ -1,9 +1,10 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import wissen from '../../../messages/bereiche/wissen.json';
 
 /**
- * E2E Welle A (Kennung A23b), Ablauf 4 und 8: Islamisches Wissen. Übersicht mit Suche, Nischen als Wege zu
- * den Themen mit Text (Welle 20, 21), Artikel-Dialog mit Escape und Fokusrückgabe; Themenseite mit h1 als Themenname und aktuellem
+ * E2E Welle A (Kennung A23b), Ablauf 4 und 8: Islamisches Wissen. Übersicht mit Nischen als Wegen zu
+ * den Themen mit Text (Welle 20, 21), die übrigen Themen aufklappbar, der Artikel als offenes Buch und „Zum Lesen und Üben“ (Welle 25; Suche
+ * und Reiter erst ab fünf Einträgen, `tests/unit/wissen-anzeige.test.tsx`), Artikel-Dialog mit Escape und Fokusrückgabe; Themenseite mit h1 als Themenname und aktuellem
  * Thema-Link mit aria-current. Alle drei Sprachen mit den lokalisierten Pfaden aus src/i18n/routing.ts. Texte aus
  * messages/bereiche/wissen.json. Die Themennamen kommen aus dem Seed (drizzle/seeds/bereiche/wissen.ts, Thema „mosque“).
  */
@@ -15,6 +16,8 @@ const SPRACHEN = [
     uebersicht: '/islamisches-wissen',
     themenSeite: '/islamisches-wissen/mosque',
     themaName: 'Moschee',
+    zahlwort: /^Elf weitere Themen entstehen$/,
+    wege: ['/quran', '/hadith', '/elifbe', '/lern-app/de/islam', '/zehn-fragen'],
     texte: wissen.de.wissen,
   },
   {
@@ -23,6 +26,8 @@ const SPRACHEN = [
     uebersicht: '/tr/islami-bilgiler',
     themenSeite: '/tr/islami-bilgiler/mosque',
     themaName: 'Cami',
+    zahlwort: /^On bir konu daha hazırlanıyor$/,
+    wege: ['/tr/kuran', '/tr/hadis', '/tr/elifba', '/lern-app/tr/islam', '/tr/on-soru'],
     texte: wissen.tr.wissen,
   },
   {
@@ -31,6 +36,8 @@ const SPRACHEN = [
     uebersicht: '/en/islamic-knowledge',
     themenSeite: '/en/islamic-knowledge/mosque',
     themaName: 'Mosque',
+    zahlwort: /^Eleven more topics are on their way$/,
+    wege: ['/en/quran', '/en/hadith', '/en/arabic-alphabet', '/lern-app/de/islam', '/en/ten-questions'],
     texte: wissen.en.wissen,
   },
 ] as const;
@@ -50,49 +57,29 @@ function normalisiere(text: string | null): string {
   return (text ?? '').replace(/\s+/g, ' ').trim();
 }
 
-/** Der Artikel-Reiter der Übersicht: Sein Panel ist das einzige sichtbare Artikelfeld. */
-function artikelFeld(seite: Page, w: (typeof SPRACHEN)[number]['texte']) {
-  return seite.getByRole('tabpanel', { name: w.reiter.artikel, exact: true });
-}
-
 for (const s of SPRACHEN) {
   const w = s.texte;
 
-  test(`${s.kuerzel}: Suche filtert die Artikel; ohne Treffer erscheint der Leerzustand; eine leere Suche zeigt alle`, async ({ page }) => {
+  test(`${s.kuerzel}: Wenige Einträge brauchen weder Suche noch Reiter; das Buch und die fünf Bretter führen weiter`, async ({ page }) => {
     await page.goto(s.uebersicht);
-    const suche = page.getByRole('searchbox', { name: w.suche.label, exact: true });
-    const artikel = artikelFeld(page, w);
-    const karten = artikel.getByRole('article');
-    await expect(karten.first()).toBeVisible();
-
-    const titel = (await artikel.getByRole('heading', { level: 4 }).allTextContents()).map(normalisiere);
-    const gesamt = titel.length;
-    const ersterTitel = titel[0];
-    const treffer = titel.filter((t) => t.toLocaleLowerCase(s.lokal).includes(ersterTitel.toLocaleLowerCase(s.lokal))).length;
-
-    await suche.fill(ersterTitel);
-    await expect(karten).toHaveCount(treffer);
-    await expect(artikel.getByRole('heading', { level: 4, name: ersterTitel, exact: true })).toBeVisible();
-
-    await suche.fill('zz-kein-treffer-zz');
-    await expect(karten).toHaveCount(0);
-    await expect(artikel.getByText(w.artikel.leer, { exact: true })).toBeVisible();
-
-    await suche.fill('');
-    await expect(karten).toHaveCount(gesamt);
-    await expect(artikel.getByText(w.artikel.leer, { exact: true })).toHaveCount(0);
+    const inhalt = page.locator('main');
+    await expect(inhalt.locator('.aufschlag')).toHaveCount(1);
+    await expect(inhalt.getByRole('searchbox')).toHaveCount(0);
+    await expect(inhalt.getByRole('tab')).toHaveCount(0);
+    const bretter = page.getByRole('region', { name: w.lesen.titel, exact: true }).getByRole('link');
+    expect(await bretter.evaluateAll((a) => a.map((x) => x.getAttribute('href')))).toEqual(s.wege);
+    await bretter.nth(2).click();
+    await expect(page).toHaveURL(new RegExp(`${s.wege[2]}$`));
   });
 
-  test(`${s.kuerzel}: Jede Nische führt zu einem Thema mit Text, die übrigen Themen stehen in der Zeile „${w.themen.vorbereitung}“`, async ({
-    page,
-  }) => {
+  test(`${s.kuerzel}: Jede Nische führt zu einem Thema mit Text, die übrigen Themen klappen darunter auf`, async ({ page }) => {
     await page.goto(s.uebersicht);
     const nischen = page.getByRole('list', { name: w.themen.titel, exact: true }).getByRole('link');
-    const spaeter = page.getByRole('list', { name: w.themen.vorbereitung, exact: true }).getByRole('link');
+    const spaeter = page.locator('.themenwand-spaeter').getByRole('link', { includeHidden: true });
     const adressen = (l: typeof nischen) => l.evaluateAll((a) => a.map((x) => x.getAttribute('href') ?? ''));
     const [mitText, ohneText] = [await adressen(nischen), await adressen(spaeter)];
     expect(mitText.length).toBeGreaterThan(0);
-    expect(ohneText.length).toBeGreaterThan(0);
+    expect(ohneText).toHaveLength(11);
     for (const href of [...mitText, ...ohneText]) expect(href).toMatch(new RegExp(`^${s.uebersicht}/[^/]+$`));
     // Kein Thema steht doppelt da
     expect(new Set([...mitText, ...ohneText]).size).toBe(mitText.length + ohneText.length);
@@ -101,26 +88,20 @@ for (const s of SPRACHEN) {
       const html = await (await page.request.get(href)).text();
       expect(html, href).not.toContain('class="themenwege"');
     }
-    // Artikel ohne Text stehen nicht in der Liste: Jede Zeile öffnet ihren Text
-    for (const karte of await artikelFeld(page, w).getByRole('article').all()) await expect(karte.getByRole('button')).toHaveCount(1);
 
-    await spaeter.filter({ hasText: s.themaName }).first().click();
+    const thema = spaeter.filter({ hasText: s.themaName }).first();
+    await expect(thema).toBeHidden();
+    await page.getByText(s.zahlwort).click();
+    await thema.click();
     await expect(page).toHaveURL(new RegExp(`${s.themenSeite}$`));
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(s.themaName);
   });
 
-  test(`${s.kuerzel}: Die Suche findet auch Themen und führt zu ihnen`, async ({ page }) => {
-    await page.goto(s.uebersicht);
-    await page.getByRole('searchbox', { name: w.suche.label, exact: true }).fill(s.themaName);
-    await page.getByRole('list', { name: w.suche.themen, exact: true }).getByRole('link', { name: s.themaName, exact: true }).click();
-    await expect(page).toHaveURL(new RegExp(`${s.themenSeite}$`));
-  });
-
   test(`${s.kuerzel}: Artikel-Dialog öffnet sich, Escape schließt ihn, der Fokus kehrt zum Auslöser zurück`, async ({ page }) => {
     await page.goto(s.uebersicht);
-    const karte = artikelFeld(page, w).getByRole('article').first();
+    const karte = page.locator('.aufschlag');
     await expect(karte).toBeVisible();
-    const titel = normalisiere(await karte.getByRole('heading', { level: 4 }).textContent());
+    const titel = normalisiere(await karte.getByRole('heading').textContent());
     const ausloeser = karte.getByRole('button', { name: `${w.artikel.weiter}: ${titel}`, exact: true });
 
     await ausloeser.click();

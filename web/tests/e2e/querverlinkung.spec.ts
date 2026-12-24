@@ -164,8 +164,7 @@ test('/islamisches-wissen: „Mehr beim Dachverband“ unter der Insel; Hadsch-V
     'https://www.igmg.org/freitagspredigt/',
   );
   await expect(mehr.getByRole('link')).toHaveCount(6);
-  // Reiter „Videos“ → Hadsch-Video öffnen → Link „Auf YouTube ansehen“, keine Einbettung
-  await page.getByRole('tab', { name: W.reiter.videos }).click();
+  // Hadsch-Video öffnen → Link „Auf YouTube ansehen“, keine Einbettung
   await page.getByRole('button', { name: `${W.videos.ansehen}: Wie wird der Hadsch verrichtet?` }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('link', { name: `${W.videos.youtube}: Wie wird der Hadsch verrichtet?` })).toHaveAttribute(

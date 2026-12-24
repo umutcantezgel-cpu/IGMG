@@ -135,8 +135,8 @@
   background: color-mix(in oklab, var(--color-weiss) 12%, transparent);
   outline-color: var(--color-weiss);
   &:hover {
-    background: var(--color-weiss);
-    color: var(--color-gruen-950);
+    background: var(--tag-weiss);
+    color: var(--tag-gruen-950);
   }
   &:disabled {
     opacity: 0.4;
