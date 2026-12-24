@@ -2,8 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 import { useActionState, useEffect, useId, useRef } from 'react';
-import { Button } from '@/components/ui/button';
 import { eingabe, Feld, Rahmen } from '@/components/verwaltung/Feld';
+import { Formulargriff } from '@/components/verwaltung/Formulargriff';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { REZITATION_ARTEN, type REZITATION_FELDER } from '@/lib/validierung/rezitation';
 import type { RezitationZustand } from '@/server/actions/rezitationen';
@@ -143,9 +143,9 @@ export function RezitationsFormular({
         ) : null}
       </fieldset>
       {!nurLesen ? (
-        <Button type="submit" className="self-start" disabled={laeuft}>
+        <Formulargriff zustand={z} laeuft={laeuft} neu={modus === 'neu'} className="self-start">
           {laeuft ? t('formular.sendet') : modus === 'neu' ? t('formular.anlegen') : t('formular.speichern')}
-        </Button>
+        </Formulargriff>
       ) : null}
     </form>
   );

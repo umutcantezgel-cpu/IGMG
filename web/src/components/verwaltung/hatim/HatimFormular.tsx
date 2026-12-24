@@ -1,11 +1,10 @@
 'use client';
 
-import { Save } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useActionState, useEffect, useId, useRef, type ReactNode } from 'react';
 import { useOffen } from '@/components/verwaltung/formularstand/useOffen';
-import { Button } from '@/components/ui/button';
 import { eingabe, Rahmen } from '@/components/verwaltung/Feld';
+import { Formulargriff } from '@/components/verwaltung/Formulargriff';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import type { HatimZustand } from '@/server/actions/hatim';
 
@@ -134,10 +133,9 @@ export function HatimFormular({
         </div>
       </details>
       <div className="flex flex-wrap gap-3">
-        <Button type="submit" disabled={laeuft}>
-          <Save aria-hidden />
+        <Formulargriff zustand={zustand} laeuft={laeuft} neu={modus === 'neu'}>
           {modus === 'neu' ? t('formular.anlegen') : t('formular.speichern')}
-        </Button>
+        </Formulargriff>
       </div>
     </form>
   );

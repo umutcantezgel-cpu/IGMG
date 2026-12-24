@@ -1,10 +1,9 @@
 'use client';
 
-import { Save } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useActionState, useEffect, useId, useRef, type ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
 import { eingabe, Rahmen } from '@/components/verwaltung/Feld';
+import { Formulargriff } from '@/components/verwaltung/Formulargriff';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { IQAMA_GEBETE } from '@/lib/anzeige/einstellung';
 import type { AnzeigeZustand } from '@/server/actions/anzeige';
@@ -146,10 +145,9 @@ export function EinstellungFormular({
         kinder={zahl('folienDauerSek', t('einstellung.folienDauer'), t('einstellung.folienDauerHinweis'))}
       />
       <div>
-        <Button type="submit" disabled={laeuft}>
-          <Save aria-hidden />
+        <Formulargriff zustand={zustand} laeuft={laeuft}>
           {laeuft ? t('formular.laeuft') : t('einstellung.speichern')}
-        </Button>
+        </Formulargriff>
       </div>
     </form>
   );

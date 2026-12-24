@@ -1,7 +1,7 @@
 'use client';
 
 import { useActionState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Formulargriff } from '@/components/verwaltung/Formulargriff';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { speichereLoeschfristen, type FristenZustand } from '@/server/actions/einstellungen';
 
@@ -15,7 +15,7 @@ export function FristenFormular({
   startwerte: Record<string, number>;
   texte: { tage: string; speichern: string; gespeichert: string; fehler: string };
 }) {
-  const [zustand, absenden] = useActionState<FristenZustand, FormData>(speichereLoeschfristen, {});
+  const [zustand, absenden, laeuft] = useActionState<FristenZustand, FormData>(speichereLoeschfristen, {});
   return (
     <form action={absenden} className="flex flex-col gap-4" noValidate>
       {zustand.gespeichert ? <Meldung art="erfolg">{texte.gespeichert}</Meldung> : null}
@@ -40,9 +40,9 @@ export function FristenFormular({
           </label>
         ))}
       </div>
-      <Button type="submit" className="self-start">
+      <Formulargriff zustand={zustand} laeuft={laeuft} className="self-start">
         {texte.speichern}
-      </Button>
+      </Formulargriff>
     </form>
   );
 }

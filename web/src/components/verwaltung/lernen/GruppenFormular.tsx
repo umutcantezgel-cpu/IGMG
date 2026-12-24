@@ -1,12 +1,10 @@
 'use client';
 
-import { Save } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useActionState, useEffect, useId, useRef, type ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
 import { eingabe, Rahmen } from '@/components/verwaltung/Feld';
+import { Formulargriff } from '@/components/verwaltung/Formulargriff';
 import { Meldung } from '@/components/verwaltung/Meldung';
-import { cn } from '@/lib/utils';
 import type { GruppenZustand } from '@/server/actions/gruppen';
 
 type Aktion = (vorher: GruppenZustand, fd: FormData) => Promise<GruppenZustand>;
@@ -232,10 +230,9 @@ export function GruppenFormular({
         />
       </fieldset>
       {nurLesen ? null : (
-        <Button type="submit" className={cn('self-start')} disabled={laeuft}>
-          <Save aria-hidden />
+        <Formulargriff zustand={zustand} laeuft={laeuft} neu={modus === 'neu'} className="self-start">
           {laeuft ? t('speichertGerade') : modus === 'neu' ? t('anlegen') : t('speichern')}
-        </Button>
+        </Formulargriff>
       )}
     </form>
   );
