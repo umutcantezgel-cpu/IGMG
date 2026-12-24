@@ -132,9 +132,9 @@ export const dienst = pgTable(
     plaetze: integer().notNull().default(1),
     veranstaltungId: uuid().references(() => veranstaltung.id, { onDelete: 'set null' }),
     status: inhaltStatusEnum().notNull().default('entwurf'),
-    /** Gerät an der Wand (`lib/ehrenamt/symbole.ts`); Text mit CHECK statt Enum, neue Werte brauchen so keine eigene Migration vorab */
+    /** Gerät an der Wand oder Speise auf der Tafel (`lib/ehrenamt/symbole.ts`); Text mit CHECK statt Enum, neue Werte brauchen so keine eigene Migration vorab */
     symbol: text().notNull().default('handwerk'),
-    /** gemeinsame Kennung einer Wiederholung */
+    /** gemeinsame Kennung einer Wiederholung oder aller Speisen einer Tafel */
     serie: uuid(),
     /** Dienst fällt aus; die Zusagen bleiben, damit die Zugesagten es sehen */
     abgesagtAm: timestamp({ withTimezone: true }),
@@ -144,7 +144,11 @@ export const dienst = pgTable(
     erstelltAm: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
-    check('dienst_symbol', sql`${t.symbol} in ('tee', 'kueche', 'putzen', 'aufbau', 'schluessel', 'empfang', 'handwerk')`),
+    // Geräte der Dienstwand, danach die Speisen der gemeinsamen Tafel (`lib/ehrenamt/symbole.ts`)
+    check(
+      'dienst_symbol',
+      sql`${t.symbol} in ('tee', 'kueche', 'putzen', 'aufbau', 'schluessel', 'empfang', 'handwerk', 'datteln', 'suppe', 'salat', 'warmes', 'brot', 'suesses', 'obst', 'getraenke')`,
+    ),
     check('dienst_ende_nach_beginn', sql`${t.ende} > ${t.beginn}`),
     check('dienst_plaetze', sql`${t.plaetze} between 1 and 30`),
     check('dienst_ohne_konto', sql`${t.ohneKonto} between 0 and ${t.plaetze}`),

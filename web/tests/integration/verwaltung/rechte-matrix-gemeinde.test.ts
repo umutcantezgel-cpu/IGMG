@@ -59,6 +59,7 @@ const MODULE = {
   'besondere-tage': () => import('@/server/actions/besondere-tage'),
   'einstellungen-spenden': () => import('@/server/actions/einstellungen-spenden'),
   ehrenamt: () => import('@/server/actions/ehrenamt'),
+  tafel: () => import('@/server/actions/tafel'),
   freigaben: () => import('@/server/actions/freigaben'),
   'gemeinde-konten': () => import('@/server/actions/gemeinde-konten'),
   gruppen: () => import('@/server/actions/gruppen'),
@@ -154,6 +155,7 @@ const FAELLE: Fall[] = [
   ...f('besondere-tage', ['bestaetigeBesonderenTag'], ['religioes.freigeben']),
   ...f('einstellungen-spenden', ['speichereSpenden'], ['einstellung.bearbeiten']),
   ...f('ehrenamt', ['legeDienstAn', 'speichereDienst', 'setzeAusfall', 'trageAus', 'loescheDienst'], ['ehrenamt.bearbeiten']),
+  ...f('tafel', ['speichereTafel', 'schalteTafel'], ['ehrenamt.bearbeiten']),
   ...f('freigaben', ['entscheideFreigabe'], ['freigabe.lesen']),
   ...f(
     'gemeinde-konten',

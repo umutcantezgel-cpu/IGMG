@@ -6,9 +6,10 @@ import { randomUUID } from 'node:crypto';
 import { asc, eq, gte, and } from 'drizzle-orm';
 import kontaktTexte from '../messages/bereiche/kontaktformular.json';
 import mitgliedTexte from '../messages/bereiche/mitglied.json';
+import tafelTexte from '../messages/bereiche/tafel.json';
 import { schema, type holeDb } from '../src/lib/db';
 import { type Abstand, baueReihe } from '../src/lib/ehrenamt/reihe';
-import type { DienstSymbol } from '../src/lib/ehrenamt/symbole';
+import type { DienstSymbol, Speise } from '../src/lib/ehrenamt/symbole';
 import { berlinerDatum, uhrzeitBerlin } from '../src/lib/gebetszeiten/naechstes';
 import { sha256, verschluessele } from '../src/lib/krypto';
 import { tagPlus, wochentag } from '../src/lib/lernen/termine';
@@ -281,6 +282,82 @@ export async function beispielbetrieb(
 }
 
 /**
+ * Die gemeinsame Tafel (Welle 30): ein ausdrücklich als Beispiel benannter Termin in gut zwei Wochen, weit genug weg, um nicht als
+ * nächster Termin der Gemeinde dazustehen, mit halb gedecktem Tisch. Kein Termin der Gemeinde bekommt eine erfundene Tafel.
+ */
+async function beispieltafel(
+  db: Db,
+  konten: Record<'admin' | 'vorstand' | 'bildung' | 'mitglieder' | 'imam', string>,
+  weitere: Record<'eltern' | 'lehrkraft', string | null>,
+): Promise<{ id: string; beginn: Date }> {
+  const slug = 'beispiel-gemeinsames-fruehstueck';
+  let datum = tagPlus(berlinerDatum(new Date()), 15);
+  while (wochentag(datum) !== 0) datum = tagPlus(datum, 1);
+  const [{ beginn, ende }] = baueReihe({ datum, von: '10:00', bis: '13:00', abstand: 'einmal' });
+  const [da] = await db
+    .select({ id: schema.veranstaltung.id, beginn: schema.veranstaltung.beginn })
+    .from(schema.veranstaltung)
+    .where(eq(schema.veranstaltung.slug, slug));
+  if (da) return da;
+  const [termin] = await db
+    .insert(schema.veranstaltung)
+    .values({
+      slug,
+      titel: { de: '[Beispiel] Gemeinsames Frühstück', tr: '[Örnek] Ortak kahvaltı', en: '[Sample] Breakfast together' },
+      kurztext: {
+        de: '[Beispiel] Alle bringen etwas mit, wir decken zusammen.',
+        tr: '[Örnek] Herkes bir şey getirir, sofrayı birlikte kurarız.',
+        en: '[Sample] Everyone brings something, we set the table together.',
+      },
+      kategorie: 'gemeinde',
+      status: 'veroeffentlicht',
+      istBeispiel: true,
+      beginn,
+      ende,
+    })
+    .returning({ id: schema.veranstaltung.id, beginn: schema.veranstaltung.beginn });
+
+  const { admin, vorstand, bildung, mitglieder, imam } = konten;
+  const { eltern, lehrkraft } = weitere;
+  const gedecke: { speise: Speise; teller: number; ohneKonto?: number; zusagen: (string | null)[] }[] = [
+    { speise: 'datteln', teller: 2, zusagen: [imam, vorstand] },
+    { speise: 'suppe', teller: 3, zusagen: [bildung] },
+    { speise: 'salat', teller: 4, zusagen: [mitglieder, eltern] },
+    { speise: 'warmes', teller: 5, ohneKonto: 1, zusagen: [admin, lehrkraft] },
+    { speise: 'brot', teller: 4, ohneKonto: 2, zusagen: [mitglieder] },
+    { speise: 'suesses', teller: 4, zusagen: [vorstand, admin, bildung] },
+    { speise: 'obst', teller: 3, zusagen: [] },
+    { speise: 'getraenke', teller: 4, zusagen: [admin] },
+  ];
+  const serie = randomUUID();
+  for (const [i, g] of gedecke.entries()) {
+    const [z] = await db
+      .insert(schema.dienst)
+      .values({
+        titel: {
+          de: tafelTexte.de.tafel.speise[g.speise],
+          tr: tafelTexte.tr.tafel.speise[g.speise],
+          en: tafelTexte.en.tafel.speise[g.speise],
+        },
+        symbol: g.speise,
+        status: 'veroeffentlicht',
+        serie,
+        beginn,
+        ende,
+        plaetze: g.teller,
+        ohneKonto: g.ohneKonto ?? 0,
+        veranstaltungId: termin.id,
+      })
+      .returning({ id: schema.dienst.id });
+    const eintraege = g.zusagen.flatMap((benutzerId, j) =>
+      benutzerId ? [{ dienstId: z.id, benutzerId, eingetragenAm: vorStunden(20 + i * 7 + j * 11) }] : [],
+    );
+    if (eintraege.length) await db.insert(schema.dienstEintrag).values(eintraege);
+  }
+  return termin;
+}
+
+/**
  * Dienste an der Wand (Ehrenamt): jede Lage einmal, von „alle da“ bis „fällt aus“. Alle Tage zählen ab dem Bautag; zwölf Wochen,
  * weil die Testadresse zwischen zwei Auslieferungen altert (ADR 0052 Nr. 10). Es sagen nur vorhandene Beispielkonten zu.
  */
@@ -295,12 +372,7 @@ export async function beispieldienste(db: Db, konten: Record<'admin' | 'vorstand
     while (wochentag(d) !== tag) d = tagPlus(d, 1);
     return d;
   };
-  const [termin] = await db
-    .select({ id: schema.veranstaltung.id, beginn: schema.veranstaltung.beginn, ganztaegig: schema.veranstaltung.ganztaegig })
-    .from(schema.veranstaltung)
-    .where(and(eq(schema.veranstaltung.status, 'veroeffentlicht'), gte(schema.veranstaltung.beginn, new Date(Date.now() + 86_400_000))))
-    .orderBy(asc(schema.veranstaltung.beginn))
-    .limit(1);
+  const termin = await beispieltafel(db, konten, { eltern, lehrkraft });
 
   type Beispiel = {
     titel: { de: string; tr: string; en: string };
@@ -380,11 +452,11 @@ export async function beispieldienste(db: Db, konten: Record<'admin' | 'vorstand
     {
       titel: { de: '[Beispiel] Stühle aufbauen', tr: '[Örnek] Sandalye dizme', en: '[Sample] Setting up chairs' },
       symbol: 'aufbau',
-      datum: termin ? berlinerDatum(termin.beginn) : tagPlus(heute, 9),
-      von: termin && !termin.ganztaegig ? uhrzeitBerlin(new Date(termin.beginn.getTime() - 3_600_000)) : '09:00',
-      bis: termin && !termin.ganztaegig ? uhrzeitBerlin(termin.beginn) : '10:00',
+      datum: berlinerDatum(termin.beginn),
+      von: uhrzeitBerlin(new Date(termin.beginn.getTime() - 3_600_000)),
+      bis: uhrzeitBerlin(termin.beginn),
       plaetze: 8,
-      termin: termin?.id,
+      termin: termin.id,
       zusagen: [[konten.admin, konten.mitglieder, konten.imam]],
     },
   ];

@@ -73,6 +73,8 @@ import werkstatt from './werkstatt.json';
 import terminliste from './terminliste.json';
 // Dienstwand (Welle 25)
 import ehrenamt from './ehrenamt.json';
+// Die gemeinsame Tafel (Welle 30)
+import tafel from './tafel.json';
 type Teil = Record<string, unknown>;
 export type BereichsDatei = { de: Teil; tr: Teil; en: Teil };
 
@@ -141,4 +143,5 @@ export const BEREICHE: Record<string, BereichsDatei> = {
   terminliste,
   zelt,
   ehrenamt,
+  tafel,
 };

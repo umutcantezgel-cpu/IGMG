@@ -1,6 +1,6 @@
 import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
 import { tagPlus } from '@/lib/lernen/termine';
-import { type DienstSymbol, SYMBOLE } from './symbole';
+import { type DienstSymbol, type Speise, SYMBOLE } from './symbole';
 
 /**
  * Was die öffentlichen Seiten von der Dienstwand wissen: Zeichen, Zeit und Zahl der freien Plätze. Der eingetragene Titel fehlt mit
@@ -15,6 +15,10 @@ export type FreierPlatz = {
   frei: number;
 };
 export type Bedarf = { symbol: DienstSymbol; frei: number };
+
+/** Eine Speise auf der gemeinsamen Tafel: so viele Teller stehen da, so viele sind schon voll */
+export type Gedeck = { speise: Speise; teller: number; vergeben: number };
+export type OeffentlicheTafel = { veranstaltungId: string; datum: string; gedecke: Gedeck[] };
 
 /** So weit schaut die Übersicht der Veranstaltungen voraus */
 export const TAGE_VORAUS = 14;
@@ -43,3 +47,11 @@ export function bedarfZumTermin(liste: readonly FreierPlatz[], termin: { id: str
   const tag = tagVon(termin.beginn);
   return zusammen(liste.filter((d) => d.veranstaltungId === termin.id && (d.einmalig || tagVon(d.beginn) === tag)));
 }
+
+/** Leere Teller einer Tafel */
+export const freieTeller = (gedecke: readonly Pick<Gedeck, 'teller' | 'vergeben'>[]): number =>
+  gedecke.reduce((summe, g) => summe + Math.max(0, g.teller - g.vergeben), 0);
+
+/** Die Tafel zu genau dem Tag, den die Seite einer Veranstaltung zeigt */
+export const tafelZumTermin = (tafeln: readonly OeffentlicheTafel[], termin: { id: string; beginn: string }): OeffentlicheTafel | null =>
+  tafeln.find((t) => t.veranstaltungId === termin.id && t.datum === tagVon(termin.beginn)) ?? null;

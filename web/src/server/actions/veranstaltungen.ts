@@ -3,11 +3,14 @@
 import { and, eq, isNotNull, isNull, like, ne } from 'drizzle-orm';
 import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { after } from 'next/server';
 import { z } from 'zod';
 import { protokolliere } from '@/lib/audit';
 import { inhaltGeaendert } from '@/lib/cache/aktualisieren';
 import { TAG } from '@/lib/cache/tags';
 import { db, schema } from '@/lib/db';
+import { setzeTafelAusfall, zieheTafelNach } from '@/lib/ehrenamt/tafel';
+import { versendeOffeneMails } from '@/lib/mail/ausgang';
 import { darf, KeinRecht, verlangeRecht, type Angemeldet } from '@/lib/rechte/pruefe';
 import { ausFormular, regelFehler, slugAus, veranstaltungSchema, zuDatensatz } from '@/lib/validierung/veranstaltung';
 import { bildFehlerFuer } from '@/lib/medien/bild';
@@ -30,6 +33,9 @@ type Org = 'at' | 'kt' | 'gt' | 'kgt' | null;
 function darfBearbeiten(a: Angemeldet, organisation: Org) {
   return darf(a.rollen, 'veranstaltung.bearbeiten', { organisation });
 }
+
+/** Bescheid an alle, die zur gemeinsamen Tafel dieses Termins etwas mitbringen wollten */
+const versende = () => after(() => versendeOffeneMails().catch(() => undefined));
 
 function aktualisiereCaches(id: string) {
   inhaltGeaendert(TAG.veranstaltungen, TAG.veranstaltung(id));
@@ -88,6 +94,7 @@ export async function speichereVeranstaltung(_vorher: SpeicherZustand, fd: FormD
 
   const slug = await eindeutigerSlug(e.slug || slugAus(e.titelDe), e.id);
   let id: string;
+  let bescheid = 0;
   if (alt) {
     id = alt.id;
     await db.transaction(async (tx) => {
@@ -95,6 +102,8 @@ export async function speichereVeranstaltung(_vorher: SpeicherZustand, fd: FormD
         .update(v)
         .set({ ...daten, slug, aktualisiertVon: a.benutzerId })
         .where(eq(v.id, id));
+      // Die gemeinsame Tafel steht dort, wo der Termin steht
+      bescheid = await zieheTafelNach(tx, id);
       await protokolliere({ benutzerId: a.benutzerId, aktion: 'inhalt.geaendert', zielTyp: 'veranstaltung', zielId: id }, tx);
       if (alt.status !== 'veroeffentlicht' && daten.status === 'veroeffentlicht')
         await protokolliere({ benutzerId: a.benutzerId, aktion: 'inhalt.veroeffentlicht', zielTyp: 'veranstaltung', zielId: id }, tx);
@@ -112,6 +121,7 @@ export async function speichereVeranstaltung(_vorher: SpeicherZustand, fd: FormD
     });
   }
   aktualisiereCaches(id);
+  if (bescheid) versende();
   if (!alt) redirect(`/verwaltung/veranstaltungen/${id}?angelegt=1`);
   return { gespeichert: Date.now() };
 }
@@ -135,14 +145,18 @@ async function mitDatensatz(fd: FormData, aktion: 'veranstaltung.loeschen' | 've
 /** In den Papierkorb (30 Tage, K-05): sofort nicht mehr öffentlich. */
 export async function inPapierkorb(fd: FormData): Promise<void> {
   const { a, z } = await mitDatensatz(fd, 'veranstaltung.loeschen');
+  let bescheid = 0;
   await db.transaction(async (tx) => {
     await tx
       .update(v)
       .set({ imPapierkorbSeit: new Date(), aktualisiertVon: a.benutzerId })
       .where(and(eq(v.id, z.id), isNull(v.imPapierkorbSeit)));
+    // Wer etwas mitbringen wollte, soll nicht vor verschlossener Tür stehen
+    ({ betroffen: bescheid } = await setzeTafelAusfall(tx, z.id, true));
     await protokolliere({ benutzerId: a.benutzerId, aktion: 'inhalt.papierkorb', zielTyp: 'veranstaltung', zielId: z.id }, tx);
   });
   aktualisiereCaches(z.id);
+  if (bescheid) versende();
   refresh();
 }
 

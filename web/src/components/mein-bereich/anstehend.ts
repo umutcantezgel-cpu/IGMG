@@ -7,6 +7,7 @@ import type { Locale } from '@/i18n/routing';
 import { elternpost, type Elternpost, geraeteKennung } from '@/lib/chat/dienst';
 import { db, schema } from '@/lib/db';
 import { funktionAn } from '@/lib/funktionen';
+import { istSpeise } from '@/lib/ehrenamt/symbole';
 import { berlinerDatum, uhrzeitBerlin, zeitpunkt } from '@/lib/gebetszeiten/naechstes';
 import { text } from '@/lib/i18n/inhalt';
 import { angabe } from '@/lib/inhalt/platzhalter';
@@ -93,12 +94,30 @@ async function anwesenheitDerKinder(termine: string[], kinder: string[]) {
 /** Dienste, für die dieses Konto zugesagt hat (Ehrenamt), ab heute früh; der Weg führt an die Wand zu genau diesem Dienst */
 async function eigeneDienste(k: Konto, sprache: Locale, heute: string): Promise<Roh[]> {
   if (k.istKind || !(await funktionAn('ehrenamt'))) return [];
-  const [t, dienste] = await Promise.all([getTranslations('ehrenamt'), ladeEigeneDienste(k.benutzerId, zeitpunkt(heute, '00:00'))]);
+  const [t, tt, dienste] = await Promise.all([
+    getTranslations('ehrenamt'),
+    getTranslations('tafel'),
+    ladeEigeneDienste(k.benutzerId, zeitpunkt(heute, '00:00')),
+  ]);
   return dienste.map((d) => {
     const [beginn, ende] = [uhrzeitBerlin(d.beginn), uhrzeitBerlin(d.ende)];
+    const datum = berlinerDatum(d.beginn);
+    // Was man zur gemeinsamen Tafel mitbringt; bei einem ganztägigen Termin ist die Uhrzeit der Zeile nur technisch
+    if (istSpeise(d.symbol) && d.terminId) {
+      const zeit = d.ganztaegig
+        ? { zeit: '', zeitraum: null }
+        : { zeit: beginn, zeitraum: { von: d.beginn.getTime(), bis: d.ende.getTime() }, beginn, ende };
+      return {
+        schluessel: `dienst-${d.id}`,
+        datum,
+        ...zeit,
+        titel: tt('stehtAn', { speise: tt(`speise.${d.symbol}`) }),
+        href: pfadFuer({ pathname: '/mein-bereich/ehrenamt', hash: `tafel-${d.terminId}-${datum}` }, sprache),
+      };
+    }
     return {
       schluessel: `dienst-${d.id}`,
-      datum: berlinerDatum(d.beginn),
+      datum,
       zeit: zeitspanne(beginn, ende),
       zeitraum: { von: d.beginn.getTime(), bis: d.ende.getTime() },
       beginn,

@@ -1,0 +1,110 @@
+{
+  "de": {
+    "tafel": {
+      "titel": "Gemeinsame Tafel",
+      "einleitung": "Jeder leere Teller ist noch frei.",
+      "bringe": "Ich bringe das mit",
+      "dochNicht": "Doch nicht",
+      "sieBringen": "Sie bringen das mit",
+      "sie": "Sie",
+      "frei": "{n, plural, one {1 Teller frei} other {# Teller frei}}",
+      "voll": "Ist da",
+      "gedeckt": "Der Tisch ist gedeckt.",
+      "nochFrei": "{n, plural, one {Noch ein Teller ist frei.} other {Noch # Teller sind frei.}}",
+      "zurueck": "Ihr Teller ist wieder frei.",
+      "geradeVoll": "Den letzten Teller hat gerade jemand übernommen.",
+      "vorbei": "Die Tafel hat schon begonnen.",
+      "grenze": "Sie haben schon 12 Zusagen. Das reicht erst einmal.",
+      "kurzVorher": "Es ist bald so weit. Bitte sagen Sie auch in der Gemeinde Bescheid.",
+      "faelltAus": "Fällt aus",
+      "fehler": "Das hat nicht geklappt. Bitte noch einmal.",
+      "mitbringen": "Ich bringe etwas mit",
+      "ohneKonto": "Ohne Konto? Sagen Sie uns Bescheid.",
+      "zumTermin": "Zum Termin",
+      "beispiel": "Beispiel",
+      "stehtAn": "Sie bringen mit: {speise}",
+      "speise": {
+        "datteln": "Datteln",
+        "suppe": "Suppe",
+        "salat": "Salat",
+        "warmes": "Warmes Gericht",
+        "brot": "Brot",
+        "suesses": "Süßes",
+        "obst": "Obst",
+        "getraenke": "Getränke"
+      }
+    }
+  },
+  "tr": {
+    "tafel": {
+      "titel": "Ortak sofra",
+      "einleitung": "Boş duran her tabak hâlâ serbest.",
+      "bringe": "Ben getiririm",
+      "dochNicht": "Vazgeçtim",
+      "sieBringen": "Bunu siz getiriyorsunuz",
+      "sie": "Siz",
+      "frei": "{n} boş tabak",
+      "voll": "Tamam",
+      "gedeckt": "Sofra kuruldu.",
+      "nochFrei": "{n, plural, one {Bir tabak daha boş.} other {# tabak daha boş.}}",
+      "zurueck": "Tabağınız yeniden boş.",
+      "geradeVoll": "Son tabağı az önce biri aldı.",
+      "vorbei": "Sofra başladı.",
+      "grenze": "Zaten 12 söz verdiniz. Şimdilik bu yeter.",
+      "kurzVorher": "Az zaman kaldı. Lütfen cemiyete de haber verin.",
+      "faelltAus": "İptal",
+      "fehler": "Olmadı. Lütfen tekrar deneyin.",
+      "mitbringen": "Ben de bir şey getiririm",
+      "ohneKonto": "Hesabınız yok mu? Bize haber verin.",
+      "zumTermin": "Etkinliğe git",
+      "beispiel": "Örnek",
+      "stehtAn": "Getirdiğiniz: {speise}",
+      "speise": {
+        "datteln": "Hurma",
+        "suppe": "Çorba",
+        "salat": "Salata",
+        "warmes": "Sıcak yemek",
+        "brot": "Ekmek",
+        "suesses": "Tatlı",
+        "obst": "Meyve",
+        "getraenke": "İçecek"
+      }
+    }
+  },
+  "en": {
+    "tafel": {
+      "titel": "The shared table",
+      "einleitung": "Every empty plate is still free.",
+      "bringe": "I’ll bring this",
+      "dochNicht": "Not after all",
+      "sieBringen": "You are bringing this",
+      "sie": "You",
+      "frei": "{n, plural, one {1 plate free} other {# plates free}}",
+      "voll": "Covered",
+      "gedeckt": "The table is set.",
+      "nochFrei": "{n, plural, one {One plate is still free.} other {# plates are still free.}}",
+      "zurueck": "Your plate is free again.",
+      "geradeVoll": "Someone has just taken the last plate.",
+      "vorbei": "The meal has already started.",
+      "grenze": "You have already signed up for 12 things. That is plenty for now.",
+      "kurzVorher": "It starts soon. Please tell the community as well.",
+      "faelltAus": "Cancelled",
+      "fehler": "That did not work. Please try again.",
+      "mitbringen": "I’ll bring something",
+      "ohneKonto": "No account? Let us know.",
+      "zumTermin": "See the event",
+      "beispiel": "Sample",
+      "stehtAn": "You are bringing: {speise}",
+      "speise": {
+        "datteln": "Dates",
+        "suppe": "Soup",
+        "salat": "Salad",
+        "warmes": "Hot dish",
+        "brot": "Bread",
+        "suesses": "Something sweet",
+        "obst": "Fruit",
+        "getraenke": "Drinks"
+      }
+    }
+  }
+}

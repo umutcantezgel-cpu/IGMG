@@ -97,7 +97,7 @@ async function sperre(tx: Transaktion, id: string, umfang: Umfang): Promise<{ di
 }
 
 /** Zusagen mit Konto je Dienst, gezählt nach der Sperre */
-async function zusagenVon(tx: Transaktion, ids: readonly string[]): Promise<Map<string, number>> {
+export async function zusagenVon(tx: Transaktion, ids: readonly string[]): Promise<Map<string, number>> {
   const zeilen = await tx
     .select({ id: e.dienstId, n: count() })
     .from(e)
@@ -110,7 +110,7 @@ async function zusagenVon(tx: Transaktion, ids: readonly string[]): Promise<Map<
  * Eine Mail je zugesagter Person und Vorgang, auch wenn eine ganze Reihe betroffen ist: ohne Dienst und ohne Namen, nur mit dem
  * Weg zu „Mein Bereich“. Zurück kommt, wie viele Menschen es betrifft (Adressen unter `.invalid` bekommen nichts).
  */
-async function sageBescheid(tx: Transaktion, ids: readonly string[]): Promise<number> {
+export async function sageBescheid(tx: Transaktion, ids: readonly string[]): Promise<number> {
   if (!ids.length) return 0;
   const personen = await tx
     .selectDistinct({ id: schema.user.id, email: schema.user.email, sprache: schema.kontoProfil.sprache })

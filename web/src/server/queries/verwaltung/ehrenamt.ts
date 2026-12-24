@@ -1,9 +1,11 @@
 import 'server-only';
-import { and, asc, count, eq, gt, gte, isNull, sql } from 'drizzle-orm';
+import { and, asc, count, eq, gt, gte, inArray, isNull, notInArray, sql } from 'drizzle-orm';
 import { protokolliere } from '@/lib/audit';
 import { db, schema } from '@/lib/db';
 import type { Mehrsprachig } from '@/lib/db/schema/typen';
-import { type DienstSymbol, symbolAus } from '@/lib/ehrenamt/symbole';
+import { type DienstSymbol, istSpeise, type Speise, SPEISEN, symbolAus } from '@/lib/ehrenamt/symbole';
+import { tafelzeit, zumTag } from '@/lib/ehrenamt/tafel';
+import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
 import type { Angemeldet } from '@/lib/rechte/pruefe';
 
 /**
@@ -65,20 +67,20 @@ const alsZeile = ({ dienst: z, zusagen: n, terminTitel }: Zeile): DienstZeile =>
   termin: z.veranstaltungId && terminTitel ? { id: z.veranstaltungId, titel: terminTitel.de } : null,
 });
 
-/** Alle Dienste ab einem Zeitpunkt, der nächste zuerst */
+/** Alle Dienste ab einem Zeitpunkt, der nächste zuerst; die Speisen der gemeinsamen Tafeln stehen in `ladeTafelZeilen` */
 export async function ladeDienste(ab: Date): Promise<DienstZeile[]> {
   const zeilen = await db
     .select(spalten)
     .from(d)
     .leftJoin(v, eq(v.id, d.veranstaltungId))
-    .where(gte(d.ende, ab))
+    .where(and(gte(d.ende, ab), notInArray(d.symbol, [...SPEISEN])))
     .orderBy(asc(d.beginn), asc(d.id));
   return zeilen.map(alsZeile);
 }
 
 export async function ladeDienstFuerVerwaltung(id: string): Promise<DienstEinzeln | null> {
   const [z] = await db.select(spalten).from(d).leftJoin(v, eq(v.id, d.veranstaltungId)).where(eq(d.id, id));
-  if (!z) return null;
+  if (!z || istSpeise(z.dienst.symbol)) return null;
   const [f] = z.dienst.serie
     ? await db
         .select({ n: count() })
@@ -115,4 +117,113 @@ export async function ladeTerminTitel(id: string): Promise<string | null> {
     .from(v)
     .where(and(eq(v.id, id), isNull(v.imPapierkorbSeit)));
   return z?.titel.de ?? null;
+}
+
+export type TafelGedeck = { id: string; speise: Speise; teller: number; zusagen: number; ohneKonto: number };
+export type TafelZeile = {
+  veranstaltungId: string;
+  titel: string;
+  datum: string;
+  beginn: Date;
+  ende: Date;
+  ganztaegig: boolean;
+  teller: number;
+  /** volle Teller, mit und ohne Konto */
+  vergeben: number;
+  abgesagt: boolean;
+};
+
+const gedeckAus = (zeilen: readonly { dienst: typeof d.$inferSelect; zusagen: number }[]): TafelGedeck[] =>
+  zeilen
+    .flatMap(({ dienst: z, zusagen: n }) =>
+      istSpeise(z.symbol) ? [{ id: z.id, speise: z.symbol, teller: z.plaetze, zusagen: n, ohneKonto: z.ohneKonto }] : [],
+    )
+    .sort((x, y) => SPEISEN.indexOf(x.speise) - SPEISEN.indexOf(y.speise));
+
+/** Alle Tafeln ab einem Zeitpunkt, je Veranstaltung und Tag eine Zeile */
+export async function ladeTafelZeilen(ab: Date): Promise<TafelZeile[]> {
+  const zeilen = await db
+    .select({ dienst: d, zusagen, titel: v.titel, ganztaegig: v.ganztaegig })
+    .from(d)
+    .innerJoin(v, eq(v.id, d.veranstaltungId))
+    .where(and(gte(d.ende, ab), inArray(d.symbol, [...SPEISEN])))
+    .orderBy(asc(d.beginn), asc(d.id));
+  const tafeln = Map.groupBy(zeilen, (z) => `${z.dienst.veranstaltungId} ${berlinerDatum(z.dienst.beginn)}`);
+  return [...tafeln.values()].map((liste) => {
+    const { dienst: z, titel, ganztaegig } = liste[0]!;
+    const gedecke = gedeckAus(liste);
+    return {
+      veranstaltungId: z.veranstaltungId!,
+      titel: titel.de,
+      datum: berlinerDatum(z.beginn),
+      beginn: z.beginn,
+      ende: z.ende,
+      ganztaegig,
+      teller: gedecke.reduce((n, g) => n + g.teller, 0),
+      vergeben: gedecke.reduce((n, g) => n + Math.min(g.teller, g.zusagen + g.ohneKonto), 0),
+      abgesagt: z.abgesagtAm !== null,
+    };
+  });
+}
+
+export type TafelEinzeln = {
+  termin: { id: string; slug: string; titel: Mehrsprachig; ganztaegig: boolean; serie: boolean };
+  datum: string;
+  beginn: Date;
+  ende: Date;
+  gedecke: TafelGedeck[];
+  hinweis: Mehrsprachig | null;
+  abgesagt: boolean;
+};
+
+/** Die nächste Tafel einer öffentlichen Veranstaltung, auch wenn noch nichts gedeckt ist. `null`: kein solcher Termin mehr. */
+export async function ladeTafelFuerVerwaltung(veranstaltungId: string, jetzt: Date): Promise<TafelEinzeln | null> {
+  const [t] = await db
+    .select()
+    .from(v)
+    .where(and(eq(v.id, veranstaltungId), eq(v.status, 'veroeffentlicht'), isNull(v.imPapierkorbSeit)));
+  const zeit = t && tafelzeit(t, jetzt);
+  if (!t || !zeit) return null;
+  const alle = await db
+    .select({ dienst: d, zusagen })
+    .from(d)
+    .where(and(eq(d.veranstaltungId, t.id), inArray(d.symbol, [...SPEISEN])))
+    .orderBy(asc(d.beginn), asc(d.id));
+  const da = zumTag(
+    alle.map((z) => ({ ...z, beginn: z.dienst.beginn })),
+    t,
+    zeit.datum,
+  );
+  return {
+    termin: { id: t.id, slug: t.slug, titel: t.titel, ganztaegig: t.ganztaegig, serie: t.wiederholung !== null },
+    ...zeit,
+    gedecke: gedeckAus(da),
+    hinweis: da[0]?.dienst.beschreibung ?? null,
+    abgesagt: Boolean(da[0]?.dienst.abgesagtAm),
+  };
+}
+
+export type TafelName = DienstName & { dienstId: string };
+
+/** Wer was mitbringt. Ein Abruf, ein Eintrag im Audit-Log, ohne Namen. */
+export async function ladeTafelNamen(tafel: TafelEinzeln, leser: Pick<Angemeldet, 'benutzerId'>): Promise<TafelName[]> {
+  if (!tafel.gedecke.length) return [];
+  const zeilen = await db
+    .select({ dienstId: e.dienstId, benutzerId: e.benutzerId, name: schema.user.name, seit: e.eingetragenAm })
+    .from(e)
+    .innerJoin(schema.user, eq(schema.user.id, e.benutzerId))
+    .where(
+      inArray(
+        e.dienstId,
+        tafel.gedecke.map((g) => g.id),
+      ),
+    )
+    .orderBy(asc(e.eingetragenAm));
+  await protokolliere({
+    benutzerId: leser.benutzerId,
+    aktion: 'ehrenamt.namen_gelesen',
+    zielTyp: 'veranstaltung',
+    zielId: tafel.termin.id,
+  });
+  return zeilen;
 }
