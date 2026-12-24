@@ -49,8 +49,8 @@ Nachbauten einzelner Seiten.
 | 20 | Vier Menschen gehen ihre Wege: Alter des Kindes, Kinder abmelden, „Nächster Unterricht“, Anwesenheit am Telefon, Modellwerkstatt (`WELLE-20.md`) | fertig |
 | 21 | Weglassen: Auskunft zuerst, jede Sache einmal, ein Knopf, ein Seitenende (`WELLE-21.md`) | fertig |
 | 22 | Zuerst die Auskunft: Licht aus dem Keller, Ramadan und Wochenteppich am Telefon, große kurze Titel, Kalender, Kontakt, Mein Bereich, „Es hängt.“ (`WELLE-22.md`) | fertig |
-| 23 | Lern-App: erst zeigen, dann fragen; Nachspuren passt aufs Telefon; das eigene Band kommt in den Teppich (`WELLE-23.md`) | im Bau |
-| 24 | Kleine Dienste zum Weitererzählen: Koran-Pult, Verslineal, Koffer, Führung, Freitagspause, Buchstabenschloss, leise Seite (`WELLE-24.md`) | im Bau |
+| 23 | Lern-App: erst zeigen, dann fragen; Nachspuren passt aufs Telefon; das eigene Band kommt in den Teppich (`WELLE-23.md`) | fertig |
+| 24 | Kleine Dienste zum Weitererzählen: Koran-Pult, Verslineal, Koffer, Führung, Freitagspause, Buchstabenschloss, leise Seite (`WELLE-24.md`) | fertig |
 | 25 | Hände, die mithelfen, und Seiten, die mehr zeigen: Dienstwand, Übungsblatt, Wissen, Projekte, fließende Zustandswechsel (`WELLE-25.md`) | im Bau |
 | Schluss | E2E, Zugänglichkeit, Leistung, Bericht | bis 27.12.2026 |
 

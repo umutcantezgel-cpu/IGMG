@@ -105,7 +105,7 @@ export async function Rahmen({
                       aria-hidden
                       className={`shrink-0 ${zahnrad ? 'size-6 lg:size-5' : 'size-5'} ${spiegeln ? 'rtl:-scale-x-100' : ''}`}
                     />
-                    <span className={zahnrad ? 'sr-only lg:not-sr-only' : 'max-w-full truncate'}>{t(`rahmen.${b}`)}</span>
+                    <span className={zahnrad ? 'sr-only lg:not-sr-only' : 'max-w-full truncate max-md:text-[min(1em,4.4vw)]'}>{t(`rahmen.${b}`)}</span>
                   </a>
                 </li>
               );
