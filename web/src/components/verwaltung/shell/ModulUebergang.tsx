@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { type ReactNode, useEffect, useLayoutEffect, useRef } from 'react';
-import { richtungZwischen } from '@/components/website/SeitenUebergang';
+import { richtungZwischen } from '@/lib/gestaltung/wege';
 import { behalteAuswahl } from '@/lib/formulare/auswahl';
 import { merkeSprungmarken } from '@/lib/gestaltung/sprungmarken';
 

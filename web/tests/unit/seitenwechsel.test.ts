@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ohneUebergang, pfadTiefe, richtungZwischen } from '@/components/website/SeitenUebergang';
+import { ohneUebergang, pfadTiefe, richtungZwischen } from '@/lib/gestaltung/wege';
 
 describe('B-26 Seitenwechsel mit Richtung', () => {
   it('Tiefe ohne Sprachpräfix', () => {
