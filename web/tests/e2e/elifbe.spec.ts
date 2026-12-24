@@ -199,3 +199,44 @@ test('Buchstabenseiten: 29 statische Seiten mit Blättern; unbekannter Buchstabe
   await expect(page).toHaveURL(/\/tr\/elifba\/harfler\/ha$/);
   expect((await page.goto('/elifbe/buchstaben/gibt-es-nicht'))?.status()).toBe(404);
 });
+
+/** Dreht einen Ring mit den Pfeiltasten auf das genannte Zeichen */
+async function drehe(page: Page, ring: string, name: string) {
+  const gruppe = page.getByRole('radiogroup', { name: ring });
+  const ziel = await gruppe
+    .getByRole('radio')
+    .evaluateAll(
+      (alle, n) =>
+        alle.findIndex((r) => r.closest('label')?.querySelector('.schloss-reihe-bild > :last-child')?.textContent === n) -
+        alle.findIndex((r) => (r as HTMLInputElement).checked),
+      name,
+    );
+  await gruppe.getByRole('radio', { checked: true }).focus();
+  for (let i = 0; i < Math.abs(ziel); i++) await page.keyboard.press(ziel > 0 ? 'ArrowDown' : 'ArrowUp');
+}
+
+test('Lektion 4: Das Buchstabenschloss geht mit sechs Silben auf, die ganze Tafel bleibt darunter', async ({ page }) => {
+  const S = T.lektion.schloss;
+  await page.goto('/elifbe/lektion/4');
+  const schloss = page.getByRole('region', { name: S.titel });
+  await expect(schloss.getByRole('radiogroup', { name: S.buchstabe }).getByRole('radio')).toHaveCount(29);
+  // Die Anfangsstellung ist nie gefragt: Der Riegel bleibt zu, und die Meldung nennt die eingestellte Silbe
+  await schloss.getByRole('button', { name: S.aufschliessen }).click();
+  await expect(schloss.getByRole('status')).toContainText('Das ist a.');
+  for (let i = 1; i <= 6; i++) {
+    const [buchstabe, zeichen] = ((await schloss.locator('.schloss-aufgabe > :last-child').textContent()) ?? '').split(' + ');
+    await drehe(page, S.buchstabe, buchstabe!);
+    await drehe(page, S.zeichen, zeichen!);
+    await schloss.getByRole('button', { name: S.aufschliessen }).press('Enter');
+    await expect(schloss.locator('.schloss-riegel > [data-offen]')).toHaveCount(i);
+  }
+  await expect(schloss.getByRole('heading', { name: S.fertigTitel })).toBeFocused();
+  await expect(schloss.getByRole('listitem')).toHaveCount(6);
+  await schloss.getByRole('button', { name: S.zuschliessen }).click();
+  await expect(schloss.getByRole('button', { name: S.aufschliessen })).toBeFocused();
+
+  const tafel = page.getByRole('table', { name: T.lektion.tafel.replace('{titel}', T.lektionen.harakat.titel) });
+  await expect(tafel).toBeHidden();
+  await page.getByText(S.tafelZeigen).click();
+  await expect(tafel.locator('tbody tr')).toHaveCount(29);
+});

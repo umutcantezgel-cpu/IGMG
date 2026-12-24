@@ -1,7 +1,11 @@
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import '@/app/gestaltung/schloss.css';
+import { ArrowLeft, ArrowRight, ChevronDown } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
+import type { CSSProperties } from 'react';
+import { Buchstabenschloss, type SchlossTexte } from '@/components/website/elifbe/Buchstabenschloss';
 import { Buehne } from '@/components/website/elifbe/Buehne';
 import { SCHRIFTLINIE } from '@/components/website/elifbe/lage';
+import { Wachschalter } from '@/components/website/elifbe/Wachschalter';
 import type { Ziel } from '@/components/website/navigation';
 import { RichText } from '@/components/website/RichText';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
@@ -10,6 +14,8 @@ import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import { haraka, type HarakaSchluessel } from '@/lib/elifbe/alphabet';
 import { buchstabenDer, LEKTIONEN, type Lektion } from '@/lib/elifbe/lektionen';
+import { RIEGEL } from '@/lib/elifbe/schloss';
+import { schlossringe } from '@/lib/elifbe/schlossringe';
 import { lesereihen, type SilbenArt, silbeFuer, silbentafel } from '@/lib/elifbe/silben';
 import { ladeLektionstexte } from '@/server/queries/elifbe';
 
@@ -40,6 +46,73 @@ export async function LektionAnsicht({ lektion }: { lektion: Lektion }) {
   const spalte = (art: SilbenArt) =>
     art in MED ? `${haraka(MED[art]!).name[sprache]} + ${t('lektionen.med.titel')}` : haraka(art as HarakaSchluessel).name[sprache];
   const nameLang = sprache === 'tr' ? undefined : 'tr';
+
+  // Lektionen mit mehreren Lesezeichen: erst das Schloss, die lange Tafel eingeklappt darunter
+  const schloss = lektion.arten.length > 1 ? schlossringe(lektion, sprache) : null;
+  const roh = (k: string) => t.raw(`lektion.schloss.${k}`) as string;
+  const schlossTexte: SchlossTexte = {
+    einstellen: roh('einstellen'),
+    buchstabe: roh('buchstabe'),
+    buchstabeZurueck: roh('buchstabeZurueck'),
+    buchstabeVor: roh('buchstabeVor'),
+    zeichen: roh('zeichen'),
+    zeichenZurueck: roh('zeichenZurueck'),
+    zeichenVor: roh('zeichenVor'),
+    aufschliessen: roh('aufschliessen'),
+    offen: roh('offen'),
+    nurZeichen: roh('nurZeichen'),
+    nurBuchstabe: roh('nurBuchstabe'),
+    beides: roh('beides'),
+    noch: Array.from({ length: RIEGEL + 1 }, (_, anzahl) => t('lektion.schloss.noch', { anzahl })),
+    fertigTitel: roh('fertigTitel'),
+    fertigText: roh('fertigText'),
+    zuschliessen: roh('zuschliessen'),
+  };
+  const tabelle = (
+    <table dir="rtl" className="w-full table-fixed border-collapse border-b-2 border-tinte font-text leading-normal">
+      <caption className="sr-only">{t('lektion.tafel', { titel })}</caption>
+      <colgroup>
+        <col className="w-[24%] md:w-[20%]" />
+      </colgroup>
+      <thead>
+        <tr className="border-b-2 border-tinte">
+          <th scope="col" className="py-3 text-start align-bottom text-16 leading-tight font-bold">
+            {t('lektion.spalteBuchstabe')}
+          </th>
+          {lektion.arten.map((a) => (
+            <th key={a} scope="col" className="px-1 py-3 text-center align-bottom text-16 leading-tight font-bold md:text-20">
+              <span dir="ltr">{spalte(a)}</span>
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {tafel.map(({ buchstabe, silben }) => (
+          <tr key={buchstabe.slug} className="border-t border-linie first:border-t-0">
+            <th scope="row" className="py-2 text-start font-display text-20 font-bold md:text-30">
+              <span lang={nameLang}>{buchstabe.elifbe}</span>
+            </th>
+            {silben.map((s, i) =>
+              s ? (
+                <td key={s.schluessel} className="px-1 pb-3 text-center">
+                  <span lang="ar" className="block pb-4 buchstabe-form text-gruen-950">
+                    {s.text}
+                  </span>
+                  <span dir="ltr" className="block text-18 leading-tight font-bold text-tinte-2">
+                    {s.umschrift[sprache]}
+                  </span>
+                </td>
+              ) : (
+                <td key={i} className="px-1 text-center text-tinte-3" aria-hidden>
+                  ·
+                </td>
+              ),
+            )}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
 
   return (
     <Seitenrahmen
@@ -87,14 +160,47 @@ export async function LektionAnsicht({ lektion }: { lektion: Lektion }) {
         </section>
       ) : null}
 
-      <section aria-labelledby="tafel-titel" className={`${INNEN} pt-abschnitt-klein pb-abschnitt`}>
-        <div className="flex max-w-einleitung flex-col gap-3">
-          <h2 id="tafel-titel" className="text-display-2">
-            {t('lektion.tafelTitel')}
-          </h2>
-          <p className="text-20 leading-einleitung text-pretty text-tinte-2">{t('lektion.tafelText')}</p>
-        </div>
-        {lektion.arten.length === 1 ? (
+      {schloss ? (
+        <>
+          <section
+            aria-labelledby="schloss-titel"
+            style={{ '--schriftlinie': SCHRIFTLINIE } as CSSProperties}
+            className={`schloss-abschnitt ${INNEN} pt-abschnitt-klein`}
+          >
+            <div className="flex max-w-einleitung flex-col gap-3">
+              <h2 id="schloss-titel" className="text-display-2">
+                {t('lektion.schloss.titel')}
+              </h2>
+              <p className="text-20 leading-einleitung text-pretty text-tinte-2">{t('lektion.schloss.text')}</p>
+            </div>
+            <Buchstabenschloss {...schloss} saat={lektion.nr} nameLang={nameLang} texte={schlossTexte} />
+            <p className="max-w-einleitung text-16 text-tinte-2">{t('buchstabe.umschriftHinweis')}</p>
+          </section>
+          {/* Die ganze Tafel bleibt, eingeklappt; ohne Skript und auf Papier steht sie offen (schloss.css) */}
+          <section aria-labelledby="tafel-titel" className={`${INNEN} pt-abschnitt-klein pb-abschnitt`}>
+            <details className="schloss-tafel border-y-2 border-tinte">
+              <summary className="flex min-h-20 cursor-pointer list-none items-center justify-between gap-4 py-3 hover:bg-gruen-100 [&::-webkit-details-marker]:hidden">
+                <span className="flex flex-col gap-1">
+                  <h2 id="tafel-titel" className="text-30 leading-tight font-bold md:text-36">
+                    {t('lektion.tafelTitel')}
+                  </h2>
+                  <span className="schloss-zeigen text-18">{t('lektion.schloss.tafelZeigen')}</span>
+                </span>
+                <ChevronDown aria-hidden className="schloss-pfeil size-7 shrink-0" strokeWidth={2.25} />
+              </summary>
+              <p className="max-w-einleitung pb-3 text-20 leading-einleitung text-pretty text-tinte-2">{t('lektion.tafelText')}</p>
+              {tabelle}
+            </details>
+          </section>
+        </>
+      ) : (
+        <section aria-labelledby="tafel-titel" className={`${INNEN} pt-abschnitt-klein pb-abschnitt`}>
+          <div className="flex max-w-einleitung flex-col gap-3">
+            <h2 id="tafel-titel" className="text-display-2">
+              {t('lektion.tafelTitel')}
+            </h2>
+            <p className="text-20 leading-einleitung text-pretty text-tinte-2">{t('lektion.tafelText')}</p>
+          </div>
           <ul
             dir="rtl"
             aria-label={t('lektion.tafel', { titel })}
@@ -123,52 +229,8 @@ export async function LektionAnsicht({ lektion }: { lektion: Lektion }) {
               ),
             )}
           </ul>
-        ) : (
-          <table dir="rtl" className="w-full table-fixed border-collapse border-b-2 border-tinte font-text leading-normal">
-            <caption className="sr-only">{t('lektion.tafel', { titel })}</caption>
-            <colgroup>
-              <col className="w-[24%] md:w-[20%]" />
-            </colgroup>
-            <thead>
-              <tr className="border-b-2 border-tinte">
-                <th scope="col" className="py-3 text-start align-bottom text-16 leading-tight font-bold">
-                  {t('lektion.spalteBuchstabe')}
-                </th>
-                {lektion.arten.map((a) => (
-                  <th key={a} scope="col" className="px-1 py-3 text-center align-bottom text-16 leading-tight font-bold md:text-20">
-                    <span dir="ltr">{spalte(a)}</span>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {tafel.map(({ buchstabe, silben }) => (
-                <tr key={buchstabe.slug} className="border-t border-linie first:border-t-0">
-                  <th scope="row" className="py-2 text-start font-display text-20 font-bold md:text-30">
-                    <span lang={nameLang}>{buchstabe.elifbe}</span>
-                  </th>
-                  {silben.map((s, i) =>
-                    s ? (
-                      <td key={s.schluessel} className="px-1 pb-3 text-center">
-                        <span lang="ar" className="block pb-4 buchstabe-form text-gruen-950">
-                          {s.text}
-                        </span>
-                        <span dir="ltr" className="block text-18 leading-tight font-bold text-tinte-2">
-                          {s.umschrift[sprache]}
-                        </span>
-                      </td>
-                    ) : (
-                      <td key={i} className="px-1 text-center text-tinte-3" aria-hidden>
-                        ·
-                      </td>
-                    ),
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </section>
+        </section>
+      )}
 
       {/* Lesereihen auf der grünen Tafel: hell auf dunkel, so groß wie an der Wand im Unterricht */}
       <section aria-labelledby="reihen-titel" className="bg-gruen-950 text-weiss">
@@ -178,6 +240,7 @@ export async function LektionAnsicht({ lektion }: { lektion: Lektion }) {
               {t('lektion.reihenTitel')}
             </h2>
             <p className="text-20 leading-einleitung text-pretty">{t('lektion.reihenText')}</p>
+            <Wachschalter text={t('lektion.wach')} />
           </div>
           <ol className="flex flex-col">
             {reihen.map((reihe, i) => (

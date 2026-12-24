@@ -1,0 +1,493 @@
+/*
+ * Das Buchstabenschloss (Elifbe, Lektionen 4, 7 und 8): eine Tür aus grünem Holz in steinernem Rahmen, darauf die Messingplatte mit Fenster
+ * und zwei gerändelten Ringen. An der Kante halten sechs Riegel. Alles bleibt auch nachts, wie es bei Lampenlicht aussieht.
+ */
+.schloss-rahmen {
+  --messing-hell: color-mix(in oklab, var(--color-gold), var(--color-lampe) 55%);
+  --messing-tief: color-mix(in oklab, var(--color-gold), var(--color-gold-tief) 55%);
+  --reihe: 3.125rem;
+  --pfosten: 1.375rem;
+  position: relative;
+  display: grid;
+  overflow: clip;
+  padding: 0.625rem;
+  padding-inline-end: var(--pfosten);
+  border-radius: var(--radius-lg);
+  background: var(--color-gruen-950);
+  perspective: 100rem;
+}
+.schloss-tuer,
+.schloss-licht {
+  grid-area: 1 / 1;
+  min-inline-size: 0;
+}
+
+/* Tür: vier Bohlen, oben fällt Licht darauf */
+.schloss-tuer {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: 0.75rem;
+  padding: 1rem 3.25rem 1rem 0.75rem;
+  background:
+    linear-gradient(color-mix(in oklab, var(--color-weiss) 7%, transparent), transparent 40%),
+    repeating-linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--color-weiss) 9%, transparent) 0 1px,
+      transparent 1px calc(25% - 2px),
+      var(--color-gruen-950) calc(25% - 2px) 25%
+    ),
+    var(--color-zypresse);
+  color: var(--color-weiss);
+  transform-origin: 0 50%;
+}
+
+/* Messingplatte mit eingezogenen Ecken und vier Nieten */
+.schloss-platte {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: 0.25rem 0.5rem;
+  padding: 0.75rem 0.625rem 0.25rem;
+  color: var(--color-tinte);
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      118deg,
+      var(--messing-hell),
+      var(--color-gold) 32%,
+      var(--messing-tief) 58%,
+      var(--color-gold) 78%,
+      var(--messing-hell)
+    );
+    mask:
+      radial-gradient(circle at 0 0, #0000 0.625rem, #000 0.66rem) 0 0 / 51% 51% no-repeat,
+      radial-gradient(circle at 100% 0, #0000 0.625rem, #000 0.66rem) 100% 0 / 51% 51% no-repeat,
+      radial-gradient(circle at 0 100%, #0000 0.625rem, #000 0.66rem) 0 100% / 51% 51% no-repeat,
+      radial-gradient(circle at 100% 100%, #0000 0.625rem, #000 0.66rem) 100% 100% / 51% 51% no-repeat;
+  }
+  & > * {
+    position: relative;
+  }
+}
+
+/* Fenster: tiefes Grün hinter Glas. Links die Umschrift, rechts die Silbe, beide auf der Schriftlinie: Beim Drehen springt nichts */
+.schloss-fenster {
+  --glas: 8rem;
+  --silbe: 3.75rem;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 4fr 5fr;
+  justify-items: center;
+  align-items: baseline;
+  block-size: var(--glas);
+  overflow: clip;
+  border-radius: var(--radius-md);
+  background: var(--color-gruen-950);
+  box-shadow:
+    inset 0 0.375rem 0.75rem color-mix(in oklab, black 45%, transparent),
+    0 0 0 2px var(--messing-tief);
+  color: var(--color-weiss);
+}
+.schloss-silbe {
+  grid-area: 1 / 2;
+  z-index: 1;
+  font-size: var(--silbe);
+  /* Cim mit Kasra reicht tiefer, als Sad mit Tanwin hinaufreicht */
+  line-height: calc(var(--glas) - 0.2em);
+}
+.schloss-laut {
+  grid-area: 1 / 1;
+  z-index: 1;
+  color: var(--color-gold);
+  font-family: var(--font-display);
+  font-size: var(--text-30);
+  font-weight: 700;
+  line-height: 1;
+}
+.schloss-linie {
+  position: absolute;
+  inset: calc(50% - 0.1em) 0.75rem auto;
+  font-size: var(--silbe);
+  translate: 0 var(--schriftlinie);
+  border-block-start: 2px dashed color-mix(in oklab, var(--color-minze) 45%, transparent);
+}
+
+/* Ring: helle Walze zwischen gerändelten Messingkanten. Die Rändelung hängt am Inhalt und dreht sich mit */
+.schloss-ring {
+  display: grid;
+  min-inline-size: 0;
+}
+.schloss-ring:nth-of-type(1) {
+  grid-column: 2;
+  grid-row: 2;
+}
+.schloss-dreh {
+  display: grid;
+  min-block-size: 3rem;
+  place-items: center;
+  border-radius: var(--radius-md);
+  color: var(--color-tinte);
+  &:hover {
+    background: color-mix(in oklab, var(--color-weiss) 40%, transparent);
+  }
+}
+.schloss-walze {
+  position: relative;
+  block-size: calc(var(--reihe) * 3);
+  overflow: clip;
+  border-radius: var(--radius-md);
+  box-shadow: 0 0 0 2px var(--messing-tief);
+  /* Schatten der Rundung, darüber die Kerben der Mitte */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(var(--messing-tief), var(--messing-tief)) 0 var(--reihe) / 100% 2px no-repeat,
+      linear-gradient(var(--messing-tief), var(--messing-tief)) 0 calc(var(--reihe) * 2) / 100% 2px no-repeat,
+      linear-gradient(
+        color-mix(in oklab, color-mix(in oklab, var(--color-gold-tief), var(--color-tinte)) 58%, transparent),
+        transparent 34% 66%,
+        color-mix(in oklab, color-mix(in oklab, var(--color-gold-tief), var(--color-tinte)) 58%, transparent)
+      );
+    pointer-events: none;
+  }
+}
+.schloss-reihen {
+  --rand: repeating-linear-gradient(var(--messing-tief) 0 2px, var(--messing-hell) 2px 4px, var(--color-gold) 4px 6px);
+  block-size: 100%;
+  overflow-y: scroll;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  background:
+    var(--rand) 0 0 / 0.5rem 100% no-repeat local,
+    var(--rand) 100% 0 / 0.5rem 100% no-repeat local,
+    color-mix(in oklab, var(--color-lampe), var(--color-weiss) 60%);
+  cursor: grab;
+  &[data-zieht] {
+    scroll-snap-type: none;
+    cursor: grabbing;
+  }
+}
+.schloss-reihe {
+  position: relative;
+  display: block;
+  block-size: var(--reihe);
+  scroll-snap-align: center;
+  view-timeline: --schloss-reihe block;
+  cursor: inherit;
+  user-select: none;
+  & > input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+}
+/* Der letzte Schriftzug soll den Rollweg nicht verlängern */
+.schloss-reihe:last-child {
+  overflow: clip;
+}
+.schloss-reihe-bild {
+  display: flex;
+  block-size: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  padding-inline: 0.625rem;
+  font-weight: 700;
+  line-height: 1.1;
+  /* Zwei Wörter („Tanwin Fatha“) stehen untereinander, ohne Lücke zum Zeichen */
+  & > :last-child {
+    inline-size: min-content;
+  }
+  & > [lang='ar'] {
+    order: 1;
+    font-size: 2.125rem;
+    font-weight: 400;
+    line-height: var(--reihe);
+  }
+  /* Die Lesezeichen sitzen über oder unter ihrem Strich: Beides zusammen soll in der Mitte stehen */
+  & > [data-lage='oben'] {
+    font-size: 2.25rem;
+    translate: 0 0.18em;
+  }
+  & > [data-lage='unten'] {
+    font-size: 2.25rem;
+    translate: 0 -0.28em;
+  }
+  & > [data-dehnt] {
+    font-size: 1.75rem;
+  }
+  .schloss-reihe > :focus-visible + & {
+    outline: 3px solid var(--color-gruen-950);
+    outline-offset: -5px;
+    border-radius: var(--radius-md);
+  }
+}
+
+/* Rückmeldung: immer zwei Zeilen Platz, damit der Knopf stehen bleibt */
+.schloss-meldung {
+  display: grid;
+  min-block-size: 3rem;
+  align-items: center;
+  font-size: var(--text-18);
+  line-height: 1.3;
+  & > :empty {
+    display: none;
+  }
+}
+
+/* Riegel an der Kante der Tür; die Spitze steckt in der Tasche des Pfostens */
+.schloss-taschen,
+.schloss-riegel {
+  position: absolute;
+  display: grid;
+  inset-block: 0.625rem;
+  inset-inline-end: 0;
+  inline-size: var(--pfosten);
+  align-items: center;
+  pointer-events: none;
+}
+.schloss-taschen > i {
+  block-size: 1.25rem;
+  margin-inline-end: 0.25rem;
+  background: black;
+  position: relative;
+  /* Ist der Riegel zurück, fällt Licht durch die Tasche */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 30% 50%, var(--color-lampe), var(--color-gold));
+    opacity: 0;
+  }
+  &[data-offen]::after {
+    opacity: 1;
+  }
+}
+.schloss-riegel {
+  inset-block: 0;
+  inline-size: 2.5rem;
+  & > i {
+    position: relative;
+    block-size: 2.25rem;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(118deg, var(--messing-hell), var(--messing-tief));
+    inline-size: 1.5rem;
+    margin-inline-start: 0.625rem;
+  }
+  & b {
+    position: absolute;
+    inset: 0.625rem -1.25rem 0.625rem -0.25rem;
+  }
+  & u {
+    display: block;
+    block-size: 100%;
+    border-radius: 0.25rem 0.5rem 0.5rem 0.25rem;
+    background: linear-gradient(var(--messing-hell), var(--color-gold) 45%, var(--color-gold-tief));
+    box-shadow: 0 2px 3px color-mix(in oklab, black 40%, transparent);
+  }
+  & > [data-offen] > b {
+    translate: -1rem;
+  }
+}
+
+/* Hinter der Tür: Lampenlicht und die sechs Silben */
+.schloss-licht {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  background: radial-gradient(circle at 50% 40%, var(--color-weiss), var(--color-lampe) 75%);
+  color: var(--color-tinte);
+}
+.schloss-silben {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  inline-size: 100%;
+  margin-block-end: 0.75rem;
+  direction: rtl;
+  text-align: center;
+  & > li {
+    padding-block-end: 0.75rem;
+  }
+}
+.schloss-rahmen[data-offen] > .schloss-tuer {
+  visibility: hidden;
+  opacity: 0;
+  rotate: y -84deg;
+}
+
+@media (width >= 48rem) {
+  .schloss-rahmen {
+    --reihe: 3.5rem;
+  }
+  .schloss-fenster {
+    --glas: 11.5rem;
+    --silbe: 5.25rem;
+  }
+  .schloss-laut {
+    font-size: var(--text-48);
+  }
+  .schloss-reihe-bild {
+    gap: 1rem;
+    font-size: var(--text-20);
+    & > [data-lage] {
+      font-size: 2.625rem;
+    }
+    & > [data-dehnt] {
+      font-size: 2rem;
+    }
+  }
+}
+/* Breit: links die Aufgabe, rechts die Platte */
+@media (width >= 64rem) {
+  .schloss-rahmen {
+    --pfosten: 2.5rem;
+    padding-block: 1rem;
+    padding-inline-start: 1rem;
+  }
+  .schloss-taschen {
+    inset-block: 1rem;
+  }
+  .schloss-tuer {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-rows: 1fr auto auto;
+    gap: 1.25rem 3rem;
+    padding: 2.25rem 6.5rem 2.25rem 3rem;
+  }
+  .schloss-platte {
+    grid-area: 1 / 2 / -1;
+    gap: 0.5rem 1rem;
+    padding: 1.25rem 1.25rem 0.5rem;
+  }
+  .schloss-meldung {
+    font-size: var(--text-24);
+  }
+  .schloss-knopf {
+    justify-self: start;
+  }
+  .schloss-licht {
+    padding: 2.5rem 3rem;
+  }
+  .schloss-silben {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .schloss-reihen:not([data-zieht]) {
+    scroll-behavior: smooth;
+  }
+  .schloss-taschen > i::after {
+    transition: opacity var(--dauer-wechsel) var(--ease-standard);
+  }
+  .schloss-riegel b {
+    transition: translate 280ms var(--ease-feder);
+  }
+  .schloss-riegel [data-klemmt] {
+    animation: schloss-klemmt 280ms var(--ease-standard);
+  }
+  .schloss-tuer {
+    transition: rotate var(--dauer-wechsel) var(--ease-standard);
+  }
+  .schloss-rahmen[data-offen] > .schloss-tuer {
+    transition:
+      rotate var(--dauer-auftritt) var(--ease-standard) 280ms,
+      opacity var(--dauer-rueckmeldung) linear calc(var(--dauer-auftritt) + 130ms),
+      visibility 0s calc(var(--dauer-auftritt) + 280ms);
+  }
+  @supports (animation-timeline: view()) {
+    .schloss-reihe-bild {
+      animation: schloss-rollt linear both;
+      animation-timeline: --schloss-reihe;
+    }
+  }
+}
+/* Die Reihe läuft um die Walze: oben und unten kippt sie weg */
+@keyframes schloss-rollt {
+  from {
+    rotate: x -58deg;
+    scale: 0.72;
+  }
+  50% {
+    rotate: x 0deg;
+    scale: 1;
+  }
+  to {
+    rotate: x 58deg;
+    scale: 0.72;
+  }
+}
+@keyframes schloss-klemmt {
+  30%,
+  80% {
+    translate: -0.25rem;
+  }
+  55% {
+    translate: 0.125rem;
+  }
+}
+
+.schloss-tafel[open] .schloss-pfeil {
+  rotate: 180deg;
+}
+
+/* Schalter „Bildschirm bleibt an“ auf der grünen Tafel der Lesereihen: ein kleiner Riegel, der sich zur Seite schiebt */
+.wach-schalter {
+  display: inline-flex;
+  min-block-size: 3rem;
+  align-self: start;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--color-weiss);
+  font-size: var(--text-18);
+  font-weight: 700;
+  outline-color: var(--color-weiss);
+  & > i {
+    inline-size: 3.25rem;
+    padding: 0.1875rem;
+    border: 2px solid currentcolor;
+    border-radius: var(--radius-pill);
+    &::before {
+      content: '';
+      display: block;
+      block-size: 1.125rem;
+      inline-size: 1.125rem;
+      border-radius: var(--radius-pill);
+      background: currentcolor;
+    }
+  }
+  &[aria-checked='true'] {
+    color: var(--color-gold);
+    & > i::before {
+      translate: 1.5rem;
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wach-schalter > i::before {
+    transition: translate var(--dauer-rueckmeldung) var(--ease-standard);
+  }
+}
+
+/* Ohne Skript lässt sich nichts drehen: Dann steht nur die ganze Tafel da */
+@media print, (scripting: none) {
+  .schloss-abschnitt,
+  .schloss-pfeil,
+  .schloss-zeigen,
+  .wach-schalter {
+    display: none;
+  }
+  .schloss-tafel::details-content {
+    block-size: auto;
+    content-visibility: visible;
+    opacity: 1;
+  }
+}
