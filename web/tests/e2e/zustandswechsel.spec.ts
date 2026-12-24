@@ -119,3 +119,40 @@ test('Seitenwechsel: Der Kopf reißt nie ab, weder aus der Mitte einer Seite noc
   expect(mitten!.bewegt).toContain('::view-transition-group(kopf) kopf-geht');
   await expect.poll(() => page.evaluate(() => document.documentElement.dataset.kopf ?? 'fertig')).toBe('fertig');
 });
+
+test('Eintrittskarte: Das angetippte Feld im Teppich wird zum Abriss, dahinter schiebt sich das Papier hervor', async ({ page }) => {
+  const wechsel = await mitschnitt(page);
+  await page.goto('/veranstaltungen');
+  // Am Telefon ist der Teppich ein Bild mit Feldern, sonst steht der Titel mit im Feld
+  const feld = page.locator('main :is(.wochenbild-feld, .woche-block)').filter({ visible: true }).first();
+  test.skip((await feld.count()) === 0, 'Keine Termine in den nächsten sieben Tagen');
+  const slug = (await feld.getAttribute('href'))!.split('/').pop()!;
+  await feld.click();
+  await expect(page).toHaveURL(new RegExp(`/${slug}$`));
+  await expect.poll(async () => (await wechsel()).length).toBe(1);
+  const [karte] = await wechsel();
+  const namen = karte!.bewegt.join('\n');
+  // Fläche und Uhrzeit fliegen getrennt, der Titel kommt mit dem Papier
+  expect(namen).toContain(`::view-transition-group(v-${slug}-feld)`);
+  expect(namen).toContain(`::view-transition-group(v-${slug}-zeit)`);
+  expect(namen).toContain('::view-transition-new(karte-papier) karte-schiebt');
+  expect(namen).toContain('::view-transition-new(karte-schrift) karte-schiebt');
+  // Weder die alte Fläche noch die alte Zahl blendet durch: Vom ersten Bild an steht das Neue
+  expect(namen).not.toMatch(/::view-transition-old\(v-/);
+  // Danach ist die Karte gewöhnliche Seite: keine Namen, kein Kennzeichen
+  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.uebergang ?? 'fertig')).toBe('fertig');
+  await expect(page.locator('.karte-haupt')).toHaveCSS('view-transition-name', 'none');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+});
+
+test('Eintrittskarte: Mit reduzierter Bewegung steht die Seite ohne Weg da', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const wechsel = await mitschnitt(page);
+  await page.goto('/veranstaltungen');
+  const feld = page.locator('main :is(.wochenbild-feld, .woche-block)').filter({ visible: true }).first();
+  test.skip((await feld.count()) === 0, 'Keine Termine in den nächsten sieben Tagen');
+  await feld.click();
+  await expect(page).toHaveURL(/\/veranstaltungen\/[^/]+$/);
+  await expect(page.locator('.karte-abriss')).toBeVisible();
+  expect(await wechsel()).toEqual([]);
+});

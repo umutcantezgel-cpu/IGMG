@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 import type { VeranstaltungsDaten } from '@/server/queries/veranstaltungen';
 import { mitStrich } from '@/components/website/umbruch';
 import { NurDeutsch } from './NurDeutsch';
+import { Uhrzeit } from './Uhrzeit';
 
 const ORG = {
   at: 'text-org-at-text',
@@ -73,12 +74,15 @@ export async function TerminZeile({ v, sprache, register = false }: { v: Veranst
       {tag ? (
         <p className="max-md:contents md:flex md:flex-col md:items-start md:gap-1.5 md:self-start">
           <span
+            data-morph="feld"
             className={cn(
               'zeit text-ziffer max-md:flex max-md:items-center max-md:justify-center max-md:py-3 max-md:text-48 max-md:text-weiss',
               v.organisation ? BLATT[v.organisation] : 'max-md:bg-gruen-950',
             )}
           >
-            {tag.zahl}
+            <span data-morph="tag" className="inline-block">
+              {tag.zahl}
+            </span>
           </span>
           <span className="flex flex-col max-md:self-center">
             <span className="text-20 leading-snug font-bold">{tag.wochentag}</span>
@@ -86,17 +90,17 @@ export async function TerminZeile({ v, sprache, register = false }: { v: Veranst
           </span>
         </p>
       ) : (
-        <p className="flex flex-col gap-0.5 max-md:col-start-1 md:self-start">
+        <p data-morph="feld" className="-mx-3 flex flex-col gap-0.5 px-3 max-md:col-start-1 max-md:justify-self-start md:self-start">
           <span className="font-display text-24 leading-tight font-semibold">{datum}</span>
-          {zeit ? <span className="text-18 text-tinte-2 tabular-nums">{zeit}</span> : null}
+          {zeit ? (
+            <span className="text-18 whitespace-nowrap text-tinte-2 tabular-nums">
+              <Uhrzeit v={v} zeit={zeit} sprache={sprache} />
+            </span>
+          ) : null}
         </p>
       )}
       <div className={cn('flex min-w-0 flex-col gap-2', register ? 'max-md:col-start-2 max-md:pt-1 max-md:pb-6' : 'max-md:col-start-1')}>
-        <H
-          lang={titel.lang}
-          data-morph="titel"
-          className="text-30 leading-tight font-bold text-balance max-md:wrap-break-word max-md:hyphens-auto md:text-36"
-        >
+        <H lang={titel.lang} className="text-30 leading-tight font-bold text-balance max-md:wrap-break-word max-md:hyphens-auto md:text-36">
           <Link
             href={ziel}
             aria-label={register ? `${t('details')}: ${titel.text}` : undefined}

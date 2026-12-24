@@ -221,8 +221,8 @@ export async function Wochenband({
                         key={`${x.termin.id}-${x.termin.beginn}`}
                         href={{ pathname: '/veranstaltungen/[slug]', params: { slug: x.termin.slug } }}
                         tabIndex={-1}
-                        data-offen={x.offen || undefined}
-                        className={cn('wochenbild-feld zeit text-weiss no-underline hover:text-weiss', GLASUR[x.organisation])}
+                        data-morph-karte={`v-${x.termin.slug}`}
+                        className="wochenbild-feld zeit text-weiss no-underline hover:text-weiss"
                         style={
                           {
                             '--ab': ort(x.von),
@@ -232,7 +232,16 @@ export async function Wochenband({
                           } as CSSProperties
                         }
                       >
-                        {x.termin.ganztaegig ? null : <span>{uhrzeitNackt(x.beginn, sprache)}</span>}
+                        <span
+                          data-morph="feld"
+                          data-offen={x.offen || undefined}
+                          className={cn('wochenbild-farbe', GLASUR[x.organisation])}
+                        />
+                        {x.termin.ganztaegig ? null : (
+                          <span data-morph="zeit" className="wochenbild-zeit">
+                            {uhrzeitNackt(x.beginn, sprache)}
+                          </span>
+                        )}
                       </Link>
                     ),
                   )}
@@ -296,9 +305,8 @@ export async function Wochenband({
                       <ul className="woche-termine">
                         {tag.termine.map((x) => {
                           const titel = textMitSprache(x.termin.titel, sprache);
-                          const kurz = x.ende
-                            ? `${uhrzeitNackt(x.beginn, sprache)}–${uhrzeitNackt(x.ende, sprache)}`
-                            : uhrzeitNackt(x.beginn, sprache);
+                          const ab = uhrzeitNackt(x.beginn, sprache);
+                          const bis = x.ende ? `–${uhrzeitNackt(x.ende, sprache)}` : '';
                           const zeit = x.termin.ganztaegig ? t('ganztaegig') : zeitspanne(x.beginn, x.ende, sprache);
                           const schluessel = `${x.termin.id}-${x.termin.beginn}`;
                           if (x.spur === null)
@@ -325,6 +333,7 @@ export async function Wochenband({
                             >
                               <Link
                                 href={{ pathname: '/veranstaltungen/[slug]', params: { slug: x.termin.slug } }}
+                                data-morph="feld"
                                 data-kurz={hoehe < 3.8 || undefined}
                                 data-offen={x.offen || undefined}
                                 className={cn(
@@ -337,17 +346,16 @@ export async function Wochenband({
                                     zeit
                                   ) : (
                                     <time dateTime={x.termin.beginn}>
-                                      {kurz}
+                                      <span data-morph="zeit" className="inline-block">
+                                        {ab}
+                                      </span>
+                                      {bis}
                                       {/* „Uhr“ nur gesprochen: Im Feld zählt jedes Zeichen */}
-                                      <span className="sr-only">{zeit.slice(kurz.length)}</span>
+                                      <span className="sr-only">{zeit.slice(ab.length + bis.length)}</span>
                                     </time>
                                   )}
                                 </span>
-                                <span
-                                  lang={titel.lang}
-                                  data-morph="titel"
-                                  className="woche-titel decoration-2 underline-offset-4 group-hover/feld:underline"
-                                >
+                                <span lang={titel.lang} className="woche-titel decoration-2 underline-offset-4 group-hover/feld:underline">
                                   {mitStrich(titel.text)}
                                 </span>
                                 {x.termin.ganztaegig ? null : (

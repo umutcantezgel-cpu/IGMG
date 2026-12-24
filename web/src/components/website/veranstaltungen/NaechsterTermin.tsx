@@ -47,7 +47,7 @@ export async function NaechsterTermin({ v, sprache }: { v: VeranstaltungsDaten; 
             )}
           </div>
           <div className="flex flex-col gap-3 border-t-4 border-tinte pt-5">
-            <h3 lang={titel.lang} data-morph="titel" className="text-display-2 font-bold text-balance">
+            <h3 lang={titel.lang} className="text-display-2 font-bold text-balance">
               <Link
                 href={ziel}
                 aria-label={`${t('details')}: ${titel.text}`}
@@ -93,7 +93,7 @@ export async function NaechsterTermin({ v, sprache }: { v: VeranstaltungsDaten; 
       </div>
       <div className="relative overflow-clip max-lg:order-first max-lg:h-56 max-md:h-44 lg:absolute lg:inset-y-0 lg:right-0 lg:w-5/12">
         <div className="absolute inset-0 motion-safe:transition-transform motion-safe:duration-(--dauer-moment) motion-safe:ease-eintritt motion-safe:group-hover:scale-105">
-          <TerminBild v={v} sprache={sprache} sizes={SIZES} className="size-full" />
+          <TerminBild v={v} sprache={sprache} fliegt sizes={SIZES} className="size-full" />
         </div>
       </div>
     </article>

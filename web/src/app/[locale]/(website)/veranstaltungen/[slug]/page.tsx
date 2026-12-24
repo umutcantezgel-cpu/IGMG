@@ -36,6 +36,7 @@ import { FormularTestHinweis } from '@/components/formular/FormularTestHinweis';
 import { AnmeldeFormular } from '@/components/website/veranstaltungen/AnmeldeFormular';
 import { dingFuerTermin } from '@/components/website/veranstaltungen/bildwahl';
 import { Eintrittskarte } from '@/components/website/veranstaltungen/Eintrittskarte';
+import { Mithelfen } from '@/components/website/veranstaltungen/Mithelfen';
 import { TeilenKnopf } from '@/components/website/veranstaltungen/TeilenKnopf';
 import { Terminstand } from '@/components/website/veranstaltungen/Terminstand';
 import { TerminZeile } from '@/components/website/veranstaltungen/TerminZeile';
@@ -44,6 +45,7 @@ import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import { ohneLaufzeitDatenbank } from '@/lib/db/verfuegbar';
 import { vorfuehrung } from '@/lib/vorfuehrung/modus';
+import { bedarfZumTermin } from '@/lib/ehrenamt/oeffentlich';
 import { uhrzeitNackt } from '@/lib/i18n/format';
 import { text } from '@/lib/i18n/inhalt';
 import { angabe, ohnePlatzhalter } from '@/lib/inhalt/platzhalter';
@@ -54,6 +56,7 @@ import { ORGANISATION, veranstaltung } from '@/lib/seo/jsonld';
 import { adresse, basisUrl, metadatenFuer } from '@/lib/seo/metadaten';
 import { cn } from '@/lib/utils';
 import { meldeAn } from '@/server/actions/formulare/veranstaltungsanmeldung';
+import { ladeFreiePlaetze } from '@/server/queries/ehrenamt';
 import { ladeSeiteninhalt } from '@/server/queries/seiteninhalte';
 import {
   ladeAnmeldezahl,
@@ -282,7 +285,7 @@ export default async function VeranstaltungSeite({ params }: PageProps<'/[locale
         }
         titel={titel.text}
         titelLang={titel.lang}
-        titelStil={morphStil(`v-${v.slug}-titel`, 'text')}
+        feldStil={morphStil(`v-${v.slug}-feld`, 'feld')}
         angaben={
           <dl className="grid gap-x-10 gap-y-6 md:grid-cols-2">
             <div className="flex min-w-0 flex-col gap-1">
@@ -326,7 +329,10 @@ export default async function VeranstaltungSeite({ params }: PageProps<'/[locale
                 <dt className="text-18 max-md:sr-only">{t('datum')}</dt>
                 <dd className="flex min-w-0 flex-col max-md:contents md:gap-3">
                   <strong className="flex flex-wrap items-center gap-x-4 gap-y-1 font-bold max-md:contents">
-                    <span className="zeit text-anzeige-96 leading-none! max-md:row-span-2 lg:text-anzeige-144">
+                    <span
+                      style={morphStil(`v-${v.slug}-tag`, 'zahl')}
+                      className="zeit text-anzeige-96 leading-none! max-md:row-span-2 lg:text-anzeige-144"
+                    >
                       {teil({ day: 'numeric' })}
                     </span>{' '}
                     <span className="flex flex-col text-24 leading-tight max-md:flex-row max-md:flex-wrap max-md:gap-x-1.5 max-md:self-end max-md:text-18 md:text-30">
@@ -357,7 +363,9 @@ export default async function VeranstaltungSeite({ params }: PageProps<'/[locale
                         <span className="text-30 md:text-display-2">{zeit}</span>
                       ) : (
                         <>
-                          <span className="text-36 md:text-ziffer">{uhrzeitNackt(beginn, sprache)}</span>
+                          <span style={morphStil(`v-${v.slug}-zeit`, 'zahl')} className="text-36 md:text-ziffer">
+                            {uhrzeitNackt(beginn, sprache)}
+                          </span>
                           {/* „Uhr“ hat am Telefon keinen Platz neben der Tageszahl; vorgelesen wird es */}
                           <span className="relative text-20 whitespace-pre md:text-24">
                             {zeitRest}
@@ -551,6 +559,8 @@ export default async function VeranstaltungSeite({ params }: PageProps<'/[locale
               </>
             )}
           </section>
+
+          {v.vergangen ? null : <Mithelfen schmal bedarf={bedarfZumTermin(await ladeFreiePlaetze(), v)} />}
 
           {(v.veranstalter || v.kontakt) && (veranstalterDa || kontaktDa) ? (
             <section aria-labelledby="ev-veranstalter" className="flex flex-col items-start gap-5 border-t-4 border-tinte pt-5">

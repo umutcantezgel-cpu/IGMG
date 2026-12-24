@@ -11,6 +11,7 @@ import { Mithelfen } from '@/components/website/veranstaltungen/Mithelfen';
 import { NaechsterTermin } from '@/components/website/veranstaltungen/NaechsterTermin';
 import { TerminRegister } from '@/components/website/veranstaltungen/TerminRegister';
 import { uhrzeitText } from '@/components/website/veranstaltungen/terminText';
+import { Uhrzeit } from '@/components/website/veranstaltungen/Uhrzeit';
 import { VeranstaltungsFilter } from '@/components/website/veranstaltungen/VeranstaltungsFilter';
 import { Wochenband } from '@/components/website/veranstaltungen/Wochenband';
 import { textMitSprache } from '@/components/website/Text';
@@ -84,7 +85,9 @@ export default async function VeranstaltungenSeite() {
                   datum: berlin.format(new Date(erster.beginn)) <= heute.datum ? tw('heute') : tag.format(new Date(erster.beginn)),
                 })}
               </span>
-              <span className="zeit text-24 leading-tight md:text-36">{uhrzeitText(erster, sprache, tk('ganztaegig'))}</span>
+              <span data-morph="feld" className="-mx-3 self-start px-3 zeit text-24 leading-tight md:text-36">
+                <Uhrzeit v={erster} zeit={uhrzeitText(erster, sprache, tk('ganztaegig')) ?? ''} sprache={sprache} />
+              </span>
               <Link
                 href={{ pathname: '/veranstaltungen/[slug]', params: { slug: erster.slug } }}
                 lang={titel.lang}

@@ -3,7 +3,7 @@ import { HADSCH_UMRA_BEISPIEL, HADSCH_UMRA_QUELLE } from '../../drizzle/seeds/be
 import { baueMenues } from '@/components/website/navigation';
 import { pfadFuer } from '@/i18n/navigation';
 import { ZIEL_VORSCHLAEGE } from '@/lib/cms/ziele';
-import { abfluegeNachArt, aktuelleHinweise, flughaefen, kommendeAbfluege, zielFuer } from '@/lib/hadsch-umra/auswahl';
+import { abfluegeNachArt, aktuelleHinweise, flughaefen, kommendeAbfluege, reisejahr, zielFuer } from '@/lib/hadsch-umra/auswahl';
 import { faqSeite } from '@/lib/seo/jsonld';
 import { SEO_SEITEN } from '@/lib/seo/seiten';
 import { FESTE_ZIELE } from '@/lib/seo/sitemap';
@@ -112,6 +112,40 @@ describe('Auswahl: Hinweise und Abflüge nach dem Tag', () => {
       '2027-10-04',
     ]);
     expect(kommendeAbfluege(inhalt.abfluege.eintraege, '2027-10-05')).toEqual([]);
+  });
+
+  it('Reisejahr: ganze Monate von heute bis zur letzten Rückkehr, je Abflug seine Bahn (über den Jahreswechsel)', () => {
+    const hadsch = abflugVon('hadsch', '2027-04-28', '2027-05-20');
+    const umra = abflugVon('umra', '2027-10-04', '2027-10-17');
+    const jahr = reisejahr([umra, hadsch], '2026-12-24')!;
+    expect(jahr.monate.map((m) => m.monat)).toEqual([
+      '2026-12',
+      ...Array.from({ length: 10 }, (_, i) => `2027-${String(i + 1).padStart(2, '0')}`),
+    ]);
+    const laenge = 31 + 304;
+    expect(jahr.monate.reduce((s, m) => s + m.tage, 0)).toBe(laenge);
+    expect(jahr.heute).toBeCloseTo(23.5 / laenge, 10);
+    const bahn = jahr.bahnen.get(hadsch)!;
+    // 23 Tage mit Hin- und Rückreisetag, 125 Tage nach dem 24. Dezember
+    expect(bahn).toMatchObject({ reisetage: 23, noch: 125 });
+    expect(bahn.von).toBeCloseTo((31 + 31 + 28 + 31 + 27) / laenge, 10);
+    expect((bahn.bis - bahn.von) * laenge).toBeCloseTo(23, 8);
+    expect(jahr.bahnen.get(umra)!.bis).toBeCloseTo((laenge - 14) / laenge, 10);
+  });
+
+  it('Reisejahr: Schaltjahr, ein einziger Abflug, Abflug heute, keiner', () => {
+    const schalt = abflugVon('umra', '2028-02-20', '2028-03-02');
+    const jahr = reisejahr([schalt], '2028-02-20')!;
+    expect(jahr.monate).toEqual([
+      { monat: '2028-02', tage: 29 },
+      { monat: '2028-03', tage: 31 },
+    ]);
+    // 20. Februar bis 2. März mit dem 29. Februar: zwölf Tage
+    expect(jahr.bahnen.get(schalt)).toMatchObject({ reisetage: 12, noch: 0, von: 19 / 60 });
+    const kurz = abflugVon('umra', '2027-07-01', '2027-07-31');
+    expect(reisejahr([kurz], '2027-07-01')).toMatchObject({ monate: [{ monat: '2027-07', tage: 31 }] });
+    expect(reisejahr([kurz], '2027-07-01')!.bahnen.get(kurz)).toMatchObject({ von: 0, bis: 1, reisetage: 31 });
+    expect(reisejahr([], '2027-07-01')).toBeNull();
   });
 
   it('Flughafen-Kürzel einer Angabe', () => {

@@ -246,14 +246,10 @@
     inset-inline-start: calc(var(--rand) + (100% - var(--rand) * 2) / var(--spuren) * var(--spur));
     inline-size: calc((100% - var(--rand) * 2) / var(--spuren));
     block-size: max(1.625rem, var(--stunde) * var(--dauer));
-    border: 1px solid var(--color-lampe);
     font-size: var(--text-16);
     line-height: 1.5rem;
     letter-spacing: -0.02em;
     text-align: center;
-    &[data-offen] {
-      border-block-end: 0;
-    }
     &::after {
       content: '';
       position: absolute;
@@ -267,10 +263,23 @@
     }
     /* Zu schmal für „18:30“: Das Feld allein genügt */
     @container (width < 2.65rem) {
-      & > span {
+      & > .wochenbild-zeit {
         display: none;
       }
     }
+  }
+  /* Farbe und Uhrzeit sind zwei Teile: Beim Antippen fliegt beides, das Feld wird zum Abriss der Karte (`karte.css`) */
+  .wochenbild-farbe {
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--color-lampe);
+    &[data-offen] {
+      border-block-end: 0;
+    }
+  }
+  .wochenbild-zeit {
+    position: relative;
+    display: inline-block;
   }
   .wochenbild-datum {
     display: flex;

@@ -84,3 +84,110 @@
     translate: 0.5rem 0;
   }
 }
+
+/*
+ * Vom Feld zur Karte (Welle 26, A1): Das angetippte Feld im Teppich oder in der Liste fliegt deckend an seinen Platz und wird zum
+ * Abriss, seine Uhrzeit oder Tageszahl wächst mit. Hinter der gelochten Kante schiebt sich das Papier mit dem Titel hervor, dann stehen
+ * Tag, Ort und Knopf auf dem Abriss. Farbe und Schrift fliegen getrennt: So wird keine Schrift gestreckt, und nie liegen zwei Texte
+ * übereinander. Kommt jemand ohne Feld (Bild des nächsten Termins, Link aus dem Chat), bleibt die Karte ein Stück der neuen Seite.
+ * `data-weg` steht erst, wenn die neue Seite da ist (`seitenwechsel.ts`): Die Karte einer alten Seite geht mit ihr.
+ */
+html[data-uebergang='morph'] .detail-karte.karte-raster {
+  view-transition-name: none;
+}
+html[data-uebergang='morph'][data-weg='bleibt'] .karte-raster:has(> .karte-abriss:not([style*='name: none'])) {
+  & > .karte-haupt {
+    view-transition-name: karte-papier;
+  }
+  & > .karte-schrift {
+    view-transition-name: karte-schrift;
+  }
+  /* Ohne Bild in der Liste (Feld im Teppich) steht der eigene Name auf `none`: Dann steigt die Nische hinter dem Papier auf */
+  & > .karte-nische[style*='name: none'] {
+    view-transition-name: karte-nische !important;
+    /* Ohne die Klassen des fliegenden Bilds: Sonst stünde sie vom ersten Bild an als Fremdling auf der alten Liste */
+    view-transition-class: none !important;
+  }
+  & > .karte-abriss > div {
+    view-transition-name: karte-inhalt;
+  }
+  @media (width >= 64rem) {
+    & > .karte-ort {
+      view-transition-name: karte-ort;
+    }
+  }
+}
+html[data-uebergang='morph'][data-weg='bleibt'] {
+  &::view-transition-group(karte-papier),
+  &::view-transition-group(karte-schrift),
+  &::view-transition-group(karte-ort) {
+    z-index: 2;
+    /* Zum Abriss hin ein Stück offen: Er deckt, was noch hinter ihm steckt, auch solange er das letzte Stück ausrollt */
+    clip-path: inset(0 0 -4rem);
+    @media (width >= 64rem) {
+      clip-path: inset(0 -4rem 0 0);
+    }
+  }
+  &::view-transition-group(karte-nische) {
+    z-index: 1;
+  }
+  &::view-transition-group(karte-nische),
+  &::view-transition-group(.auf-karte) {
+    overflow: clip;
+  }
+  &::view-transition-new(karte-papier),
+  &::view-transition-new(karte-schrift),
+  &::view-transition-new(karte-ort) {
+    --schub: 0 calc(100% + 4rem);
+    animation: karte-schiebt var(--dauer-wechsel) var(--ease-eintritt) 140ms both;
+    mix-blend-mode: normal;
+    /* Rechner: Das Feld hat den weiteren Weg, das Papier wartet auf es */
+    @media (width >= 64rem) {
+      --schub: calc(100% + 4rem) 0;
+      animation-delay: 200ms;
+    }
+  }
+  &::view-transition-new(karte-nische) {
+    --schub: 0 100%;
+    animation: karte-schiebt var(--dauer-wechsel) var(--ease-eintritt) 280ms both;
+    mix-blend-mode: normal;
+  }
+  &::view-transition-group(.karte-feld),
+  &::view-transition-group(.karte-zahl),
+  &::view-transition-group(karte-inhalt) {
+    z-index: 3;
+  }
+  /*
+   * Vom ersten Bild an deckend das Neue: Die Fläche ist leer und darf sich strecken, die Zahl wächst in derselben Schrift, und das
+   * Bild des nächsten Termins fliegt, ohne dass die Liste durch zwei halbe Bilder scheint
+   */
+  &::view-transition-old(.karte-feld),
+  &::view-transition-old(.karte-zahl),
+  &::view-transition-old(.auf-karte) {
+    display: none;
+  }
+  &::view-transition-new(.karte-feld),
+  &::view-transition-new(.karte-zahl),
+  &::view-transition-new(.auf-karte) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  &::view-transition-new(.karte-feld) {
+    block-size: 100%;
+  }
+  /* Eine Zahl ohne Anfang im Feld (Wochentag am Telefon) kommt mit dem Inhalt */
+  &::view-transition-new(.karte-zahl):only-child,
+  &::view-transition-new(karte-inhalt) {
+    /* Erst wenn Fläche und Zahl so gut wie angekommen sind: Sonst liefe die Uhrzeit noch durch den Monat */
+    animation: var(--dauer-rueckmeldung) var(--ease-eintritt) 240ms both einblenden;
+    mix-blend-mode: normal;
+    @media (width >= 64rem) {
+      animation-delay: 280ms;
+    }
+  }
+}
+@keyframes karte-schiebt {
+  from {
+    translate: var(--schub);
+  }
+}

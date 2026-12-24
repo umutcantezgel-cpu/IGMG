@@ -78,6 +78,44 @@ test('Abflüge: Tabelle mit Beschriftung und Spaltenköpfen, Stand und Hinweis a
   await expect(abschnitt.getByText(T.abfluege.verbindlich)).toBeVisible();
 });
 
+test('Reisejahr: jede Abflugzeile trägt ihre Bahn genau zwischen den Daten der Achse', async ({ page }) => {
+  await page.goto('/hadsch-umra');
+  const abschnitt = page.getByRole('region', { name: T.abfluege.titel, exact: true });
+  test.skip((await abschnitt.getByRole('table').count()) === 0, 'Kein kommender Abflug: der Satz steht ohne Achse');
+  const lagen = await abschnitt.evaluate((el) => {
+    const achse = el.querySelector('.abflugachse')!.getBoundingClientRect();
+    return [...el.querySelectorAll('tbody tr')].map((zeile) => {
+      const [hin, rueck] = [...zeile.querySelectorAll('time')].map((t) => t.dateTime);
+      const bahn = zeile.querySelector<HTMLElement>('.abflugbahn')!;
+      const reise = zeile.querySelector<HTMLElement>('.abflugbahn-reise')!;
+      return {
+        hin,
+        rueck,
+        breite: achse.width,
+        bahn: bahn.offsetWidth,
+        von: reise.offsetLeft,
+        tage: reise.offsetWidth,
+        text: zeile.textContent,
+      };
+    });
+  });
+  expect(lagen.length).toBeGreaterThan(0);
+  const nr = (datum: string) => Date.parse(datum) / 86_400_000;
+  for (const a of lagen) {
+    // Achse und Bahn sind gleich breit, die Reisetage stehen auch als Text da
+    expect(Math.abs(a.bahn - a.breite)).toBeLessThanOrEqual(1);
+    expect(a.text).toContain(`${nr(a.rueck) - nr(a.hin) + 1} Reisetage`);
+  }
+  // Gleicher Maßstab in allen Zeilen, auch über beide Tafeln hinweg
+  const [erste, ...weitere] = [...lagen].sort((a, b) => a.hin.localeCompare(b.hin));
+  for (const a of weitere) {
+    const jeTag = (a.von - erste.von) / (nr(a.hin) - nr(erste.hin));
+    expect(a.tage / (nr(a.rueck) - nr(a.hin) + 1)).toBeCloseTo(jeTag, 0);
+  }
+  // Nichts rollt quer
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+});
+
 test('Video erst nach Klick: youtube-nocookie mit Herkunftsangabe, keine CSP-Meldung', async ({ page }) => {
   const csp: string[] = [];
   page.on('console', (m) => {

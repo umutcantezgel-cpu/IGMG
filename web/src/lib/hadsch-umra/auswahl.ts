@@ -39,3 +39,45 @@ export function zielFuer(ziel: HadschUmraZiel, sprache: Locale): { href: string;
 export function flughaefen(angabe: string | undefined): string[] {
   return angabe ? angabe.split('/').filter(Boolean) : [];
 }
+
+/** Laufende Nummer eines Kalendertags; Differenzen sind Tage, Sommerzeit und Schaltjahr zählen richtig */
+const tagNr = (datum: string) => Date.parse(datum) / 86_400_000;
+
+/** Bahn einer Reise auf der gemeinsamen Achse: Anteile 0 bis 1, Reisetage mit Hin- und Rückreisetag, Tage bis zum Abflug */
+export type Reisebahn = { von: number; bis: number; reisetage: number; noch: number };
+
+/**
+ * Achse des Reisejahrs: ganze Monate vom laufenden bis zu dem der letzten Rückkehr, dazu je Abflug seine Bahn (Schlüssel ist der
+ * Eintrag selbst). `null` ohne Abflug.
+ */
+export function reisejahr<A extends Pick<Abflug, 'hin' | 'rueck'>>(abfluege: readonly A[], heute: string) {
+  if (!abfluege.length) return null;
+  const letzter = abfluege.map((a) => a.rueck).reduce((a, b) => (a > b ? a : b));
+  const monate: { monat: string; tage: number }[] = [];
+  let [jahr, monat] = heute.split('-').map(Number) as [number, number];
+  for (;;) {
+    const m = `${jahr}-${String(monat).padStart(2, '0')}`;
+    if (m > letzter.slice(0, 7)) break;
+    monate.push({ monat: m, tage: new Date(Date.UTC(jahr, monat, 0)).getUTCDate() });
+    [jahr, monat] = monat === 12 ? [jahr + 1, 1] : [jahr, monat + 1];
+  }
+  const beginn = tagNr(`${heute.slice(0, 7)}-01`);
+  const laenge = monate.reduce((summe, m) => summe + m.tage, 0);
+  const lage = (nr: number) => (nr - beginn) / laenge;
+  return {
+    monate,
+    /** Mitte des heutigen Tages */
+    heute: lage(tagNr(heute) + 0.5),
+    bahnen: new Map<A, Reisebahn>(
+      abfluege.map((a) => [
+        a,
+        {
+          von: lage(tagNr(a.hin)),
+          bis: lage(tagNr(a.rueck) + 1),
+          reisetage: tagNr(a.rueck) - tagNr(a.hin) + 1,
+          noch: tagNr(a.hin) - tagNr(heute),
+        },
+      ]),
+    ),
+  };
+}

@@ -10,6 +10,7 @@ import type { Sprache } from '@/lib/i18n/inhalt';
 import { cn } from '@/lib/utils';
 import type { VeranstaltungsDaten } from '@/server/queries/veranstaltungen';
 import { NurDeutsch } from './NurDeutsch';
+import { Uhrzeit } from './Uhrzeit';
 
 const LOCALE: Record<Sprache, string> = { de: 'de-DE', tr: 'tr-TR', en: 'en-GB' };
 
@@ -74,8 +75,9 @@ export async function Wochenzeile({
       )}
     >
       <p
+        data-morph="feld"
         className={cn(
-          'flex flex-col max-md:items-center max-md:justify-center max-md:text-weiss md:self-start',
+          'flex flex-col max-md:items-center max-md:justify-center max-md:text-weiss md:-mx-4 md:self-start md:px-4',
           v.organisation ? BLATT[v.organisation] : 'max-md:bg-gruen-950',
         )}
       >
@@ -95,7 +97,11 @@ export async function Wochenzeile({
             </span>
           ))}
         </span>
-        {zeit ? <span className="zeit text-20 leading-snug whitespace-nowrap max-md:sr-only lg:text-24">{zeit}</span> : null}
+        {zeit ? (
+          <span className="zeit text-20 leading-snug whitespace-nowrap max-md:sr-only lg:text-24">
+            <Uhrzeit v={v} zeit={zeit} sprache={sprache} erstAbTablet />
+          </span>
+        ) : null}
       </p>
       <div className="flex min-w-0 flex-col gap-1.5 max-md:py-4">
         {zeit ? (
@@ -105,7 +111,6 @@ export async function Wochenzeile({
         ) : null}
         <h4
           lang={titel.lang}
-          data-morph="titel"
           className="text-24 leading-tight font-bold text-balance max-md:wrap-break-word max-md:hyphens-auto md:text-30"
         >
           <Link

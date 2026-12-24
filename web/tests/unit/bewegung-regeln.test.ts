@@ -154,6 +154,7 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
 
   /** Bewegungen je Bereich (ADR 0055, Welle 6): eigene Dateien in `app/gestaltung/`, gleiche Regeln */
   const BEREICHE: Record<string, string[]> = {
+    'abflug.css': ['abflug-zieht'],
     'astrolab.css': ['as-heben'],
     'aufgabe.css': [
       'tafel-rueckt',
@@ -252,7 +253,7 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
     'igmg.css': ['haus-spirale'],
     'jahr.css': ['glasur-brennt', 'mond-zieht'],
     'kacheln.css': ['klassenfluegel-zu', 'kachel-waechst'],
-    'karte.css': ['haus-abriss'],
+    'karte.css': ['haus-abriss', 'karte-schiebt'],
     'kontakt.css': ['haus-post', 'haus-klappe', 'haus-tasche'],
     'kursraum.css': ['haus-buch'],
     'lichtschrift.css': ['schale-dreht', 'schale-rollt'],
