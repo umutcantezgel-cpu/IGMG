@@ -35,6 +35,9 @@ export type LeserProps = {
   /** Sure der Seite; im Cüz null (die Sure steht am jeweiligen Abschnitt, `data-sure`) */
   sure: number | null;
   cuz: number | null;
+  /** Zahl der Verse auf der Seite und Nummer des ersten (für das Verslineal) */
+  verse: number;
+  ersterVers: number;
   texte: LeserTexte;
   ausgaben: LeserAusgabe[];
   /** Ausgabe im HTML (null: keine Übersetzung im HTML) */

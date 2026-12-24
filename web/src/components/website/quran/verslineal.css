@@ -1,0 +1,161 @@
+/* Das Verslineal des Koran-Lesers (Welle 24): flaches Blatt am unteren Rand, ein Regler über einem Lineal von rechts nach links */
+.verslineal {
+  position: fixed;
+  inset: auto 0 0;
+  inline-size: min(100%, 44rem);
+  max-inline-size: none;
+  margin: 0 auto;
+  padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+  border: 0;
+  background: var(--color-gruen-950);
+  color: var(--color-weiss);
+  box-shadow: 0 -0.5rem 2rem color-mix(in oklab, var(--color-tinte) 28%, transparent);
+  &:popover-open {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  & :focus-visible {
+    outline-color: var(--color-weiss);
+  }
+  @media (width >= 48rem) {
+    padding-inline: 1.5rem;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    transition: translate var(--dauer-wechsel) var(--ease-eintritt);
+    @starting-style {
+      translate: 0 100%;
+    }
+  }
+}
+.verslineal-knopf {
+  display: grid;
+  inline-size: 3rem;
+  block-size: 3rem;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklab, var(--color-weiss) 12%, transparent);
+  &:hover {
+    background: var(--color-weiss);
+    color: var(--color-gruen-950);
+  }
+  &:disabled {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+}
+.verslineal-zurueck {
+  display: inline-flex;
+  min-block-size: 3rem;
+  align-items: center;
+  align-self: start;
+  gap: 0.5rem;
+  color: var(--color-gold);
+  font-weight: 700;
+  font-size: var(--text-18);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+/* Die Bahn endet innen um den halben Griff versetzt: Griff und Strich stehen genau übereinander */
+.verslineal-bahn {
+  --griff: 2.75rem;
+  position: relative;
+  min-inline-size: 0;
+  flex: 1;
+  block-size: 4rem;
+  & > svg {
+    position: absolute;
+    inset: auto calc(var(--griff) / 2) 1.25rem;
+    inline-size: calc(100% - var(--griff));
+    block-size: 1.5rem;
+    overflow: visible;
+  }
+  & path {
+    fill: none;
+    stroke: var(--color-minze);
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+  }
+  & .verslineal-sure {
+    stroke: var(--color-gold);
+    stroke-width: 3px;
+  }
+  & > span {
+    position: absolute;
+    right: calc(var(--griff) / 2 + var(--p) * (100% - var(--griff)));
+    translate: 50% 0;
+    pointer-events: none;
+  }
+  & > input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    appearance: none;
+    background: none;
+    border-radius: var(--radius-md);
+    cursor: grab;
+    touch-action: none;
+    &:active {
+      cursor: grabbing;
+    }
+    &::-webkit-slider-thumb {
+      appearance: none;
+      inline-size: var(--griff);
+      block-size: 4rem;
+    }
+    &::-moz-range-thumb {
+      inline-size: var(--griff);
+      block-size: 4rem;
+      border: 0;
+      background: none;
+    }
+  }
+}
+.verslineal-zahl {
+  inset-block-end: 0;
+  color: var(--color-minze);
+  font-size: var(--text-16);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.125rem;
+  /* Am Telefon nur jede zweite Zahl */
+  @media (width < 48rem) {
+    &[data-halb] {
+      display: none;
+    }
+  }
+}
+.verslineal-gelesen {
+  inset-block-end: 2.875rem;
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  background: var(--color-gold);
+}
+/* Fünf Striche am Finger: Sie wachsen ihm beim Ziehen entgegen */
+.verslineal-finger {
+  inset-block-end: 1.25rem;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.25rem;
+  & > i {
+    inline-size: 0.1875rem;
+    block-size: calc(var(--h) * 0.625rem + 0.625rem);
+    border-radius: var(--radius-pill);
+    background: var(--color-weiss);
+    transform-origin: 50% 100%;
+    scale: 1 0.6;
+    &:nth-child(3) {
+      background: var(--color-gold);
+      inline-size: 0.25rem;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      transition: scale var(--dauer-wechsel) var(--ease-feder) calc((3 - var(--h)) * 30ms);
+    }
+  }
+  [data-zieht] > & > i {
+    scale: 1;
+  }
+}

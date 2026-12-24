@@ -126,6 +126,43 @@
     }
   }
 }
+/* Stern mit dem Vers, der gerade gelesen wird: öffnet das Verslineal (Welle 24) */
+.leiste-vers {
+  display: inline-flex;
+  min-inline-size: 3rem;
+  min-block-size: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-inline-start: auto;
+  border-radius: var(--radius-md);
+  font-weight: 700;
+  font-size: var(--text-18);
+}
+.leiste-vers-zahl {
+  display: grid;
+  inline-size: 3rem;
+  block-size: 3rem;
+  flex-shrink: 0;
+  place-items: center;
+  background: var(--background-color-weiss);
+  clip-path: var(--achtstern);
+  color: var(--text-color-gruen-700);
+  font-family: var(--font-display);
+  font-size: var(--text-16);
+  font-variant-numeric: tabular-nums;
+  .leiste-vers:is(:hover, :focus-visible) > & {
+    background: var(--color-gold);
+    color: var(--tag-tinte);
+  }
+}
+.aufs-pult {
+  display: flex;
+  min-block-size: 3rem;
+  align-items: center;
+  gap: 1rem;
+  text-align: start;
+}
 /* Blattstapel: feine Schnittkanten, rechts wächst das Gelesene, links steht der Rest */
 .buch-stapel {
   position: absolute;
@@ -173,7 +210,7 @@
     padding-block: calc(var(--spacing) * 5);
   }
   .buch .vers-ue {
-    grid-template-columns: 2.125rem minmax(0, 1fr);
+    grid-template-columns: minmax(2.125rem, max-content) minmax(0, 1fr);
   }
   .buch-rahmen {
     --klein: 0.5;
@@ -332,7 +369,8 @@
 }
 .vers-ue {
   display: grid;
-  grid-template-columns: 2.5rem minmax(0, 1fr);
+  /* Dreistellige Nummern (Al-Baqara) brauchen mehr als die übliche Spalte */
+  grid-template-columns: minmax(2.5rem, max-content) minmax(0, 1fr);
   margin: 0;
   max-width: calc(var(--container-text) + 2.5rem);
   /* Übersetzungen stehen in der Buchschrift (ADR 0055 Nr. 5) */
@@ -346,6 +384,7 @@
 .vers-ue::before {
   content: counter(vers);
   padding-top: 0.15em;
+  padding-inline-end: 0.5rem;
   font: 600 var(--text-18) / 1.4 var(--font-display);
   color: var(--text-color-gruen-700);
   font-variant-numeric: tabular-nums;

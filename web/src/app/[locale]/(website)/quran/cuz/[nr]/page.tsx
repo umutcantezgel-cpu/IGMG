@@ -96,6 +96,8 @@ export default async function QuranCuzPage({ params }: { params: Promise<{ local
         <LeserRahmen
           sure={null}
           cuz={nr}
+          verse={cuz.abschnitte.reduce((n, a) => n + a.verse.length, 0)}
+          ersterVers={bereich.von.vers}
           ausgaben={ausgaben}
           ausgabe={ausgabe}
           gelesen={gelesenerAnteil(suren, bereich.von.sure, bereich.von.vers)}

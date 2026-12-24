@@ -28,6 +28,8 @@ const EINSTELLUNGEN_VORAB = `(function(){try{var c=document.currentScript.parent
 export async function LeserRahmen({
   sure,
   cuz,
+  verse,
+  ersterVers = 1,
   ausgaben,
   ausgabe,
   gelesen,
@@ -36,6 +38,9 @@ export async function LeserRahmen({
 }: {
   sure: number | null;
   cuz: number | null;
+  /** Zahl der Verse auf der Seite und Nummer des ersten */
+  verse: number;
+  ersterVers?: number;
   ausgaben: SichtbareAusgabe[];
   ausgabe: SichtbareAusgabe | null;
   /** Anteil des Korans vor dieser Stelle (0 … 1), siehe `gelesenerAnteil` */
@@ -82,6 +87,8 @@ export async function LeserRahmen({
         sprache={sprache}
         sure={sure}
         cuz={cuz}
+        verse={verse}
+        ersterVers={ersterVers}
         texte={texte}
         ausgaben={ausgaben.map((a) => ({
           id: a.id,

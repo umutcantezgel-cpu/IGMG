@@ -3,6 +3,7 @@
 import { Check, ChevronDown, Minus, Palette, Play, Plus, SlidersHorizontal, Sun, Volume2 } from 'lucide-react';
 import { lazy, Suspense, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { TAJWID_FAMILIEN } from '@/lib/quran/tajwid';
+import { kannWachHalten } from '@/lib/pult/wach';
 import { TagNacht } from '../Icons';
 import { fuelle, MODI, schreibe, SPEICHER, type LeserAusgabe, type LeserProps, type Modus } from './leser-typen';
 import { folgeAdresse } from './verssprung';
@@ -12,6 +13,13 @@ const Wortkarte = lazy(() => import('./Wortkarte'));
 const TajwidLeiste = lazy(() => import('./TajwidLeiste'));
 const Player = lazy(() => import('./Player'));
 const OfflineSpeichern = lazy(() => import('./OfflineSpeichern'));
+const Pult = lazy(() => import('./Pult'));
+const Verslineal = lazy(() => import('./Verslineal'));
+
+/** Erst ab so vielen Versen lohnt der Weg über das Lineal */
+const LINEAL_AB = 20;
+/** Unterkante der haftenden Leiste samt Luft: Hier beginnt, was gelesen wird */
+const LESEZEILE = 88;
 
 export type WortZiel = { el: HTMLElement; sure: number; vers: number; pos: number };
 
@@ -63,6 +71,16 @@ function fokussiere(w: HTMLElement) {
   w.focus();
 }
 
+/** Aufgeschlagenes Buch auf gekreuzten Brettern (Rahle), als kleines Zeichen */
+const RahleZeichen = () => (
+  <svg aria-hidden viewBox="0 0 48 48" className="size-12 shrink-0">
+    <path d="M9 23L34 44M39 23L14 44" strokeWidth="5" strokeLinecap="round" className="stroke-gold-tief" />
+    <path d="M4 26L8 6C14 4 20 6 24 11C28 6 34 4 40 6L44 26C37 23 29 26 24 32C19 26 11 23 4 26Z" className="fill-gruen-800" />
+    <path d="M9 22L12 9C17 8 21 10 24 14V27C20 22 15 21 9 22ZM39 22L36 9C31 8 27 10 24 14V27C28 22 33 21 39 22Z" className="fill-weiss" />
+    <path d="M24 14V27" strokeWidth="1.5" className="stroke-gruen-800" />
+  </svg>
+);
+
 /**
  * Insel des Koran-Lesers (O-Q01): Werkzeugleiste (Lesemodus, Ausgabe, Tajwid mit Legende, Schriftgröße, Abspielen) und
  * die Bedienung der statischen Verse – ein Tab-Halt je Vers, Pfeiltasten durch die Wörter (rechtsläufig: links =
@@ -76,6 +94,8 @@ export function QuranLeser(props: LeserProps) {
   const leiste = useRef<HTMLDivElement>(null);
   /** Der Vers im oberen Drittel des Fensters: gemerkt zum Weiterlesen, und beim Umschalten bleibt er an seinem Platz */
   const leseVers = useRef<HTMLElement | null>(null);
+  /** Zahl im Stern der Leiste: läuft beim Rollen mit, ohne die Insel neu zu zeichnen */
+  const versZahl = useRef<HTMLSpanElement>(null);
   // Gespeicherte Ansicht (Server und Hydrierung: keine), dazu die Wahl in dieser Sitzung
   const gespeichert = gueltig(
     useSyncExternalStore(abonniereSpeicher, liesEinstellungen, () => null),
@@ -84,7 +104,10 @@ export function QuranLeser(props: LeserProps) {
   const [eigene, setEigene] = useState<Einstellungen>({});
   const gewaehlt = eigene.modus ?? gespeichert.modus ?? 'beide';
   const tajwid = (eigene.tajwid ?? gespeichert.tajwid ?? 'an') === 'an';
-  const groesse = eigene.groesse ?? gespeichert.groesse ?? 2;
+  const gewaehlteGroesse = eigene.groesse ?? gespeichert.groesse ?? 2;
+  /** Auf dem Pult liegt das Gerät weiter weg: eine Stufe größer, gespeichert bleibt die eigene Wahl */
+  const [pult, setPult] = useState(false);
+  const groesse = pult ? Math.min(5, gewaehlteGroesse + 1) : gewaehlteGroesse;
   const ausgabe = eigene.ausgabe !== undefined ? eigene.ausgabe : (gespeichert.ausgabe ?? props.ausgabe);
   /** Ohne Übersetzung gibt es nur den arabischen Text: Die Wahl bleibt gespeichert, wirkt aber erst mit einer Ausgabe */
   const modus = ausgabe ? gewaehlt : 'beide';
@@ -92,6 +115,8 @@ export function QuranLeser(props: LeserProps) {
   const [wort, setWort] = useState<WortZiel | null>(null);
   const [regel, setRegel] = useState<{ schluessel: string; wort: WortZiel } | null>(null);
   const [spielt, setSpielt] = useState<HTMLElement | null>(null);
+  const [lineal, setLineal] = useState<{ behaelter: HTMLElement; start: HTMLElement | null } | null>(null);
+  const linealZu = useRef(0);
   const [meldung, setMeldung] = useState('');
   const panelId = useId();
   const hinweisId = useId();
@@ -99,7 +124,7 @@ export function QuranLeser(props: LeserProps) {
   /** Einstellung ändern: für diese Sitzung und im Gerät. */
   const setze = (neu: Einstellungen) => {
     setEigene((alt) => ({ ...alt, ...neu }));
-    schreibe(SPEICHER.einstellungen, { modus: gewaehlt, tajwid: tajwid ? 'an' : 'aus', groesse, ausgabe, ...neu });
+    schreibe(SPEICHER.einstellungen, { modus: gewaehlt, tajwid: tajwid ? 'an' : 'aus', groesse: gewaehlteGroesse, ausgabe, ...neu });
   };
 
   // Einhängen: Verse bedienbar machen, lange Suren nachsetzen, Weiterlesen merken
@@ -111,10 +136,17 @@ export function QuranLeser(props: LeserProps) {
       p.tabIndex = 0;
       p.setAttribute('aria-describedby', hinweisId);
     }
+    const adresse = folgeAdresse(c);
     // Sehr lange Suren kommen als schlichter Text: Wörter und Tajwid nach dem ersten Zeichnen ergänzen
     if (c.querySelector('.vers-ar[data-roh]')) {
       const spaeter = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 200));
-      spaeter(() => void import('./anreichern').then(({ reichereAn }) => reichereAn(c, props.pfade.woerter)).catch(() => undefined));
+      spaeter(
+        () =>
+          void import('./anreichern')
+            .then(({ reichereAn }) => reichereAn(c, props.pfade.woerter))
+            .then(adresse.nachsetzen)
+            .catch(() => undefined),
+      );
     }
 
     const oeffne = (w: HTMLElement) => {
@@ -161,9 +193,16 @@ export function QuranLeser(props: LeserProps) {
 
     // Weiterlesen: der Vers im oberen Drittel des Fensters, gespeichert nach kurzer Ruhe
     let uhr: ReturnType<typeof setTimeout> | undefined;
+    const verse = new Map([...c.querySelectorAll<HTMLElement>('.vers')].map((li, i) => [li as Element, i]));
+    const imBlick = new Set<Element>();
     const beobachter = new IntersectionObserver(
       (eintraege) => {
-        for (const ein of eintraege) if (ein.isIntersecting) leseVers.current = ein.target as HTMLElement;
+        for (const ein of eintraege) imBlick[ein.isIntersecting ? 'add' : 'delete'](ein.target);
+        // Von mehreren der oberste
+        let oben: Element | null = null;
+        for (const li of imBlick) if (!oben || verse.get(li)! < verse.get(oben)!) oben = li;
+        if (oben) leseVers.current = oben as HTMLElement;
+        if (versZahl.current && leseVers.current) versZahl.current.textContent = leseVers.current.dataset.v ?? '';
         clearTimeout(uhr);
         uhr = setTimeout(() => {
           const aktuell = leseVers.current;
@@ -172,12 +211,12 @@ export function QuranLeser(props: LeserProps) {
             schreibe(SPEICHER.weiterlesen, { sure: Number(s), vers: Number(aktuell.dataset.v), cuz: props.cuz, zeit: Date.now() });
         }, 1500);
       },
-      { rootMargin: '-15% 0px -60% 0px' },
+      // Ab der Unterkante der Leiste: Nach einem Sprung (`scroll-margin-top`) zählt der Vers, zu dem gesprungen wurde
+      { rootMargin: `-${LESEZEILE}px 0px -60% 0px` },
     );
-    for (const li of c.querySelectorAll('.vers')) beobachter.observe(li);
-    const adresseLos = folgeAdresse(c);
+    for (const li of verse.keys()) beobachter.observe(li);
     return () => {
-      adresseLos();
+      adresse.los();
       c.removeEventListener('click', klick);
       c.removeEventListener('keydown', taste);
       beobachter.disconnect();
@@ -193,13 +232,19 @@ export function QuranLeser(props: LeserProps) {
     const neu = { modus, tajwid: tajwid ? 'an' : 'aus', groesse: String(groesse) };
     const satz = c.dataset.modus !== neu.modus || c.dataset.groesse !== neu.groesse;
     const vers = satz && leseVers.current?.isConnected ? leseVers.current : null;
-    const oben = vers?.getBoundingClientRect().top ?? 0;
+    const kasten = vers?.getBoundingClientRect();
+    const oben = kasten?.top ?? 0;
     // Ist der Vers aus dem Bild gerollt (Seitenanfang, Quellen), gilt der Rollstand
-    const halten = vers && oben > -window.innerHeight && oben < window.innerHeight && window.scrollY > 0;
+    const halten = vers && kasten && kasten.bottom > 0 && oben < window.innerHeight && window.scrollY > 0;
+    // Mitten im Vers zählt die Zeile unter der Leiste, nicht sein Anfang weiter oben
+    const anteil = kasten ? Math.max(0, LESEZEILE - oben) / kasten.height : 0;
     Object.assign(c.dataset, neu);
     if (!satz) return;
     if (halten) {
-      const halte = () => window.scrollBy({ top: vers.getBoundingClientRect().top - oben, behavior: 'instant' });
+      const halte = () => {
+        const neu = vers.getBoundingClientRect();
+        window.scrollBy({ top: anteil ? neu.top + anteil * neu.height - LESEZEILE : neu.top - oben, behavior: 'instant' });
+      };
       halte();
       requestAnimationFrame(halte);
     }
@@ -222,6 +267,20 @@ export function QuranLeser(props: LeserProps) {
       aktiv = false;
     };
   }, [ausgabe, props.pfade.uebersetzung, texte]);
+
+  const ansichtKnopf = () => leiste.current?.querySelector<HTMLElement>('[aria-controls]');
+  const legeAufsPult = () => {
+    const c = leiste.current?.closest<HTMLElement>('.leser');
+    setOffen(false);
+    setPult(true);
+    // Noch über dem Buch: beim ersten Vers beginnen
+    if (c && c.getBoundingClientRect().top > 0) c.scrollIntoView({ block: 'start' });
+  };
+  const oeffneLineal = () => {
+    const behaelter = leiste.current?.closest<HTMLElement>('.leser');
+    // Der Tipp auf den Stern schließt ein offenes Lineal schon selbst (Tipp daneben); dann nicht gleich wieder öffnen
+    if (behaelter && performance.now() - linealZu.current > 300) setLineal({ behaelter, start: leseVers.current });
+  };
 
   const schliesseWort = () => {
     if (!wort) return;
@@ -248,7 +307,7 @@ export function QuranLeser(props: LeserProps) {
       onKeyDown={(e) => {
         if (e.key === 'Escape' && offen) {
           setOffen(false);
-          leiste.current?.querySelector<HTMLElement>('[aria-controls]')?.focus();
+          ansichtKnopf()?.focus();
         }
       }}
       className="leser-leiste nur-mit-skript sticky top-0 z-(--ebene-kopf) bg-zypresse text-weiss"
@@ -276,7 +335,7 @@ export function QuranLeser(props: LeserProps) {
           className={`${knopf} outline-weiss ${tajwid ? 'border-gold bg-gold text-tinte' : 'border-weiss text-weiss hover:bg-weiss hover:text-tinte'}`}
         >
           <Palette aria-hidden className="size-5" />
-          {t.tajwid}
+          <span className={rezitationen.length ? 'max-sm:sr-only' : 'max-[24rem]:sr-only'}>{t.tajwid}</span>
           {/* Zustand nicht nur über die Farbe (WCAG 1.4.1): an = Häkchen */}
           {tajwid ? <Check aria-hidden className="size-4" /> : null}
         </button>
@@ -288,7 +347,6 @@ export function QuranLeser(props: LeserProps) {
         >
           {nachtwort}
         </button>
-        {rezitationen.length ? null : <span aria-hidden className="leiste-ort" />}
         {rezitationen.length ? (
           // Unter sm nur das Symbol (Name bleibt „Abspielen“): mit Ansicht und Tajwid passte die Leiste bei 390 px sonst
           // nicht in die Breite (Player-E2E, Z-16)
@@ -301,6 +359,17 @@ export function QuranLeser(props: LeserProps) {
             <span className="max-sm:sr-only">{t.abspielen}</span>
           </button>
         ) : null}
+        {props.verse >= LINEAL_AB ? (
+          <button type="button" aria-haspopup="dialog" onClick={oeffneLineal} className="leiste-vers group outline-weiss">
+            <span className="sr-only">{t.sprung.knopf}</span>
+            <span className="max-sm:sr-only">{t.sprung.wort}</span>
+            <span ref={versZahl} className="leiste-vers-zahl">
+              {props.ersterVers}
+            </span>
+          </button>
+        ) : rezitationen.length ? null : (
+          <span aria-hidden className="leiste-ort" />
+        )}
       </div>
       <p id={hinweisId} hidden>
         {t.tastatur}
@@ -313,6 +382,17 @@ export function QuranLeser(props: LeserProps) {
       <div id={panelId} hidden={!offen} className="klappblende absolute inset-x-0 top-full">
         <div className="leser-tafel klappbahn mx-auto max-h-[calc(100svh-5rem)] max-w-(--container-inhalt) overflow-y-auto bg-papier px-4 pt-2 pb-5 text-tinte shadow-s3 md:px-8">
           <div className="grid gap-8 pt-4 pb-3 md:grid-cols-3">
+            {offen && kannWachHalten() ? (
+              <button type="button" onClick={legeAufsPult} className="aufs-pult group md:col-span-3">
+                <RahleZeichen />
+                <span className="flex min-w-0 flex-col items-start gap-0.5">
+                  <b className="font-display text-20 underline decoration-minze decoration-2 underline-offset-6 group-hover:decoration-current">
+                    {t.pult.auflegen}
+                  </b>
+                  <span className="text-18 text-tinte-2">{t.pult.hinweis}</span>
+                </span>
+              </button>
+            ) : null}
             <fieldset hidden={!ausgabe} className="flex flex-col gap-2 md:col-span-3">
               <legend className="mb-2 text-18 font-bold">{t.lesemodus}</legend>
               <div className="flex flex-wrap gap-2">
@@ -428,6 +508,30 @@ export function QuranLeser(props: LeserProps) {
         </div>
       </div>
 
+      {/* Eigene Grenzen: Beim ersten Laden verschwände sonst ein laufender Player für einen Augenblick */}
+      <Suspense fallback={null}>
+        {pult ? (
+          <Pult
+            texte={t.pult}
+            onZu={() => {
+              setPult(false);
+              requestAnimationFrame(() => ansichtKnopf()?.focus({ preventScroll: true }));
+            }}
+          />
+        ) : null}
+      </Suspense>
+      <Suspense fallback={null}>
+        {lineal ? (
+          <Verslineal
+            {...lineal}
+            texte={t.sprung}
+            onZu={() => {
+              linealZu.current = performance.now();
+              setLineal(null);
+            }}
+          />
+        ) : null}
+      </Suspense>
       <Suspense fallback={null}>
         {wort ? (
           <Wortkarte

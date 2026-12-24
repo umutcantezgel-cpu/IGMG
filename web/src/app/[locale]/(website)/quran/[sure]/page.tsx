@@ -111,7 +111,15 @@ export default async function QuranSurePage({ params }: { params: Promise<{ loca
             </>
           }
         />
-        <LeserRahmen sure={nr} cuz={null} ausgaben={ausgaben} ausgabe={ausgabe} gelesen={gelesenerAnteil(suren, nr)} ort={String(nr)}>
+        <LeserRahmen
+          sure={nr}
+          cuz={null}
+          verse={sure.verse.length}
+          ausgaben={ausgaben}
+          ausgabe={ausgabe}
+          gelesen={gelesenerAnteil(suren, nr)}
+          ort={String(nr)}
+        >
           <article aria-labelledby="sure-titel" className="buch-text">
             {mitBasmala ? (
               <p lang="ar" dir="rtl" className="basmala">

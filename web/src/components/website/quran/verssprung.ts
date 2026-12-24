@@ -33,10 +33,17 @@ export function springeZumVers(c: HTMLElement): () => void {
   return halt;
 }
 
-/** Springt jetzt und bei jeder neuen Adresse auf derselben Seite (der Router meldet kein `hashchange`). */
-export function folgeAdresse(c: HTMLElement): () => void {
+/**
+ * Springt jetzt und bei jeder neuen Adresse auf derselben Seite (der Router meldet kein `hashchange`). `nachsetzen` stellt den Vers
+ * noch einmal an seinen Platz, wenn sich der Satz darüber später ändert (Nachsatz langer Suren) und bis dahin niemand selbst gerollt hat.
+ */
+export function folgeAdresse(c: HTMLElement): { los: () => void; nachsetzen: () => void } {
   let halt = springeZumVers(c);
   let hash = window.location.hash;
+  let beruehrt = false;
+  const hand = () => {
+    beruehrt = true;
+  };
   const neu = () => {
     if (window.location.hash === hash) return;
     hash = window.location.hash;
@@ -46,8 +53,17 @@ export function folgeAdresse(c: HTMLElement): () => void {
   const adresse: EventTarget = window.navigation ?? window;
   const ereignis = window.navigation ? 'currententrychange' : 'hashchange';
   adresse.addEventListener(ereignis, neu);
-  return () => {
-    halt();
-    adresse.removeEventListener(ereignis, neu);
+  for (const e of EIGENE_HAND) window.addEventListener(e, hand, { passive: true, once: true });
+  return {
+    los: () => {
+      halt();
+      adresse.removeEventListener(ereignis, neu);
+      for (const e of EIGENE_HAND) window.removeEventListener(e, hand);
+    },
+    nachsetzen: () => {
+      if (beruehrt || !hash) return;
+      halt();
+      halt = springeZumVers(c);
+    },
   };
 }

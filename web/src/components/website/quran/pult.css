@@ -1,0 +1,119 @@
+/*
+ * Das Pult des Koran-Lesers (Welle 24): zwei Bretter einer Rahle klappen am unteren Rand aus der Senkrechten auf, darauf der Weg
+ * zurück. Kopf und Leisten blenden aus und sind danach auch mit der Tastatur nicht mehr zu erreichen.
+ */
+@media screen {
+  body > header,
+  .kopfzeile,
+  .leser-leiste > [role='group'] {
+    transition: opacity var(--dauer-wechsel) var(--ease-standard);
+  }
+  html[data-pult] {
+    & :is(body > header, .kopfzeile, .leser-leiste > [role='group']) {
+      visibility: hidden;
+      opacity: 0;
+      /* Nur beim Weggehen: Zurück sind sie sofort da, denn der Fokus wartet auf „Ansicht“ */
+      transition:
+        opacity var(--dauer-wechsel) var(--ease-standard),
+        visibility var(--dauer-wechsel);
+    }
+    & .leser > .leser-leiste.leser-leiste {
+      background: none;
+      box-shadow: none;
+      pointer-events: none;
+      & > * {
+        pointer-events: auto;
+      }
+    }
+    & .leser {
+      padding-block-end: 6rem;
+    }
+  }
+}
+.pult {
+  --holz: color-mix(in oklab, var(--color-gold-tief) 80%, var(--color-tinte));
+  position: fixed;
+  inset: auto 0 0;
+  z-index: var(--ebene-player);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  inline-size: min(100%, 44rem);
+  min-block-size: calc(3rem + env(safe-area-inset-bottom));
+  margin-inline: auto;
+  color: var(--color-weiss);
+  outline-color: var(--color-weiss);
+  outline-offset: -0.375rem;
+}
+/* Holz mit eingelegten Rauten (sedef kakma) wie an der Rahle der Korankurse; die Scharniere liegen in der Mitte */
+.pult-brett {
+  grid-area: 1 / 1;
+  background: linear-gradient(to top, color-mix(in oklab, var(--holz) 70%, var(--color-tinte)), var(--holz) 0.375rem);
+  box-shadow: 0 -0.25rem 1rem color-mix(in oklab, var(--color-tinte) 24%, transparent);
+  transform-origin: 100% 100%;
+  @media (width >= 48rem) {
+    border-start-start-radius: var(--radius-lg);
+  }
+  &::before {
+    content: '';
+    display: block;
+    block-size: 0.5rem;
+    margin: 1.25rem 0.75rem 0;
+    background: var(--color-gold);
+    clip-path: polygon(0 50%, 0.25rem 0, 0.5rem 50%, 0.25rem 100%);
+  }
+  & + & {
+    grid-column: 2;
+    transform-origin: 0 100%;
+    @media (width >= 48rem) {
+      border-start-start-radius: 0;
+      border-start-end-radius: var(--radius-lg);
+    }
+    &::before {
+      clip-path: polygon(calc(100% - 0.5rem) 50%, calc(100% - 0.25rem) 0, 100% 50%, calc(100% - 0.25rem) 100%);
+    }
+  }
+}
+.pult-zeile {
+  grid-area: 1 / 1 / 2 / 3;
+  z-index: 1;
+  display: flex;
+  block-size: 3rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-inline: 2rem;
+  font-size: var(--text-16);
+  line-height: 1.2;
+  text-align: start;
+  & b {
+    flex-shrink: 0;
+    color: var(--color-gold);
+    font-family: var(--font-display);
+    font-size: var(--text-18);
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pult-brett {
+    transition: rotate 320ms var(--ease-eintritt);
+    @starting-style {
+      rotate: 90deg;
+    }
+    & + & {
+      @starting-style {
+        rotate: -90deg;
+      }
+    }
+  }
+  .pult-zeile {
+    transition: opacity var(--dauer-wechsel) var(--ease-standard) 200ms;
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}
+/* Spielt eine Aufnahme, gehört der untere Rand dem Player: Die Bretter liegen dann oben */
+.leser-leiste:has(.player) .pult {
+  inset-block: 0 auto;
+}

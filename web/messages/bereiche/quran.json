@@ -110,7 +110,26 @@
         "tastatur": "Pfeiltasten wechseln das Wort, die Eingabetaste öffnet die Wortkarte.",
         "vers": "Vers {nr}",
         "lesezeichen": "Lesezeichen bei Vers {nr} setzen",
-        "lesezeichenGesetzt": "Lesezeichen bei Vers {nr} gesetzt"
+        "lesezeichenGesetzt": "Lesezeichen bei Vers {nr} gesetzt",
+        "pult": {
+          "auflegen": "Aufs Pult legen",
+          "hinweis": "Bildschirm bleibt an, Leisten verschwinden",
+          "an": "Bildschirm bleibt an",
+          "selbst": "Ihr Gerät hält den Bildschirm nicht an",
+          "ruht": "Der Bildschirm darf wieder ausgehen",
+          "zu": "Zuklappen",
+          "weiter": "Weiterlesen"
+        },
+        "sprung": {
+          "knopf": "Zu einem Vers springen.",
+          "wort": "Vers",
+          "stand": "Vers {nr} von {alle}",
+          "regler": "Vers wählen",
+          "naechster": "Nächster Vers",
+          "vorheriger": "Vers davor",
+          "zurueck": "Zurück zu Vers {nr}",
+          "fertig": "Fertig"
+        }
       },
       "wortkarte": {
         "titel": "Wort {pos} in Vers {vers}",
@@ -337,7 +356,26 @@
         "tastatur": "Ok tuşlarıyla kelimeden kelimeye geçilir, Enter tuşu kelime kartını açar.",
         "vers": "{nr}. ayet",
         "lesezeichen": "{nr}. ayete yer imi ekle",
-        "lesezeichenGesetzt": "{nr}. ayete yer imi eklendi"
+        "lesezeichenGesetzt": "{nr}. ayete yer imi eklendi",
+        "pult": {
+          "auflegen": "Rahleye koy",
+          "hinweis": "Ekran açık kalır, çubuklar gizlenir",
+          "an": "Ekran açık kalır",
+          "selbst": "Cihazınız ekranı açık tutmuyor",
+          "ruht": "Ekran artık kapanabilir",
+          "zu": "Kapat",
+          "weiter": "Okumaya devam et"
+        },
+        "sprung": {
+          "knopf": "Bir ayete git.",
+          "wort": "Ayet",
+          "stand": "Ayet {nr} / {alle}",
+          "regler": "Ayet seç",
+          "naechster": "Sonraki ayet",
+          "vorheriger": "Önceki ayet",
+          "zurueck": "{nr}. ayete dön",
+          "fertig": "Tamam"
+        }
       },
       "wortkarte": {
         "titel": "{vers}. ayetin {pos}. kelimesi",
@@ -564,7 +602,26 @@
         "tastatur": "Arrow keys move from word to word, Enter opens the word card.",
         "vers": "Verse {nr}",
         "lesezeichen": "Bookmark verse {nr}",
-        "lesezeichenGesetzt": "Verse {nr} bookmarked"
+        "lesezeichenGesetzt": "Verse {nr} bookmarked",
+        "pult": {
+          "auflegen": "Rest it on the stand",
+          "hinweis": "Screen stays on, toolbars disappear",
+          "an": "Screen stays on",
+          "selbst": "Your device will not keep the screen on",
+          "ruht": "The screen may switch off again",
+          "zu": "Fold away",
+          "weiter": "Keep reading"
+        },
+        "sprung": {
+          "knopf": "Go to a verse.",
+          "wort": "Verse",
+          "stand": "Verse {nr} of {alle}",
+          "regler": "Choose a verse",
+          "naechster": "Next verse",
+          "vorheriger": "Previous verse",
+          "zurueck": "Back to verse {nr}",
+          "fertig": "Done"
+        }
       },
       "wortkarte": {
         "titel": "Word {pos} of verse {vers}",

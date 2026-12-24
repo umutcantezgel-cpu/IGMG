@@ -235,3 +235,89 @@ test('Tajwid-Seitenleiste: Markierung mit 2-px-Ring, „Markiert: …“, Famili
   });
   expect(abstand).toBeLessThanOrEqual(25);
 });
+
+test('Verslineal: der Stern nennt den gelesenen Vers, Loslassen springt, „Zurück“ führt an die alte Stelle (Welle 24)', async ({
+  page,
+}) => {
+  await page.goto('/quran/2#v255');
+  await leserBereit(page);
+  const zahl = page.locator('.leiste-vers-zahl');
+  await expect(zahl).toHaveText('255');
+  const oben = (nr: number) => page.locator(`#v${nr}`).evaluate((el) => Math.round(el.getBoundingClientRect().top));
+  await expect.poll(() => oben(255)).toBeLessThanOrEqual(90);
+
+  await page.getByRole('button', { name: T.leser.sprung.knopf }).click();
+  const blatt = page.getByRole('dialog', { name: fuelle(T.leser.sprung.stand, { nr: 255, alle: 286 }) });
+  await expect(blatt).toBeVisible();
+  const regler = page.getByRole('slider', { name: T.leser.sprung.regler });
+  await expect(regler).toBeFocused();
+  // Pos1 beginnt beim ersten Vers, links geht es wie im Text weiter
+  await page.keyboard.press('Home');
+  await expect(page).toHaveURL(/#v1$/);
+  await page.keyboard.press('ArrowLeft');
+  await expect(page).toHaveURL(/#v2$/);
+  await expect(regler).toHaveAttribute('aria-valuetext', fuelle(T.leser.sprung.stand, { nr: 2, alle: 286 }));
+  await expect.poll(() => oben(2)).toBeLessThanOrEqual(90);
+  await auftritteFertig(page);
+  const befunde = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+  expect(befunde.violations.map((v) => `${v.id} (${v.nodes.length})`)).toEqual([]);
+
+  await page.getByRole('button', { name: fuelle(T.leser.sprung.zurueck, { nr: 255 }) }).click();
+  await expect(page).toHaveURL(/#v255$/);
+  await expect.poll(() => oben(255)).toBeLessThanOrEqual(90);
+  await page.keyboard.press('Escape');
+  await expect(blatt).toHaveCount(0);
+  await expect(page.getByRole('button', { name: T.leser.sprung.knopf })).toBeFocused();
+
+  // Kurze Suren brauchen kein Lineal
+  await page.goto('/quran/112');
+  await leserBereit(page);
+  await expect(page.locator('.leiste-vers')).toHaveCount(0);
+});
+
+test('Aufs Pult legen: Bildschirm bleibt an, Leisten weg, derselbe Vers; Zurück, Escape und „Zuklappen“ stellen alles wieder her (Welle 24)', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const zaehler = window as unknown as { erbeten: number; frei: number };
+    zaehler.erbeten = 0;
+    zaehler.frei = 0;
+    const request = async () => {
+      zaehler.erbeten++;
+      return Object.assign(new EventTarget(), { release: async () => void zaehler.frei++ });
+    };
+    Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request } });
+  });
+  await page.goto('/quran/2#v255');
+  await leserBereit(page);
+  await expect(page.locator('.leiste-vers-zahl')).toHaveText('255');
+  const oben = () => page.locator('#v255').evaluate((el) => el.getBoundingClientRect().top);
+  await expect.poll(oben).toBeLessThanOrEqual(90);
+  const vorher = await oben();
+  const ansicht = page.getByRole('button', { name: T.leser.ansicht });
+  const pult = page.getByRole('button', { name: T.leser.pult.zu });
+  const auf = async () => {
+    await ansicht.click();
+    await page.getByRole('button', { name: T.leser.pult.auflegen }).click();
+    await expect(pult).toBeFocused();
+    await expect(ansicht).toBeHidden();
+    await expect(page.locator('body > header')).toBeHidden();
+    await expect(page.locator('.leser')).toHaveAttribute('data-groesse', '3');
+    await expect.poll(async () => Math.abs((await oben()) - vorher)).toBeLessThanOrEqual(8);
+  };
+  const wege = [() => page.keyboard.press('Escape'), () => page.goBack(), () => pult.click()];
+  for (const zu of wege) {
+    await auf();
+    await zu();
+    await expect(pult).toHaveCount(0);
+    await expect(ansicht).toBeFocused();
+    await expect(page.locator('.leser')).toHaveAttribute('data-groesse', '2');
+    await expect.poll(async () => Math.abs((await oben()) - vorher)).toBeLessThanOrEqual(8);
+  }
+  const stand = await page.evaluate(() => {
+    const { erbeten, frei } = window as unknown as { erbeten: number; frei: number };
+    return { erbeten, frei };
+  });
+  expect(stand.erbeten).toBeGreaterThanOrEqual(3);
+  expect(stand.frei).toBe(stand.erbeten);
+});
