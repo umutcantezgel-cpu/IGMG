@@ -20,9 +20,39 @@ Muster prämierter Seiten sind verstanden und umgedeutet worden. Kein fremder Co
 - **Bewegung.** Seitenwechsel laden erst und fließen dann; beim Rollen bewegen sich nur Ebenen, die der Browser ohne Neuberechnung verschiebt.
 - **Alle Bereiche.** Nicht nur die öffentlichen Seiten: Lern-App, „Mein Bereich“ und Verwaltung haben dieselbe Sprache. In der Verwaltung zeigt eine
   Vorschau beim Tippen, was die Gemeinde sieht.
+- **Antworten statt Schmuck.** Vier Testgänge (Mutter am Telefon, älteres Mitglied mit großer Schrift, Besucher, Vorstand) haben gezeigt, wo
+  Antworten fehlen (Welle 20). Danach kam das Weglassen (Welle 21): Auskunft zuerst, jede Sache einmal, ein Knopf, ein Seitenende.
+- **Kleine Dienste.** Koran-Pult mit Verslineal, Koffer für die Reise, Führung anmelden, Freitagspause, Buchstabenschloss, „Und Ihr Tag?“ im Kalender
+  (Wellen 22 bis 27). Nichts davon erklärt sich lange, jedes beantwortet eine Frage.
+- **Was man antippt, antwortet.** Das Teppichfeld wird zur Eintrittskarte, der Meldezettel fällt in den Kasten, das fertige Handwerk der Organisation
+  öffnet sich und gibt den nächsten Termin frei. Zustände wechseln fließend und bleiben mit reduzierter Bewegung ruhig.
+- **Unterricht als Raum.** Lehrkräfte tippen Kinder auf dem Sitzteppich an, tragen Hifz an einem Band aus Versen ein (auch zurück) und sehen nach der
+  Stunde „Fehlt noch etwas?“. Eltern haben ein Heft je Kind, Einwilligungen sind Siegel.
+- **Verwaltung mit Werkzeugen.** Zettelbrett für Tickets, Dienstwand für Helfende, „Alles im Lot“, Karteikasten der Aufnahme, Termin „Noch einmal“.
+- **Gemeinsame Tafel.** Vor einem Essen decken alle den Tisch zusammen: Ein leerer Teller ist ein freier Platz, ein Tipp sagt „Das bringe ich mit“.
+  Auf der Terminseite, in „Mein Bereich“ und gedruckt als Tischliste.
+- **Handbuch im Haus.** Alle Anleitungen stehen als Bände im Regal der Verwaltung und in „Mein Bereich“. „So geht das“ öffnet auf jeder Seite das
+  passende Kapitel, 98 Bilder zeigen mit Ziffern die echten Knöpfe, „Zeig es mir“ führt auf der Seite selbst hin.
+- **Schultafel.** Wer in „Mein Bereich“ zu einer Gruppe gehört, sieht nächste Stunde, Aufgabe und Neues wie an der Tafel im Klassenraum.
+- **Sicherheitsblick.** Eine eigene Durchsicht des Codes hat Lücken gefunden und geschlossen: vertrauliche Unterlagen liegen getrennt von der
+  Mediathek, eine Freigabe gilt genau für den gelesenen Stand, Anfragen haben Grenzen.
+- **Große Schrift.** Bei 200 % ordnen sich Website, „Mein Bereich“, Lern-App und die Übersicht der Verwaltung neu, statt Wörter zu zerhacken.
+- **Tempo.** Jede Seite lädt nur das CSS ihrer eigenen Bausteine, 79 bis 94 kB statt 136 kB (gzip). Die Rechenzeit beim Laden sank bei vierfach
+  gedrosseltem Prozessor auf der Startseite von rund 950 auf 445 ms, auf der Seite für Moscheen von 1.064 auf 315 ms.
 - **Zum Mitnehmen.** Film (quer und hochkant, de/tr/en), Hintergrundbilder, Grußkarte, Faltblatt, Jahresblatt, Fliesenwerkstatt.
 
 ## 3. Was bewusst nicht drin ist
 
 Keine Koranverse oder Gottesnamen als Schmuck, keine Figuren, keine Kuppel-, Halbmond- oder Minarett-Bildchen, nichts Erfundenes über die
 Gemeinde. Offene Entscheidungen der Gemeinde sind nicht vorweggenommen.
+
+## 4. Wie geprüft wurde
+
+Wenige, dafür gezielte Runden: Nach jeder Welle hat ein unabhängiger Leser den Unterschied gelesen und den Bau angesehen; Funde sind behoben oder stehen
+unten. Dazu die üblichen Tore des Projekts. Zahlen am Endstand: siehe Tabelle.
+
+_Die Zahlen am Endstand kommen mit dem letzten Bau._
+
+## 5. Offen
+
+_Wird mit dem letzten Bau geschrieben. Punkte für Menschen: `_lauf/MENSCHEN.md`._
