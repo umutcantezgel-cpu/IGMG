@@ -50,7 +50,7 @@ export default async function Freigaben({ searchParams }: PageProps<'/[locale]/v
       reiter={[
         {
           schluessel: 'offen',
-          label: t('offen', { anzahl: offen.length + lernappWeitere }),
+          label: t('offen', { anzahl: offen.length }),
           href: '/verwaltung/freigaben',
           aktiv: !verlauf,
         },

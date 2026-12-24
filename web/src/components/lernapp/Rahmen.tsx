@@ -81,10 +81,10 @@ export async function Rahmen({
         />
       </div>
       <nav aria-label={t('rahmen.navigation')} data-lernleiste className="border-t border-licht-text/25 bg-licht-1 text-licht-text">
-        <div className="mx-auto flex max-w-(--container-inhalt) items-center gap-x-6 px-2 md:px-8">
+        <div className="mx-auto flex max-w-(--container-inhalt) items-center gap-x-3 px-2 md:px-8 lg:gap-x-6">
           <a
             href={lernAdresse(ui)}
-            className="hidden min-h-14 shrink-0 items-center gap-2 font-display text-24 font-bold text-licht-text no-underline outline-licht-text hover:text-licht-text md:inline-flex"
+            className="hidden min-h-14 shrink-0 items-center gap-2 font-display text-20 font-bold text-licht-text no-underline outline-licht-text hover:text-licht-text md:inline-flex lg:text-24"
           >
             <LernStern className="size-7 shrink-0 text-licht-glanz" />
             {t('rahmen.bereich')}
@@ -99,13 +99,13 @@ export async function Rahmen({
                   <a
                     href={lernAdresse(ui, p)}
                     aria-current={hier ? 'page' : undefined}
-                    className={`flex min-h-14 flex-col items-center justify-center gap-0.5 border-b-3 text-16 font-bold no-underline -outline-offset-4 outline-licht-text md:my-1.5 md:min-h-11 md:flex-row md:gap-2 md:rounded-pill md:border-b-0 md:px-4 ${zahnrad ? 'min-w-14 px-3' : 'px-1'} ${hier ? 'border-licht-text text-licht-text hover:text-licht-text md:bg-licht-text md:text-licht-1 md:hover:text-licht-1' : 'border-transparent text-licht-text hover:text-licht-text md:hover:bg-licht-text/15'}`}
+                    className={`flex min-h-14 flex-col items-center justify-center gap-0.5 border-b-3 text-16 font-bold no-underline -outline-offset-4 outline-licht-text md:my-1.5 md:min-h-11 md:flex-row md:gap-2 md:rounded-pill md:border-b-0 md:px-4 ${zahnrad ? 'min-w-14 px-3 md:max-lg:px-0' : 'px-1'} ${hier ? 'border-licht-text text-licht-text hover:text-licht-text md:bg-licht-text md:text-licht-1 md:hover:text-licht-1' : 'border-transparent text-licht-text hover:text-licht-text md:hover:bg-licht-text/15'}`}
                   >
                     <Zeichen
                       aria-hidden
-                      className={`shrink-0 ${zahnrad ? 'size-6 md:size-5' : 'size-5'} ${spiegeln ? 'rtl:-scale-x-100' : ''}`}
+                      className={`shrink-0 ${zahnrad ? 'size-6 lg:size-5' : 'size-5'} ${spiegeln ? 'rtl:-scale-x-100' : ''}`}
                     />
-                    <span className={zahnrad ? 'sr-only md:not-sr-only' : 'max-w-full truncate'}>{t(`rahmen.${b}`)}</span>
+                    <span className={zahnrad ? 'sr-only lg:not-sr-only' : 'max-w-full truncate'}>{t(`rahmen.${b}`)}</span>
                   </a>
                 </li>
               );
