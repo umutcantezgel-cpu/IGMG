@@ -1445,6 +1445,22 @@
     }
   }
 }
+/* Abgeschlossen: „Rückgängig“ rückt neben den Stand, darunter (am Rechner rechts) liegt der nächste Brief; über ihm Platz für den Umschlag */
+.statusbalken-fertig {
+  row-gap: 1.625rem;
+  & > .statusbalken-form {
+    grid-column: 2;
+  }
+  & > .statusbalken-danach {
+    grid-column: 1 / -1;
+  }
+  @media (width >= 48rem) {
+    & > .statusbalken-form {
+      margin-inline-start: auto;
+      order: 0;
+    }
+  }
+}
 
 /*
  * Hülle der Verwaltung (Welle 14)

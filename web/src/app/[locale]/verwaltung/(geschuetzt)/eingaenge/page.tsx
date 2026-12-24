@@ -10,10 +10,8 @@ import { EINGANG_STERN, Statusstern } from '@/components/verwaltung/register/Sta
 import { ListenKarte, ListenLeer, Listenreihe, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { Faecherwand, StandReiter } from '@/components/verwaltung/brief/Faecherwand';
 import { ART_FARBE, Umschlag } from '@/components/verwaltung/brief/Umschlag';
+import { eingangWann, eingangZeitpunkt } from '@/components/verwaltung/brief/wann';
 import { EINGANG_STATUS, type EingangArt } from '@/lib/eingaenge/arten';
-import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
-import { datumKurz, uhrzeit } from '@/lib/i18n/format';
-import { lokaleTeile } from '@/lib/termine';
 import { verlangeSeitenRecht } from '@/lib/rechte/pruefe';
 import { cn } from '@/lib/utils';
 import {
@@ -78,15 +76,8 @@ export default async function EingaengeVerwalten({ searchParams }: PageProps<'/[
   const weiterer = EINGANG_STATUS.find((s) => s === filter.status && s !== 'erledigt');
 
   /** Eine Eingangszeile: datum als Überschrift, Art, Bezug, Status, Sprache, Löschfrist, Ansehen (K-16). */
-  const datumVon = (z: Zeile) => `${datumKurz(z.erstelltAm, 'de')} ${lokaleTeile(z.erstelltAm).jahr}, ${uhrzeit(z.erstelltAm, 'de')}`;
-  /** „heute, 17:00 Uhr“ sagt mehr als ein Datum; ab vorgestern steht es da */
-  const heute = berlinerDatum(jetzt);
-  const gestern = berlinerDatum(new Date(jetzt.getTime() - 86_400_000));
-  const wann = (z: Zeile) => {
-    const tag = berlinerDatum(z.erstelltAm);
-    if (tag !== heute && tag !== gestern) return datumVon(z);
-    return t(tag === heute ? 'heute' : 'gestern', { uhrzeit: uhrzeit(z.erstelltAm, 'de') });
-  };
+  const datumVon = (z: Zeile) => eingangZeitpunkt(z.erstelltAm);
+  const wann = (z: Zeile) => eingangWann(z.erstelltAm, jetzt, t);
   const ansehen = (z: Zeile) => (
     <Button asChild variant="outline" size="icon">
       <NextLink href={`/verwaltung/eingaenge/${z.id}`}>

@@ -6,7 +6,9 @@ import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { Button } from '@/components/ui/button';
 import { LoeschenBestaetigen } from '@/components/verwaltung/veranstaltungen/LoeschenBestaetigen';
 import { Briefbogen, BriefZeile } from '@/components/verwaltung/brief/Briefbogen';
+import { NaechsterBrief } from '@/components/verwaltung/brief/NaechsterBrief';
 import { ART_FARBE } from '@/components/verwaltung/brief/Umschlag';
+import { eingangWann, eingangZeitpunkt as zeitpunkt } from '@/components/verwaltung/brief/wann';
 import { istZustimmung, Kontaktgriffe, Voranmeldeblatt } from '@/components/verwaltung/eingaenge/Voranmeldeblatt';
 import { Zustimmungen } from '@/components/verwaltung/eingaenge/Zustimmungen';
 import { Statusbalken } from '@/components/verwaltung/freigaben/Statusbalken';
@@ -14,12 +16,11 @@ import { AufnahmeKarte } from '@/components/verwaltung/lernen/AufnahmeKarte';
 import { datumKnapp } from '@/components/verwaltung/register/datum';
 import { funktionAn } from '@/lib/funktionen';
 import { ABGESCHLOSSEN, bearbeitungsRecht, type EingangArt } from '@/lib/eingaenge/arten';
-import { datumKurz, datumLang, uhrzeit } from '@/lib/i18n/format';
+import { datumLang } from '@/lib/i18n/format';
 import { ibanMaskiert } from '@/lib/lernen/schueler';
 import { darf, verlangeSeitenRecht } from '@/lib/rechte/pruefe';
-import { lokaleTeile } from '@/lib/termine';
 import { endgueltigLoeschen, notizHinzufuegen } from '@/server/actions/eingaenge';
-import { ladeEingangDetail } from '@/server/queries/verwaltung/eingaenge';
+import { ladeEingangDetail, ladeNaechstenEingang } from '@/server/queries/verwaltung/eingaenge';
 import { ladeAufnahme } from '@/server/queries/verwaltung/lernende';
 
 /** Randspalte neben dem Brief: Abschnitte unter einer kräftigen Linie statt weiterer Kästen */
@@ -31,8 +32,6 @@ const NACHRICHT: Partial<Record<EingangArt, string>> = {
   mitgliedsantrag: 'motivation',
   moschee_anfrage: 'additionalInfo',
 };
-
-const zeitpunkt = (d: Date) => `${datumKurz(d, 'de')} ${lokaleTeile(d).jahr}, ${uhrzeit(d, 'de')}`;
 
 /**
  * Verwaltung › Eingang (C08, Blatt V08): entschlüsselte Angaben – jeder Abruf steht im Audit-Log (G-07) –,
@@ -89,6 +88,8 @@ export default async function EingangDetail({ params, searchParams }: PageProps<
   // Aufnahme aus der Voranmeldung (O-L01): nur mit Bearbeitungsrecht, Recht „lernende.aufnehmen“ und Schalter
   const aufnahme = d.art === 'voranmeldung' && bearbeiten && darf(a.rollen, 'lernende.aufnehmen') && (await funktionAn('lernplattform'));
   const [kontenAn, aufgenommen] = aufnahme ? await Promise.all([funktionAn('konten'), ladeAufnahme(d.id)]) : [false, null];
+  const fertig = ABGESCHLOSSEN.has(d.status);
+  const naechster = bearbeiten && fertig ? await ladeNaechstenEingang(d, a) : null;
   return (
     <>
       <NextLink href="/verwaltung/eingaenge" className="inline-flex min-h-12 items-center gap-2 self-start font-bold">
@@ -164,7 +165,7 @@ export default async function EingangDetail({ params, searchParams }: PageProps<
               {/* Offene Eingänge tragen die Höchstfrist (Tor B/C SP-B B4), abgeschlossene die Frist der Art */}
               {!d.loeschenAb
                 ? t('detail.keineFrist')
-                : ABGESCHLOSSEN.has(d.status)
+                : fertig
                   ? t('detail.loeschenAb', { datum: datumLang(d.loeschenAb, 'de') })
                   : t('detail.hoechstfrist', { datum: datumLang(d.loeschenAb, 'de') })}
             </p>
@@ -257,6 +258,22 @@ export default async function EingangDetail({ params, searchParams }: PageProps<
           antworten={email ? `mailto:${email}${betreff ? `?subject=${encodeURIComponent(`Re: ${betreff}`)}` : ''}` : undefined}
           loeschenAb={d.loeschenAb ? datumKnapp(d.loeschenAb) : undefined}
           hinweis="eingang-frist"
+          danach={
+            fertig ? (
+              <NaechsterBrief
+                von={d.art}
+                brief={
+                  naechster && {
+                    id: naechster.id,
+                    art: naechster.art,
+                    zusatz: `${t(`detail.titelArt.${naechster.art}`)}, ${eingangWann(naechster.erstelltAm, new Date(), t)}`,
+                    noch: naechster.anzahl > 1 ? t('detail.naechsterNoch', { anzahl: naechster.anzahl }) : null,
+                  }
+                }
+                texte={{ naechster: t('detail.naechster'), leer: t('detail.allesGelesen'), leerWeg: t('detail.allesGelesenWeg') }}
+              />
+            ) : undefined
+          }
         >
           {aufnahme && !aufgenommen ? (
             <Button asChild variant="outline" className="statusbalken-sprung">

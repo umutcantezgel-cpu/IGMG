@@ -1,9 +1,9 @@
 import 'server-only';
-import { and, count, desc, eq, inArray, ne, or, sql, type SQL } from 'drizzle-orm';
+import { and, asc, count, desc, eq, inArray, ne, or, sql, type SQL } from 'drizzle-orm';
 import { z } from 'zod';
 import { protokolliere } from '@/lib/audit';
 import { db, schema } from '@/lib/db';
-import { EINGANG_ARTEN, leseRecht, type EingangArt, type EingangStatus } from '@/lib/eingaenge/arten';
+import { bearbeitungsRecht, EINGANG_ARTEN, leseRecht, type EingangArt, type EingangStatus } from '@/lib/eingaenge/arten';
 import { entschluessele } from '@/lib/krypto';
 import { darf, organisationsFilter, type Angemeldet } from '@/lib/rechte/pruefe';
 import type { OrganisationKuerzel } from '@/lib/rechte/matrix';
@@ -143,6 +143,28 @@ export async function zaehleEingaenge(a: Angemeldet): Promise<{ art: EingangArt;
     .leftJoin(v, and(eq(e.art, 'veranstaltungsanmeldung'), eq(v.id, e.bezugId)))
     .where(sichtbarBedingung(a))
     .groupBy(e.art, e.status);
+}
+
+export type NaechsterEingang = Pick<EingangZeile, 'id' | 'art' | 'erstelltAm'> & {
+  /** Neue Eingänge insgesamt, dieser mitgezählt */
+  anzahl: number;
+};
+
+/**
+ * Was nach einem erledigten Eingang drankommt (Welle 27): zuerst dieselbe Art, darin der Eingang, der am längsten wartet. Nur, was die
+ * Person auch bearbeiten darf. Kennung, Art und Zeit, nichts wird entschlüsselt und nichts gilt als gelesen.
+ */
+export async function ladeNaechstenEingang(nach: { id: string; art: EingangArt }, a: Angemeldet): Promise<NaechsterEingang | null> {
+  const arten = EINGANG_ARTEN.filter((art) => darf(a.rollen, bearbeitungsRecht(art)));
+  if (!arten.length) return null;
+  const [naechster] = await db
+    .select({ id: e.id, art: e.art, erstelltAm: e.erstelltAm, anzahl: sql<number>`(count(*) over ())::int` })
+    .from(e)
+    .leftJoin(v, and(eq(e.art, 'veranstaltungsanmeldung'), eq(v.id, e.bezugId)))
+    .where(and(sichtbarBedingung(a), inArray(e.art, arten), eq(e.status, 'neu'), ne(e.id, nach.id)))
+    .orderBy(desc(eq(e.art, nach.art)), asc(e.erstelltAm))
+    .limit(1);
+  return naechster ?? null;
 }
 
 export type EingangDetail = EingangZeile & {

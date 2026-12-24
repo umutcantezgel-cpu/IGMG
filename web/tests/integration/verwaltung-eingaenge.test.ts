@@ -104,6 +104,20 @@ describe('Sichtbarkeit je Rolle', () => {
     expect(JSON.stringify(audit[0])).not.toContain('Testkind');
   });
 
+  it('Nächster Brief: erst dieselbe Art, dann was am längsten wartet; nur neue mit Bearbeitungsrecht, ohne Protokoll', async () => {
+    const vorTagen = (n: number) => new Date(Date.now() - n * 86_400_000);
+    const drei = await eingang('kontakt', { name: 'Testperson Neun' }, { erstelltAm: vorTagen(3) });
+    const neun = await eingang('kontakt', { name: 'Testperson Zehn' }, { erstelltAm: vorTagen(9), status: 'in_bearbeitung' });
+    const heute = await eingang('kontakt', { name: 'Testperson Elf' });
+    const a = await als([{ rolle: 'administration' }]);
+    expect(await q.ladeNaechstenEingang({ id: heute, art: 'kontakt' }, a)).toMatchObject({ id: drei, art: 'kontakt' });
+    // Kein weiterer Brief derselben Art: der nächste einer anderen
+    expect((await q.ladeNaechstenEingang({ id: mitglied, art: 'mitgliedsantrag' }, a))?.id).toBe(drei);
+    expect(await q.ladeNaechstenEingang({ id: voran, art: 'voranmeldung' }, await als([{ rolle: 'bildung' }]))).toBeNull();
+    expect(await auditVon(drei)).toHaveLength(0);
+    for (const id of [drei, neun, heute]) await db.delete(schema.eingang).where(eq(schema.eingang.id, id));
+  });
+
   it('Zähler neuer Eingänge je Rolle', async () => {
     expect(await q.zaehleNeueEingaenge(await als([{ rolle: 'bildung' }]))).toBe(1);
     expect(await q.zaehleNeueEingaenge(await als([{ rolle: 'organisationsredaktion', organisation: 'kt' }]))).toBe(1);

@@ -19,6 +19,7 @@ folgen (Marke **[Bildschirmfoto folgt]**). Schaltflächen stehen in „Anführun
 ## 2. Anmeldungen aus dem Internet
 
 1. Verwaltung → **„Eingänge“** → Art „Voranmeldung“. Die Liste zeigt keine Namen; erst die Detailansicht entschlüsselt.
+   Nach **„Erledigt“** liegt im Balken schon der nächste Brief: **„Nächster Brief“** öffnet den, der am längsten wartet.
 2. In der Detailansicht stehen alle Angaben, die Rolle der Eltern (Mutter, Vater, sorgeberechtigt), auf Wunsch
    Allergien/chronische Erkrankungen und das SEPA-Mandat (IBAN gekürzt).
 3. **„Aufnehmen“** legt das Kind als Lernende/n an, wahlweise gleich in einer Gruppe, und lädt die Eltern ein.

@@ -583,3 +583,6 @@ Die sechste Jury hat keine neue Schauseite verlangt, sondern Ordnung in den vorh
   gespeichert wird, bekommt „Rückgängig“.
 - **Noch einmal** (`lib/veranstaltung/formularwerte.ts` → `alsVorlage`, `Zeitzeile.tsx`): Ein früherer Termin wird zur Vorlage. Der Kalender liegt beim
   letzten Mal aufgeschlagen und blättert zum neuen Tag; was Zahlen trägt, steht in „Stimmt alles so?“ auf offen, denn Zeiten, Preise und Jahre veralten.
+- **Der nächste Brief** (`verwaltung/brief/NaechsterBrief.tsx`, `ladeNaechstenEingang`): Nach „Erledigt“ taucht der gelesene Brief in das Fach im
+  Balken, und der Umschlag, der am längsten wartet, schaut heraus: zuerst dieselbe Art, beschriftet nur mit Art und Zeit, ohne etwas zu entschlüsseln.
+  „Rückgängig“ bleibt daneben und behält den Fokus. Liegt nichts Neues mehr da, führt der Griff zu den Fächern.

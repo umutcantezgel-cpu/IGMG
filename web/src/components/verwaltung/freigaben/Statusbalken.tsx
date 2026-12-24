@@ -23,7 +23,8 @@ const einmal = (laeuft: boolean) => (e: MouseEvent) => {
  * Lesen, antworten, ablegen (Welle 21): Im Balken am unteren Rand stehen „Antworten“ und „Erledigt“, die übrigen Status im kleinen
  * Menü. „Erledigt“ startet die Löschfrist; der Tag steht danach daneben, und derselbe Knopf heißt „Rückgängig“: Er setzt den
  * alten Stand samt Frist zurück (versiegelte Marke aus `setzeStatus`). Später, ohne Marke, heißt er „Wieder öffnen“. `children` ist
- * der Sprung zur Karte „Aufnehmen“ (nur Voranmeldungen, die noch nicht aufgenommen sind).
+ * der Sprung zur Karte „Aufnehmen“ (nur Voranmeldungen, die noch nicht aufgenommen sind). Ist der Eingang abgeschlossen, macht beides
+ * Platz für `danach`, den nächsten Brief.
  */
 export function Statusbalken({
   id,
@@ -31,6 +32,7 @@ export function Statusbalken({
   antworten,
   loeschenAb,
   hinweis,
+  danach,
   children,
 }: {
   id: string;
@@ -41,6 +43,8 @@ export function Statusbalken({
   loeschenAb?: string;
   /** Kennung des Absatzes zur Löschfrist */
   hinweis: string;
+  /** Griff zum nächsten Eingang, sobald dieser abgeschlossen ist */
+  danach?: ReactNode;
   children?: ReactNode;
 }) {
   const t = useTranslations('verwaltung.eingaenge');
@@ -75,7 +79,7 @@ export function Statusbalken({
       : { name: 'status', value: 'in_bearbeitung', wort: t('detail.wiederOeffnen'), Zeichen: RotateCcw };
   return (
     <section aria-labelledby="eingang-status" className="contents">
-      <Klebebalken className="statusbalken">
+      <Klebebalken className={danach ? 'statusbalken statusbalken-fertig' : 'statusbalken'}>
         <h2 id="eingang-status" className="sr-only">
           {t('detail.status')}
         </h2>
@@ -92,9 +96,9 @@ export function Statusbalken({
               ? `${t('detail.statusGespeichert', { status: t(`status.${status}`) })}. ${fertig ? frist : ''}`
               : null}
         </span>
-        <form action={speichern} className="statusbalken-form" data-einzeln={antworten ? undefined : ''}>
+        <form action={speichern} className="statusbalken-form" data-einzeln={antworten && !fertig ? undefined : ''}>
           <input type="hidden" name="id" value={id} />
-          {antworten ? (
+          {antworten && !fertig ? (
             <Button asChild variant="outline" className="max-md:px-3">
               <a href={antworten}>
                 <Mail aria-hidden />
@@ -136,7 +140,13 @@ export function Statusbalken({
             <p className="border-t border-linie px-3 pt-3 text-16 text-tinte-2">{t('detail.statusHinweis')}</p>
           </Zeilenmenue>
         </form>
-        {children}
+        {danach ? (
+          <div className="statusbalken-danach" data-frisch={letzte.nach === status ? '' : undefined}>
+            {danach}
+          </div>
+        ) : (
+          children
+        )}
       </Klebebalken>
     </section>
   );

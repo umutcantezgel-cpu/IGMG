@@ -77,7 +77,11 @@ test('Eingänge: Kontaktanfrage ansehen, abschließen, Notiz, Export und endgül
   await expect(page.getByText(/^Wird automatisch gelöscht ab /)).toBeVisible();
   const zurueck = stand.getByRole('button', { name: t.detail.rueckgaengig });
   await expect(zurueck).toBeFocused();
+  // Der nächste Brief liegt schon da, oder es gibt nichts Neues mehr
+  const naechster = stand.getByRole('link', { name: new RegExp(`^(${t.detail.naechster}|${t.detail.allesGelesen})`) });
+  await expect(naechster).toBeVisible();
   await zurueck.click();
+  await expect(naechster).toHaveCount(0);
   await expect(page.getByText(/^Noch offen: wird spätestens am .+ gelöscht\./)).toBeVisible();
   await stand.getByRole('button', { name: t.status.erledigt }).click();
   await expect(page.getByText(/^Wird automatisch gelöscht ab /)).toBeVisible();
