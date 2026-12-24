@@ -626,6 +626,13 @@ Die sechste Jury hat keine neue Schauseite verlangt, sondern Ordnung in den vorh
 - **Briefmarken auf der Kontaktseite** (`kontakt/{Marken,Markenrolle,Stempel}.tsx`, `marken.css`): Die Angebote der Gemeinde liegen als Rolle vor dem
   Brief statt als Kacheln dahinter. Ein Tipp reißt eine Marke ab, sie fliegt auf den Bogen und schreibt den Betreff; ein eigener Betreff bleibt. Nach
   dem Absenden fällt der Poststempel. Das Bild wählt ein Wort im deutschen Text, ohne Treffer trägt die Marke eine Fliese.
+- **Alles im Lot** (`/verwaltung`, `uebersicht/ImLot.tsx`, `lot.css`, `ladeBetriebslage`): Die Übersicht schließt mit einer drehbaren Steinsäule, die
+  sich beim Weiterblättern dreht, solange nichts klemmt; darunter steht, was geprüft wurde. Klemmt etwas (Gebetszeiten laufen aus, E-Mails gehen nicht
+  hinaus, Eingänge liegen, Sicherung alt, kein Termin mehr), steht die Säule schief gleich unter der Bühne, jeder Satz mit seinem Weg. Nur für das Recht
+  `einstellung.bearbeiten`; in der Vorführung zählen nur Gebetszeiten und Termine. Vorbild: die drehbaren Säulen der Bostancı-Moschee in Gaziantep
+  (Presseberichte, keine Fachstudie: deshalb „so erzählt man dort“;
+  <https://www.trthaber.com/haber/turkiye/500-yillik-caminin-terazisi-depremde-kaydi-797795.html>,
+  <https://www.haber7.com/yasam/haber/3066993-5-asirlik-camide-doner-tasli-deprem-duzenegi-sutunlardan-biri-hala-donuyor>).
 - **Der Filter greift in den Teppich** (`/veranstaltungen`, `VeranstaltungsFilter.tsx`, `.woche-wahl` in `woche.css`): Die Knöpfe stehen über dem
   Wochenteppich. Wer „Jugend“ wählt, sieht dort die Felder der Jugend leuchten; die übrigen ziehen sich auf einen Streifen ihrer Farbe zurück,
   und an Tagen ohne Treffer geht die Lampe aus. Die Liste darunter gleitet mit.

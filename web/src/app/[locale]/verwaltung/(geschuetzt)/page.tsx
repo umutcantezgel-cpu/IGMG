@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { connection } from 'next/server';
 import { MODULE } from '@/components/verwaltung/shell/module';
 import { Kennzahlen } from '@/components/verwaltung/uebersicht/Kennzahlen';
+import { ImLot } from '@/components/verwaltung/uebersicht/ImLot';
 import { Startwand } from '@/components/verwaltung/uebersicht/Startwand';
 import { Listen } from '@/components/verwaltung/uebersicht/Listen';
 import { sichtbareKacheln } from '@/components/verwaltung/uebersicht/sichtbarkeit';
@@ -12,12 +13,13 @@ import { LeerBild } from '@/components/verwaltung/leer/LeerBild';
 import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
 import { darf, verlangeSeitenRecht, verlangeSitzung } from '@/lib/rechte/pruefe';
 import { ladeGebetszeitenAbHeute } from '@/server/queries/gebetszeiten';
+import { ladeBetriebslage } from '@/server/queries/verwaltung/betriebslage';
 import { sichtbarkeit } from '@/server/queries/verwaltung/eingaenge';
 import { ladeSchalter, ladeUebersicht, ladeUnterrichtstag, ladeZaehler } from '@/server/queries/verwaltung/uebersicht';
 
 /**
  * Verwaltung › Übersicht (Blatt V01, Paket C01, ADR 0055): der heutige Tag mit dem, was wartet, die häufigsten Handgriffe, die
- * nächsten Termine und die letzten Neuigkeiten.
+ * nächsten Termine und die letzten Neuigkeiten; für die Administration dazu, ob der Betrieb im Lot ist (`ImLot`).
  * Nur lesen. Die Kacheln folgen `MODULE` (gebaut und Leserecht), damit später freigeschaltete Module ohne Änderung
  * hier erscheinen.
  */
@@ -40,6 +42,8 @@ export default async function Uebersicht() {
     ladeUnterrichtstag(a, heute),
     ladeGebetszeitenAbHeute(),
   ]);
+  const zeiten = fenster.tage.find((tag) => tag.datum === heute) ?? null;
+  const lage = await ladeBetriebslage(a, { heute, jetzt, zeitenHeute: zeiten !== null, termine: daten.kommend?.length ?? null });
   // Wer nur Voranmeldungen liest (Bildung), bekommt sie beim Namen genannt
   const nurVoranmeldungen = sichtbarkeit(a).arten.join() === 'voranmeldung';
   const kacheln = sichtbareKacheln(MODULE, a.rollen, schalter).flatMap((k) => {
@@ -51,9 +55,10 @@ export default async function Uebersicht() {
   const leer = kacheln.length === 0 && !unterricht && daten.kommend === null && daten.neuigkeiten === null;
   return (
     <>
-      <Tagesbuehne name={a.name} jetzt={jetzt} zeiten={fenster.tage.find((tag) => tag.datum === heute) ?? null}>
+      <Tagesbuehne name={a.name} jetzt={jetzt} zeiten={zeiten}>
         {kacheln.length ? <Kennzahlen kacheln={kacheln} titel={t('kennzahlen')} /> : null}
       </Tagesbuehne>
+      {lage?.klemmt.length ? <ImLot lage={lage} /> : null}
       <Startwand rollen={a.rollen} lernplattform={schalter.lernplattform} />
       {unterricht ? <Unterrichtszeile tag={unterricht} heute={heute} /> : null}
       <Listen
@@ -69,6 +74,7 @@ export default async function Uebersicht() {
           status: { entwurf: t('status.entwurf'), veroeffentlicht: t('status.veroeffentlicht') },
         }}
       />
+      {lage && !lage.klemmt.length ? <ImLot lage={lage} /> : null}
       {leer ? (
         <div className="flex flex-wrap items-center gap-8 border-t-2 border-tinte pt-8">
           <LeerBild />

@@ -1,5 +1,5 @@
 import 'server-only';
-import { and, asc, count, desc, eq, inArray, ne, or, sql, type SQL } from 'drizzle-orm';
+import { and, asc, count, desc, eq, inArray, lt, ne, or, sql, type SQL } from 'drizzle-orm';
 import { z } from 'zod';
 import { protokolliere } from '@/lib/audit';
 import { db, schema } from '@/lib/db';
@@ -126,12 +126,12 @@ export async function ladeEingangsListe(filter: ListenFilter, a: Angemeldet): Pr
 }
 
 /** Offene (neue) Eingänge, die die Person sehen darf – Zähler der Seitenleiste und Übersicht. */
-export async function zaehleNeueEingaenge(a: Angemeldet): Promise<number> {
+export async function zaehleNeueEingaenge(a: Angemeldet, vor?: Date): Promise<number> {
   const [{ anzahl }] = await db
     .select({ anzahl: count() })
     .from(e)
     .leftJoin(v, and(eq(e.art, 'veranstaltungsanmeldung'), eq(v.id, e.bezugId)))
-    .where(and(sichtbarBedingung(a), eq(e.status, 'neu')));
+    .where(and(sichtbarBedingung(a), eq(e.status, 'neu'), vor && lt(e.erstelltAm, vor)));
   return anzahl;
 }
 

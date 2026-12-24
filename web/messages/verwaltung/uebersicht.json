@@ -66,6 +66,29 @@
       "faelltAus": "fällt aus",
       "zeit": "{von} bis {bis} Uhr",
       "ab": "ab {von} Uhr"
+    },
+    "lot": {
+      "titel": "Alles im Lot",
+      "geprueft": "Geprüft: {liste}.",
+      "pruefung": {
+        "gebetszeiten": "Gebetszeiten",
+        "termine": "Termine",
+        "post": "E-Mail-Versand",
+        "eingaenge": "Eingänge",
+        "sicherung": "Sicherung"
+      },
+      "geschichte": "Am Eingang der Bostancı-Moschee in Gaziantep stehen drehbare Steinsäulen. Klemmt eine, so erzählt man dort, hat sich der Bau bewegt.",
+      "alle": "Alle Prüfungen",
+      "klemmtTitel": "Hier klemmt etwas",
+      "klemmt": {
+        "gebetszeitenFehlen": "Für heute fehlen die Gebetszeiten.",
+        "gebetszeitenEnde": "Die Gebetszeiten aus dem Kalender reichen bis {bis}.",
+        "gebetszeitenVorbei": "Seit {bis} gibt es keine Gebetszeiten aus dem Kalender mehr. Die Website zeigt berechnete.",
+        "termine": "Es steht keine Veranstaltung mehr an.",
+        "post": "{anzahl, plural, one {Eine E-Mail ist} other {# E-Mails sind}} nicht hinausgegangen.",
+        "eingaenge": "{anzahl, plural, one {Ein Eingang wartet} other {# Eingänge warten}} seit mehr als drei Tagen.",
+        "sicherung": "Die letzte Sicherung ist vom {am}."
+      }
     }
   }
 }

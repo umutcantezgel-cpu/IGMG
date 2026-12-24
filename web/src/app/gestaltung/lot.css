@@ -1,0 +1,35 @@
+/*
+ * „Alles im Lot“ (Übersicht der Verwaltung, Welle 28, ADR 0055): eine steinerne Säule, die sich beim Weiterblättern dreht, solange
+ * nichts klemmt. Der Schaft ist ein Muster, das hinter dem Umriss vorbeizieht; das Licht darüber bleibt stehen.
+ */
+.lot-schaft,
+.lot-schwung {
+  transform-box: view-box;
+}
+/* Klemmt etwas, steht sie leicht aus dem Lot */
+.lot-saeule[data-klemmt] .lot-oben {
+  rotate: 2.5deg;
+  transform-box: view-box;
+  transform-origin: 48px 214px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lot-saeule:not([data-klemmt]) {
+    & .lot-schwung {
+      transition: translate var(--dauer-moment) var(--ease-standard);
+    }
+    @supports (animation-timeline: view()) {
+      & .lot-schaft {
+        animation: lot-dreht linear both;
+        animation-timeline: view();
+      }
+    }
+  }
+  .lot:hover .lot-saeule:not([data-klemmt]) .lot-schwung {
+    translate: -88px;
+  }
+}
+@keyframes lot-dreht {
+  to {
+    translate: -176px;
+  }
+}

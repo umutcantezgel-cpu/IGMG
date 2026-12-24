@@ -257,6 +257,7 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
     'kontakt.css': ['haus-post', 'haus-klappe', 'haus-tasche'],
     'kursraum.css': ['haus-buch'],
     'lichtschrift.css': ['schale-dreht', 'schale-rollt'],
+    'lot.css': ['lot-dreht'],
     'ramadan.css': ['haus-fastentag', 'haus-deckt'],
     'ranke.css': ['ranke-zieht', 'ranke-oeffnet', 'lernstern-punkt', 'lernstern-pfeiler'],
     'reise.css': [
