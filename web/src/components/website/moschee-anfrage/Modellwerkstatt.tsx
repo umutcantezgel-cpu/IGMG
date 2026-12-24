@@ -71,11 +71,14 @@ export function Modellwerkstatt({ kopf, tor, himmel, texte }: { kopf: ReactNode;
     setMeldung('');
   };
 
-  // Wer schon tippt, bevor die Seite wach ist, behält seinen Namen
+  // Wer schon tippt oder anfragt, bevor die Seite wach ist, behält seinen Namen und nimmt ihn mit ins Formular
+  const [angefragt, setAngefragt] = useState(false);
   const feld = useRef<HTMLInputElement>(null);
   const uebernimm = useEffectEvent(() => {
     const getippt = feld.current?.value ?? '';
-    if (getippt !== name) aendere({ name: getippt });
+    if (getippt === name) return;
+    aendere({ name: getippt });
+    if (window.location.hash === '#anfrage') setAngefragt(true);
   });
   useEffect(() => uebernimm(), []);
 
@@ -87,14 +90,16 @@ export function Modellwerkstatt({ kopf, tor, himmel, texte }: { kopf: ReactNode;
   const link = () => window.location.href.split('#')[0] + alsAnker(entwurf);
 
   // Einmal angefragt oder als Link geöffnet, begleitet der Entwurf die Anfrage: Blatt und Felder zeigen immer denselben Stand
-  const [angefragt, setAngefragt] = useState(false);
   const dabei = angefragt || anker !== '';
   const zeile = fuelle(texte.entwurfZeile, werte);
+  const trageEin = (bestimmt?: boolean) => {
+    insFormular('mosqueName', name.trim(), bestimmt);
+    insFormular('additionalInfo', fuelle(texte.notiz, { farbe, himmel: texte.gebete[licht], link: link() }), bestimmt);
+  };
   useEffect(() => {
     if (!dabei) return;
     setzeEntwurf({ name: anzeige, zeile, ton, licht });
-    insFormular('mosqueName', name.trim());
-    insFormular('additionalInfo', fuelle(texte.notiz, { farbe, himmel: texte.gebete[licht], link: link() }));
+    trageEin();
   });
   useEffect(() => () => setzeEntwurf(null), []);
 
@@ -170,7 +175,7 @@ export function Modellwerkstatt({ kopf, tor, himmel, texte }: { kopf: ReactNode;
             href="#anfrage"
             onClick={() => {
               flushSync(() => setAngefragt(true));
-              insFormular('mosqueName', name.trim(), true);
+              trageEin(true);
               fliege();
             }}
             className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-gold px-7 text-20 font-bold text-(--tag-tinte) no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-lampe hover:text-(--tag-tinte) max-sm:w-full max-sm:justify-center"

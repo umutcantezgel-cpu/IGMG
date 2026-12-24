@@ -589,11 +589,12 @@
     font-size: calc(1.9 * var(--modell-m));
     font-weight: 700;
   }
-  /* So groß, wie das längste Wort in die Spalte passt; lange Namen werden kleiner, damit der Knopf über dem Telefon bleibt */
+  /* So groß, wie das längste Wort in die Spalte passt, in jeder Breite und auch in Großbuchstaben; lange Namen werden kleiner, damit
+     der Knopf über dem Telefon bleibt */
   & > strong {
     font-size: min(
       9 * var(--modell-m),
-      (78 - (91 - var(--modell-b)) * 1.15) * var(--modell-m) / max(var(--laenge), 6),
+      1.38 * var(--spalte) * var(--modell-m) / max(var(--laenge), 6),
       max(5 * var(--modell-m), 128 * var(--modell-m) / max(var(--zeichen), 14))
     );
     line-height: 1.04;
@@ -698,8 +699,15 @@
   }
   .modell-kopfzeile {
     padding-inline: calc(1.8 * var(--modell-m));
+    /* Neben dem Menüzeichen ist wenig Platz: Der Name steht auf zwei Zeilen, statt nach einem Wort abzubrechen */
     & > b {
-      font-size: calc(2.5 * var(--modell-m));
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      font-size: calc(2.2 * var(--modell-m));
+      line-height: 1.2;
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
   }
   .modell-gruss {
@@ -751,7 +759,8 @@
   outline: 0.7cqi solid var(--tag-tinte);
   box-shadow: var(--shadow-s3);
   transform-origin: 0 100%;
-  translate: calc(var(--modell-nah) * 23cqi) calc(var(--modell-nah) * -18cqi);
+  /* Erst hoch, dann neben das Fenster: So liegt es bei keiner Breite auf der Bildunterschrift */
+  translate: calc(max(0, var(--modell-nah) - 0.3) / 0.7 * 23cqi) calc(min(1, var(--modell-nah) * 3) * -18cqi);
   @media (width < 48rem) {
     translate: 0 calc(var(--modell-nah) * -11cqi);
   }

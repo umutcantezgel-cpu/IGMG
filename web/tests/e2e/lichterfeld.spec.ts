@@ -38,7 +38,19 @@ test('Zwei Kinder antippen, eines entschuldigen, speichern: Nach dem Neuladen st
   await expect(stern('Zeynep')).toHaveAttribute('aria-pressed', 'false');
   await expect(wahl('Zeynep', e.status.entschuldigt)).toBeChecked();
 
+  // Der Balken klebt unten: Er rührt sich nicht, wenn darüber eine Zeile dazukommt. Erst den Seitenwechsel abwarten, sonst rollt
+  // Playwright dem Stern hinterher und misst seinen eigenen Weg
+  await stern('Emre').click({ trial: true });
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  const lagen = page.locator('.anwesenheit-balken').evaluate(async (balken) => {
+    const unten: number[] = [];
+    for (const ende = performance.now() + 700; performance.now() < ende; await new Promise(requestAnimationFrame))
+      unten.push(balken.getBoundingClientRect().bottom);
+    return { weg: Math.max(...unten) - Math.min(...unten), gerollt: scrollY };
+  });
   await stern('Emre').click();
+  await expect(kind('Emre')).toBeVisible();
+  expect(await lagen).toEqual({ weg: 0, gerollt: 0 });
   await stern('Yunus').click();
   await expect(wahl('Emre', e.status.fehlt)).toBeChecked();
   await expect(page.getByText(e.zaehler.replace('{anwesend}', '0').replace('{gesamt}', '3'))).toBeVisible();

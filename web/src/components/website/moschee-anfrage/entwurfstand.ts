@@ -12,6 +12,7 @@ const hoerer = new Set<() => void>();
 
 export function setzeEntwurf(neu: Entwurfstand | null) {
   stand = neu;
+  if (!neu) zuletzt.clear();
   hoerer.forEach((f) => f());
 }
 const abonniere = (f: () => void) => {
@@ -28,16 +29,25 @@ export const useEntwurf = () =>
 /** Was zuletzt von hier ins Formular kam: Nur das ersetzt der nächste Stand, eigene Sätze bleiben stehen */
 const zuletzt = new Map<string, string>();
 
-/** Trägt den Entwurf in ein Feld der Anfrage ein; alle Schritte des Formulars stehen schon im Dokument */
+/**
+ * Trägt den Entwurf in ein Feld der Anfrage ein; alle Schritte des Formulars stehen schon im Dokument. `bestimmt` heißt: Die Person
+ * hat „Diesen Entwurf anfragen“ gedrückt.
+ */
 export function insFormular(feld: 'mosqueName' | 'additionalInfo', wert: string, bestimmt = false) {
   const el = document.querySelector<HTMLInputElement | HTMLTextAreaElement>(`#anfrage [name="${feld}"]`);
   if (!el) return;
+  // Der Name ist das ganze Feld, die Notiz steht zwischen eigenen Sätzen: Ein ergänzter Name gehört der Person
+  const steht = (text: string) => (feld === 'mosqueName' ? el.value.trim() === text : text !== '' && el.value.includes(text));
   const alt = zuletzt.get(feld) ?? '';
   let neu = el.value;
-  if (alt && neu.includes(alt)) neu = neu.replace(alt, () => wert);
-  else if (feld === 'additionalInfo' && neu.trim()) neu = `${neu.trimEnd()}\n${wert}`;
-  else if (!neu.trim() || (bestimmt && wert)) neu = wert;
-  else return;
+  if (!steht(wert)) {
+    if (alt && steht(alt)) neu = neu.replace(alt, () => wert);
+    // Derselbe Entwurf wie eben: Wer den Eintrag gelöscht hat, bekommt ihn nicht ungefragt zurück
+    else if (alt === wert && !bestimmt) return;
+    else if (feld === 'additionalInfo' && neu.trim()) neu = `${neu.trimEnd()}\n${wert}`;
+    else if (!neu.trim() || (bestimmt && wert)) neu = wert;
+    else return;
+  }
   zuletzt.set(feld, wert);
   if (neu === el.value) return;
   el.value = neu;

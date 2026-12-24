@@ -49,6 +49,10 @@ describe('Hatim', () => {
     expect(await hatim.uebernehmeCuz(id, 13, p)).toBe('grenze');
     expect(await hatim.gebeZurueck(id, 12, p)).toBe(true);
     expect(await hatim.gebeZurueck(id, 12, personen[8])).toBe(false);
+    // Auch gleichzeitig (zwei Fenster): Zwei hat die Person schon, nur einer kommt dazu
+    const zugleich = await Promise.all([14, 15, 16, 17].map((cuz) => hatim.uebernehmeCuz(id, cuz, p)));
+    expect(zugleich.toSorted()).toEqual(['grenze', 'grenze', 'grenze', 'ok']);
+    expect(await hatim.gebeZurueck(id, [14, 15, 16, 17][zugleich.indexOf('ok')], p)).toBe(true);
   });
 
   it('öffentlich nur Zahlen, keine Namen; nach 30 gelesenen Cüz abgeschlossen', async () => {

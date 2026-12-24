@@ -55,6 +55,32 @@ test('Rahmen: ziehen, Pfeiltasten und Knöpfe', async ({ page }, info) => {
   await page.locator('.modell-geraete label[data-geraet="rechner"]').click();
   await expect.poll(() => breite(page)).toBe(91);
   await expect(menueZu(page)).toBeHidden();
+
+  // Der Rahmen darf überall stehen bleiben: In keiner Breite bricht ein Wort des Namens, nie liegt das Telefon auf der Unterschrift
+  await page.getByLabel(m.name).fill('BEISPIEL MOSCHEE');
+  const fehler = await page.locator('.modell-platz').evaluate((platz) => {
+    const aus: string[] = [];
+    const flaechen = (text: Node, von: number, bis: number) => {
+      const r = document.createRange();
+      r.setStart(text, von);
+      r.setEnd(text, bis);
+      return [...r.getClientRects()];
+    };
+    // Wie beim Ziehen: Die Schrift folgt sofort, ohne Übergang
+    platz.dataset.faehrt = '';
+    for (let b = 91; b >= 35; b--) {
+      platz.style.setProperty('--modell-b', String(b));
+      const name = platz.querySelector('.modell-gruss strong')!.firstChild as Text;
+      for (const w of name.data.matchAll(/\S+/g))
+        if (flaechen(name, w.index, w.index + w[0].length).length > 1) aus.push(`${b}: ${w[0]} bricht`);
+      const telefon = platz.querySelector('.modell-telefon')!.getBoundingClientRect();
+      const satz = platz.parentElement!.querySelector('figcaption output')!.firstChild as Text;
+      if (flaechen(satz, 0, satz.length).some((z) => z.left < telefon.right && z.top < telefon.bottom))
+        aus.push(`${b}: Unterschrift verdeckt`);
+    }
+    return aus;
+  });
+  expect(fehler).toEqual([]);
 });
 
 test('Der Entwurf geht mit in die Anfrage', async ({ page }, info) => {
@@ -85,6 +111,20 @@ test('Der Entwurf geht mit in die Anfrage', async ({ page }, info) => {
   await page.getByRole('link', { name: m.anfragen }).click();
   await expect(blatt).toContainText('Blau, Himmel zu Aufgang');
   await expect(notiz).toHaveValue(/^Bitte abends anrufen\.\nEntwurf: Blau, Himmel zu Aufgang\. \S+$/);
+
+  // Was die Person selbst ändert, gehört ihr: Der ergänzte Name bleibt ganz, die gelöschte Notiz kommt erst mit „anfragen“ zurück
+  const name = page.locator('#anfrage [name="mosqueName"]');
+  await name.fill('Beispiel Moschee Nord');
+  await notiz.evaluate((e: HTMLTextAreaElement) => (e.value = 'Bitte abends anrufen.'));
+  await page.locator('.modell-geraete label[data-geraet="telefon"]').click();
+  await expect(page.getByRole('radio', { name: m.geraete.telefon })).toBeChecked();
+  await expect(notiz).toHaveValue('Bitte abends anrufen.');
+  await page.getByLabel(m.name).fill('Beispiel');
+  await expect(blatt).toContainText('Beispiel');
+  await expect(name).toHaveValue('Beispiel Moschee Nord');
+  await page.getByRole('link', { name: m.anfragen }).click();
+  await expect(name).toHaveValue('Beispiel');
+  await expect(notiz).toHaveValue(/^Bitte abends anrufen\.\nEntwurf: Blau, Himmel zu Aufgang\. \S+entwurf=250\.gunes\.Beispiel$/);
   await expect(page.locator('main form')).toHaveCount(1);
 });
 
@@ -95,7 +135,7 @@ test('Ein verschickter Entwurf liegt gleich vor dem Formular', async ({ page }) 
   await expect(page.locator('#anfrage [name="mosqueName"]')).toHaveValue('Beispiel');
 });
 
-test('Wer tippt, bevor die Seite wach ist, behält seinen Namen', async ({ page }) => {
+test('Wer tippt und anfragt, bevor die Seite wach ist, behält seinen Namen', async ({ page }) => {
   let frei = () => {};
   const wach = new Promise<void>((r) => (frei = r));
   await page.route(/\.js(\?|$)/, async (r) => {
@@ -105,6 +145,9 @@ test('Wer tippt, bevor die Seite wach ist, behält seinen Namen', async ({ page 
   await page.goto('/webseite-fuer-moscheen', { waitUntil: 'commit' });
   await page.locator('.modellname').fill('Beispiel Moschee');
   await expect(page.locator('.modell-gruss strong')).toHaveText('Ihre Moschee');
+  await page.getByRole('link', { name: m.anfragen }).click();
   frei();
   await expect(page.locator('.modell-gruss strong')).toHaveText('Beispiel Moschee');
+  await expect(page.locator('#anfrage .entwurfsblatt')).toContainText('Beispiel Moschee');
+  await expect(page.locator('#anfrage [name="mosqueName"]')).toHaveValue('Beispiel Moschee');
 });

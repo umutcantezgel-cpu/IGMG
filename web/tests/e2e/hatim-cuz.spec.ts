@@ -82,6 +82,11 @@ test('Cüz nehmen, lesen melden, zurückgeben; belegt und Grenze haben ihren Sat
   await sie.goto('/mein-bereich/hatim');
   await expect(nimm(kasten(sie, titel), erster)).toBeVisible();
 
+  // Reißt das Netz mitten im Tipp ab, bleibt der Kasten stehen und sagt es; der nächste Tipp gelingt
+  await page.route('**/*', (r) => (r.request().method() === 'POST' ? r.abort() : r.fallback()));
+  await nimm(ich, erster).click();
+  await expect(ansage(ich)).toHaveText(b.fehler);
+  await page.unroute('**/*');
   await nimm(ich, erster).click();
   await expect(ansage(ich)).toHaveText(satz(b.uebernommen, erster));
   await expect(ich.getByRole('link', { name: satz(b.lesen, erster) })).toHaveAttribute('href', `/quran/cuz/${erster}`);

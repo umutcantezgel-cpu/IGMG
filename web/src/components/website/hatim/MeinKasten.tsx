@@ -46,6 +46,10 @@ const DANACH: Record<CuzTat, Nachricht> = {
 const RUHE = 600;
 const TELEFON = '(width < 48rem)';
 
+/** Reißt das Netz mitten im Tipp ab, bleibt der Kasten stehen und sagt es, statt dass die ganze Seite zur Fehlerseite wird */
+const mitNetz = (vorher: CuzAntwort, fd: FormData): Promise<CuzAntwort> =>
+  schalteCuz(vorher, fd).catch(() => ({ nr: vorher.nr + 1, ergebnis: 'fehler' }));
+
 /** Das eigene Zeichen: eine dunkle Kerbe, darin die goldene Linie. `ritzt`: Es entsteht gerade, Strich für Strich. */
 function Zeichen({ nr, ritzt, className }: { nr: number; ritzt?: boolean; className?: string }) {
   const d = zeichenPfad(nr);
@@ -88,7 +92,10 @@ export function MeinKasten({
   leseweg: string;
   worte: Kastenworte;
 }) {
-  const [antwort, schalte] = useActionState(schalteCuz, { nr: 0 });
+  // Ohne Skript schickt das Formular selbst ab, dafür muss an ihm die Server Action stehen
+  const [vomFormular, sende] = useActionState(schalteCuz, { nr: 0 });
+  const [vomTipp, schalte] = useActionState(mitNetz, { nr: 0 });
+  const antwort = vomTipp.nr ? vomTipp : vomFormular;
   const [kasten, setzeVorab] = useOptimistic(stand, nachTat);
   const [wahl, setWahl] = useState<number | null>(null);
   /** Was zuletzt geschah; `nach` = Nummer der letzten Antwort davor */
@@ -171,7 +178,7 @@ export function MeinKasten({
   }
 
   return (
-    <form ref={form} action={schalte} className="cuz-mein">
+    <form ref={form} action={sende} className="cuz-mein">
       <input type="hidden" name="hatimId" value={hatimId} />
       <p className="cuz-zaehler">
         <span key={gelesen} className={klassen('zeit', Object.values(frisch).includes('gelesen') && 'cuz-zaehlt')}>

@@ -71,25 +71,31 @@ export async function veroeffentlichteHatims(): Promise<HatimOeffentlich[]> {
 
 export type UebernahmeErgebnis = 'ok' | 'vergeben' | 'geschlossen' | 'grenze';
 
-/** Cüz übernehmen: nur frei, nur offene Hatim, höchstens 3 offene Cüz je Person und Hatim. */
+/**
+ * Cüz übernehmen: nur frei, nur offene Hatim, höchstens 3 offene Cüz je Person und Hatim. Übernahmen derselben Hatim laufen
+ * nacheinander, sonst käme man mit zwei Fenstern zugleich über die Grenze.
+ */
 export async function uebernehmeCuz(hatimId: string, cuz: number, benutzerId: string): Promise<UebernahmeErgebnis> {
   if (!Number.isInteger(cuz) || cuz < 1 || cuz > 30) return 'vergeben';
-  const [h] = await db
-    .select({ status: schema.hatim.status, oeffentlich: schema.hatim.oeffentlich })
-    .from(schema.hatim)
-    .where(eq(schema.hatim.id, hatimId));
-  if (!h || h.status !== 'offen' || h.oeffentlich !== 'veroeffentlicht') return 'geschlossen';
-  const offen = await db
-    .select({ cuz: schema.hatimTeil.cuz })
-    .from(schema.hatimTeil)
-    .where(and(eq(schema.hatimTeil.hatimId, hatimId), eq(schema.hatimTeil.benutzerId, benutzerId), isNull(schema.hatimTeil.gelesenAm)));
-  if (offen.length >= 3) return 'grenze';
-  const r = await db
-    .update(schema.hatimTeil)
-    .set({ benutzerId, vergebenAm: new Date() })
-    .where(and(eq(schema.hatimTeil.hatimId, hatimId), eq(schema.hatimTeil.cuz, cuz), isNull(schema.hatimTeil.benutzerId)))
-    .returning({ cuz: schema.hatimTeil.cuz });
-  return r.length ? 'ok' : 'vergeben';
+  return db.transaction(async (tx) => {
+    const [h] = await tx
+      .select({ status: schema.hatim.status, oeffentlich: schema.hatim.oeffentlich })
+      .from(schema.hatim)
+      .where(eq(schema.hatim.id, hatimId))
+      .for('update');
+    if (!h || h.status !== 'offen' || h.oeffentlich !== 'veroeffentlicht') return 'geschlossen';
+    const offen = await tx
+      .select({ cuz: schema.hatimTeil.cuz })
+      .from(schema.hatimTeil)
+      .where(and(eq(schema.hatimTeil.hatimId, hatimId), eq(schema.hatimTeil.benutzerId, benutzerId), isNull(schema.hatimTeil.gelesenAm)));
+    if (offen.length >= 3) return 'grenze';
+    const r = await tx
+      .update(schema.hatimTeil)
+      .set({ benutzerId, vergebenAm: new Date() })
+      .where(and(eq(schema.hatimTeil.hatimId, hatimId), eq(schema.hatimTeil.cuz, cuz), isNull(schema.hatimTeil.benutzerId)))
+      .returning({ cuz: schema.hatimTeil.cuz });
+    return r.length ? 'ok' : 'vergeben';
+  });
 }
 
 /** Eigenen Cüz als gelesen markieren; sind alle 30 gelesen, ist die Hatim abgeschlossen. */

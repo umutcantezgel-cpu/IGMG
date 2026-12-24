@@ -62,7 +62,11 @@ export async function schalteCuz(vorher: CuzAntwort, fd: FormData): Promise<CuzA
     refresh();
     return { nr, tat, cuz, ergebnis };
   } catch (fehler) {
-    if (fehler instanceof KeinRecht) return { nr, ergebnis: 'fehler', fehler: 'keinRecht' };
+    if (fehler instanceof KeinRecht) {
+      // Abgemeldet oder Schalter aus: Neu geladen führt die Seite zur Anmeldung, statt jeden weiteren Tipp abzulehnen
+      refresh();
+      return { nr, ergebnis: 'fehler', fehler: 'keinRecht' };
+    }
     // Nur die Art des Fehlers: Die Meldung der Datenbank trägt Kennungen
     console.error('[hatim]', fehler instanceof Error ? fehler.name : 'unbekannt');
     return { nr, ergebnis: 'fehler' };

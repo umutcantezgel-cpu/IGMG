@@ -14,5 +14,4 @@ export function rufnamen(namen: readonly string[]): string[] {
  * Trennstellen für lange Vornamen in schmalen Feldern („Abdurrah-man“): nach der Sprechsilbe, vorn und hinten mindestens drei
  * Buchstaben. Selbst gesetzt, weil nicht jeder Browser türkische Trennregeln kennt und sonst ein einzelner Buchstabe übrig bleibt.
  */
-export const trennbar = (name: string): string =>
-  name.replace(/(?<=\p{L}{3})(?=[^\P{L}aeıioöuüâîû][aeıioöuüâîû]\p{L})/gu, '\u00AD');
+export const trennbar = (name: string): string => name.replace(/(?<=\p{L}{3})(?=[^\P{L}aeıioöuüâîû][aeıioöuüâîû]\p{L})/gu, '\u00AD');
