@@ -568,6 +568,63 @@
   }
 }
 /*
+ * Filter im Teppich (`VeranstaltungsFilter.tsx`): Felder der gewählten Gruppe leuchten, die übrigen ziehen sich auf einen Streifen ihrer
+ * Farbe zurück (Zeigen oder Tab holt sie hervor), und wo nichts stattfindet, geht die Lampe aus.
+ */
+.woche-lampe-glas {
+  fill: var(--color-koralle);
+}
+.woche-wahl {
+  & .woche-block,
+  & .wochenbild-farbe {
+    clip-path: inset(-1.5rem);
+  }
+  &:not([data-filter='alle']) :is(.woche-block, .wochenbild-farbe) {
+    box-shadow: 0 0 1.25rem 0.125rem rgb(from var(--color-lampe) r g b / 0.6);
+  }
+  &[data-filter='gebet'] [data-fuer]:not([data-fuer~='gebet']),
+  &[data-filter='bildung'] [data-fuer]:not([data-fuer~='bildung']),
+  &[data-filter='gemeinde'] [data-fuer]:not([data-fuer~='gemeinde']),
+  &[data-filter='kultur'] [data-fuer]:not([data-fuer~='kultur']),
+  &[data-filter='jugend'] [data-fuer]:not([data-fuer~='jugend']),
+  &[data-filter='frauen'] [data-fuer]:not([data-fuer~='frauen']) {
+    &.woche-termin:not(:hover, :focus-within) > .woche-block {
+      clip-path: inset(0 calc(100% - 0.625rem) 0 0);
+    }
+    & > .wochenbild-farbe {
+      clip-path: inset(0 calc(100% - 0.375rem) 0 0);
+    }
+    & > .wochenbild-zeit {
+      opacity: 0;
+    }
+    &.woche-lampe {
+      opacity: 0.55;
+      & .woche-lampe-schein {
+        opacity: 0;
+      }
+      & .woche-lampe-glas {
+        fill: var(--color-gold-tief);
+      }
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .woche-block,
+    & .wochenbild-farbe {
+      transition: clip-path var(--dauer-wechsel) var(--ease-standard);
+    }
+    & .wochenbild-zeit {
+      transition: opacity var(--dauer-rueckmeldung) linear;
+    }
+    & .woche-lampe,
+    & .woche-lampe-schein {
+      transition: opacity var(--dauer-wechsel) linear;
+    }
+    & .woche-lampe-glas {
+      transition: fill var(--dauer-wechsel) linear;
+    }
+  }
+}
+/*
  * Raum des Wochenteppichs (Startseite, Abschnitt „Veranstaltungen“): derselbe Boden wie im Moschee-Abschnitt davor. Steht der
  * wirklich davor, rückt der Titel unter dessen Text, denn links fällt das Licht des Fensters herein (`start.css`).
  */

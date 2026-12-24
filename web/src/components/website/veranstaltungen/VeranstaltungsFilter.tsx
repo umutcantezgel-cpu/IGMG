@@ -1,5 +1,6 @@
 'use client';
 
+import '@/app/gestaltung/woche.css';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { Filterhaken } from '@/components/website/Filterhaken';
@@ -7,13 +8,15 @@ import { gleite, ladeBewegung } from '@/lib/gestaltung/spaeter';
 import { klassen } from '@/lib/klassen';
 
 /**
- * Kategorie-Filter der Veranstaltungsliste: Die Listen kommen fertig vom Server, nur die Auswahl läuft im Browser.
+ * Kategorie-Filter der Veranstaltungen: Teppich und Listen kommen fertig vom Server, nur die Auswahl läuft im Browser. Die Knöpfe stehen
+ * über dem Wochenteppich und greifen in ihn hinein (`data-filter`, `gestaltung/woche.css`), darunter folgt die Liste.
  * Unter „Alle“ zeigt `kinder` den nächsten Termin groß und danach das Register, für eine Kategorie `kinderGefiltert` ihr
  * eigenes Register. Jeder Knopf hat Treffer, einen Leerzustand gibt es hier nicht; die Trefferzahl des aktiven Filters ist eine
  * Live-Region.
  * Beim Wechsel gleiten die Termine an ihren neuen Platz (`gleite`, `data-gleitet` im Register).
  */
 export function VeranstaltungsFilter({
+  band,
   kopf,
   kategorien,
   zaehlTexte,
@@ -21,7 +24,9 @@ export function VeranstaltungsFilter({
   kinder,
   kinderGefiltert,
 }: {
-  /** Überschrift über den Knöpfen */
+  /** Wochenteppich; seine Felder nennen ihre Filter in `data-fuer` */
+  band?: ReactNode;
+  /** Überschrift der Liste */
   kopf?: ReactNode;
   /** Nur Kategorien mit Treffern; leer = keine Leiste (`filterFuer`) */
   kategorien: { schluessel: string; label: string }[];
@@ -52,7 +57,7 @@ export function VeranstaltungsFilter({
         onClick={() => waehle(schluessel)}
         className={klassen(
           'relative inline-flex min-h-12 druck cursor-pointer items-center rounded-pill border-2 border-tinte px-7 text-18 font-bold transition duration-(--dauer-rueckmeldung)',
-          an ? 'bg-gruen-950 text-weiss' : 'text-tinte hover:bg-sand',
+          an ? 'bg-gruen-800 text-weiss' : 'bg-weiss text-tinte hover:bg-sand',
         )}
       >
         <Filterhaken an={an} />
@@ -61,24 +66,32 @@ export function VeranstaltungsFilter({
     );
   };
 
+  const breite = 'mx-auto w-full max-w-(--container-inhalt) px-4 md:px-8';
   return (
-    <div className="flex flex-col gap-8 md:gap-12">
-      <div className="mx-auto flex w-full max-w-(--container-inhalt) flex-col gap-6 px-4 md:px-8">
-        {kopf}
+    <>
+      <div data-filter={filter} className="woche-wahl relative z-10">
         {kategorien.length ? (
-          <div className="flex flex-wrap items-center justify-between gap-4 max-md:flex-col max-md:flex-nowrap max-md:items-stretch">
+          <div className={klassen(breite, 'pb-4 md:-mt-14 md:pb-6')}>
             {/* Telefon: eine Leiste zum Wischen statt drei Reihen */}
             <div role="group" aria-label={texte.gruppe} data-art="knoepfe" className="haus-wisch flex flex-wrap gap-2">
               {chip('alle', texte.alle)}
               {kategorien.map((k) => chip(k.schluessel, k.label))}
             </div>
-            <p aria-live="polite" className="text-18 text-tinte-2">
-              {zaehlTexte[filter]}
-            </p>
           </div>
         ) : null}
+        {band ? <div className={klassen(breite, !kategorien.length && 'md:-mt-8')}>{band}</div> : null}
       </div>
-      <div ref={flaeche}>{kinderGefiltert[filter] ?? kinder}</div>
-    </div>
+      <div className="flex flex-col gap-8 py-abschnitt md:gap-12">
+        <div className={klassen(breite, 'flex flex-col justify-between gap-x-8 gap-y-3 md:flex-row md:items-end')}>
+          {kopf}
+          {kategorien.length ? (
+            <p aria-live="polite" className="shrink-0 text-18 text-tinte-2 md:text-20">
+              {zaehlTexte[filter]}
+            </p>
+          ) : null}
+        </div>
+        <div ref={flaeche}>{kinderGefiltert[filter] ?? kinder}</div>
+      </div>
+    </>
   );
 }

@@ -37,7 +37,7 @@ const LOCALE: Record<Locale, string> = { de: 'de-DE', tr: 'tr-TR', en: 'en-GB' }
 
 /**
  * Veranstaltungen (ADR 0055; Welle 21, B2; Welle 22, C1): im Kopf der nächste Termin, darunter der Wochenteppich der nächsten sieben
- * Tage, dann „Jede Woche“ nach Wochentagen ab heute und die einzelnen Termine nach Monaten; „Mithelfen“, wenn an der Dienstwand noch
+ * Tage mit den Filtern, die in ihn und in die Liste greifen, dann „Jede Woche“ nach Wochentagen ab heute und die einzelnen Termine nach Monaten; „Mithelfen“, wenn an der Dienstwand noch
  * jemand fehlt; Kalender-Abo als farbiger Bruch. Mit Bild
  * steht der nächste Termin nur dann, wenn ihn der Teppich noch nicht zeigt. Die Kategoriefilter erscheinen nur mit Treffern und nur, wenn sie die Liste wirklich teilen.
  * „Heute“ aus dem stündlich erneuerten Datum (`heuteBerlin`), alles statisch.
@@ -99,38 +99,32 @@ export default async function VeranstaltungenSeite() {
           ) : undefined
         }
       />
-      {liste.length ? (
-        <div className="relative z-10 mx-auto max-w-(--container-inhalt) px-4 md:-mt-8 md:px-8">
-          <Wochenband liste={liste} heute={heute.datum} sprache={sprache} nurBild />
-        </div>
-      ) : null}
-      <div className="py-abschnitt">
-        <VeranstaltungsFilter
-          kopf={<Abschnittskopf titel={t('kommend')} />}
-          kategorien={filter.map((k) => ({ schluessel: k, label: tk(`kat_${k}`) }))}
-          zaehlTexte={zaehlTexte}
-          texte={{ gruppe: t('kategorie'), alle: t('alle') }}
-          kinder={
-            liste.length ? (
-              <div className="flex flex-col gap-14 md:gap-20">
-                {naechster ? (
-                  <div data-gleitet="naechster" data-kategorie={kategorienVon(naechster).join(' ')} className="bg-sand">
-                    <NaechsterTermin v={naechster} sprache={sprache} />
-                  </div>
-                ) : null}
-                {weitere.length ? <TerminRegister liste={weitere} imTeppich={imTeppich} abTag={abTag} sprache={sprache} /> : null}
-              </div>
-            ) : (
-              <div className="mx-auto max-w-(--container-inhalt) px-4 md:px-8">
-                <Leerzustand titel={t('leerTitel')} text={ts('keineVeranstaltungen')} />
-              </div>
-            )
-          }
-          kinderGefiltert={Object.fromEntries(
-            filter.map((k) => [k, <TerminRegister key={k} liste={inFilter(k)} imTeppich={imTeppich} abTag={abTag} sprache={sprache} />]),
-          )}
-        />
-      </div>
+      <VeranstaltungsFilter
+        band={liste.length ? <Wochenband liste={liste} heute={heute.datum} sprache={sprache} nurBild /> : null}
+        kopf={<Abschnittskopf titel={t('kommend')} />}
+        kategorien={filter.map((k) => ({ schluessel: k, label: tk(`kat_${k}`) }))}
+        zaehlTexte={zaehlTexte}
+        texte={{ gruppe: t('kategorie'), alle: t('alle') }}
+        kinder={
+          liste.length ? (
+            <div className="flex flex-col gap-14 md:gap-20">
+              {naechster ? (
+                <div data-gleitet="naechster" data-kategorie={kategorienVon(naechster).join(' ')} className="bg-sand">
+                  <NaechsterTermin v={naechster} sprache={sprache} />
+                </div>
+              ) : null}
+              {weitere.length ? <TerminRegister liste={weitere} imTeppich={imTeppich} abTag={abTag} sprache={sprache} /> : null}
+            </div>
+          ) : (
+            <div className="mx-auto max-w-(--container-inhalt) px-4 md:px-8">
+              <Leerzustand titel={t('leerTitel')} text={ts('keineVeranstaltungen')} />
+            </div>
+          )
+        }
+        kinderGefiltert={Object.fromEntries(
+          filter.map((k) => [k, <TerminRegister key={k} liste={inFilter(k)} imTeppich={imTeppich} abTag={abTag} sprache={sprache} />]),
+        )}
+      />
       <Mithelfen bedarf={bedarfOhneTermin(freiePlaetze, heute.datum)} />
       <JahrVerweis />
       <KalenderAbo sprache={sprache} />

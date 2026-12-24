@@ -117,6 +117,20 @@ for (const liste of LISTEN) {
       treffer.push(anzahl);
       // Kategorie des Termins oder die Gruppe, für die er gedacht ist (KT und KGT unter „Frauen“, GT und KGT unter „Jugend“)
       const schluessel = KATEGORIE_SCHLUESSEL[kategorien(t).indexOf(kategorie)];
+      // Der Filter greift auch in den Wochenteppich: Fremde Felder ziehen sich auf einen Streifen zurück, eigene bleiben ganz
+      const felder = page.locator('.woche-wahl [data-fuer] > .woche-block, .woche-wahl [data-fuer] > .wochenbild-farbe');
+      await expect
+        .poll(() =>
+          felder.evaluateAll(
+            (alle, k) =>
+              alle.every((feld) => {
+                const eigenes = feld.parentElement!.dataset.fuer!.split(' ').includes(k);
+                return getComputedStyle(feld).clipPath.startsWith('inset(-') === eigenes;
+              }),
+            schluessel,
+          ),
+        )
+        .toBe(true);
       const zeilen = page.locator('main li[data-kategorie]');
       await expect(zeilen).toHaveCount(anzahl);
       for (const zeile of await zeilen.all()) await expect(zeile).toHaveAttribute('data-kategorie', new RegExp(`(^| )${schluessel}( |$)`));

@@ -12,6 +12,7 @@ import { stern } from '@/lib/ornament/stern';
 import { cn } from '@/lib/utils';
 import { ladeGebetszeitenAbHeute } from '@/server/queries/gebetszeiten';
 import { mitStrich } from '@/components/website/umbruch';
+import { type Kategorie, kategorienVon } from './gruppen';
 import { type WochenQuelle, type WochenTag, wochenband } from './wochenband';
 import { lichtabschnitte, spurenVon, wochenachse } from './wochenachse';
 
@@ -24,7 +25,7 @@ const BREITE = { frei: 0.6, einer: 1, zwei: 1.75 };
 /** Feld eines Termins in der Farbe der Organisation (weiße Schrift ≥ 5:1) */
 const GLASUR = { at: 'bg-org-at-text', kt: 'bg-org-kt', gt: 'bg-org-gt-text', kgt: 'bg-org-kgt' } as const;
 
-type Quelle = WochenQuelle & { organisation?: keyof typeof GLASUR | null };
+type Quelle = WochenQuelle & { organisation?: keyof typeof GLASUR | null; kategorie?: Kategorie };
 
 /** Kalendertag (JJJJ-MM-TT) als Mittag UTC: für Wochentag und Tageszahl unabhängig von der Zeitzone des Servers. */
 function mittag(datum: string): Date {
@@ -49,6 +50,9 @@ function lageVon(termin: WochenTag['termine'][number], quelle: Quelle | undefine
   return {
     termin,
     organisation: quelle?.organisation ?? 'at',
+    fuer: quelle?.kategorie
+      ? kategorienVon({ kategorie: quelle.kategorie, organisation: quelle.organisation ?? null }).join(' ')
+      : undefined,
     beginn,
     ende: dauer === null ? null : new Date(beginn.getTime() + dauer),
     offen: dauer === null,
@@ -77,15 +81,21 @@ function Borte({ className }: { className: string }) {
   );
 }
 
-/** Öllampe in der Nische: Sie brennt an Tagen, an denen etwas stattfindet */
-function Nischenlampe({ an }: { an: boolean }) {
+/** Öllampe in der Nische: Sie brennt an Tagen, an denen etwas stattfindet; `fuer` nennt die Filter, unter denen das gilt */
+function Nischenlampe({ termine }: { termine: readonly { fuer?: string }[] }) {
+  const an = termine.length > 0;
   return (
-    <svg aria-hidden="true" viewBox="0 0 48 88" className={cn('woche-lampe', an && 'woche-lampe-an')}>
-      {an ? <circle cx="24" cy="66" r="22" className="fill-lampe opacity-60" /> : null}
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 48 88"
+      data-fuer={an ? termine.map((x) => x.fuer).join(' ') : undefined}
+      className={cn('woche-lampe', an && 'woche-lampe-an')}
+    >
+      {an ? <circle cx="24" cy="66" r="22" className="woche-lampe-schein fill-lampe" fillOpacity="0.6" /> : null}
       <path d="M24 0V28M24 28 12 45M24 28 36 45" fill="none" strokeWidth="1.6" className="stroke-gold-tief" />
-      <path d="M10 44H38L32 56C43 61 43 74 30 80H18C5 74 5 61 16 56Z" className={an ? 'fill-koralle' : 'fill-gold-tief'} />
-      <path d="M18 80H30L34 86H14Z" className={an ? 'fill-koralle' : 'fill-gold-tief'} />
-      {an ? <path d={stern(8, 7.5, 5.6)} transform="translate(24 67)" className="fill-lampe" /> : null}
+      <path d="M10 44H38L32 56C43 61 43 74 30 80H18C5 74 5 61 16 56Z" className={an ? 'woche-lampe-glas' : 'fill-gold-tief'} />
+      <path d="M18 80H30L34 86H14Z" className={an ? 'woche-lampe-glas' : 'fill-gold-tief'} />
+      {an ? <path d={stern(8, 7.5, 5.6)} transform="translate(24 67)" className="woche-lampe-schein fill-lampe" /> : null}
     </svg>
   );
 }
@@ -96,6 +106,9 @@ function Nischenlampe({ an }: { an: boolean }) {
  * wenige Minuten), oben der früheste, unten der späteste Termin der Woche (`wochenachse`). Jedes Feld liegt genau dort, wo der
  * Termin stattfindet, und ist so hoch, wie er dauert; gleichzeitige Termine stehen nebeneinander (`spurenVon`), was dann noch
  * fehlt, zählt „+n“ (Bildschirmleser hören alle). In den Nischen mit Terminen brennt die Lampe.
+ *
+ * Auf der Veranstaltungsseite greift der Filter in den Teppich (`.woche-wahl`, `data-fuer`): Was nicht dazugehört, zieht sich auf einen
+ * schmalen Streifen seiner Farbe zurück, und an Tagen ohne Treffer geht die Lampe aus.
  *
  * Unter 80rem ist die Woche eine Liste: Uhrzeit groß, Titel, darunter ein Strich, der die Lage im Tag maßstäblich zeigt. Am Telefon
  * steht davor derselbe Teppich klein (`Wochenbild`): sieben Nischen, die Uhrzeit im Feld; die Liste nennt dann nur Tage mit Termin.
@@ -212,7 +225,7 @@ export async function Wochenband({
                 </span>
               </span>
               <div className="wochenbild-nische">
-                <Nischenlampe an={tag.termine.length > 0} />
+                <Nischenlampe termine={tag.termine} />
                 {/* Ohne Tastatur und Vorlesen: Beides führt die Liste. Wer die Nische antippt, landet beim Termin */}
                 <div>
                   {tag.termine.map((x) =>
@@ -222,6 +235,7 @@ export async function Wochenband({
                         href={{ pathname: '/veranstaltungen/[slug]', params: { slug: x.termin.slug } }}
                         tabIndex={-1}
                         data-morph-karte={`v-${x.termin.slug}`}
+                        data-fuer={x.fuer}
                         className="wochenbild-feld zeit text-weiss no-underline hover:text-weiss"
                         style={
                           {
@@ -300,7 +314,7 @@ export async function Wochenband({
                     </span>
                   </span>
                   <div className="woche-nische">
-                    <Nischenlampe an={tag.termine.length > 0} />
+                    <Nischenlampe termine={tag.termine} />
                     {tag.termine.length ? (
                       <ul className="woche-termine">
                         {tag.termine.map((x) => {
@@ -320,6 +334,7 @@ export async function Wochenband({
                             <li
                               key={schluessel}
                               data-morph-karte={`v-${x.termin.slug}`}
+                              data-fuer={x.fuer}
                               className="woche-termin"
                               style={
                                 {
