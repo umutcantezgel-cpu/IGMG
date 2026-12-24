@@ -58,14 +58,18 @@ function vorfuehrungsVerzeichnis(): string {
   const quelle = join(/*turbopackIgnore: true*/ process.cwd(), VORFUEHRUNG_ORDNER);
   if (!existsSync(/*turbopackIgnore: true*/ join(quelle, INHALT_DATEI))) throw new Error('Vorführung: Schnappschuss der Datenbank fehlt.');
   raeumeBeendeteAuf(tmpdir(), 'igmg-vorfuehrung-');
-  const ziel = join(/*turbopackIgnore: true*/ tmpdir(), `igmg-vorfuehrung-${process.pid}`);
+  // Next rechnet in der Entwicklung Seitenparameter in einem eigenen Faden aus: gleiche Prozess-ID, eigener Speicher. Teilen
+  // sich beide einen Ordner, löscht der zweite dem ersten die offenen Dateien („could not open file“, „File exists“).
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { threadId } = require('node:worker_threads') as typeof import('node:worker_threads');
+  const ziel = join(/*turbopackIgnore: true*/ tmpdir(), `igmg-vorfuehrung-${process.pid}${threadId ? `-${threadId}` : ''}`);
   rmSync(/*turbopackIgnore: true*/ ziel, { recursive: true, force: true });
   entpackeSchnappschuss(quelle, ziel);
   return ziel;
 }
 
 /**
- * Löscht Datenbank-Kopien, deren Prozess nicht mehr läuft (Ordner `<praefix><Prozess-ID>`, je etwa 200 MB). Next beendet
+ * Löscht Datenbank-Kopien, deren Prozess nicht mehr läuft (Ordner `<praefix><Prozess-ID>[-<Faden>]`, je etwa 200 MB). Next beendet
  * seine Prozesse ohne „exit“-Ereignis; ohne das Aufräumen füllen die Kopien beim Entwickeln die Platte.
  */
 function raeumeBeendeteAuf(basis: string, praefix = '') {
@@ -74,8 +78,8 @@ function raeumeBeendeteAuf(basis: string, praefix = '') {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { join } = require('node:path') as typeof import('node:path');
   for (const eintrag of readdirSync(/*turbopackIgnore: true*/ basis)) {
-    const nummer = eintrag.startsWith(praefix) ? eintrag.slice(praefix.length) : '';
-    if (!/^\d+$/.test(nummer) || Number(nummer) === process.pid) continue;
+    const nummer = eintrag.startsWith(praefix) ? /^(\d+)(-\d+)?$/.exec(eintrag.slice(praefix.length))?.[1] : undefined;
+    if (!nummer || Number(nummer) === process.pid) continue;
     try {
       process.kill(Number(nummer), 0);
     } catch (fehler) {
