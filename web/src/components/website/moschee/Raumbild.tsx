@@ -142,9 +142,10 @@ function Hof({ roh }: Roh) {
         <path className="raum-strahl" d="M120 640V716M196 640V716M268 640V716M344 640V716" />
       </g>
       {[120, 196, 268, 344].map((x) => (
+        // Schwanenhals auf einer Fußplatte: Ein T sähe in klein wie ein Kreuz aus, ein runder Griff wie ein Kopf
         <path
           key={x}
-          d={`M${x - 14} 620H${x + 14}V632H${x + 4}V644H${x - 4}V632H${x - 14}Z`}
+          d={`M${x - 26} 656V648H${x - 19}V622A12 12 0 0 1 ${x + 5} 622V640H${x - 5}V622A2 2 0 0 0 ${x - 9} 622V648H${x - 2}V656Z`}
           className="fill-gold stroke-tinte"
           strokeWidth="1.5"
         />
