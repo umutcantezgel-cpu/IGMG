@@ -121,5 +121,5 @@ Nachbauten einzelner Seiten.
 - 24.12.2026: Leise Seite `/todesfall` (Welle 24, Block O): Beileid und Kontakt zuerst, drei Blätter, ein Blatt A4 im Druck. Fristen am Gesetzestext
   nachgelesen, bis zur Freigabe als Entwurf gekennzeichnet und für Suchmaschinen gesperrt (M-167).
 - 24.12.2026: Welle 24, Blöcke K und M: Verslineal und Pult im Koran-Leser; „Freitage“ im Jahresbild mit der eigenen Mittagspause und einem Blatt für
-  das Gespräch; „Geht Ihre Uhr richtig?“ und eine Moschee-Anzeige, die sich selbst richtet und wach bleibt. Alle öffentlichen Seiten erstmals
-  bei 820 und 1920 px angesehen: drei kleine Stellen gerichtet, am großen Bildschirm trägt die Gestaltung.
+  das Gespräch; „Geht Ihre Uhr richtig?“ und eine Moschee-Anzeige, die sich selbst richtet und wach bleibt. Zwanzig öffentliche Hauptseiten
+  erstmals bei 820 und 1920 px angesehen: zwei kleine Stellen am Tablet gerichtet (Schnellzugriff im Fuß, Nummern der Surenliste).
