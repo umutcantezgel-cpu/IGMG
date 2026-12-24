@@ -38,8 +38,13 @@ test('Reihe von Diensten anlegen, ändern, ausfallen lassen und löschen', async
   expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()).violations).toEqual([]);
 
   // Vier Dienste, jede Woche, über Mitternacht; drei haben mündlich zugesagt
+  // Das Wort des Bildes steht als Titel da, bis jemand selbst schreibt
   await wahl('Putzen').click();
+  await expect(feld(/^Titel \(Pflichtfeld\)/)).toHaveValue('Putzen');
   await feld(/^Titel \(Pflichtfeld\)/).fill(titel);
+  await wahl('Handwerk').click();
+  await wahl('Putzen').click();
+  await expect(feld(/^Titel \(Pflichtfeld\)/)).toHaveValue(titel);
   await feld(/^Tag/).fill(tag(3));
   await feld(/^Von/).fill('23:00');
   await feld(/^Bis \(/).fill('00:30');
@@ -51,8 +56,13 @@ test('Reihe von Diensten anlegen, ändern, ausfallen lassen und löschen', async
   await expect(main.getByText(/^Das ergibt 4 Dienste, der letzte am /).filter({ visible: true })).toBeVisible();
   await main.getByText('Erst als Entwurf').filter({ visible: true }).click();
   await knopf('4 Dienste anlegen').click();
-  await expect(page).toHaveURL(/\/verwaltung\/ehrenamt\?angelegt=4$/);
+  await expect(page).toHaveURL(/\/verwaltung\/ehrenamt\?angelegt=4&neu=[0-9a-f-]{36}$/);
   await expect(main.getByText('4 Dienste sind angelegt.')).toBeInViewport();
+  // Die Meldung nennt den ersten und führt zu seiner Zeile
+  await expect(main.getByRole('status').filter({ hasText: `Der erste: ${titel}` })).toBeVisible();
+  await main.getByRole('link', { name: 'Zur Zeile', exact: true }).click();
+  await expect(main.locator('li:target')).toContainText(titel);
+  await expect(main.locator('li:target')).toBeInViewport();
 
   // Weniger Plätze als mündliche Zusagen geht nicht; der Tag einer ganzen Reihe bleibt
   await main

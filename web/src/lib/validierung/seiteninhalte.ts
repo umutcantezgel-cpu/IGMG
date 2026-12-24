@@ -80,7 +80,7 @@ export const kontaktInhalt = z.object({
   /** Besuchstext (Contact.dc.html:65; tr/en Bestand Contact.tsx:132, 188). */
   besuchstext: mehrsprachig(500).default({
     de: 'Alle Menschen sind herzlich eingeladen, unsere Moschee zu besuchen. Führungen sind nach Vereinbarung möglich.',
-    tr: 'Tüm insanlar camiamizi ziyaret etmeye davetlidir. Rehberli turlar randevu ile mümkündür.',
+    tr: 'Tüm insanlar camimizi ziyaret etmeye davetlidir. Rehberli turlar randevu ile mümkündür.',
     en: 'All people are cordially invited to visit our mosque. Guided tours are available by appointment.',
   }),
   /** Einleitung des Notfallkontakts (Contact.dc.html:45; tr/en Bestand Contact.tsx:127, 183). */

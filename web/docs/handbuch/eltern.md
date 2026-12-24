@@ -32,7 +32,8 @@ Abgleich oder eingeschalteten Gruppen der Lern-App.
 **Gut zu wissen**
 
 - Die Lehrkraft sieht die Abmeldung, sobald sie die Anwesenheit einträgt. Ihr Kind steht dort schon als entschuldigt.
-- Kommt Ihr Kind doch? Tippen Sie auf „Der Lehrkraft schreiben“. Sie trägt es dann ein.
+- Kommt Ihr Kind doch? Tippen Sie auf „In den Elternkanal schreiben“. Die Lehrkraft trägt es dann ein. Im Kanal lesen alle Eltern der
+  Gruppe mit.
 - Eine Krankheit müssen Sie nie nennen. Darum gibt es kein Feld dafür.
 
 ### Schon heute für später abmelden {#spaeter-abmelden}

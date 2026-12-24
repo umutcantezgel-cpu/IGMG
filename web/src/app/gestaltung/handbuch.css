@@ -566,6 +566,13 @@
   }
 }
 
+/* Auf Papier hat das Band nichts zu suchen; `print:hidden` allein unterliegt der Regel oben */
+@media print {
+  .hb-aufhaenger {
+    display: none;
+  }
+}
+
 /* ---------- Das Blatt ---------- */
 .hb-blatt {
   --hb-breite: 26rem;

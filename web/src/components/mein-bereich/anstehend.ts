@@ -201,6 +201,8 @@ async function abmeldeworte(sprache: Locale): Promise<Abmeldeworte> {
     nicht: roh('nicht'),
     doch: t('doch'),
     schreiben: t('schreiben'),
+    mitleser: t('mitleser'),
+    gesehen: t('gesehen'),
     sagen: t('sagen'),
     heute: t('heute'),
     morgen: t('morgen'),

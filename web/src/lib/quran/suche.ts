@@ -18,9 +18,9 @@ export function sucheNormal(text: string): string {
     .replace(/q/g, 'k');
 }
 
-/** Suchschlüssel einer Sure für das Attribut `data-suche`: Umschrift und arabischer Name, vereinfacht. */
-export function surenSchluessel(umschrift: string, nameAr: string): string {
-  return `${sucheNormal(umschrift)} ${sucheNormal(nameAr)}`;
+/** Suchschlüssel einer Sure für das Attribut `data-suche`: alle ihre Namen (Umschrift, türkisch, arabisch), vereinfacht. */
+export function surenSchluessel(...namen: string[]): string {
+  return [...new Set(namen.map(sucheNormal))].join(' ');
 }
 
 /** Passt die Sure zur Eingabe? Ziffern: genau diese Nummer; sonst Teilstück des Schlüssels. Leere Eingabe: alle. */

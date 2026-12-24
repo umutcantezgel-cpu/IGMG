@@ -108,6 +108,10 @@
   .randrose-fuge > .randrose {
     left: calc(var(--stern) * -1 - 0.4rem);
   }
+  /* Suche ohne Treffer: Ohne Zeile hat der Stern keinen Ort */
+  .randrose-feld:not(:has(.randrose-zeile:not([hidden]))) > .randrose {
+    display: none;
+  }
   .reiter[aria-selected='true'] {
     anchor-name: --reiter, --reiter-stern;
   }

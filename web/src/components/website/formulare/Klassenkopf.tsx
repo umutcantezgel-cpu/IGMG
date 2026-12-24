@@ -35,7 +35,7 @@ export function Klassenkopf({
             {tuer.bild}
           </span>
           <p className="flex min-w-0 flex-col gap-1">
-            <strong className="font-display text-24 leading-tight font-bold text-gold md:text-30">{tuer.titel}</strong>
+            <strong className="font-display text-24 leading-tight font-bold text-licht-text md:text-30">{tuer.titel}</strong>
             <span className="text-18 leading-snug md:text-20">{tuer.zeile}</span>
           </p>
         </div>

@@ -1,0 +1,116 @@
+{
+  "de": {
+    "testband": {
+      "satz": "Testversion mit Beispieldaten – Änderungen werden nicht dauerhaft gespeichert.",
+      "kurz": "Testversion",
+      "angemeldetAls": "Angemeldet als",
+      "wechseln": "Benutzer wechseln",
+      "wechselnKurz": "Wechseln",
+      "konten": {
+        "admin": {
+          "name": "Administration"
+        },
+        "redaktion": {
+          "name": "Redaktion"
+        },
+        "bildung": {
+          "name": "Bildung"
+        },
+        "vorstand": {
+          "name": "Vorstand"
+        },
+        "imam": {
+          "name": "Imam"
+        },
+        "mitglieder": {
+          "name": "Mitgliederverwaltung"
+        },
+        "lehrkraft": {
+          "name": "Lehrkraft"
+        },
+        "eltern": {
+          "name": "Eltern"
+        },
+        "kind": {
+          "name": "Kind"
+        }
+      }
+    }
+  },
+  "tr": {
+    "testband": {
+      "satz": "Örnek verilerle deneme sürümü: Değişiklikler kalıcı olarak kaydedilmez.",
+      "kurz": "Deneme sürümü",
+      "angemeldetAls": "Giriş yapan:",
+      "wechseln": "Kullanıcı değiştir",
+      "wechselnKurz": "Değiştir",
+      "konten": {
+        "admin": {
+          "name": "Yönetici"
+        },
+        "redaktion": {
+          "name": "Yayın ekibi"
+        },
+        "bildung": {
+          "name": "Eğitim"
+        },
+        "vorstand": {
+          "name": "Yönetim Kurulu"
+        },
+        "imam": {
+          "name": "İmam"
+        },
+        "mitglieder": {
+          "name": "Üye işleri"
+        },
+        "lehrkraft": {
+          "name": "Öğretmen"
+        },
+        "eltern": {
+          "name": "Veli"
+        },
+        "kind": {
+          "name": "Çocuk"
+        }
+      }
+    }
+  },
+  "en": {
+    "testband": {
+      "satz": "Test version with sample data. Changes are not saved permanently.",
+      "kurz": "Test version",
+      "angemeldetAls": "Signed in as",
+      "wechseln": "Switch user",
+      "wechselnKurz": "Switch",
+      "konten": {
+        "admin": {
+          "name": "Administration"
+        },
+        "redaktion": {
+          "name": "Editorial team"
+        },
+        "bildung": {
+          "name": "Education"
+        },
+        "vorstand": {
+          "name": "Board"
+        },
+        "imam": {
+          "name": "Imam"
+        },
+        "mitglieder": {
+          "name": "Membership"
+        },
+        "lehrkraft": {
+          "name": "Teacher"
+        },
+        "eltern": {
+          "name": "Parent"
+        },
+        "kind": {
+          "name": "Child"
+        }
+      }
+    }
+  }
+}

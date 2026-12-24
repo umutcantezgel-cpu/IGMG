@@ -8,7 +8,7 @@ import { TAG } from '@/lib/cache/tags';
 import { entscheide } from '@/lib/funktionen';
 import { text } from '@/lib/i18n/inhalt';
 import { ohnePlatzhalter } from '@/lib/inhalt/platzhalter';
-import { surenFuer } from '@/lib/quran/surennamen';
+import { surenFuer, surenName } from '@/lib/quran/surennamen';
 import { ladeKopfMenue } from '@/server/queries/menues';
 import { ladeNachrichten } from '@/server/queries/nachrichten';
 import { ladeQuranStand } from '@/server/queries/quran';
@@ -141,7 +141,7 @@ export async function suchVerzeichnis(sprache: Locale): Promise<VerzeichnisEintr
       sofortEintrag({
         art: 'sure',
         titel: s.umschrift,
-        auch: s.quellname,
+        auch: [s.quellname, surenName(s.nr, '', 'tr')],
         text: tq('sureNr', { nr: s.nr }),
         href: weg({ pathname: '/quran/[sure]', params: { sure: String(s.nr) } }),
         nr: s.nr,

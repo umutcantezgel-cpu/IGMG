@@ -33,6 +33,7 @@ describe('Adressen der Lern-App', () => {
     expect(lernAdresse('tr', '')).toBe('/lern-app/tr');
     expect(oberflaecheVon('/lern-app/tr/einstellungen')).toBe('tr');
     expect(oberflaecheVon('/lern-app/ar?x=1')).toBe('ar');
+    expect(oberflaecheVon('/lern-app/ar#x')).toBe('ar');
     expect(oberflaecheVon('/lern-app/en')).toBeNull();
     expect(oberflaecheVon('/mein-bereich')).toBeNull();
   });
@@ -43,6 +44,7 @@ describe('Adressen der Lern-App', () => {
     for (const boese of [
       '/lern-app/de/anmelden',
       '/lern-app/de/anmelden?weiter=/lern-app/de',
+      '/lern-app/de/anmelden#x',
       '/lern-app/xx',
       '/lern-app/de/../verwaltung',
       '/lern-app/de/Gross',

@@ -76,6 +76,8 @@ import ehrenamt from './ehrenamt.json';
 // Die gemeinsame Tafel (Welle 30)
 import tafel from './tafel.json';
 import hilfe from './hilfe.json';
+// Band der Vorführung über den Bereichen hinter der Anmeldung (ADR 0052)
+import testband from './testband.json';
 type Teil = Record<string, unknown>;
 export type BereichsDatei = { de: Teil; tr: Teil; en: Teil };
 
@@ -146,4 +148,5 @@ export const BEREICHE: Record<string, BereichsDatei> = {
   ehrenamt,
   tafel,
   hilfe,
+  testband,
 };

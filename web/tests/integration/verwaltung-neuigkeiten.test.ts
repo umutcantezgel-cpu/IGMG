@@ -409,14 +409,33 @@ describe('Verwaltung › Neuigkeiten (V03)', () => {
       expect((await ladeNachrichten()).map((n) => n.id)).not.toContain(id);
 
       await alsRedaktion();
-      expect(
-        await speichereNeuigkeit({}, formular(eingabe('V03 Oeffentlich pruefen', { id, status: 'veroeffentlicht', kurztextDe: 'Kurz.' }))),
-      ).toEqual({ gespeichert: expect.any(Number) });
+      const eingabeOeffentlich = eingabe('V03 Oeffentlich pruefen', { id, status: 'veroeffentlicht', kurztextDe: 'Kurz.' });
+      // Der Schritt auf die Website führt zu „Es hängt.“; jedes weitere Speichern bleibt still
+      await expect(speichereNeuigkeit({}, formular(eingabeOeffentlich))).rejects.toMatchObject({
+        ziel: `/verwaltung/neuigkeiten/${id}?haengt=1`,
+      });
       const oeffentlich = await ladeNachricht('v03-oeffentlich-pruefen');
       expect(oeffentlich?.id).toBe(id);
       expect(oeffentlich?.kurztext?.de).toBe('Kurz.');
       expect((await ladeNachrichten()).map((n) => n.id)).toContain(id);
       expect(aufrufe.updateTag).toEqual(['nachrichten', `nachricht:${id}`]);
+      expect(await speichereNeuigkeit({}, formular(eingabeOeffentlich))).toEqual({ gespeichert: expect.any(Number) });
+    });
+
+    it('Trauerfall und Datum in der Zukunft: Das Veröffentlichen eines Entwurfs bleibt beim leisen Hinweis', async () => {
+      await alsRedaktion();
+      const trauer = await anlegen(eingabe('V03 Trauerfall in der Gemeinde'));
+      const spaeter = await anlegen(eingabe('V03 Erscheint spaeter'));
+      const still = { gespeichert: expect.any(Number) };
+      expect(
+        await speichereNeuigkeit({}, formular(eingabe('V03 Trauerfall in der Gemeinde', { id: trauer, status: 'veroeffentlicht' }))),
+      ).toEqual(still);
+      expect(
+        await speichereNeuigkeit(
+          {},
+          formular(eingabe('V03 Erscheint spaeter', { id: spaeter, status: 'veroeffentlicht', veroeffentlichtAm: '2099-01-01T10:00' })),
+        ),
+      ).toEqual(still);
     });
 
     it('Papierkorb blendet den Beitrag öffentlich und in der Liste aus; Wiederherstellen macht ihn wieder sichtbar', async () => {

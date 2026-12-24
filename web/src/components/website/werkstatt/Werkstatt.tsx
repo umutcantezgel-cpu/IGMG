@@ -101,6 +101,7 @@ export function Werkstatt({ texte, kopfHandy, kopfAusmalbuch, wegBuchstaben }: T
   const [ansage, setAnsage] = useState('');
   const [meldung, setMeldung] = useState('');
   const zuletzt = useRef<number | null>(null);
+  const oben = useRef<HTMLElement>(null);
   const unten = useRef<HTMLDivElement>(null);
   const nah = useInSicht(unten, '1200px');
 
@@ -123,6 +124,8 @@ export function Werkstatt({ texte, kopfHandy, kopfAusmalbuch, wegBuchstaben }: T
       setRaster(stand.raster);
       setBemalung({ raster: stand.raster, farben: stand.farben });
       setInnen(stand.innen);
+      // Zu `#m=…` gibt es kein Element: Wer von weit unten auf einer anderen Seite kommt, stünde sonst neben der Wand
+      oben.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
     };
     const ruf = () => void lies().catch(() => undefined);
     ruf();
@@ -270,7 +273,11 @@ export function Werkstatt({ texte, kopfHandy, kopfAusmalbuch, wegBuchstaben }: T
 
   return (
     <>
-      <section aria-label={texte.wand} className="mx-auto max-w-(--container-inhalt) px-4 pt-2 pb-abschnitt md:px-8 md:pt-14">
+      <section
+        ref={oben}
+        aria-label={texte.wand}
+        className="mx-auto max-w-(--container-inhalt) scroll-mt-4 px-4 pt-2 pb-abschnitt md:px-8 md:pt-14"
+      >
         <div className="gap-x-14 gap-y-5 max-lg:flex max-lg:flex-col md:gap-y-10 lg:grid lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-start">
           <div className="flex flex-col gap-3 max-md:sticky max-md:top-0 max-md:z-1 max-md:-mx-4 max-md:bg-papier max-md:px-4 max-md:py-2 md:gap-5 lg:sticky lg:top-24">
             <div

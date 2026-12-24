@@ -102,7 +102,7 @@ export default async function LehrplanPlanerSeite({ searchParams }: PageProps<'/
             {/* Am Telefon eine Wischreihe, die gewählte Gruppe steht gleich im Bild */}
             <ul className="flex gap-2 max-md:-mx-4 max-md:[scrollbar-width:none] max-md:overflow-x-auto max-md:px-4 md:flex-wrap">
               {gruppen.map((g) => (
-                <li key={g.id} className={cn('max-md:shrink-0', g.id === daten.gruppe.id && '[scroll-initial-target:nearest]')}>
+                <li key={g.id} className={cn('max-md:shrink-0', g.id === daten.gruppe.id && 'max-md:[scroll-initial-target:nearest]')}>
                   <NextLink
                     href={`/verwaltung/lehrplan/planer?gruppe=${g.id}`}
                     aria-current={g.id === daten.gruppe.id ? 'page' : undefined}

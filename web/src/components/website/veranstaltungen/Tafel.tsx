@@ -21,6 +21,8 @@ export async function Tafel({ tafel }: { tafel: OeffentlicheTafel }) {
   const sprache = (await getLocale()) as Locale;
   const [t, konten] = await Promise.all([getTranslations('tafel'), funktionAn('konten')]);
   const frei = freieTeller(tafel.gedecke);
+  // Dieselbe Tafel in „Mein Bereich“ (`id` in `mein-bereich/ehrenamt/Tafel.tsx`)
+  const ziel = `tafel-${tafel.veranstaltungId}-${tafel.datum}`;
   return (
     <section id={TAFEL_ANKER} aria-labelledby="tafel-titel" className="scroll-mt-20 overflow-clip bg-(--minzgrund) print:hidden">
       <Speisenvorrat speisen={tafel.gedecke.map((g) => g.speise)} />
@@ -59,7 +61,7 @@ export async function Tafel({ tafel }: { tafel: OeffentlicheTafel }) {
           <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-2 lg:mt-10">
             {konten ? (
               <Link
-                href={{ pathname: '/anmelden', query: { weiter: pfadFuer('/mein-bereich/ehrenamt', sprache) } }}
+                href={{ pathname: '/anmelden', query: { weiter: pfadFuer({ pathname: '/mein-bereich/ehrenamt', hash: ziel }, sprache) } }}
                 prefetch={false}
                 className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-gruen-950 px-7 text-20 font-bold text-weiss no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss"
               >

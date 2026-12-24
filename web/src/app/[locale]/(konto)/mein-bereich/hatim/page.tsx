@@ -1,12 +1,15 @@
+import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound, redirect } from 'next/navigation';
 import { connection } from 'next/server';
+import { TEXTLINK } from '@/components/mein-bereich/Bausteine';
 import { MeinBereichRahmen } from '@/components/mein-bereich/MeinBereichRahmen';
 import { tagText } from '@/components/website/hatim/HatimKarte';
 import { HatimWandLinks } from '@/components/website/hatim/HatimWand';
 import { type Kastenworte, MeinKasten } from '@/components/website/hatim/MeinKasten';
 import { textMitSprache } from '@/components/website/Text';
+import { Link } from '@/i18n/link';
 import { pfadFuer } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { funktionAn } from '@/lib/funktionen';
@@ -19,15 +22,16 @@ export const instant = false;
 
 export async function generateMetadata(): Promise<Metadata> {
   if (!(await funktionAn('hatim'))) notFound();
-  const t = await getTranslations('hatim.bereich');
-  return { title: t('titel') };
+  const [t, k] = await Promise.all([getTranslations('hatim'), ladeKonto()]);
+  return { title: t(k?.istKind ? 'titel' : 'bereich.titel') };
 }
 
 const LEERER_KASTEN = Array.from({ length: 30 }, () => 'frei' as const);
 
 /**
  * Cüz übernehmen (B-19, Welle 26): das Ziel von „Cüz übernehmen“ auf den öffentlichen Seiten. Derselbe Kasten wie dort, hier zum
- * Antippen. Wer noch nicht angemeldet ist, kommt nach der Anmeldung hierher zurück. Nicht für Kinderkonten; Schalter aus heißt 404.
+ * Antippen. Wer noch nicht angemeldet ist, kommt nach der Anmeldung hierher zurück. Kinder können nicht übernehmen (Sperre in
+ * `hatim-cuz.ts`): Sie erfahren das und lesen von hier aus. Schalter aus heißt 404.
  */
 export default async function MeineHatimSeite() {
   await connection();
@@ -37,8 +41,19 @@ export default async function MeineHatimSeite() {
   if (!(await ladeKonto()))
     redirect(pfadFuer({ pathname: '/anmelden', query: { weiter: pfadFuer('/mein-bereich/hatim', sprache) } }, sprache));
   const k = await verlangeMeinBereich(sprache);
-  if (k.istKind) notFound();
-  const [t, hatims] = await Promise.all([getTranslations('hatim'), ladeMeineHatims(k.benutzerId, new Date())]);
+  const t = await getTranslations('hatim');
+  if (k.istKind)
+    return (
+      <MeinBereichRahmen konto={k} aktuell="hatim" titel={t('titel')} sprachZiel="/mein-bereich/hatim">
+        <p className="-mb-4 max-w-text text-20 leading-snug text-pretty md:text-24">{t('kind.text')}</p>
+        <HatimWandLinks kennung="cuz-kind" teile={LEERER_KASTEN} ohneStand />
+        <Link href="/hatim" prefetch={false} className={`${TEXTLINK} self-start`}>
+          {t('kind.weiter')}
+          <ArrowRight aria-hidden className="size-5 shrink-0" />
+        </Link>
+      </MeinBereichRahmen>
+    );
+  const hatims = await ladeMeineHatims(k.benutzerId, new Date());
   const nr = '{nr}';
   const anzahl = '{anzahl}';
   // Vorlagen mit Platzhalter: Nummer und Zahlen setzt der Kasten im Browser ein

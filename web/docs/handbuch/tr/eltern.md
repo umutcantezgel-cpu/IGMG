@@ -27,7 +27,7 @@ Resimler Almanca sayfadan alınmıştır. Düğmeler sizde de aynı yerdedir.
 **Bilmekte fayda var**
 
 - Öğretmen, yoklama alırken bildiriminizi görür. Çocuğunuz orada zaten izinli olarak yazar.
-- Çocuğunuz yine de gelecek mi? “Öğretmene yazın”a dokunun. Öğretmen bunu kaydeder.
+- Çocuğunuz yine de gelecek mi? “Veli kanalına yazın”a dokunun. Öğretmen bunu kaydeder. Kanalı grubun bütün velileri okur.
 - Çocuğunuzun hastalığını yazmanız hiçbir zaman gerekmez. Bu yüzden bunun için bir alan da yoktur.
 
 ### Sonraki bir dersi şimdiden bildirmek {#spaeter-abmelden}

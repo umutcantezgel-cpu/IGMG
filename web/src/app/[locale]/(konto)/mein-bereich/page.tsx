@@ -21,6 +21,7 @@ import { berlinerDatum, naechstesGebet } from '@/lib/gebetszeiten/naechstes';
 import { hijriText } from '@/lib/gebetszeiten/hijri';
 import { vornameAus } from '@/lib/konto/regeln';
 import { verlangeMeinBereich } from '@/lib/konto/zugang';
+import { lernAdresse } from '@/lib/lernapp/adressen';
 import { datumText, localeFuer } from '@/lib/lernen/ansicht';
 import { ladeGebetszeitenAbHeute } from '@/server/queries/gebetszeiten';
 import { zweiFaktorEingerichtet } from '@/server/queries/konto';
@@ -44,20 +45,22 @@ function kommtVonDerTuer(herkunft: string | null): boolean {
 
 /**
  * Startseite von „Mein Bereich“ (ADR 0026, ADR 0055): das Zimmer im eigenen Haus mit Begrüßung, dem, was ansteht, und dem
- * nächsten Gebet im Fenster (Moschee-Zeiten, serverseitig zum Zeitpunkt der Anfrage, ohne hochzählende Uhr), darunter drei
- * Wege in die Website als Wandnischen. Die eigenen Bereiche stehen nur in der Leiste (Welle 21, D6).
+ * nächsten Gebet im Fenster (Moschee-Zeiten, serverseitig zum Zeitpunkt der Anfrage, ohne hochzählende Uhr), darunter die
+ * Wege in die Website als Wandnischen (drei, für Kinder und Schüler mit der Lern-App vier). Die eigenen Bereiche stehen nur in
+ * der Leiste (Welle 21, D6).
  */
 export default async function MeinBereichStart({ searchParams }: PageProps<'/[locale]/mein-bereich'>) {
   // Zeit und Sitzung je Anfrage (Cache Components: `new Date()` erst nach `connection()`)
   await connection();
   const sprache = (await getLocale()) as Locale;
   const k = await verlangeMeinBereich(sprache);
-  const [t, tl, fenster, lernplattform, chatAn, zweiFaktor, sp] = await Promise.all([
+  const [t, tl, fenster, lernplattform, chatAn, lernapp, zweiFaktor, sp] = await Promise.all([
     getTranslations('meinBereich'),
     getTranslations('leiste'),
     ladeGebetszeitenAbHeute(),
     funktionAn('lernplattform'),
     funktionAn('chat'),
+    funktionAn('lernapp'),
     // wie auf der Seite „Konto“: der eingerichtete Faktor, nicht der erfüllte der Sitzung (Testzugang, ADR 0052)
     zweiFaktorEingerichtet(k.benutzerId),
     searchParams,
@@ -85,18 +88,21 @@ export default async function MeinBereichStart({ searchParams }: PageProps<'/[lo
     : null;
 
   const p = (ziel: Parameters<typeof pfadFuer>[0]) => pfadFuer(ziel, sprache);
-  const nische = (schluessel: string, ziel: Parameters<typeof pfadFuer>[0]): Nische => ({
+  const nische = (schluessel: string, href: string): Nische => ({
     schluessel,
     titel: t(`kachel.${schluessel}.titel`),
     text: t(`kachel.${schluessel}.text`),
-    href: p(ziel),
+    href,
   });
+  const lernt = k.istKind || istSchueler;
   // Nur, was in keiner Leiste steht: nichts doppelt
   const nischen = [
-    ...(k.istKind || istSchueler ? [nische('ueben', UEBEN)] : []),
-    nische('quran', '/quran'),
-    nische('gebetszeiten', '/gebetszeiten'),
-    ...(k.istKind || istSchueler ? [] : [nische('veranstaltungen', '/veranstaltungen')]),
+    ...(lernt ? [nische('ueben', p(UEBEN))] : []),
+    // Oberfläche der Lern-App wie bei `SchuelerStart`: de und en führen auf die deutsche
+    ...(lernt && lernapp ? [nische('sprachen', lernAdresse(sprache === 'tr' ? 'tr' : 'de'))] : []),
+    nische('quran', p('/quran')),
+    nische('gebetszeiten', p('/gebetszeiten')),
+    ...(lernt ? [] : [nische('veranstaltungen', p('/veranstaltungen'))]),
   ];
 
   const [anstehend, kopfzeilen] = await Promise.all([ladeAnstehendes(k, sprache, heute, lernplattform), headers()]);

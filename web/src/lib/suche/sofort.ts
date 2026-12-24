@@ -36,14 +36,14 @@ const woerter = (text: string) => [
 ];
 
 type Roh = Omit<SofortEintrag, 'formen' | 'worte'> & {
-  /** Andere Schreibweisen des Titels (Umschrift der Quelle) */
-  auch?: string;
+  /** Andere Schreibweisen des Titels (Umschrift der Quelle, türkischer Name einer Sure) */
+  auch?: string | readonly string[];
   stichworte?: string;
 };
 
 /** Eintrag des Verzeichnisses: Vergleichsformen einmal beim Bau rechnen, nicht bei jedem Tastendruck */
 export function sofortEintrag<R extends Roh>({ auch, stichworte = '', ...e }: R) {
-  const formen = [...new Set([e.titel, auch ?? '', e.ar ?? ''].map(sucheNormal).filter(Boolean))];
+  const formen = [...new Set([e.titel, ...[auch ?? []].flat(), e.ar ?? ''].map(sucheNormal).filter(Boolean))];
   return { ...e, formen, worte: woerter(`${e.titel} ${e.text} ${stichworte}`) };
 }
 

@@ -2,13 +2,14 @@ import '@/app/gestaltung/register.css';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/link';
 import { surenSchluessel } from '@/lib/quran/suche';
+import { surenName } from '@/lib/quran/surennamen';
 import type { SureKurz } from '@/server/queries/quran';
 
 /**
  * Suren-Register der Übersicht (O-Q01, ADR 0055): ab md zwei, ab xl drei, am Großbild vier Spalten kräftiger Zeilen statt 114 Kästen – Nummer, Umschrift mit
  * Ort und Verszahl, rechts der arabische Name groß als Schriftbild (Name aus der Quelle, kein Korantext). Die Linie unter
  * der Zeile zieht sich beim Hereinrollen so weit aus, wie die Sure lang ist (`suren-mass`, gleiche Rechnung wie die Skyline im Kopf). Zeile → Kopf der
- * Surenseite als Morph (morph.ts). `data-suche` trägt den vereinfachten Namen für die Suche im Browser. Ohne Vorabruf
+ * Surenseite als Morph (morph.ts). `data-suche` trägt die vereinfachten Namen für die Suche im Browser, den türkischen in jeder Sprache. Ohne Vorabruf
  * (114 große Seiten). Am Telefon höchstens 60 px je Zeile (Sichtabnahme K-3). Hinter der Nummer der Zeile unter Zeiger
  * oder Fokus sitzt ein Goldstern, der von Zeile zu Zeile gleitet (Randrosen des Mushaf, `randrose` in register.css).
  */
@@ -23,7 +24,7 @@ export async function SurenRegister({ suren }: { suren: (SureKurz & { quellname?
             key={s.nr}
             data-nr={s.nr}
             data-gleitet={s.nr}
-            data-suche={surenSchluessel(`${s.umschrift} ${s.quellname ?? ''}`, s.nameAr)}
+            data-suche={surenSchluessel(s.umschrift, s.quellname ?? s.umschrift, surenName(s.nr, '', 'tr'), s.nameAr)}
             className="randrose-zeile relative"
           >
             <Link

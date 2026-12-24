@@ -104,6 +104,10 @@ export type Abmeldeworte = {
   nicht: string;
   doch: string;
   schreiben: string;
+  /** Wer im Elternkanal mitliest */
+  mitleser: string;
+  /** Wann die Lehrkraft die Abmeldung sieht (Anwesenheitsliste, `anwesenheitsListe`) */
+  gesehen: string;
   sagen: string;
   heute: string;
   morgen: string;

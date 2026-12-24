@@ -116,7 +116,14 @@ export async function OrganizationPage({ org, inhalt, veranstaltungen, nachricht
 
   return (
     <>
-      <OrgKopf org={org} kennung={kennung} titel={name} untertitel={t(`${kennung}.subtitle`)} logoAlt={t('logoAlt', { name })} />
+      <OrgKopf
+        org={org}
+        kennung={kennung}
+        titel={name}
+        untertitel={t(`${kennung}.subtitle`)}
+        logoAlt={t('logoAlt', { name })}
+        termin={termine[0]}
+      />
 
       {/* Von „Über die …“ bis zur letzten Aktivität baut die Gruppe daneben ihr Handwerk (`werkstueck.css`); am Telefon ab den Aktivitäten */}
       <section aria-labelledby={`${org}-ueber`} className="bg-papier">

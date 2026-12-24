@@ -40,7 +40,7 @@ export function AltchaFeld({ sprache, texte }: { sprache: 'de' | 'tr' | 'en'; te
       formular.removeEventListener('pointerdown', laden);
     };
   }, [sprache, geladen]);
-  // Rückfall: Wurde das vorige Widget mitten in seiner Prüfung entfernt (Absenden, bevor „Geprüft“ erschien), startet
+  // Rückfall: Wurde das vorige Widget mitten in seiner Prüfung entfernt (Absenden, bevor „Überprüft“ erschien), startet
   // „auto: onload“ im neuen Widget nicht (ALTCHA 3.3) – dann die Prüfung selbst anstoßen.
   useEffect(() => {
     if (!geladen) return;

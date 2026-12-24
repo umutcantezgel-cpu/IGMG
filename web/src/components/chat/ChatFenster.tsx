@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronDown, CircleAlert, Flag, Phone } from 'lucide-react';
+import { ChevronDown, CircleAlert, Eye, Flag, Phone } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { Achtstern } from '@/components/website/Icons';
 import type { AbrufErgebnis, ChatNachricht } from '@/lib/chat/dienst';
@@ -31,6 +31,8 @@ export type ChatTexte = {
   eingabeGesperrt: string;
   /** Platzhalter des gesperrten Feldes, solange die Regeln nicht bestätigt sind (Grund „regelnFehlen“) */
   eingabeRegeln: string;
+  /** Nur im Elternkanal: wer mitliest, steht immer über dem Feld */
+  mitleser?: string;
   /** „Schreiben geht wieder ab 08:00 Uhr.“ – fertig mit der Öffnungszeit der Gruppe (Grund „geschlossen“) */
   wiederAb: string;
   senden: string;
@@ -457,6 +459,12 @@ export function ChatFenster({
         ) : lage.band ? (
           <SperrBand ref={sperrBand} {...lage.band} wiederAb={vor ? vor.bleibt : texte.wiederAb} />
         ) : null}
+        {texte.mitleser ? (
+          <p id="chat-mitleser" className="flex items-start gap-2 text-16 leading-snug font-bold">
+            <Eye aria-hidden className="size-5 shrink-0 text-gold" />
+            {texte.mitleser}
+          </p>
+        ) : null}
         <form
           className="grid raster-aktion items-center gap-x-2 gap-y-1.5 sm:items-end"
           onSubmit={(e) => {
@@ -483,7 +491,7 @@ export function ChatFenster({
               disabled={feldZu}
               rows={2}
               placeholder={z.schreiben === 'regelnFehlen' ? texte.eingabeRegeln : feldZu ? texte.eingabeGesperrt : texte.eingabe}
-              aria-describedby={feldZu ? undefined : 'chat-zeichen'}
+              aria-describedby={[texte.mitleser && 'chat-mitleser', !feldZu && 'chat-zeichen'].filter(Boolean).join(' ') || undefined}
               className="min-h-12 w-full resize-y rounded-md border-2 border-weiss bg-weiss px-4 py-3 text-18 text-tinte outline-weiss disabled:cursor-not-allowed disabled:resize-none disabled:border-dashed disabled:border-gruen-100 disabled:bg-gruen-950 disabled:text-gruen-100 disabled:placeholder:text-gruen-100"
             />
           </label>

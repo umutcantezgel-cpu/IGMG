@@ -4,6 +4,7 @@ import { and, eq, isNotNull, isNull, like, ne } from 'drizzle-orm';
 import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
+import { istTrauer } from '@/components/website/nachrichten/bildwahl';
 import { protokolliere } from '@/lib/audit';
 import { inhaltGeaendert } from '@/lib/cache/aktualisieren';
 import { TAG } from '@/lib/cache/tags';
@@ -49,7 +50,10 @@ async function eindeutigerSlug(wunsch: string, eigeneId?: string): Promise<strin
   for (let i = 2; ; i++) if (!vergeben.has(`${basis}-${i}`)) return `${basis}-${i}`;
 }
 
-/** Anlegen oder Ändern einer Neuigkeit. Anlegen leitet zur Bearbeitungsseite weiter, Ändern meldet den Erfolg zurück. */
+/**
+ * Anlegen oder Ändern einer Neuigkeit. Anlegen leitet zur Bearbeitungsseite weiter, Ändern meldet den Erfolg zurück. Kommt dabei ein
+ * Entwurf auf die Website, zeigt die Seite „Es hängt.“ (`?haengt=1`); ein Trauerfall und ein Datum in der Zukunft bleiben beim leisen Hinweis.
+ */
 export async function speichereNeuigkeit(_vorher: SpeicherZustand, fd: FormData): Promise<SpeicherZustand> {
   let a: Angemeldet;
   try {
@@ -132,6 +136,8 @@ export async function speichereNeuigkeit(_vorher: SpeicherZustand, fd: FormData)
   }
   aktualisiereCaches(id);
   if (!alt) redirect(`/verwaltung/neuigkeiten/${id}?angelegt=1`);
+  const jetztDraussen = daten.status === 'veroeffentlicht' && daten.veroeffentlichtAm !== null && daten.veroeffentlichtAm <= new Date();
+  if (alt.status !== 'veroeffentlicht' && jetztDraussen && !istTrauer(e.titelDe)) redirect(`/verwaltung/neuigkeiten/${id}?haengt=1`);
   return { gespeichert: Date.now() };
 }
 

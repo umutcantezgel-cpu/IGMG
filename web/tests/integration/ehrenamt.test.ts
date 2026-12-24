@@ -153,7 +153,7 @@ describe('Verwaltung', () => {
     const angelegt = await ziel(
       aktionen.legeDienstAn({}, formular(werte({ titelDe: '[Test] Reihe', abstand: 'woche', letzter: tagIn(24), ohneKonto: '1' }))),
     );
-    expect(angelegt).toBe('/verwaltung/ehrenamt?angelegt=4');
+    expect(angelegt).toMatch(/^\/verwaltung\/ehrenamt\?angelegt=4&neu=[0-9a-f-]{36}$/);
     expect(aufrufe.updateTag).toContain(TAG.dienste);
     const reihe = await db
       .select()

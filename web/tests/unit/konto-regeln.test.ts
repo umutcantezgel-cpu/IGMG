@@ -88,12 +88,27 @@ describe('Anzeigename, Rücksprung, Gerät, Passwortstärke', () => {
     expect(sichererRuecksprung('/einladung/abc_DEF-123')).toBe('/einladung/abc_DEF-123');
     expect(sichererRuecksprung('/tr/davet/abc')).toBe('/tr/davet/abc');
     expect(sichererRuecksprung('/mein-bereich/konto')).toBe('/mein-bereich/konto');
+    // Einfacher Anker: die Tafel genau dieses Termins
+    const tafel = '/tr/hesabim/gonullu#tafel-3f0c9a52-7c1e-4b0a-9a51-2d6f1c8b7e90-2027-01-04';
+    expect(sichererRuecksprung(tafel)).toBe(tafel);
     for (const boese of [
       '//evil.example',
       'https://evil.example/einladung/x',
       '/kontakt',
       '/einladung/../verwaltung',
       '/\\evil',
+      '/kontakt#tafel-1',
+      '/#/mein-bereich',
+      '//evil.example#/mein-bereich',
+      '/mein-bereich/../verwaltung#tafel-1',
+      '/mein-bereich#',
+      '/mein-bereich#a#b',
+      '/mein-bereich#a/b',
+      '/mein-bereich#:~:text=x',
+      '/mein-bereich#javascript:alert(1)',
+      '/mein-bereich#a%0d%0aSet-Cookie',
+      '/mein-bereich#a\n',
+      `/mein-bereich#${'a'.repeat(81)}`,
       '',
       5,
       null,

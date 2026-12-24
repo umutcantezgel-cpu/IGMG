@@ -27,7 +27,8 @@ Open [My account](/mein-bereich). Under “Coming up” you see the next lesson.
 **Good to know**
 
 - The teacher sees your note when taking attendance. Your child is already marked as excused there.
-- Is your child coming after all? Tap “Write to the teacher”. The teacher will then record it.
+- Is your child coming after all? Tap “Write in the parents’ channel”. The teacher will then record it. All parents of the group read
+  the channel.
 - You never have to name an illness. That is why there is no field for it.
 
 ### Reporting a later absence in advance {#spaeter-abmelden}

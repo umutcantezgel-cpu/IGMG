@@ -16,6 +16,7 @@ import { DruckKnopf } from '@/components/website/gebetszeiten/DruckKnopf';
 import { gruppiere, wocheAb, wochenspanne } from '@/lib/ehrenamt/wochen';
 import { funktionAn } from '@/lib/funktionen';
 import { berlinerDatum } from '@/lib/gebetszeiten/naechstes';
+import { datumKurz, zeitspanne } from '@/lib/i18n/format';
 import { verlangeSeitenRecht } from '@/lib/rechte/pruefe';
 import { type DienstZeile, ladeDienste, ladeTafelZeilen, type TafelZeile, zaehleLuecken } from '@/server/queries/verwaltung/ehrenamt';
 
@@ -58,6 +59,8 @@ export default async function EhrenamtVerwalten({ searchParams }: PageProps<'/[l
     const n = liste.filter(istTafel).length;
     return [n < liste.length ? t('anzahl', { n: liste.length - n }) : '', n ? tt('anzahl', { n }) : ''].filter(Boolean).join(', ');
   };
+  // Gerade angelegt: Die Meldung nennt den (ersten) Dienst und führt zu seiner Zeile
+  const neu = kommend.find((d): d is DienstZeile => !istTafel(d) && d.id === suche.neu);
   const zahl = (w: unknown) => (typeof w === 'string' && /^\d{1,2}$/.test(w) ? Number(w) : 0);
   const anlegen = (
     <div className="flex flex-wrap gap-3">
@@ -99,7 +102,24 @@ export default async function EhrenamtVerwalten({ searchParams }: PageProps<'/[l
           }
           aktion={kommend.length ? anlegen : null}
         />
-        {zahl(suche.angelegt) ? <Meldung art="erfolg">{t('angelegt', { n: zahl(suche.angelegt) })}</Meldung> : null}
+        {zahl(suche.angelegt) ? (
+          <Meldung art="erfolg">
+            <p>{t('angelegt', { n: zahl(suche.angelegt) })}</p>
+            {neu ? (
+              <p className="flex flex-wrap items-center gap-x-4 text-18 text-tinte">
+                {t('angelegtWas', {
+                  n: zahl(suche.angelegt),
+                  titel: neu.titel,
+                  tag: datumKurz(neu.beginn, 'de'),
+                  zeit: zeitspanne(neu.beginn, neu.ende, 'de'),
+                })}
+                <a href={`#dienst-${neu.id}`} className="inline-flex min-h-12 items-center underline underline-offset-4">
+                  {t('zurZeile')}
+                </a>
+              </p>
+            ) : null}
+          </Meldung>
+        ) : null}
         {zahl(suche.geloescht) ? <Meldung art="erfolg">{t('geloescht', { n: zahl(suche.geloescht) })}</Meldung> : null}
         {kommend.length === 0 ? <ListenLeer text={t('leer')} aktion={anlegen} /> : null}
         {kommend.length && !bald.length ? <p className="text-20">{t('leerBald')}</p> : null}
@@ -112,7 +132,7 @@ export default async function EhrenamtVerwalten({ searchParams }: PageProps<'/[l
           </section>
         ))}
         {spaeter.length ? (
-          <Klappe titel={t('spaeter')} stand={anzahl(spaeter)} kopfKlasse="text-24">
+          <Klappe titel={t('spaeter')} stand={anzahl(spaeter)} kopfKlasse="text-24" open={neu ? spaeter.includes(neu) : undefined}>
             <div className="pt-3">
               <Dienstliste eintraege={spaeter} jetzt={jetzt} />
             </div>

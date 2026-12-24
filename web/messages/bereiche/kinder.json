@@ -228,7 +228,9 @@
         "mehrere": "{namen} sind für {tag} abgemeldet.",
         "nicht": "Für {namen} hat es nicht geklappt. Bitte versuchen Sie es noch einmal.",
         "doch": "Kommt doch jemand?",
-        "schreiben": "Der Lehrkraft schreiben",
+        "schreiben": "In den Elternkanal schreiben",
+        "mitleser": "Dort lesen die Lehrkräfte und alle Eltern der Gruppe mit.",
+        "gesehen": "Die Lehrkraft sieht das, wenn sie die Anwesenheit einträgt.",
         "sagen": "Bitte sagen Sie es der Lehrkraft.",
         "heute": "heute",
         "morgen": "morgen"
@@ -538,7 +540,9 @@
         "mehrere": "{namen}: {tag} için gelemeyecekleri bildirildi.",
         "nicht": "{namen} için olmadı. Lütfen tekrar deneyin.",
         "doch": "Yine de geliyor mu?",
-        "schreiben": "Öğretmene yazın",
+        "schreiben": "Veli kanalına yazın",
+        "mitleser": "Orada öğretmenler ve grubun bütün velileri okur.",
+        "gesehen": "Öğretmen bunu yoklama alırken görür.",
         "sagen": "Lütfen öğretmene söyleyin.",
         "heute": "bugün",
         "morgen": "yarın"
@@ -848,7 +852,9 @@
         "mehrere": "{namen} are excused for {tag}.",
         "nicht": "It did not work for {namen}. Please try again.",
         "doch": "Coming after all?",
-        "schreiben": "Write to the teacher",
+        "schreiben": "Write in the parents’ channel",
+        "mitleser": "The teachers and all parents of the group read along there.",
+        "gesehen": "The teacher sees this when taking attendance.",
         "sagen": "Please tell the teacher.",
         "heute": "today",
         "morgen": "tomorrow"

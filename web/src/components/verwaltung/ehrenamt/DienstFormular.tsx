@@ -126,6 +126,8 @@ function Blatt({
 
   const neu = modus === 'neu';
   const [symbol, setSymbol] = useState<DienstSymbol>(symbolAus(w.symbol));
+  // Das Wort des Bildes steht als Titel da, bis jemand selbst etwas schreibt; ein geleertes Feld nimmt es wieder
+  const [titelVonHand, setTitelVonHand] = useState(Boolean(startwerte.titelDe));
   const [zeit, setZeit] = useState({ datum: w.datum ?? '', von: w.von ?? '', bis: w.bis ?? '' });
   const [zahlen, setZahlen] = useState({ plaetze: w.plaetze ?? '', ohneKonto: w.ohneKonto ?? '' });
   const [abstand, setAbstand] = useState<Abstand>(ABSTAENDE.find((a) => a === w.abstand) ?? 'einmal');
@@ -241,6 +243,11 @@ function Blatt({
                   value={s}
                   defaultChecked={symbolAus(w.symbol) === s}
                   onChange={() => setSymbol(s)}
+                  // `click`, nicht `change`: Auch das schon gewählte erste Bild gibt sein Wort (Pfeiltasten lösen es ebenso aus)
+                  onClick={(e) => {
+                    const titel = e.currentTarget.form?.elements.namedItem('titelDe');
+                    if (!titelVonHand && titel instanceof HTMLInputElement) titel.value = worte[s];
+                  }}
                   className="sr-only"
                 />
                 <Geraet symbol={s} />
@@ -254,7 +261,12 @@ function Blatt({
             ))}
           </div>
           {fehlerZeile('symbol')}
-          {feld('titelDe', t('formular.titel'), { pflicht: true, hinweis: t('formular.titelHinweis'), max: 80 })}
+          {feld('titelDe', t('formular.titel'), {
+            pflicht: true,
+            hinweis: t('formular.titelHinweis'),
+            max: 80,
+            onWert: (titel) => setTitelVonHand(titel.trim() !== ''),
+          })}
           {beschreibung('beschreibungDe', t('formular.beschreibung'), t('formular.beschreibungHinweis'))}
           <details className="klapp" {...uebersetzung}>
             <summary className="min-h-12 text-18 font-bold">{t('formular.uebersetzungen')}</summary>

@@ -389,7 +389,7 @@
     }
   }
   @container (width >= 58rem) {
-    & a {
+    &:not(.nischenreihe-vier) a {
       grid-template: 1fr auto / 7.5rem minmax(0, 1fr);
       & > .nische {
         margin-inline: 0.75rem 0;
@@ -403,6 +403,15 @@
         padding: 0.5rem 0 0.875rem 1rem;
       }
     }
+  }
+}
+/* Vier Nischen (Kinder, mit der Lern-App): zwei mal zwei, ab einer breiten Spalte alle auf einem Bord. Der Name
+   bleibt darunter: Neben der Nische wäre die Spalte zu schmal für „Gebetszeiten“ */
+.nischenreihe-vier {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: 1.25rem;
+  @container (width >= 34rem) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 /* Große Schrift: eine Nische je Zeile, der Name steht daneben auf dem Bord */

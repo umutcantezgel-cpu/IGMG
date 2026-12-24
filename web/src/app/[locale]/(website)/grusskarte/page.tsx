@@ -69,8 +69,12 @@ export default async function GrusskarteSeite() {
       <section
         id="schale"
         aria-label={t('titel')}
-        className="mx-auto max-w-(--container-inhalt) scroll-mt-4 px-4 pt-1 pb-abschnitt md:px-8 md:pt-14"
+        className="relative mx-auto max-w-(--container-inhalt) scroll-mt-4 px-4 pt-1 pb-abschnitt md:px-8 md:pt-14"
       >
+        {/* Sprungziele der Links mit Gruß (`#kandil`): Die Karte steht im Bild, der Gruß ist gewählt */}
+        {gruesse.map((g) => (
+          <span key={g.id} id={g.id} aria-hidden className="absolute top-0 scroll-mt-4" />
+        ))}
         <Grusskarte gruesse={gruesse} texte={texte} sprache={sprache} />
       </section>
       <Schalenband />

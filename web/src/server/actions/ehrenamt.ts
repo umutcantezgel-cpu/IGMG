@@ -86,7 +86,7 @@ export async function legeDienstAn(_vorher: DienstZustand, fd: FormData): Promis
   if (reihe[0].beginn <= new Date()) return { fehler: 'pruefen', feldFehler: { datum: 'vorbei' }, werte };
   const daten = dienstDaten(p.daten);
   const serie = reihe.length > 1 ? randomUUID() : null;
-  await db.transaction(async (tx) => {
+  const ersteId = await db.transaction(async (tx) => {
     const neu = await tx
       .insert(d)
       .values(
@@ -105,9 +105,10 @@ export async function legeDienstAn(_vorher: DienstZustand, fd: FormData): Promis
       { benutzerId: a.benutzerId, aktion: 'inhalt.angelegt', zielTyp: 'dienst', zielId: erster.id, details: { anzahl: neu.length } },
       tx,
     );
+    return erster.id;
   });
   inhaltGeaendert(TAG.dienste);
-  redirect(`/verwaltung/ehrenamt?angelegt=${reihe.length}`);
+  redirect(`/verwaltung/ehrenamt?angelegt=${reihe.length}&neu=${ersteId}`);
 }
 
 /** Einen Dienst ändern, auf Wunsch samt allen folgenden seiner Reihe */

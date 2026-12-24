@@ -71,6 +71,25 @@ export const GEGENSTAND: Record<string, ReactNode> = {
       <path d="m66 88 8 6-11 5z" className="fill-tinte" />
     </>
   ),
+  // Buchstabensteine: ß, ğ und Ḍād stehen für die drei Sprachen, wie in der Kurswahl der Lern-App
+  sprachen: (
+    <>
+      <path d="M8 66h52v54H8z" className="fill-gruen-950" />
+      <path d="M62 66h52v54H62z" className="fill-weiss" />
+      <path d="M35 10h52v54H35z" className="fill-gold" />
+      <g textAnchor="middle" className="font-display font-bold" fontSize="42">
+        <text x="34" y="108" lang="de" className="fill-gold">
+          ß
+        </text>
+        <text x="88" y="104" lang="tr" className="fill-gruen-800">
+          ğ
+        </text>
+        <text x="61" y="46" lang="ar" className="fill-gruen-950 font-arabic">
+          ض
+        </text>
+      </g>
+    </>
+  ),
   // Teegläser (ince belli) auf dem Tablett
   gruppe: (
     <>
@@ -220,6 +239,7 @@ export const NISCHENGLASUR: Record<string, string> = {
   unterricht: 'bg-gold text-gold-tief',
   lernweg: 'bg-gold text-gold-tief',
   ueben: 'bg-gold text-gold-tief',
+  sprachen: 'bg-salbei text-weiss',
   gruppe: 'bg-salbei text-weiss',
   hatim: 'bg-zypresse text-minze',
   ehrenamt: 'bg-minze text-gruen-800',

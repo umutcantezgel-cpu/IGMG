@@ -14,7 +14,8 @@ const nie = () => () => {};
 /**
  * Sterne der Kinder als Schalter (Welle 20, B3): Ein Tipp dreht den Stern um, er liegt als Umriss da („Emre fehlt“). Darunter klappt ein
  * Streifen auf: Grund wählen, einmal senden – für alle umgedrehten Kinder zusammen. Vorher dreht ein zweiter Tipp zurück; danach führt der
- * Weg zur Lehrkraft. Das Recht prüft der Server je Kind: Klappt es nur bei einem, steht das da, und der andere Stern bleibt umgedreht.
+ * Weg in den Elternkanal, und dabei steht, wer dort mitliest. Das Recht prüft der Server je Kind: Klappt es nur bei einem, steht das da,
+ * und der andere Stern bleibt umgedreht.
  * Ohne Browser-Programm führt der Stern auf die Seite des Kindes.
  */
 export function Sternabmeldung({
@@ -168,16 +169,26 @@ export function Sternabmeldung({
       ) : null}
 
       <div ref={status} role="status" tabIndex={-1} className="text-18 leading-snug outline-offset-4">
-        {fertig.length ? <p className="pt-2 font-bold">{satz(fertig.length === 1 ? worte.eins : worte.mehrere, fertig)}</p> : null}
+        {fertig.length ? (
+          <>
+            <p className="pt-2 font-bold">{satz(fertig.length === 1 ? worte.eins : worte.mehrere, fertig)}</p>
+            <p className="pt-1 text-16">{worte.gesehen}</p>
+          </>
+        ) : null}
         {misslungen.length ? <p className="pt-2 font-bold text-fehler">{satz(worte.nicht, misslungen)}</p> : null}
       </div>
       {fertig.length || abgemeldet.length ? (
         <p className="flex flex-wrap items-center gap-x-2 text-16 print:hidden">
           {worte.doch}{' '}
           {kanal ? (
-            <a href={kanal} className="inline-flex min-h-12 items-center font-bold">
-              {worte.schreiben}
-            </a>
+            <>
+              <a href={kanal} aria-describedby={`${id}-mitleser`} className="inline-flex min-h-12 items-center font-bold">
+                {worte.schreiben}
+              </a>
+              <span id={`${id}-mitleser`} className="basis-full leading-snug text-tinte-2">
+                {worte.mitleser}
+              </span>
+            </>
           ) : (
             <span className="py-2 font-bold">{worte.sagen}</span>
           )}

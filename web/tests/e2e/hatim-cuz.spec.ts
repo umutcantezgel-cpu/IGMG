@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect as basisExpect, test, type Locator, type Page } from '@playwright/test';
 import texte from '../../messages/bereiche/hatim.json';
+import { beispielkonten, kindAnmelden } from './hilfen/gemeinde';
 import { angemeldetesKonto } from './hilfen/konto';
 import { istVorfuehrung, testzugang } from './hilfen/vorfuehrung';
 
@@ -131,4 +132,18 @@ test('Cüz nehmen, lesen melden, zurückgeben; belegt und Grenze haben ihren Sat
   await leise.getByRole('button', { name: `${b.zurueckgeben}: Cüz ${erster}`, exact: true }).click();
   await expect(ansage(leise)).toHaveText(satz(b.zurueckgegeben, erster));
   await ohneSkript.close();
+});
+
+test('Kinderkonto: übernimmt nicht, erfährt warum und liest von hier aus alle dreißig', async ({ page }) => {
+  test.setTimeout(120_000);
+  if (await istVorfuehrung(page)) await testzugang(page, 'kind');
+  else await kindAnmelden(page, beispielkonten().kind);
+  expect((await page.goto('/mein-bereich/hatim'))?.status()).toBe(200);
+  const main = page.getByRole('main');
+  await expect(main.getByRole('heading', { level: 1, name: h.titel, exact: true })).toBeVisible();
+  await expect(main.getByText(h.kind.text)).toBeVisible();
+  await expect(main.locator('a[href^="/quran/cuz/"]')).toHaveCount(30);
+  await expect(main.locator('button[value^="nimm-"]')).toHaveCount(0);
+  await expect(main.getByRole('link', { name: h.kind.weiter })).toHaveAttribute('href', '/hatim');
+  expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()).violations).toEqual([]);
 });

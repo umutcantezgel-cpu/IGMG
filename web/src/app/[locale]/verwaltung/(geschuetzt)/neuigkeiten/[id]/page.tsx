@@ -36,7 +36,7 @@ export default async function NachrichtBearbeiten({ params, searchParams }: Page
   const oeffentlich =
     z.status === 'veroeffentlicht' && !z.imPapierkorbSeit && z.veroeffentlichtAm !== null && z.veroeffentlichtAm <= new Date();
   // Bei einem Trauerfall bleibt es beim leisen Hinweis
-  const haengt = Boolean(sp.angelegt) && oeffentlich && !istTrauer(z.titel.de);
+  const haengt = Boolean(sp.angelegt || sp.haengt) && oeffentlich && !istTrauer(z.titel.de);
   return (
     <>
       <NextLink
@@ -68,6 +68,7 @@ export default async function NachrichtBearbeiten({ params, searchParams }: Page
           neuigkeit={{ slug: z.slug, titel: z.titel.de, kategorie: z.kategorie }}
           rubrik={optionen.kategorien.find((k) => k.wert === z.kategorie)?.label}
           bild={bilder.find((b) => b.id === z.bildId)}
+          text={t(sp.haengt ? 'jetztDraussen' : 'angelegt')}
         />
       ) : sp.angelegt ? (
         <Meldung art="erfolg">{t('angelegt')}</Meldung>

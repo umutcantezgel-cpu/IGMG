@@ -20,6 +20,11 @@
   &:has(.listenzeile-link:is(:hover, :active)) {
     background: var(--background-color-gruen-50);
   }
+  /* Hierher hat eine Meldung geführt („Zur Zeile“) */
+  &:target {
+    scroll-margin-block: 6rem;
+    background: color-mix(in oklab, var(--color-minze) 45%, transparent);
+  }
 }
 .listenzeile-bild {
   position: relative;

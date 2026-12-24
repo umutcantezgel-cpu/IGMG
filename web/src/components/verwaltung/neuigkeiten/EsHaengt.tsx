@@ -10,16 +10,18 @@ import type { BildWahl } from '@/server/queries/verwaltung/medien';
 
 /**
  * Eine neue Neuigkeit ist auf der Website zu sehen: Ihr Blatt (Bild, Rubrik und Titel wie in der Vorschau) fällt an den Nagel
- * und schwingt einmal aus, daneben „Es hängt.“ und der Weg dorthin. Für Hilfstechnik bleibt es die Meldung „angelegt“.
+ * und schwingt einmal aus, daneben „Es hängt.“, die Meldung dazu (`text`: angelegt oder veröffentlicht) und der Weg dorthin.
  */
 export async function EsHaengt({
   neuigkeit,
   rubrik,
   bild,
+  text,
 }: {
   neuigkeit: { slug: string; titel: string; kategorie: string };
   rubrik?: string;
   bild?: BildWahl;
+  text: string;
 }) {
   const t = await getTranslations('verwaltung.neuigkeiten');
   const ding = dingFuerNachricht(neuigkeit);
@@ -45,7 +47,7 @@ export async function EsHaengt({
       </div>
       <div role="status" className="flex flex-col gap-2">
         <p className="font-display text-36 leading-none font-bold md:text-anzeige-64">{t('haengt')}</p>
-        <p className="text-18 leading-snug md:text-20">{t('angelegt')}</p>
+        <p className="text-18 leading-snug md:text-20">{text}</p>
       </div>
       <NextLink
         href={`/nachrichten/${neuigkeit.slug}`}

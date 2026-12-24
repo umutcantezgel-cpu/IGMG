@@ -33,7 +33,7 @@ test('zusagen und absagen an der Dienstwand, mit und ohne Skript', async ({ page
   await main.getByLabel(/^Bis \(/).fill('11:00');
   await main.getByLabel(/^So viele werden/).fill('1');
   await main.getByRole('button', { name: 'Dienst anlegen', exact: true }).click();
-  await expect(page).toHaveURL(/\/verwaltung\/ehrenamt\?angelegt=1$/);
+  await expect(page).toHaveURL(/\/verwaltung\/ehrenamt\?angelegt=1&neu=[0-9a-f-]{36}$/);
 
   // Öffentlich: Zeichen, festes Wort und Zahl, nie der Titel
   await page.goto('/veranstaltungen');

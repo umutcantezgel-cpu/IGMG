@@ -3,8 +3,10 @@ import { ArrowRight } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/link';
 import { cn } from '@/lib/utils';
+import type { VeranstaltungsDaten } from '@/server/queries/veranstaltungen';
 import { Bild } from '../Bild';
 import { Handwerk, TORFORM } from './handwerk/Handwerk';
+import { OrgEtikett } from './OrgEtikett';
 import { KENNUNG, KUERZEL_ALLE, type Kuerzel, SLUG, STIL } from './stil';
 
 /**
@@ -18,18 +20,21 @@ export async function OrgKopf({
   titel,
   untertitel,
   logoAlt,
+  termin,
 }: {
   org: Kuerzel;
   kennung: string;
   titel: string;
   untertitel: string;
   logoAlt: string;
+  /** Der nächste Termin; ohne ihn fehlt das Etikett */
+  termin?: VeranstaltungsDaten;
 }) {
   const s = STIL[org];
   const [t, tm] = await Promise.all([getTranslations('organisation'), getTranslations('muster')]);
   return (
     <section className={cn('relative isolate overflow-clip', s.voll)}>
-      {/* Telefon: Name, Satz, dann gleich die Tore; die Legende steht darunter */}
+      {/* Telefon: Name, Satz, nächster Termin, dann gleich die Tore; die Legende steht darunter */}
       <div className="mx-auto grid max-w-(--container-inhalt) gap-x-14 gap-y-10 px-4 pt-12 max-md:flex max-md:flex-col max-md:gap-0 max-md:pt-6 md:px-8 md:pt-16 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)]">
         <div className="flex min-w-0 flex-col items-start gap-5 max-md:contents lg:justify-center lg:pb-16">
           <p className="flex items-center gap-4 font-display text-30 leading-none font-bold max-md:gap-3 max-md:text-24">
@@ -40,6 +45,7 @@ export async function OrgKopf({
           </p>
           <h1 className="text-[clamp(2.75rem,1.5rem+5.2vw,6.5rem)] leading-none font-bold text-balance break-words max-md:mt-4">{titel}</h1>
           <p className="max-w-text text-24 leading-snug font-medium text-pretty max-md:mt-3 max-md:text-20 md:text-30">{untertitel}</p>
+          {termin ? <OrgEtikett termin={termin} /> : null}
           {/* Legende zum Tor: Name des Handwerks in der Heimatsprache, ein Satz dazu, Weg zu allen Mustern */}
           <div className="mt-4 flex max-w-text flex-col gap-1 border-l-4 border-gold pl-5 text-18 max-md:order-last max-md:my-6 md:mt-8">
             <p className="font-bold">

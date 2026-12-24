@@ -21,6 +21,6 @@ export function istLernAppZiel(pfad: string): boolean {
 
 /** Oberflächensprache eines Lern-App-Pfads (`/lern-app/tr/…` → `tr`), sonst null. */
 export function oberflaecheVon(pfad: string): Oberflaeche | null {
-  const m = /^\/lern-app\/(de|tr|ar)(?:[/?]|$)/.exec(pfad);
+  const m = /^\/lern-app\/(de|tr|ar)(?:[/?#]|$)/.exec(pfad);
   return m ? (m[1] as Oberflaeche) : null;
 }

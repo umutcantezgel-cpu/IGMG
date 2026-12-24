@@ -99,6 +99,7 @@ export function ListenKarte({
   aktionen,
   ebene = 2,
   wandert,
+  anker,
 }: {
   /** Kennung des Eintrags, für das Menü */
   id?: string;
@@ -117,10 +118,12 @@ export function ListenKarte({
   ebene?: 2 | 3;
   /** Kennung für den Weg an einen neuen Platz (`folge` im Rahmen) */
   wandert?: string;
+  /** Sprungziel: Wer hierher geführt wird, findet die Zeile auf hellem Minzgrund */
+  anker?: string;
 }) {
   const Titel = ebene === 3 ? 'h3' : 'h2';
   return (
-    <li className="listenzeile" data-wandert={wandert}>
+    <li id={anker} className="listenzeile" data-wandert={wandert}>
       {bild ? <span className="listenzeile-bild">{bild}</span> : null}
       <div className="listenzeile-text">
         <Titel className="min-w-0 text-20 leading-tight font-bold break-words hyphens-auto">

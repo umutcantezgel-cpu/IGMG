@@ -6,10 +6,11 @@ import { GEGENSTAND, NISCHENGLASUR } from './Gegenstaende';
 export type Nische = { schluessel: string; titel: string; text: string; href: string };
 
 /**
- * Drei Wandnischen auf einem Bord (ADR 0055, Welle 21 D6): In osmanischen Wohnräumen liegen die Dinge des Hauses in glasierten
+ * Drei oder vier Wandnischen auf einem Bord (ADR 0055, Welle 21 D6): In osmanischen Wohnräumen liegen die Dinge des Hauses in glasierten
  * Kielbogen-Nischen. Hier stehen nur Ziele der Website, die weder die Leiste noch die Seitenleiste hat. Die ganze Nische ist der
  * Link; beim Zeigen geht darin das Licht an, und die Seite dahinter wächst aus dem Bogen (`data-tor`, SeitenUebergang). Name und
- * Satz (am Telefon nur der Name) stehen unter dem Bord, in einer breiten Spalte neben der Nische.
+ * Satz (am Telefon nur der Name) stehen unter dem Bord, in einer breiten Spalte neben der Nische. Vier stehen am Telefon
+ * zwei mal zwei. In die Lern-App führt ein einfacher Link (eigenes Dokument, `lernAdresse`).
  */
 export function Nischenwand({ titel, nischen }: { titel: string; nischen: Nische[] }) {
   return (
@@ -17,10 +18,11 @@ export function Nischenwand({ titel, nischen }: { titel: string; nischen: Nische
       <h2 id="kacheln-titel" className="text-24 font-bold md:text-30">
         {titel}
       </h2>
-      <ul className="nischenreihe">
-        {nischen.map(({ schluessel, titel: name, text, href }) => (
-          <li key={schluessel} data-weiter="">
-            <NextLink href={href} prefetch={false} data-tor="" className="group text-tinte no-underline outline-offset-4 hover:text-tinte">
+      <ul className={cn('nischenreihe', nischen.length === 4 && 'nischenreihe-vier')}>
+        {nischen.map(({ schluessel, titel: name, text, href }) => {
+          const klasse = 'group text-tinte no-underline outline-offset-4 hover:text-tinte';
+          const inhalt = (
+            <>
               <span aria-hidden data-tuer="" className={cn('nische bogenform', NISCHENGLASUR[schluessel])}>
                 <Gitter art="acht" groesse={92} winkel={67.5} strich={1.6} className="absolute inset-0 size-full opacity-35" />
                 <span className="nische-licht" />
@@ -35,9 +37,22 @@ export function Nischenwand({ titel, nischen }: { titel: string; nischen: Nische
                 </span>
                 <span className="text-16 leading-snug text-pretty text-tinte-2 max-md:sr-only">{text}</span>
               </span>
-            </NextLink>
-          </li>
-        ))}
+            </>
+          );
+          return (
+            <li key={schluessel} data-weiter="">
+              {href.startsWith('/lern-app/') ? (
+                <a href={href} className={klasse}>
+                  {inhalt}
+                </a>
+              ) : (
+                <NextLink href={href} prefetch={false} data-tor="" className={klasse}>
+                  {inhalt}
+                </NextLink>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
