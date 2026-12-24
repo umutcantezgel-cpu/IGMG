@@ -307,7 +307,7 @@ export function GebetszeitenSeite({
           {/* Am Telefon hält „Jetzt“ über der Daumenleiste an, solange sie die Zeile sonst verdecken würde */}
           <div
             className={klassen(
-              'relative max-md:order-2 max-md:mx-4 max-md:mb-4 md:flex-none',
+              'relative max-md:order-2 max-md:mx-4 max-md:my-4 md:flex-none',
               vorschau && 'max-md:sticky max-md:bottom-[calc(5.5rem+env(safe-area-inset-bottom))] max-md:z-10',
             )}
           >

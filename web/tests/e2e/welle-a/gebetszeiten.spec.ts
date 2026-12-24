@@ -78,7 +78,12 @@ test('Qibla: ohne Klick auf „Kompass aktivieren“ kein Lagesensor; nach dem K
   const sensoren = () => page.evaluate(() => (window as unknown as { __sensorAnfragen: string[] }).__sensorAnfragen.slice());
   expect(await sensoren()).toEqual([]);
 
-  await page.getByRole('tab', { name: t.tabQibla, exact: true }).click();
+  // Vor dem Ende des Ladens geht ein Tipp ins Leere
+  const reiter = page.getByRole('tab', { name: t.tabQibla, exact: true });
+  await expect(async () => {
+    await reiter.click();
+    await expect(reiter).toHaveAttribute('aria-selected', 'true', { timeout: 500 });
+  }).toPass({ timeout: 15_000 });
   const feld = page.getByRole('tabpanel', { name: t.tabQibla, exact: true });
   const aktivieren = feld.getByRole('button', { name: q.kompass_aktivieren, exact: true });
   await expect(aktivieren).toBeVisible();
