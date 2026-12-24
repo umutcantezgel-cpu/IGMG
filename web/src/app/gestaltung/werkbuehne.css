@@ -1,0 +1,431 @@
+/*
+ * Bühne der Organisation (ADR 0055): Das fertige Werkstück liegt geschlossen vor dem Programm und geht auf, während die Bühne ins Bild
+ * rollt. Grundregel = offen, die Bewegungen beginnen geschlossen. `--beginn` und `--schluss`: wie weit die Bühne über die Unterkante des Fensters
+ * gestiegen ist, wenn das Stück sich rührt und wenn es offen steht. Dann steht ihre Überschrift im oberen Drittel.
+ */
+.werkbuehne {
+  --beginn: 20svh;
+  --schluss: 74svh;
+  position: relative;
+  /* Über dem weichen Auslauf der Werkbank, die am Telefon bis hierher haftet */
+  z-index: 1;
+  view-timeline: --buehne block;
+  /* Sonst zählt der Browser die Leiste am unteren Rand (`scroll-padding`) mit */
+  view-timeline-inset: 0;
+}
+.werkbuehne-stueck {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+  container-type: size;
+}
+@media print {
+  .werkbuehne-stueck {
+    display: none;
+  }
+}
+
+/* GT: Der Baum rollt den Kilim von oben nach unten auf. Oben und unten bleibt eine Webborte, der volle Baum ruht auf der unteren */
+.werkbuehne-gt {
+  /* Erst liegt der Kilim breit da, dann läuft der Baum gut doppelt so schnell wie die Seite: Er bleibt dem Lesen immer voraus */
+  --beginn: 34svh;
+  --schluss: calc(var(--beginn) + (100% - 100svh) / 2.2);
+  --rapport: 24rem;
+  --borte: 3rem;
+  --baum-hoehe: 3.5rem;
+  --weg: calc(100cqh - 2 * var(--borte) - var(--baum-hoehe));
+  padding-block: var(--borte) calc(var(--borte) + var(--baum-hoehe));
+}
+.buehnen-borte {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  block-size: var(--borte);
+  background-position: 50% 0;
+  background-size: calc(var(--borte) * 4) auto;
+  & + & {
+    inset-block: auto 0;
+    background-position: 50% 100%;
+  }
+}
+.buehnen-garn {
+  position: absolute;
+  inset: 0;
+  /* Beginnt über der großen Raute, damit sie im ersten Blick liegt */
+  background-position: 50% calc(var(--rapport) * -0.4167);
+  background-size: var(--rapport) auto;
+}
+.buehnen-tuch {
+  position: absolute;
+  inset-inline: 0;
+  inset-block: var(--borte);
+  overflow: clip;
+  translate: 0 100%;
+  > .buehnen-garn {
+    translate: 0 -100%;
+  }
+}
+.buehnen-baum {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: var(--borte);
+  block-size: var(--baum-hoehe);
+  /* Das Holz, auf das gewickelt wird, ragt links und rechts heraus */
+  background: linear-gradient(
+      var(--baum) 5%,
+      color-mix(in oklab, var(--color-gold), var(--color-lampe) 40%) 25%,
+      var(--baum) 50%,
+      var(--baum-dunkel)
+    )
+    0 50% / 100% 55% no-repeat;
+  /* Schatten auf dem Gewebe davor */
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 100%;
+    block-size: 1.25rem;
+    background: linear-gradient(color-mix(in oklab, black 40%, transparent), transparent);
+  }
+}
+.buehnen-wickel {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 0.75rem;
+  overflow: clip;
+  border-radius: var(--radius-sm);
+  /* Hängt nach unten über und läuft beim Wickeln vorn herunter: Der Baum trägt vom ersten Augenblick an Gewebe */
+  > .buehnen-garn {
+    inset-block-end: calc(-1 * var(--weg));
+  }
+  /* Rundung: oben Licht, unten Schatten */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      color-mix(in oklab, black 45%, transparent),
+      transparent 16%,
+      color-mix(in oklab, var(--color-weiss) 34%, transparent) 30%,
+      transparent 48%,
+      color-mix(in oklab, black 62%, transparent)
+    );
+  }
+}
+@media (width >= 48rem) {
+  .werkbuehne-gt {
+    --rapport: 30rem;
+    --borte: 3.75rem;
+    --baum-hoehe: 5rem;
+  }
+  .buehnen-wickel {
+    inset-inline: 1.75rem;
+  }
+}
+
+/* AT: Zwei Flügel schwingen nach innen auf. Offen stehen sie schmal am Rand, wo neben dem Text Platz ist; oben bleibt der Türsturz */
+.werkbuehne-at {
+  --offen: 90deg;
+  --sturz: 0.75rem;
+  padding-block-start: var(--sturz);
+  .werkbuehne-stueck::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset-inline: 0;
+    inset-block-start: 0;
+    block-size: var(--sturz);
+    background: linear-gradient(var(--ahorn), var(--nuss-kante) 40%, var(--nuss) 60%, var(--blattgold) 60% 78%, var(--nuss) 78%);
+  }
+}
+.buehnen-fluegel {
+  position: absolute;
+  inset-block: var(--sturz) 0;
+  inset-inline-start: 0;
+  inline-size: 50%;
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background: linear-gradient(100deg, var(--ahorn), var(--nuss-kante) 45%, var(--nuss));
+  box-shadow:
+    inset 0 0 0 2px var(--nuss),
+    inset 0 0 0 0.3125rem var(--blattgold),
+    inset 0 0 0 0.4375rem var(--nuss);
+  transform-origin: 0 35%;
+  transform: perspective(100rem) rotateY(var(--offen));
+  &[data-seite='rechts'] {
+    inset-inline: auto 0;
+    transform-origin: 100% 35%;
+    transform: perspective(100rem) rotateY(calc(-1 * var(--offen)));
+  }
+  /* Je weiter sich der Flügel wegdreht, desto weniger Licht fällt darauf */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: black;
+    opacity: 0.45;
+  }
+}
+.buehnen-feld {
+  position: relative;
+  overflow: clip;
+  background: color-mix(in oklab, var(--braun) 36%, black);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--braun) 26%, black);
+  > svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+}
+@media (48rem <= width < 80rem) {
+  .buehnen-feld:nth-child(n + 3) {
+    display: none;
+  }
+}
+@media (width >= 80rem) {
+  .buehnen-feld:nth-child(n + 2) {
+    display: none;
+  }
+  .buehnen-fluegel {
+    padding: 1.25rem;
+  }
+}
+@media (width >= 90rem) {
+  .werkbuehne-at {
+    --offen: 84deg;
+  }
+}
+@media (width >= 112rem) {
+  .werkbuehne-at {
+    --offen: 78deg;
+  }
+}
+
+/* KT: Drei Lagen Papier, jede mit Spitze an der Mittelfalz. Sie gleiten nacheinander zur Seite, jede Lage bleibt etwas weiter stehen */
+.werkbuehne-kt {
+  --zug: 0.5rem;
+  /* So viele Spitzen breit bleibt der Rand stehen; am Telefon etwas schmaler, damit der Text Luft hat */
+  --rand: 1.3;
+  --schnitt: 30rem;
+}
+.buehnen-lage {
+  /* Lage 0 hinten und dunkel, 2 vorn und weiß */
+  --steht: calc(var(--zug) * (var(--rand) - 0.45 * var(--lage)));
+  --papier: color-mix(in oklab, var(--color-org-kt) 58%, black);
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: calc(50% + var(--zug) * 0.35);
+  translate: calc(var(--steht) - 100%) 0;
+  &[data-seite='rechts'] {
+    inset-inline: auto 0;
+    translate: calc(100% - var(--steht)) 0;
+  }
+  &:nth-child(n + 3) {
+    --papier: color-mix(in oklab, var(--color-weiss) 62%, var(--color-org-kt));
+  }
+  &:nth-child(n + 5) {
+    --papier: color-mix(in oklab, var(--color-weiss), var(--color-org-kt) 6%);
+  }
+}
+.buehnen-schnitt {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 0 calc(var(--zug) * 0.5);
+  overflow: clip;
+  > span {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: 100cqw;
+    /* Die Blüten stehen im oberen Teil, den man geschlossen sieht; darunter wiederholt sich der Schnitt */
+    background-position: 50% 0;
+    background-size: auto min(100cqh, var(--schnitt));
+  }
+  [data-seite='rechts'] > & {
+    inset-inline: calc(var(--zug) * 0.5) 0;
+    > span {
+      inset-inline: auto 0;
+    }
+  }
+}
+.buehnen-spitze {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: var(--zug);
+  filter: drop-shadow(0 0.1875rem 0.125rem color-mix(in oklab, black 45%, transparent));
+  > span {
+    position: absolute;
+    inset: 0;
+    background: var(--papier);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill-rule='evenodd' transform='rotate(270 20 20)' d='M0 0h40v20a10 10 0 0 1-10 10 10 10 0 0 1-20 0A10 10 0 0 1 0 20zM20 11l5 8-5 8-5-8zM0 6l3 4-3 4zM40 6v8l-3-4z'/%3E%3C/svg%3E")
+      0 50% / var(--zug) var(--zug) repeat-y;
+  }
+  [data-seite='rechts'] > & {
+    inset-inline: 0 auto;
+    scale: -1 1;
+  }
+}
+@media (width >= 48rem) {
+  .werkbuehne-kt {
+    --zug: 1rem;
+    --rand: 1.7;
+    --schnitt: 42rem;
+  }
+}
+@media (width >= 90rem) {
+  .werkbuehne-kt {
+    --zug: 2.25rem;
+  }
+}
+@media (width >= 112rem) {
+  .werkbuehne-kt {
+    --zug: 3rem;
+  }
+}
+
+/* KGT: Der Bogen Marmorpapier hebt sich an einer Ecke vom Bad, kippt und gleitet nach oben weg; sein unterer Streifen bleibt hängen */
+.werkbuehne-kgt {
+  --borte: 3rem;
+  /* Seitlich breiter als die Bühne, damit beim Schrägziehen kein Rand frei wird */
+  --ueber: 4rem;
+  padding-block-start: var(--borte);
+}
+.buehnen-bogen {
+  position: absolute;
+  inset-inline: calc(-1 * var(--ueber));
+  inset-block-start: 0;
+  /* Tiefer sieht am Anfang niemand, so kommt die Kante bald ins Bild */
+  block-size: min(100%, 80svh);
+  transform-origin: 50% 0;
+  /* Alles in `transform`: Neben `transform` fällt `translate` in Keyframes beim Bau weg */
+  transform: translateY(calc(var(--borte) - 100%)) rotate(0deg) perspective(90rem) rotateX(0deg);
+}
+.buehnen-marmor {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  > img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: 50% 100%;
+  }
+}
+/* Papierkante: Das Licht läuft über die Biegung, darunter der helle Schnitt */
+.buehnen-kante {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 1.5rem;
+  border-block-end: 0.25rem solid var(--color-lampe);
+  background: linear-gradient(
+    transparent,
+    color-mix(in oklab, var(--color-weiss) 55%, transparent) 70%,
+    color-mix(in oklab, black 25%, transparent)
+  );
+  /* Schatten auf dem Bad: Der Bogen liegt nicht mehr auf, er schwebt darüber */
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: calc(100% + 0.25rem);
+    block-size: 2.25rem;
+    background: linear-gradient(color-mix(in oklab, black 42%, transparent), transparent);
+  }
+}
+@media (width >= 48rem) {
+  .werkbuehne-kgt {
+    --borte: 4.5rem;
+  }
+  /* Quer gelegt reicht das hochkante Bild scharf über die ganze Breite */
+  .buehnen-marmor > img {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    inline-size: min(100cqh, 80svh);
+    block-size: calc(100cqw + 2 * var(--ueber));
+    max-inline-size: none;
+    translate: -50% -50%;
+    rotate: 90deg;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @media screen {
+    @supports (animation-timeline: view()) {
+      /* Wer mit der Tastatur hineinkommt, findet die Bühne offen */
+      .werkbuehne:not(:focus-within) {
+        .buehnen-fluegel,
+        .buehnen-fluegel::after,
+        .buehnen-lage,
+        .buehnen-tuch,
+        .buehnen-garn,
+        .buehnen-baum,
+        .buehnen-bogen {
+          animation: var(--gang, buehnen-liegt) linear both;
+          animation-timeline: --buehne;
+          animation-range: cover var(--beginn) cover var(--schluss);
+        }
+        .buehnen-fluegel {
+          --gang: buehnen-schwingt;
+          &::after {
+            --gang: buehnen-schatten;
+          }
+        }
+        .buehnen-baum {
+          --gang: buehnen-rollt;
+        }
+        .buehnen-wickel > .buehnen-garn {
+          --gang: buehnen-wickelt;
+        }
+        .buehnen-bogen {
+          --gang: buehnen-hebt;
+        }
+        /* Vorn zuerst, die dunkle Lage zuletzt */
+        .buehnen-lage {
+          animation-range: cover calc(var(--beginn) + (2 - var(--lage)) * 7svh) cover calc(var(--schluss) - var(--lage) * 7svh);
+        }
+      }
+    }
+  }
+}
+@keyframes buehnen-liegt {
+  from {
+    translate: 0 0;
+  }
+}
+@keyframes buehnen-schwingt {
+  from {
+    transform: perspective(100rem) rotateY(0deg);
+  }
+}
+@keyframes buehnen-schatten {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes buehnen-rollt {
+  from {
+    translate: 0 calc(-1 * var(--weg));
+    scale: 1 0.5;
+  }
+}
+@keyframes buehnen-wickelt {
+  from {
+    translate: 0 calc(-1 * var(--weg));
+  }
+}
+@keyframes buehnen-hebt {
+  from {
+    transform: translateY(0) rotate(0deg) perspective(90rem) rotateX(0deg);
+  }
+  45% {
+    transform: translateY(calc((var(--borte) - 100%) * 0.36)) rotate(-5deg) perspective(90rem) rotateX(38deg);
+  }
+}

@@ -101,3 +101,25 @@ function tuerfeld() {
 }
 
 export const TUERFELD = tuerfeld();
+
+/** Ein einzelnes Teil, um die eigene Mitte gelegt: das Zeichen an der Aktivität, die es einsetzt (`Teil`) */
+function einzeln(art: Art, toene = 0) {
+  const naechst = zerlege()
+    .filter((t) => t.art === art)
+    .sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y))[0]!;
+  // Gemessen am Holz ohne Nut, damit auch das schmale Perlmutt sein Bett füllt
+  const kante = einruecken(naechst.p, NUT);
+  const [xs, ys] = [kante.map((q) => q[0]), kante.map((q) => q[1])];
+  const [x, y] = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+  const teil = { ...naechst, x: naechst.x - x, y: naechst.y - y, p: naechst.p.map((q): Punkt => [q[0] - x, q[1] - y]) };
+  const weit = Math.max(...kante.map((q) => Math.max(Math.abs(q[0] - x), Math.abs(q[1] - y)))) + 2;
+  return { ...holzlage([teil]), facetten: toene ? facetten([teil], toene) : [], weit };
+}
+
+export const EINZELTEILE = {
+  gross: einzeln('gross'),
+  fuenfeck: einzeln('fuenfeck'),
+  schleife: einzeln('schleife', 4),
+  drachen: einzeln('drachen'),
+  stern: einzeln('stern', 2),
+} as const;

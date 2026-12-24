@@ -1,8 +1,6 @@
-import { BookOpen, GraduationCap, Heart, Monitor, Palette, Pencil, Target, Users, type LucideIcon } from 'lucide-react';
 import type { FliesenTon } from '@/components/website/ornament/Fliese';
 import { LOGOS } from '@/components/website/navigation';
 import type { OrganisationSlug } from '@/i18n/routing';
-import type { AktivitaetSymbol } from '@/lib/validierung/seiteninhalte/organisation';
 
 /** Die vier Organisationen (Kürzel des Datenmodells, organisationEnum). */
 export type Kuerzel = 'at' | 'kt' | 'gt' | 'kgt';
@@ -64,16 +62,3 @@ export const STIL: Record<Kuerzel, { akzent: string; voll: string; tint: string;
 /** Textlink unter Listen („Alle Veranstaltungen anzeigen“); Farbe von der Fläche, Klickziel 48 px (K-11). */
 export const MEHR_LINK =
   'inline-flex min-h-12 items-center gap-2 self-start text-20 font-bold text-current underline decoration-2 underline-offset-6 outline-current hover:text-current hover:decoration-4';
-
-/** Lucide-Symbole der Aktivitätskarten (Symbolnamen aus dem Seiteninhalt). */
-export const SYMBOL: Record<AktivitaetSymbol, LucideIcon> = {
-  heart: Heart,
-  'book-open': BookOpen,
-  users: Users,
-  'graduation-cap': GraduationCap,
-  pencil: Pencil,
-  target: Target,
-  monitor: Monitor,
-  // Kein Fünfzack neben dem Achtstern-Formsystem (H-B13): „Kultur & Kunst“ als Palette
-  star: Palette,
-};

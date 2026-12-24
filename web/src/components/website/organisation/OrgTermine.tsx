@@ -43,7 +43,7 @@ export async function OrgTermine({
           return (
             <li
               key={v.id}
-              className="group relative grid items-start gap-x-10 gap-y-2 border-t-2 border-current py-6 transition-colors duration-(--dauer-rueckmeldung) hover:bg-tinte/20 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)_auto] md:py-8"
+              className="group relative grid items-start gap-x-10 gap-y-2 border-t-2 border-current py-6 transition-colors duration-(--dauer-rueckmeldung) hover:bg-tinte/20 md:grid-cols-[minmax(min-content,5fr)_minmax(0,7fr)_auto] md:py-8 lg:max-xl:gap-x-6"
             >
               <p className="flex flex-wrap items-baseline gap-x-1 zeit font-bold">
                 {gross ? <span className="text-ziffer leading-none!">{gross}</span> : null}

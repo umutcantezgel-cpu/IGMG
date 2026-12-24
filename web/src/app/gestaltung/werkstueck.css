@@ -87,8 +87,8 @@
   block-size: 100%;
 }
 
-/* AT: Holztür. Nussholz, Ahorn, Kirsche, Perlmutt, Gold */
-.werkbank-at {
+/* AT: Holztür. Nussholz, Ahorn, Kirsche, Perlmutt, Gold. `werkstoff-…` trägt die Farben, auch für Bühne und Aktivitäten */
+.werkstoff-at {
   --braun: color-mix(in oklab, var(--color-gold-tief) 72%, var(--color-koralle));
   --nuss: color-mix(in oklab, var(--braun) 72%, black);
   --nuss-kante: color-mix(in oklab, var(--braun) 92%, var(--color-gold));
@@ -98,6 +98,8 @@
   --kirsche-kante: color-mix(in oklab, var(--color-koralle) 78%, var(--color-gold));
   --perlglanz: var(--color-weiss);
   --blattgold: var(--color-gold);
+}
+.werkbank-at {
   .werkbank-rahmen {
     background: linear-gradient(135deg, var(--ahorn), var(--nuss-kante) 45%, var(--nuss));
     box-shadow:
@@ -176,10 +178,12 @@
 }
 
 /* GT: Webstuhl. Zwei runde Bäume, dazwischen die Kettfäden */
-.werkbank-gt {
+.werkstoff-gt {
   --baum: color-mix(in oklab, var(--color-gold) 55%, var(--color-gold-tief));
   --baum-dunkel: color-mix(in oklab, var(--color-gold-tief) 80%, black);
   --kette: color-mix(in oklab, var(--color-weiss) 82%, var(--color-gold));
+}
+.werkbank-gt {
   .werkbank-rahmen {
     background:
       linear-gradient(90deg, var(--baum), var(--baum-dunkel)) 0 0 / 1rem 100% no-repeat,
@@ -346,15 +350,93 @@
     linear-gradient(transparent 0.25rem, var(--color-gold-tief) 0.25rem 0.4375rem, transparent 0.4375rem) 0 0 / 1.5rem 0.75rem repeat-y;
 }
 
+/* Zeichen einer Aktivität: das Teil, das sie einsetzt */
+.werkteil {
+  display: block;
+  aspect-ratio: 1;
+  > span:not([class^='werkteil-']) {
+    block-size: 100%;
+  }
+  svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+}
+.werkteil-papier {
+  position: relative;
+  display: block;
+  block-size: 100%;
+  overflow: clip;
+  border-radius: var(--radius-sm);
+  background: var(--color-org-kt);
+  .werk-spitze {
+    --zug: 0.875rem;
+    inset: 0.25rem;
+  }
+}
+/* Halb aufgeklappt: Die linke Hälfte liegt, die rechte steht noch über dem Falz */
+.werkteil-falz {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 0 50%;
+  overflow: clip;
+  > .werk-spitze {
+    inset-inline: 0.25rem calc(0.25rem - 100%);
+  }
+  & + & {
+    inset-inline: 50% 0;
+    transform-origin: 0 50%;
+    transform: perspective(9rem) rotateY(-52deg);
+    > .werk-spitze {
+      inset-inline: calc(0.25rem - 100%) 0.25rem;
+      background: color-mix(in oklab, var(--color-weiss), var(--color-org-kt) 34%);
+    }
+  }
+}
+.werkteil-holz {
+  padding: 0.5rem;
+  border-radius: var(--radius-sm);
+  background: color-mix(in oklab, var(--braun) 36%, black);
+  box-shadow: inset 0 0 0 2px var(--nuss-kante);
+}
+/* Nussholz ist selbst dunkel */
+.werkteil-hell {
+  background: var(--ahorn);
+}
+.werkteil-kette {
+  position: relative;
+  display: block;
+  block-size: 100%;
+  background:
+    linear-gradient(90deg, var(--kette) 26%, color-mix(in oklab, var(--kette), black 35%) 26% 38%, transparent 38%) 0 0 / 0.3125rem 100%,
+    var(--color-gruen-950);
+  > span {
+    position: absolute;
+    inset-inline: 0;
+    inset-block: 20%;
+    background-size: 15rem auto;
+    /* Derselbe Ausschnitt wie im Werkstück: dort ist ein Streifen rund 0,15 Breiten hoch */
+    background-position: 50% calc(-15rem * (var(--platz) * 0.149 + 0.068));
+  }
+}
+.werkteil-marmor {
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: var(--radius-sm);
+  border-block-end: 0.1875rem solid var(--color-lampe);
+  object-fit: cover;
+}
+
 /* Nachts stehen die Stücke im Lampenlicht: Perlmutt, Gold und Papier eine Stufe gedämpft, das Wasser dunkel */
-html[data-nacht] .werkbank-at {
+html[data-nacht] .werkstoff-at {
   --perlglanz: color-mix(in oklab, var(--color-lampe) 84%, var(--color-gruen-950));
   --blattgold: color-mix(in oklab, var(--color-gold) 86%, var(--braun));
   --ahorn: color-mix(in oklab, var(--color-gold) 40%, var(--braun));
   --ahorn-kante: color-mix(in oklab, var(--color-gold) 62%, var(--braun));
   --kirsche: color-mix(in oklab, var(--color-koralle) 82%, black);
 }
-html[data-nacht] .werkbank-gt {
+html[data-nacht] .werkstoff-gt {
   --kette: color-mix(in oklab, var(--color-lampe) 62%, var(--color-gruen-950));
   --baum: color-mix(in oklab, var(--color-gold) 38%, var(--color-gold-tief));
 }

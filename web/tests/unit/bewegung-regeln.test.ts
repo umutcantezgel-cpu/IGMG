@@ -223,6 +223,7 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
     ],
     'verwaltung.css': ['modul-kommt', 'dialog-oeffnet', 'blatt-gelesen'],
     'werkstueck.css': ['werk-kommt', 'werk-setzt', 'werk-breitet', 'werk-klappt'],
+    'werkbuehne.css': ['buehnen-liegt', 'buehnen-schwingt', 'buehnen-schatten', 'buehnen-rollt', 'buehnen-wickelt', 'buehnen-hebt'],
     'ziegel.css': ['ziegel-setzt'],
     'wissen.css': ['aufschlag-blaettert', 'aufschlag-schatten', 'nische-kommt', 'nische-geht'],
     'vorstand.css': ['haus-medaillon', 'haus-linie-quer', 'amt-leuchtet', 'amt-jahre', 'amt-dreht', 'amt-strich'],

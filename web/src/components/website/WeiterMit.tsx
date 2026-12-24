@@ -25,7 +25,7 @@ export type WeiterZiel = { label: string; lang?: string; beschreibung: string; h
 
 /**
  * Jede Seite hat genau ein Ende (Welle 21). Ohne „Weiter mit“ enden Seiten mit Formular oder Vorgang – dort lenkt nichts vom Abschluss
- * ab – und die, deren Abschluss das Wandbord ist (`weiter/Bord`).
+ * ab –, die, deren Abschluss das Wandbord ist (`weiter/Bord`), und die vier Organisationen: Dort stehen am Ende die vier Tore.
  */
 const OHNE = new Set([
   'voranmeldung',
@@ -36,6 +36,10 @@ const OHNE = new Set([
   'fliesenwerkstatt',
   'muster',
   'ramadankalender',
+  'ana-teskilati',
+  'kadin-teskilati',
+  'genclik-teskilati',
+  'kadin-genclik-teskilati',
 ]);
 
 /**

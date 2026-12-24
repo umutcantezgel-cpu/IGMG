@@ -592,6 +592,11 @@ Die sechste Jury hat keine neue Schauseite verlangt, sondern Ordnung in den vorh
   Pfeiler, ein geschlossenes Buch, die Lesepulte. Wer auf diesem Gerät geübt hat, sieht 29 Perlen um den ersten Stern, je Buchstabe eine
   goldene, und „Weiterlesen“ an der eigenen Stelle. Kein Vergleich, keine Punkte; der Stand bleibt auf dem Gerät. Die drei Wege „Ich
   möchte …“ sind am Rechner drei Tasten in einer Reihe.
+- **Das fertige Handwerk gibt den Termin frei** (`organisation/handwerk/Werkbuehne.tsx`, `werkbuehne.css`): Auf den vier Organisationsseiten liegt
+  das Werkstück, das man oben entstehen sah, groß und geschlossen vor „Kommende Veranstaltungen“ und öffnet sich beim Hineinrollen: Die Holztür
+  schwingt auf, das Papier gleitet lagenweise zur Seite, der Kilim wickelt sich auf den Baum, der Ebru-Bogen hebt sich an einer Ecke ab. Nur CSS
+  (`view-timeline`), Grundzustand offen; Tastaturfokus öffnet sofort, im Druck entfällt das Stück. Die Zeichen der Aktivitäten sind Teile des
+  Werkstücks. Diese Seiten haben ein Ende: „Familie der vier“, ohne „Weiter mit“; ein leerer Neuigkeitenblock entfällt.
 - **Offene Tür** (`projekte/Meilensteine.tsx`): Ist alles gebaut, fällt das Licht aus dem fertigen Bogen auf den Boden, und darin steht der Weg in die Moschee.
   Der Bogen ist schon die Tür, eine zweite wird nicht gezeichnet.
 - **Werkzeuge erst, wenn es etwas zu tun gibt** (`wissen/WissenInhalte.tsx`): Suche und Reiter erscheinen ab fünf Einträgen, davor liegen die Dinge einfach da.

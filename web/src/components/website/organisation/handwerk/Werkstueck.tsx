@@ -9,7 +9,10 @@ import hinten from './kaati-hinten.svg';
 import mitte from './kaati-mitte.svg';
 import vorn from './kaati-vorn.svg';
 import kilim from './kilim.svg';
-import { FELD, type Holzlage, TUERFELD } from './tuerfeld';
+import { EINZELTEILE, FELD, type Holzlage, TUERFELD } from './tuerfeld';
+
+/** Hälften links und rechts eines Falzes oder einer Fuge */
+export const SEITEN = ['links', 'rechts'] as const;
 
 /** Mehr Aktivitäten lässt der Seiteninhalt nicht zu (`validierung/seiteninhalte/organisation.ts`) */
 const MEHR_NICHT = 8;
@@ -66,16 +69,30 @@ function takte({ davor, zahl }: Weg): CSSProperties[] {
   );
 }
 
-const HOLZ = {
+/** Alle Teile der Holztür in der Reihenfolge des Einbaus, als `id` im Werkstück: Die Bühne (`Werkbuehne`) baut daraus ihre Flügel */
+export const TUERTEILE = [
+  'riss',
+  'gross-0',
+  'gross-1',
+  'fuenfeck-0',
+  'fuenfeck-1',
+  'schleife',
+  'drachen',
+  'randstern-0',
+  'randstern-1',
+  'stern',
+] as const;
+
+export const HOLZ = {
   viewBox: `${FELD.x} ${FELD.y} ${FELD.breite} ${FELD.hoehe}`,
   preserveAspectRatio: 'xMidYMid slice',
   'aria-hidden': true,
 } as const;
 
-/** Ein Stoß Hölzer mit Schatten, heller Kante und Maserung */
-function Hoelzer({ lage, holz, maser }: { lage: Holzlage; holz: string; maser: string }) {
+/** Ein Stoß Hölzer mit Schatten, heller Kante und Maserung; mit `id` nimmt ihn die Bühne noch einmal (`Werkbuehne`) */
+function Hoelzer({ lage, holz, maser, id }: { lage: Holzlage; holz: string; maser: string; id?: string }) {
   return (
-    <g className={holz}>
+    <g id={id} className={holz}>
       <path d={lage.umriss} transform="translate(3 5)" className="werk-schatten" />
       <path d={lage.umriss} className="werk-kante" />
       <path d={lage.flaeche} className="werk-flaeche" />
@@ -85,9 +102,9 @@ function Hoelzer({ lage, holz, maser }: { lage: Holzlage; holz: string; maser: s
 }
 
 /** Perlmutt oder Gold: Dreiecke, die das Licht verschieden fangen */
-function Facetten({ lage, art }: { lage: Holzlage & { facetten: string[] }; art: string }) {
+function Facetten({ lage, art, id }: { lage: Holzlage & { facetten: string[] }; art: string; id?: string }) {
   return (
-    <g className={art}>
+    <g id={id} className={art}>
       <path d={lage.umriss} transform="translate(3 5)" className="werk-schatten" />
       <path d={lage.umriss} className="werk-kante" />
       {lage.facetten.map((d, i) => (
@@ -104,6 +121,18 @@ const SEDEFSTERN = [0, 1].map((ton) =>
     return pfad([[0, 0], punkt(2 * i, 70), punkt(2 * i + (ton ? 1 : -1), 46)]);
   }).join(''),
 );
+
+function Sedefkern() {
+  return (
+    <g className="werk-sedef">
+      <path d={stern(10, 78, 52, 0)} className="werk-fuge" />
+      {SEDEFSTERN.map((d, i) => (
+        <path key={i} d={d} className={`werk-ton-${i}`} />
+      ))}
+      <path d={stern(10, 30, 20, 0)} className="werk-kern" />
+    </g>
+  );
+}
 
 /** AT: Hölzer von beiden Seiten, Perlmutt von oben, rotes Holz von unten, zuletzt die goldenen Sterne */
 function Holztuer(weg: Weg) {
@@ -127,34 +156,35 @@ function Holztuer(weg: Weg) {
             </pattern>
           ))}
         </defs>
-        <path d={f.riss} className="werk-riss" />
+        <path id="tuer-riss" d={f.riss} className="werk-riss" />
       </svg>
       {[f.gross, f.fuenfeck].flatMap((seiten, art) =>
         seiten.map((lage, i) => (
           <svg {...HOLZ} key={`${art}-${i}`} className="werk-lage werk-kommt" style={{ ...t[art * 2 + i], ...von(i ? '62%' : '-62%') }}>
-            <Hoelzer lage={lage} holz={art ? 'werk-ahorn' : 'werk-nuss'} maser={art ? 'werk-maser-quer' : 'werk-maser-laengs'} />
+            <Hoelzer
+              id={`tuer-${art ? 'fuenfeck' : 'gross'}-${i}`}
+              lage={lage}
+              holz={art ? 'werk-ahorn' : 'werk-nuss'}
+              maser={art ? 'werk-maser-quer' : 'werk-maser-laengs'}
+            />
           </svg>
         )),
       )}
       <svg {...HOLZ} className="werk-lage werk-kommt" style={{ ...t[4], ...von('0%', '-101%') }}>
-        <Facetten lage={f.schleife} art="werk-sedef" />
+        <Facetten id="tuer-schleife" lage={f.schleife} art="werk-sedef" />
       </svg>
       <svg {...HOLZ} className="werk-lage werk-kommt" style={{ ...t[5], ...von('0%', '101%') }}>
-        <Hoelzer lage={f.drachen} holz="werk-kirsche" maser="werk-maser-quer" />
+        <Hoelzer id="tuer-drachen" lage={f.drachen} holz="werk-kirsche" maser="werk-maser-quer" />
       </svg>
       {f.randstern.map((lage, i) => (
         <svg {...HOLZ} key={i} className="werk-lage werk-kommt" style={{ ...t[6], ...von(i ? '30%' : '-30%') }}>
-          <Facetten lage={lage} art="werk-gold" />
+          <Facetten id={`tuer-randstern-${i}`} lage={lage} art="werk-gold" />
         </svg>
       ))}
       <svg {...HOLZ} className="werk-lage werk-setzt" style={t[7]}>
-        <Facetten lage={f.stern} art="werk-gold" />
-        <g className="werk-sedef">
-          <path d={stern(10, 78, 52, 0)} className="werk-fuge" />
-          {SEDEFSTERN.map((d, i) => (
-            <path key={i} d={d} className={`werk-ton-${i}`} />
-          ))}
-          <path d={stern(10, 30, 20, 0)} className="werk-kern" />
+        <g id="tuer-stern">
+          <Facetten lage={f.stern} art="werk-gold" />
+          <Sedefkern />
         </g>
       </svg>
     </>
@@ -278,7 +308,7 @@ const GUESSE = (
       { f: g!, d: fleck(a, b, gross * 0.5, w) },
     ];
   }).flat();
-  return { x, y, r, zuege: [...ringe, ...spritzer] };
+  return { x, y, r, ringe, spritzer };
 });
 
 /** KGT: Farben tropfen aufs Wasser und breiten sich aus, dann zieht der Kamm darüber und lässt den Marmor zurück */
@@ -286,7 +316,7 @@ function Wanne(weg: Weg) {
   const t = takte(weg);
   return (
     <>
-      {GUESSE.map(({ x, y, r, zuege }, k) => (
+      {GUESSE.map(({ x, y, r, ringe, spritzer }, k) => (
         <svg
           key={k}
           aria-hidden="true"
@@ -294,7 +324,7 @@ function Wanne(weg: Weg) {
           className="werk-tropfen werk-breitet"
           style={{ ...t[k], '--x': `${x}%`, '--y': `${y}%`, '--r': `${r}` } as CSSProperties}
         >
-          {zuege.map(({ f, d }, i) => (
+          {[...ringe, ...spritzer].map(({ f, d }, i) => (
             <path key={i} d={d} className={TINTEN[f as keyof typeof TINTEN]} />
           ))}
         </svg>
@@ -312,6 +342,116 @@ function Wanne(weg: Weg) {
   );
 }
 
+/** AT: das Holz- oder Perlmuttstück des Schritts, einzeln in seinem Bett aus dunklem Holz */
+function Holzteil({ k }: { k: number }) {
+  const [art, holz] = (
+    [
+      ['gross', 'nuss'],
+      ['gross', 'nuss'],
+      ['fuenfeck', 'ahorn'],
+      ['fuenfeck', 'ahorn'],
+      ['schleife', 'sedef'],
+      ['drachen', 'kirsche'],
+      ['stern', 'gold'],
+      ['stern', 'gold'],
+    ] as const
+  )[k]!;
+  const lage = EINZELTEILE[art];
+  return (
+    <svg
+      viewBox={`${-lage.weit} ${-lage.weit} ${2 * lage.weit} ${2 * lage.weit}`}
+      className={cn('werkteil-holz', k < 2 && 'werkteil-hell')}
+    >
+      {lage.facetten.length ? (
+        <Facetten lage={lage} art={`werk-${holz}`} />
+      ) : (
+        <Hoelzer lage={lage} holz={`werk-${holz}`} maser={k < 2 ? 'werk-maser-laengs' : 'werk-maser-quer'} />
+      )}
+      {k === 7 ? <Sedefkern /> : null}
+    </svg>
+  );
+}
+
+/** KT: ein Ausschnitt der Lage auf Papier (Nelke, Blatt, Blüte), dann die Spitze, erst halb und zuletzt ganz aufgeklappt; keine Tulpe als Zeichen */
+function Papierteil({ k }: { k: number }) {
+  const schnitt = [
+    [mitte, '40 45 150 190'],
+    [mitte, '102 165 150 150'],
+    [hinten, '60 80 160 190'],
+    [hinten, '60 80 160 190'],
+    [vorn, '130 480 130 160'],
+    [vorn, '165 355 150 150'],
+  ][k] as [typeof vorn, string] | undefined;
+  return (
+    <span className="werkteil-papier">
+      {schnitt ? (
+        <svg viewBox={schnitt[1]}>
+          <image href={schnitt[0].src} width="480" height="640" />
+        </svg>
+      ) : k === 6 ? (
+        SEITEN.map((seite) => (
+          <span key={seite} className="werkteil-falz">
+            <span className="werk-spitze" />
+          </span>
+        ))
+      ) : (
+        <span className="werk-spitze" />
+      )}
+    </span>
+  );
+}
+
+/** GT: der Streifen Gewebe des Schritts zwischen seinen Kettfäden */
+function Webteil({ k }: { k: number }) {
+  return (
+    <span className="werkteil-kette">
+      <span style={{ backgroundImage: `url(${kilim.src})`, '--platz': 7 - k } as CSSProperties} />
+    </span>
+  );
+}
+
+/** KGT: der Farbring des Schritts, am Ende das gekämmte Papier */
+function Farbteil({ k }: { k: number }) {
+  if (k === 7) return <Bild src={ebru} alt="" loading="lazy" sizes="5rem" className="werkteil-marmor" />;
+  return (
+    <svg viewBox="-72 -72 144 144">
+      {GUESSE[k]!.ringe.map(({ f, d }, i) => (
+        <path key={i} d={d} className={TINTEN[f as keyof typeof TINTEN]} />
+      ))}
+    </svg>
+  );
+}
+
+const TEIL = { at: Holzteil, kt: Papierteil, gt: Webteil, kgt: Farbteil } as const;
+
+/** Der letzte Schritt, den die Station `nr` von `stationen` am Werkstück tut (`verteile`) */
+const schritt = (nr: number, stationen: number) => Math.min(SCHRITTE, Math.ceil(((nr + 1) * SCHRITTE) / stationen)) - 1;
+
+/**
+ * Zeichen einer Aktivität: genau das Teil, das sie nebenan einsetzt. Am Telefon bauen nur die Aktivitäten, darum bringt dieselbe
+ * dort oft ein anderes als am Rechner.
+ */
+export function Teil({ org, nr, davor, zahl }: { org: Kuerzel; nr: number } & Weg) {
+  const Zeichen = TEIL[org];
+  const [breit, schmal] = [schritt(davor + nr, davor + zahl), schritt(nr, zahl)];
+  return (
+    <span aria-hidden className={cn('werkteil', `werkstoff-${org}`)}>
+      {breit === schmal ? (
+        <Zeichen k={breit} />
+      ) : (
+        <>
+          <span className="md:hidden">
+            <Zeichen k={schmal} />
+          </span>
+          <span className="max-md:hidden">
+            <Zeichen k={breit} />
+          </span>
+        </>
+      )}
+    </span>
+  );
+}
+
 const STUECK = { at: Holztuer, kt: Papierschnitt, gt: Webstuhl, kgt: Wanne } as const;
 
 /**
@@ -322,7 +462,7 @@ const STUECK = { at: Holztuer, kt: Papierschnitt, gt: Webstuhl, kgt: Wanne } as 
 export function Werkstueck({ org, legende, ...weg }: { org: Kuerzel; legende: ReactNode } & Weg) {
   const Stueck = STUECK[org];
   return (
-    <figure className={cn('werkbank', `werkbank-${org}`)}>
+    <figure className={cn('werkbank', `werkbank-${org} werkstoff-${org}`)}>
       <div aria-hidden className="werkbank-rahmen">
         <div className="werkbank-fenster">
           <Stueck {...weg} />

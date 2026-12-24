@@ -276,3 +276,5 @@ eine fachliche oder muttersprachliche Durchsicht; bis dahin gilt die Annahme.
 | M-198 | B | Soll man ein Anliegen auch ohne Namen melden können? | Nein, der Name bleibt Pflicht. | |
 | M-199 | B | Elifbe, Leseübung: Dürfen Hemze und Ayn als Antworten nebeneinander stehen (ʾa und ʿa)? | Ja; die Umschrift unterscheidet sie nur durch ein sehr kleines Zeichen. | |
 | M-200 | C | Türkische Wortlaute der Welle 26 lesen (Webseite für Moscheen: „Görünüm“, „Genişliği değiştir“, „Taslağınız“; Koran und Elifbe). | Entwürfe, geführt in `messages/neu-uebersetzt.json`. | |
+| M-201 | C | Organisationen: Gibt es eigene Adressen, Telefonnummern oder E-Mail-Adressen für AT, KT, GT und KGT? | Bis dahin führt der Knopf auf allen vier Seiten zur Kontaktseite der Gemeinde. | |
+| M-202 | C | Organisationen: Titel und Beschreibungen ihrer Termine auf Türkisch und Englisch liefern. | Auf den Seiten tr und en stehen sie heute auf Deutsch, mit Vermerk. | |

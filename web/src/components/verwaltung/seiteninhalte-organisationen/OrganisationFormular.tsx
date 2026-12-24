@@ -7,7 +7,6 @@ import type { Mehrsprachig } from '@/components/verwaltung/seiteninhalte/hilfen'
 import { Liste } from '@/components/verwaltung/seiteninhalte/Liste';
 import { FormularRahmen, type Aktion } from '@/components/verwaltung/seiteninhalte/Rahmen';
 import {
-  AKTIVITAET_SYMBOLE,
   DACHVERBAND_ZIELE,
   type AktivitaetSymbol,
   type DachverbandZiel,
@@ -25,6 +24,7 @@ export type OrgZustand = {
   dachverband: DachverbandZiel | '';
 };
 
+/** `symbol` bleibt in den Daten, ist aber nicht mehr wählbar: Auf der Seite trägt jede Aktivität ihr Stück des Handwerks */
 export type AktivitaetZustand = { symbol: AktivitaetSymbol; titel: MehrText; text: MehrText };
 
 /** Inhalt → Formwerte. Jedes Feld des Schemas muss hier und in `organisationInhalt` stehen, sonst geht es beim Speichern verloren. */
@@ -141,7 +141,6 @@ export function OrganisationFormular({ aktion, startwerte, beispiel, unlesbar }:
           neu={(): AktivitaetZustand => ({ symbol: 'star', titel: leerMehr(), text: leerMehr() })}
           einzahl={t('gruppe.aktivitaeten')}
           hinzufuegen={t('organisation.hinzufuegen.aktivitaet')}
-          zusatzVon={(a) => t(`symbol.${a.symbol}`)}
           renderEintrag={(a, i, aendern) => (
             <>
               <MehrsprachigFeld
@@ -158,13 +157,6 @@ export function OrganisationFormular({ aktion, startwerte, beispiel, unlesbar }:
                 onChange={(text) => aendern({ ...a, text: ausMehr(text) })}
                 zeilen={3}
                 max={400}
-              />
-              <AuswahlFeld
-                pfad={`aktivitaeten.${i}.symbol`}
-                label={t('feld.symbol')}
-                wert={a.symbol}
-                onChange={(symbol) => aendern({ ...a, symbol })}
-                optionen={AKTIVITAET_SYMBOLE.map((s) => ({ wert: s, text: t(`symbol.${s}`) }))}
               />
             </>
           )}
