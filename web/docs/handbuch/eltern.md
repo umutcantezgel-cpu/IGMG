@@ -32,8 +32,7 @@ Ihre Anmeldung bleibt bis zu **30 Tage** gültig. Danach melden Sie sich neu an.
 Unter „Mein Bereich“ → „Meine Kinder“ tippen Sie bei Ihrem Kind auf „Ansehen“. Dort sehen Sie: [Bildschirmfoto folgt]
 
 - den **nächsten Termin** der Gruppe mit Ort und die Termine danach,
-- die **Anwesenheit** der letzten erfassten Termine (anwesend, verspätet, entschuldigt, gefehlt),
-- den **Fortschritt** je Lehrplan und Stufe und die **Hifz-Einträge**,
+- das **Heft** Ihres Kindes: den **Fortschritt** je Lehrplan und Stufe, die **Hifz-Einträge** (je Sure ein Band, Eingetragenes golden), mit der Lern-App seine **Lernwoche** und die **Anwesenheit** der letzten erfassten Termine,
 - Ihre **Abmeldungen** („Bereits abgemeldet“),
 - die **Einwilligungen**, den **Zugang für Ihr Kind** und den Weg zum **Elternkanal**.
 
@@ -41,7 +40,7 @@ Es gibt keine Ranglisten und keinen Vergleich mit anderen Kindern.
 
 ## 4. Einwilligungen
 
-Für Kinder unter 16 Jahren brauchen wir Ihre Einwilligung. Es sind **vier getrennte Entscheidungen** (mit der Lern-App fünf, siehe unten). Jede hat ihren **eigenen Haken**, keiner ist vorangekreuzt. [Bildschirmfoto folgt]
+Für Kinder unter 16 Jahren brauchen wir Ihre Einwilligung. Es sind **vier getrennte Entscheidungen** (mit der Lern-App fünf, siehe unten). Jede steht in einer **eigenen Zeile mit Siegel**; „Offen“ heißt, Sie haben noch nicht zugestimmt. Tippen Sie auf die Zeile, dann öffnet sich der ganze Text, und erst darunter steht der Knopf. Nichts ist vorangekreuzt. [Bildschirmfoto folgt]
 
 | Einwilligung                        | Wofür                                                                                                                                                                               | Wenn Sie **nicht** zustimmen                                                                   |
 | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
@@ -52,7 +51,7 @@ Für Kinder unter 16 Jahren brauchen wir Ihre Einwilligung. Es sind **vier getre
 
 **Bei jeder Einwilligung** bestätigen Sie zusätzlich: **„Ich bin sorgeberechtigt und handle im Einvernehmen mit der zweiten sorgeberechtigten Person.“** Sprechen Sie das also vorher mit der anderen sorgeberechtigten Person ab.
 
-**Widerrufen** können Sie jederzeit: „Mein Bereich“ → „Meine Kinder“ → Ihr Kind → Abschnitt „Einwilligungen“ → bei der Einwilligung auf „Widerrufen“. Das ist so einfach wie das Zustimmen.
+**Widerrufen** können Sie jederzeit: „Mein Bereich“ → „Meine Kinder“ → Ihr Kind → Abschnitt „Einwilligungen“ → die Zeile öffnen → „Widerrufen“. Das ist so einfach wie das Zustimmen.
 
 - Jeder Widerruf wirkt **sofort**. Beim **Gruppenchat** sieht Ihr Kind den Chat danach nicht mehr; beim **eigenen Zugang** wird der Zugang Ihres Kindes gelöscht (Anwesenheit und Fortschritt bleiben erhalten).
 - Was bis zum Widerruf geschah, bleibt rechtmäßig.

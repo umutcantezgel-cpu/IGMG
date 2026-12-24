@@ -1,13 +1,13 @@
-import { BookOpenCheck, ListChecks } from 'lucide-react';
+import { ArrowDown, BookOpenCheck, ListChecks } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { connection } from 'next/server';
 import { Abschnitt } from '@/components/mein-bereich/Abschnitt';
-import { LeerHinweis } from '@/components/mein-bereich/Bausteine';
+import { LeerHinweis, TEXTLINK } from '@/components/mein-bereich/Bausteine';
 import { MeinBereichRahmen } from '@/components/mein-bereich/MeinBereichRahmen';
 import { FortschrittErfassen, type FortschrittTexte } from '@/components/unterricht/FortschrittErfassen';
-import { HifzEintragen, type HifzTexte } from '@/components/unterricht/HifzEintragen';
+import { HifzBand, type HifzTexte } from '@/components/unterricht/HifzBand';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import { funktionAn } from '@/lib/funktionen';
@@ -18,7 +18,8 @@ import { datumText, KURSARTEN, type KursartSchluessel } from '@/lib/lernen/ansic
 import { fortschrittDerGruppe, KeinGruppenRecht } from '@/lib/lernen/dienst';
 import { ladeGruppenKontext } from '@/lib/rechte/gemeinde';
 import { cn } from '@/lib/utils';
-import { hifzDerGruppe, gruppeFuerLeitung } from '@/server/queries/mein-bereich/unterricht';
+import { hifzEintragen, hifzZuruecknehmen } from '@/server/actions/lehrkraft';
+import { gruppeFuerLeitung, hifzDerGruppe, hifzStandDerGruppe } from '@/server/queries/mein-bereich/unterricht';
 import { surenName } from '@/lib/quran/surennamen';
 import { ladeQuranStand } from '@/server/queries/quran';
 
@@ -31,6 +32,16 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const UUID = /^[0-9a-f-]{36}$/i;
+
+const HIFZ_MELDUNG: Record<
+  string,
+  { art: 'gut' | 'fehler'; text: `hifz.${'gespeichertKurz' | 'fehlerVerse' | 'zurueckKurz' | 'zurueckFehler'}` }
+> = {
+  eingetragen: { art: 'gut', text: 'hifz.gespeichertKurz' },
+  fehler: { art: 'fehler', text: 'hifz.fehlerVerse' },
+  zurueck: { art: 'gut', text: 'hifz.zurueckKurz' },
+  nichtZurueck: { art: 'fehler', text: 'hifz.zurueckFehler' },
+};
 
 /**
  * Lehrkraft › Fortschritt (AUFTRAG 3.5): Lehrplan wählen (Kursart), Stufen je Lernende/r antippen, Hifz eintragen. Nur
@@ -56,12 +67,13 @@ export default async function FortschrittSeite({
   const kursart: KursartSchluessel = (KURSARTEN as readonly string[]).includes(String(sp.kursart))
     ? (sp.kursart as KursartSchluessel)
     : (g.kursart ?? 'elifbe');
-  const [raster, hifz, { suren }, t] = await Promise.all([
+  const [raster, hifz, stand, { suren }, t] = await Promise.all([
     fortschrittDerGruppe(gruppeId, kursart, kontext).catch((e: unknown) => {
       if (e instanceof KeinGruppenRecht) return null;
       throw e;
     }),
     hifzDerGruppe(gruppeId, kontext, heute),
+    hifzStandDerGruppe(gruppeId, kontext, heute),
     ladeQuranStand(),
     getTranslations('unterricht'),
   ]);
@@ -83,19 +95,99 @@ export default async function FortschrittSeite({
     fehler: tf('fehler'),
     legende: tf('legende'),
   };
-  const hifzTexte: HifzTexte = {
-    lernende: tf('hifz.lernende'),
-    waehlen: tf('hifz.waehlen'),
-    sure: tf('hifz.sure'),
-    vonVers: tf('hifz.vonVers'),
-    bisVers: tf('hifz.bisVers'),
-    bewertung: tf('hifz.bewertung'),
-    ohne: tf('hifz.ohne'),
-    speichern: tf('hifz.speichern'),
-    gespeichert: tf('hifz.gespeichert'),
-    fehler: tf('hifz.fehler'),
-    verseMax: t.raw('fortschritt.hifz.verseMax') as string,
-  };
+  // `raw`: Platzhalter füllt erst das Band
+  const hifzTexte = t.raw('fortschritt.hifz') as HifzTexte;
+  const surenListe = suren.map((s) => {
+    const quelle = surenName(s.nr, s.umschrift, 'de') || String(s.nr);
+    return { nr: s.nr, name: surenName(s.nr, s.umschrift, sprache) || quelle, quelle, verse: s.verseAnzahl };
+  });
+  const kinder = raster.lernende.map((l) => {
+    const h = stand?.get(l.id);
+    return { id: l.id, name: l.name, heute: h?.heute ?? false, stand: { suren: h?.suren ?? [], letzte: h?.letzte ?? null } };
+  });
+  const tage = Object.fromEntries(
+    [heute, ...kinder.flatMap((l) => l.stand.suren.flatMap((s) => s.stuecke.map((x) => x.datum)))].map((d) => [d, datumText(d, sprache)]),
+  );
+  const zuerstHifz = kursart === 'hifz' || typeof sp.hifz === 'string';
+
+  const stufenTeil = (
+    <Abschnitt key="raster" id="raster" Icon={ListChecks} titel={tf('rasterTitel')} text={tf('hilfe')}>
+      {!raster.lernende.length ? (
+        <LeerHinweis text={tf('leer')} />
+      ) : !raster.stufen.length ? (
+        <LeerHinweis text={tf('keineStufen')} />
+      ) : (
+        <FortschrittErfassen
+          key={kursart}
+          gruppeId={gruppeId}
+          stufen={raster.stufen.map((s) => ({ id: s.id, nr: s.reihenfolge, titel: text(s.titel, sprache) }))}
+          lernende={raster.lernende}
+          texte={texte}
+        />
+      )}
+    </Abschnitt>
+  );
+  const hifzMeldung = typeof sp.hifz === 'string' ? HIFZ_MELDUNG[sp.hifz] : undefined;
+  const hifzTeil = (
+    <Abschnitt key="hifz" id="hifz" Icon={BookOpenCheck} titel={tf('hifz.titel')} text={tf('hifz.text')}>
+      <div className="flex flex-col gap-4">
+        {/* Rückweg ohne Browser-Programm; mit ihm meldet das Band selbst */}
+        {hifzMeldung ? (
+          <p role="status" className={cn('text-18 font-bold', hifzMeldung.art === 'fehler' ? 'text-fehler' : 'text-gruen-800')}>
+            {tf(hifzMeldung.text)}
+          </p>
+        ) : null}
+        {kinder.length && surenListe.length ? (
+          <HifzBand
+            gruppeId={gruppeId}
+            kinder={kinder}
+            suren={surenListe}
+            heute={heute}
+            tage={tage}
+            aktion={hifzEintragen}
+            felder={{ sprache, kursart }}
+            texte={hifzTexte}
+          />
+        ) : null}
+        <details className="border-t-2 border-tinte md:mt-4">
+          <summary className="klappzeile">
+            <h3 className="text-18">{tf('hifz.zuletzt')}</h3>
+            <ArrowDown aria-hidden className="klapppfeil col-start-3" />
+          </summary>
+          {hifz?.length ? (
+            <ul className="flex flex-col divide-y divide-linie border-t border-linie">
+              {hifz.map((h) => (
+                <li key={h.id} className="flex min-h-12 flex-wrap items-center gap-x-4 py-1">
+                  <span>
+                    <span className="font-bold">{h.name}</span>
+                    {' · '}
+                    {t('fortschritt.hifz.eintrag', { sure: h.sure, von: h.vonVers, bis: h.bisVers })}
+                    {h.bewertung ? ` · ${t('fortschritt.hifz.bewertet', { wert: h.bewertung })}` : ''}
+                  </span>
+                  <span className="ml-auto text-16 text-tinte-2">{datumText(h.datum, sprache)}</span>
+                  {h.zurueck ? (
+                    <form action={hifzZuruecknehmen}>
+                      {Object.entries({ sprache, kursart, gruppeId, id: h.id }).map(([name, wert]) => (
+                        <input key={name} type="hidden" name={name} value={wert} />
+                      ))}
+                      <button type="submit" className={TEXTLINK}>
+                        {tf('hifz.zurueck')}
+                        <span className="sr-only">
+                          : {h.name}, {t('fortschritt.hifz.eintrag', { sure: h.sure, von: h.vonVers, bis: h.bisVers })}
+                        </span>
+                      </button>
+                    </form>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="pb-4 text-tinte-2">{tf('hifz.leer')}</p>
+          )}
+        </details>
+      </div>
+    </Abschnitt>
+  );
 
   return (
     <MeinBereichRahmen
@@ -129,54 +221,13 @@ export default async function FortschrittSeite({
         </ul>
       </nav>
 
-      <Abschnitt id="raster" Icon={ListChecks} titel={tf('rasterTitel')} text={tf('hilfe')}>
-        {!raster.lernende.length ? (
-          <LeerHinweis text={tf('leer')} />
-        ) : !raster.stufen.length ? (
-          <LeerHinweis text={tf('keineStufen')} />
-        ) : (
-          <FortschrittErfassen
-            key={kursart}
-            gruppeId={gruppeId}
-            stufen={raster.stufen.map((s) => ({ id: s.id, nr: s.reihenfolge, titel: text(s.titel, sprache) }))}
-            lernende={raster.lernende}
-            texte={texte}
-          />
-        )}
-      </Abschnitt>
-
-      <Abschnitt id="hifz" Icon={BookOpenCheck} titel={tf('hifz.titel')} text={tf('hifz.text')}>
-        <div className="flex flex-col gap-8">
-          {raster.lernende.length && suren.length ? (
-            <HifzEintragen
-              gruppeId={gruppeId}
-              lernende={raster.lernende.map((l) => ({ id: l.id, name: l.name }))}
-              suren={suren.map((s) => ({ nr: s.nr, name: surenName(s.nr, s.umschrift, sprache) || String(s.nr), verse: s.verseAnzahl }))}
-              texte={hifzTexte}
-            />
-          ) : null}
-          <div className="flex flex-col gap-3">
-            <h3 className="text-20">{tf('hifz.zuletzt')}</h3>
-            {hifz?.length ? (
-              <ul className="flex flex-col divide-y-2 divide-tinte">
-                {hifz.map((h) => (
-                  <li key={h.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2.5">
-                    <span>
-                      <span className="font-bold">{h.name}</span>
-                      {' · '}
-                      {t('fortschritt.hifz.eintrag', { sure: h.sure, von: h.vonVers, bis: h.bisVers })}
-                      {h.bewertung ? ` · ${t('fortschritt.hifz.bewertet', { wert: h.bewertung })}` : ''}
-                    </span>
-                    <span className="text-16 text-tinte-2">{datumText(h.datum, sprache)}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-tinte-2">{tf('hifz.leer')}</p>
-            )}
-          </div>
-        </div>
-      </Abschnitt>
+      {zuerstHifz ? null : (
+        <a href="#hifz" className={cn(TEXTLINK, 'self-start')}>
+          {tf('hifz.titel')}
+          <ArrowDown aria-hidden className="size-5" />
+        </a>
+      )}
+      {zuerstHifz ? [hifzTeil, stufenTeil] : [stufenTeil, hifzTeil]}
     </MeinBereichRahmen>
   );
 }

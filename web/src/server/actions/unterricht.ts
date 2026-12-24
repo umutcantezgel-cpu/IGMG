@@ -8,6 +8,7 @@ import {
   meldeFehlen,
   meldeStundeAb,
   setzeFortschritt,
+  nimmHifzZurueck,
   trageHifzEin,
 } from '@/lib/lernen/dienst';
 import { funktionAn } from '@/lib/funktionen';
@@ -79,6 +80,13 @@ export async function speichereHifz(eingabe: z.input<typeof hifzEingabe>) {
   if (!p.success) return { ok: false as const };
   const { gruppeId, ...rest } = p.data;
   return sicher(async () => trageHifzEin(gruppeId, rest, await kontext()));
+}
+
+/** Eigenen Eintrag von heute wieder löschen; das Recht prüft `nimmHifzZurueck`. */
+export async function loescheHifz(eingabe: { gruppeId: string; id: string }) {
+  const p = z.object({ gruppeId: uuid, id: uuid }).safeParse(eingabe);
+  if (!p.success) return { ok: false as const };
+  return sicher(async () => nimmHifzZurueck(p.data.gruppeId, p.data.id, await kontext()));
 }
 
 const fehlEingabe = z.object({

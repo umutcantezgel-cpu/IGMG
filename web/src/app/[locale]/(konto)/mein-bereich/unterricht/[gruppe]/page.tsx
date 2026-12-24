@@ -7,6 +7,7 @@ import { Abschnitt } from '@/components/mein-bereich/Abschnitt';
 import { DatumsMarke, KNOPF_SEKUNDAER, Pille } from '@/components/mein-bereich/Bausteine';
 import { MeinBereichRahmen } from '@/components/mein-bereich/MeinBereichRahmen';
 import { Sternmarke } from '@/components/mein-bereich/Sternmarke';
+import { Schlussblatt } from '@/components/unterricht/Schlussblatt';
 import { KNOPF_BLATT, Tagesblatt } from '@/components/unterricht/Tagesblatt';
 import { Terminwochen } from '@/components/unterricht/Terminwochen';
 import { Werkzeugwand, type Werkzeug } from '@/components/unterricht/Werkzeugwand';
@@ -16,12 +17,15 @@ import type { Locale } from '@/i18n/routing';
 import { funktionAn } from '@/lib/funktionen';
 import { berlinerDatum, uhrzeitBerlin } from '@/lib/gebetszeiten/naechstes';
 import { text, waehle } from '@/lib/i18n/inhalt';
+import { klassen } from '@/lib/klassen';
 import { verlangeMeinBereich } from '@/lib/konto/zugang';
 import { datumText, wochentagKurz, wochentageText, zeitspanne } from '@/lib/lernen/ansicht';
 import { fortschrittDerGruppe } from '@/lib/lernen/dienst';
+import { SCHLUSS_TAGE } from '@/lib/lernen/stundenschluss';
+import { tagPlus } from '@/lib/lernen/termine';
 import { ladeGruppenKontext } from '@/lib/rechte/gemeinde';
 import { terminAusfallSetzen } from '@/server/actions/lehrkraft';
-import { gruppeFuerLeitung, type TerminZeile } from '@/server/queries/mein-bereich/unterricht';
+import { gruppeFuerLeitung, standDerStunde, type TerminZeile } from '@/server/queries/mein-bereich/unterricht';
 
 /** Je Anfrage gerendert, wartet auf die Sitzung (siehe Layout). */
 export const instant = false;
@@ -35,7 +39,7 @@ const UUID = /^[0-9a-f-]{36}$/i;
 
 /**
  * Lehrkraft › Gruppe (AUFTRAG 3.5): oben das Tagesblatt der laufenden oder nächsten Stunde mit „Anwesenheit erfassen“ und den
- * Terminen, die noch warten; Werkzeuge (Fortschritt nur Lehrkraft, Moderation und Kanäle nur mit Funktion `chat`), Termine als
+ * Terminen, die noch warten; ist die Stunde gehalten, stehen dort die Zeilen ihres Abschlusses (`Schlussblatt`). Werkzeuge (Fortschritt nur Lehrkraft, Moderation und Kanäle nur mit Funktion `chat`), Termine als
  * Wochenband („Ausfallen lassen“ auf dem Blatt des Tages), letzte Termine, Lernende (Vorname + Initial, S-14) und Leitung.
  * Fremde Gruppe → 404 (kein Unterschied zu „gibt es nicht“).
  */
@@ -71,7 +75,19 @@ export default async function GruppeSeite({ params }: PageProps<'/[locale]/mein-
   const istHeute = stunde?.datum === heute;
   const laeuft = Boolean(istHeute && stunde?.beginn && stunde.beginn.slice(0, 5) <= uhr && stunde.ende && uhr < stunde.ende.slice(0, 5));
   const abgemeldet = stunde ? g.lernende.filter((l) => l.fehltAm.includes(stunde.datum)) : [];
-  const wartend = [...heutige.toReversed(), ...g.vergangene].filter((x) => !x.ausgefallen && !x.erfasst && x.id !== stunde?.id);
+  const danach = g.kommende.find((x) => x.datum > heute && !x.ausgefallen);
+
+  // Abschluss (nur Lehrkraft): die zuletzt gehaltene Stunde, bis am nächsten Unterrichtstag die neue dran ist
+  const letzte = !lehrt
+    ? undefined
+    : heutige.length
+      ? heutige.findLast((x) => x.erfasst > 0 || (x.ende ?? x.beginn ?? '').slice(0, 5) <= uhr)
+      : g.vergangene.find((x) => !x.ausgefallen && x.datum > tagPlus(heute, -SCHLUSS_TAGE));
+  const schluss = letzte ? await standDerStunde(g.id, letzte.id, kontext, danach?.datum ?? null) : null;
+  const schlussAmBlatt = Boolean(schluss && letzte?.id === stunde?.id);
+  const wartend = [...heutige.toReversed(), ...g.vergangene].filter(
+    (x) => !x.ausgefallen && !x.erfasst && x.id !== stunde?.id && !(schluss && x.id === letzte?.id),
+  );
   const anwesenheit = (termin: TerminZeile): Ziel => ({
     pathname: '/mein-bereich/unterricht/[gruppe]/anwesenheit/[termin]',
     params: { gruppe: g.id, termin: termin.id },
@@ -103,7 +119,6 @@ export default async function GruppeSeite({ params }: PageProps<'/[locale]/mein-
   );
 
   // Aufgabe geben: hängt am Blatt der nächsten Stunde, die Frist steht dort schon auf dem nächsten Unterricht
-  const danach = g.kommende.find((x) => x.datum > heute && !x.ausgefallen);
   const aufgabeGeben = (klasse: string) =>
     lehrt && lernappAn ? (
       <Link
@@ -187,6 +202,21 @@ export default async function GruppeSeite({ params }: PageProps<'/[locale]/mein-
           blattTitel={laeuft ? tg('laeuft') : t(stunde && !istHeute ? 'heute.naechster' : 'heute.titel')}
           datum={stunde?.datum ?? heute}
           sprache={sprache}
+          schluss={
+            schluss && letzte ? (
+              <Schlussblatt
+                gruppe={g.id}
+                stunde={letzte}
+                stand={schluss}
+                mitAufgaben={lernappAn}
+                naechste={heutige.find((x) => (x.beginn ?? '') > (letzte.beginn ?? '')) ?? danach}
+                aufgabeBis={danach?.datum}
+                heute={heute}
+                sprache={sprache}
+                tagNennen={!schlussAmBlatt}
+              />
+            ) : null
+          }
           fuss={
             wartend.length ? (
               <div className="flex flex-col gap-2.5 py-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
@@ -207,10 +237,10 @@ export default async function GruppeSeite({ params }: PageProps<'/[locale]/mein-
                         href={anwesenheit(x)}
                         prefetch={false}
                         aria-label={`${t('heute.anwesenheit')}: ${tagText(x.datum)}`}
-                        className={i === 0 && !istHeute ? KNOPF_BLATT : `${KNOPF_SEKUNDAER} max-sm:w-full`}
+                        className={i === 0 && !istHeute && !schluss ? KNOPF_BLATT : `${KNOPF_SEKUNDAER} max-sm:w-full`}
                       >
                         <ClipboardCheck aria-hidden className="size-5 shrink-0" />
-                        {i === 0 && !istHeute ? t('heute.anwesenheit') : tagText(x.datum)}
+                        {i === 0 && !istHeute && !schluss ? t('heute.anwesenheit') : tagText(x.datum)}
                       </Link>
                     </li>
                   ))}
@@ -226,14 +256,17 @@ export default async function GruppeSeite({ params }: PageProps<'/[locale]/mein-
               {abgemeldet.length ? (
                 <p className="text-18 text-pretty">{tg('abgemeldet', { namen: abgemeldet.map((l) => l.name).join(', ') })}</p>
               ) : null}
-              {istHeute && stunde.erfasst ? (
+              {istHeute && stunde.erfasst && !schlussAmBlatt ? (
                 <p>
                   <Pille ton="gruen">{tg('erfasst', { anzahl: stunde.erfasst })}</Pille>
                 </p>
               ) : null}
-              {/* Leer entfällt die Zeile (Aufsicht vor dem Unterrichtstag) */}
-              <div className="flex flex-wrap gap-3 empty:hidden">
-                {istHeute ? (
+              {/*
+                Leer entfällt die Zeile: Aufsicht vor dem Unterrichtstag, oder dieselben Wege stehen schon im Abschluss. Fragt der noch nach
+                der Aufgabe, tritt der Knopf nur zurück, solange er zu sehen ist (`im-abschluss`): Ob er sich verabschiedet hat, weiß das Gerät.
+              */}
+              <div className={klassen('flex flex-wrap gap-3 empty:hidden', !istHeute && schluss && !schluss.aufgabe && 'im-abschluss')}>
+                {istHeute && !schlussAmBlatt ? (
                   <Link
                     href={anwesenheit(stunde)}
                     prefetch={false}
@@ -244,7 +277,7 @@ export default async function GruppeSeite({ params }: PageProps<'/[locale]/mein-
                     {t(stunde.erfasst ? 'heute.korrigieren' : 'heute.anwesenheit')}
                   </Link>
                 ) : null}
-                {aufgabeGeben(`${KNOPF_SEKUNDAER} min-h-14 max-sm:flex-1`)}
+                {schlussAmBlatt ? null : aufgabeGeben(`${KNOPF_SEKUNDAER} min-h-14 max-sm:flex-1`)}
               </div>
             </div>
           ) : (

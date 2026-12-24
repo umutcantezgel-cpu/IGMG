@@ -170,6 +170,7 @@ describe('Lern-App: Bewegungsregister B-28 … B-35', () => {
     'bereich.css': ['haustuer-klopft', 'eintritt-fluegel', 'eintritt-schatten', 'eintritt-licht', 'eintritt-weg', 'wandfliese'],
     'einband.css': ['lage-weicht', 'stempel-verblasst', 'seite-erscheint'],
     'formular.css': ['haus-zettel', 'saf-rolle'],
+    'heft.css': ['webreihe', 'siegel-druck'],
     'post.css': ['stempel-faellt', 'zettel-faellt'],
     'aufgabenregal.css': ['regalband-faellt'],
     'aushang.css': ['blatt-haengt'],

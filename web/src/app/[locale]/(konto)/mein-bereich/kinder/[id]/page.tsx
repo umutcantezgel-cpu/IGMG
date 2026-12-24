@@ -1,18 +1,4 @@
-import {
-  ArrowRight,
-  BookOpenCheck,
-  CalendarX2,
-  Check,
-  ChevronDown,
-  ClipboardList,
-  KeyRound,
-  Languages,
-  MessagesSquare,
-  Minus,
-  ScrollText,
-  ShieldCheck,
-  TrendingUp,
-} from 'lucide-react';
+import { ArrowRight, CalendarX2, ChevronDown, KeyRound, MessagesSquare, ShieldCheck } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -23,11 +9,16 @@ import { Kinderzugang, type KinderzugangTexte } from '@/components/kinder/Kinder
 import { Abschnitt } from '@/components/mein-bereich/Abschnitt';
 import { KNOPF_PRIMAER, KNOPF_SEKUNDAER, LeerHinweis, Pille, TEXTLINK } from '@/components/mein-bereich/Bausteine';
 import { Fliese } from '@/components/website/ornament/Fliese';
+import { BlattZu } from '@/components/mein-bereich/BlattZu';
 import { FachOeffner } from '@/components/mein-bereich/FachOeffner';
+import { Heft, Heftseite } from '@/components/mein-bereich/Heft';
+import { Hifzblatt } from '@/components/mein-bereich/Hifzblatt';
 import { MeinBereichRahmen } from '@/components/mein-bereich/MeinBereichRahmen';
+import { Siegel } from '@/components/mein-bereich/Siegel';
 import { Sternmarke } from '@/components/mein-bereich/Sternmarke';
 import { Sternreihe } from '@/components/mein-bereich/Sternreihe';
 import { Stufenband } from '@/components/mein-bereich/Stufenband';
+import { Webwoche } from '@/components/mein-bereich/Webwoche';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
@@ -40,13 +31,17 @@ import { anwesenheitsZaehlung, datumText, localeFuer, zeitspanne } from '@/lib/l
 import { absaetze, lernappMitKontoAn } from '@/lib/lernapp/einwilligung';
 import { KeinGruppenZugang, lernwocheDesKindes } from '@/lib/lernapp/gruppe/dienst';
 import { lernendenUebersicht } from '@/lib/lernen/dienst';
+import { eingetragen, type Hifzstand } from '@/lib/lernen/hifz';
 import { istVorbei, tagPlus } from '@/lib/lernen/termine';
+import { surenName } from '@/lib/quran/surennamen';
 import { ladeGruppenKontext } from '@/lib/rechte/gemeinde';
 import { adresse } from '@/lib/seo/metadaten';
 import { cn } from '@/lib/utils';
 import { einwilligungAendern } from '@/server/actions/kinder';
 import { lageFuerEltern, lernwegVon } from '@/server/queries/mein-bereich/gruppe';
 import { einwilligungenDesKindes, kinderzugang, kindKopf } from '@/server/queries/mein-bereich/kinder';
+import { hifzDesKindes } from '@/server/queries/mein-bereich/unterricht';
+import { ladeQuranStand } from '@/server/queries/quran';
 
 /** Je Anfrage gerendert, wartet auf die Sitzung (siehe Layout). */
 export const instant = false;
@@ -58,9 +53,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const UUID = /^[0-9a-f-]{36}$/i;
 /**
- * Eltern › Kind (AUFTRAG 3.5, ADR 0026, ADR 0055): der nächste Termin als Bühne mit der Taste „… fehlt am …“, Anwesenheit als
- * Sternreihe, Fortschritt als kleine Stationenwand, Einwilligungen einzeln erteilen/widerrufen (Formulare ohne JavaScript,
- * Widerruf wirkt sofort; offene zuerst und mit ganzem Wortlaut), Kinderzugang mit druckbarer Zugangskarte und der
+ * Eltern › Kind (AUFTRAG 3.5, ADR 0026, ADR 0055): der nächste Termin als Bühne mit der Taste „… fehlt am …“, darunter das Heft des
+ * Kindes (Stufen, Hifz, Lernwoche, Anwesenheit). Einwilligungen einzeln erteilen/widerrufen: je eine Zeile mit Siegel, ein Tipp öffnet
+ * den Bogen mit ganzem Wortlaut (Formulare ohne JavaScript, Widerruf wirkt sofort). Kinderzugang mit druckbarer Zugangskarte und der
  * Elternkanal. Fremde Kinder → 404.
  */
 export default async function KindSeite({ params, searchParams }: PageProps<'/[locale]/mein-bereich/kinder/[id]'>) {
@@ -76,7 +71,7 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
   if (!kopf) notFound();
   const heute = berlinerDatum(new Date());
   const uhrzeit = uhrzeitBerlin(new Date());
-  const [uebersicht, weg, alleEinwilligungen, zugang, chatAn, lernappAn, t, tu, lernwoche] = await Promise.all([
+  const [uebersicht, weg, alleEinwilligungen, zugang, chatAn, lernappAn, t, tu, hifz, { suren }, lernwoche] = await Promise.all([
     lernendenUebersicht(id, kontext),
     lernwegVon(id, kontext),
     einwilligungenDesKindes(id, kontext),
@@ -85,6 +80,8 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
     lernappMitKontoAn(),
     getTranslations('kinder.detail'),
     getTranslations('unterricht.fortschritt'),
+    hifzDesKindes(id, kontext),
+    ladeQuranStand(),
     // Lernwoche in der Lern-App (L7-02, KERN 4.0 §5): nur mit `lernapp_gruppen`, keine Bestenliste
     funktionAn('lernapp_gruppen').then((an) =>
       an
@@ -122,6 +119,23 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
     }));
   const zaehlung = anwesenheitsZaehlung(uebersicht.anwesenheit.map((a) => a.status));
   const kinderkontoAktiv = einwilligungen.find((e) => e.art === 'kinderkonto')?.aktiv ?? false;
+  const hifzZeile = (h: Hifzstand['suren'][number], s: (typeof suren)[number]) => ({
+    nr: h.nr,
+    name: surenName(s.nr, s.umschrift, sprache) || String(s.nr),
+    verse: s.verseAnzahl,
+    stuecke: eingetragen(h.stuecke),
+    stand: t('hifzVers', {
+      verse: eingetragen(h.stuecke)
+        .map((x) => (x.von === x.bis ? `${x.von}` : `${x.von}–${x.bis}`))
+        .join(', '),
+      gesamt: s.verseAnzahl,
+    }),
+    tag: datumText(
+      h.stuecke.reduce((d, x) => (x.datum > d ? x.datum : d), ''),
+      sprache,
+    ),
+  });
+  const tagKurz = new Intl.DateTimeFormat(localeFuer(sprache), { weekday: 'short', timeZone: 'UTC' });
   const datumLang = new Intl.DateTimeFormat(localeFuer(sprache), { dateStyle: 'long', timeZone: 'Europe/Berlin' });
   const rueckmeldungArt = typeof sp.art === 'string' ? sp.art : null;
   // D-11: ab 16 (nach 30 Tagen Übergang) entscheidet das Kind über Chat und Push selbst
@@ -160,7 +174,7 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
     new Intl.DateTimeFormat(localeFuer(sprache), { month: 'long', timeZone: 'UTC' }).format(new Date(`${datum}T12:00:00Z`));
   // Der nächste Tag, an dem das Kind noch abgemeldet werden kann, gibt der Taste ihren Text
   const naechsterFrei = fehlTermine.find((x) => !x.gemeldet);
-  // Offene Einwilligungen zuerst; wer nicht (mehr) entscheiden kann, steht bei den erledigten
+  // Wer nicht (mehr) entscheiden kann, für den ist nichts offen
   const nurKind = (e: (typeof einwilligungen)[number]) => {
     // D-11: ab 16 erteilen Eltern für Chat und Push nichts Neues mehr (im Übergang nur noch widerrufen, S2/S3); ein eigenes
     // Konto der/des Jugendlichen ist kein Kinderzugang
@@ -170,8 +184,11 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
       (selbstbestimmt && (sechzehn.lage === 'eigene' || (sechzehn.lage === 'uebergang' && !e.aktiv)))
     );
   };
-  const offene = einwilligungen.filter((e) => !e.aktiv && !nurKind(e));
-  const erledigte = einwilligungen.filter((e) => e.aktiv || nurKind(e));
+  const offene = einwilligungen.filter((e) => !e.aktiv && !nurKind(e)).length;
+  const hifzZeilen = (hifz?.suren ?? []).flatMap((h) => {
+    const s = suren.find((x) => x.nr === h.nr);
+    return s ? [hifzZeile(h, s)] : [];
+  });
   const sterne = uebersicht.anwesenheit
     .slice(0, 10)
     .reverse()
@@ -253,9 +270,9 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
   );
 
   /** Wortlaut und Formular gehören zusammen: Ohne den ganzen Text darüber ist die Schaltfläche nie zu sehen */
-  const erteilen = (art: (typeof einwilligungen)[number]['art'], titel: string, kurz = true) => (
-    <div className={cn('grid gap-4', kurz && 'xl:grid-cols-2 xl:items-start xl:gap-10')}>
-      <div className="flex flex-col gap-3">{wortlautTeile(art, 'max-w-text text-16 text-pretty')}</div>
+  const erteilen = (art: (typeof einwilligungen)[number]['art'], titel: string) => (
+    <>
+      {wortlautTeile(art, 'max-w-text text-16 text-pretty')}
       <form action={einwilligungAendern} className="flex max-w-text flex-col gap-3">
         {formularFelder(art, 'erteilen')}
         <Haken id={`einvernehmen-${art}`} name="einvernehmen" label={t('einvernehmen')} />
@@ -263,7 +280,7 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
           {t('erteilen')}
         </button>
       </form>
-    </div>
+    </>
   );
 
   return (
@@ -366,27 +383,19 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
         </section>
       </div>
 
-      <div className="flex flex-col gap-9 md:gap-10 print:hidden">
-        <div className="grid gap-9 xl:grid-cols-2 xl:gap-12">
-          <Abschnitt id="anwesenheit" Icon={ClipboardList} titel={t('anwesenheitTitel')}>
-            {sterne.length ? (
-              <div className="flex flex-col gap-4">
-                <Sternreihe sterne={sterne} label={t('anwesenheitReihe')} legende />
-                <p className="max-w-text text-16 text-pretty text-tinte-2">
-                  {t('anwesenheitSatz', { gesamt: uebersicht.anwesenheit.length, ...zaehlung })}
-                </p>
-              </div>
-            ) : (
-              <p className="text-tinte-2">{t('anwesenheitLeer')}</p>
-            )}
-          </Abschnitt>
-
-          <Abschnitt id="fortschritt" Icon={TrendingUp} titel={t('fortschrittTitel')}>
+      <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_21rem] xl:gap-12 print:hidden">
+        <Heft titel={t('heftTitel')} name={kopf.name}>
+          <Heftseite
+            id="fortschritt"
+            titel={t('fortschrittTitel')}
+            rechts={
+              weg && uebersicht.fortschritt.length
+                ? t('fortschrittStand', { kursart: tu(`kursart.${weg.kursart}`), aktuell: weg.aktuell + 1, gesamt: weg.stationen.length })
+                : null
+            }
+          >
             {weg && uebersicht.fortschritt.length ? (
-              <div className="flex flex-col gap-4">
-                <p className="text-18 font-bold">
-                  {t('fortschrittStand', { kursart: tu(`kursart.${weg.kursart}`), aktuell: weg.aktuell + 1, gesamt: weg.stationen.length })}
-                </p>
+              <>
                 <Stufenband
                   stationen={weg.stationen.map((s) => {
                     const w = waehle(s.titel, sprache);
@@ -413,77 +422,68 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
                     ))}
                   </ul>
                 ) : null}
-              </div>
+              </>
             ) : (
               <p className="text-tinte-2">{t('fortschrittLeer')}</p>
             )}
-            {uebersicht.hifz.length ? (
-              <div className="mt-6 flex flex-col gap-2 border-t-2 border-tinte pt-5">
-                <h3 className="flex items-center gap-2 text-20">
-                  <BookOpenCheck aria-hidden className="size-5 text-gruen-700" />
-                  {t('hifzTitel')}
-                </h3>
-                <ul className="flex flex-col gap-1">
-                  {uebersicht.hifz.slice(0, 8).map((h) => (
-                    <li key={h.id} className="flex flex-wrap justify-between gap-x-4">
-                      <span>{t('hifzEintrag', { sure: h.sure, von: h.vonVers, bis: h.bisVers })}</span>
-                      <span className="text-16 text-tinte-2">{datumText(h.datum, sprache)}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
-          </Abschnitt>
-        </div>
+          </Heftseite>
 
-        {lernwoche ? (
-          <Abschnitt
-            id="lern-app"
-            Icon={Languages}
-            titel={t('lernapp.titel')}
-            text={lernwoche.art === 'woche' ? t('lernapp.text') : undefined}
-          >
-            {lernwoche.art === 'woche' ? (
-              <div className="flex flex-col gap-4">
-                <p className="font-bold tabular-nums">{t('lernapp.summe', lernwoche.summe)}</p>
-                <div className="overflow-x-auto">
-                  <table className="w-full border-collapse text-16">
-                    <caption className="sr-only">{t('lernapp.tabelle')}</caption>
-                    <thead>
-                      <tr className="border-b-2 border-tinte">
-                        <th scope="col" className="py-2 pe-4 text-start">
-                          {t('lernapp.tag')}
-                        </th>
-                        <th scope="col" className="py-2 pe-4 text-end">
-                          {t('lernapp.lektionen')}
-                        </th>
-                        <th scope="col" className="py-2 text-end">
-                          {t('lernapp.xp')}
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {lernwoche.tage.map((tag) => (
-                        <tr key={tag.tag} className="border-b border-rand">
-                          <th scope="row" className="py-2 pe-4 text-start font-normal">
-                            {datumText(tag.tag, sprache)}
-                            {tag.pause ? <span className="ms-2 text-tinte-2">({t('lernapp.pause')})</span> : null}
-                          </th>
-                          <td className="py-2 pe-4 text-end tabular-nums">{tag.lektionen}</td>
-                          <td className="py-2 text-end tabular-nums">{tag.xp}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
+          {hifzZeilen.length ? (
+            <Heftseite id="hifz" titel={t('hifzTitel')} rechts={t('hifzHinweis')}>
+              <Hifzblatt zeilen={hifzZeilen} weitereText={t('hifzWeitere', { anzahl: hifzZeilen.length - 3 })} />
+            </Heftseite>
+          ) : null}
+
+          {lernwoche ? (
+            <Heftseite id="lern-app" titel={t('lernapp.titel')}>
+              {lernwoche.art === 'woche' ? (
+                <>
+                  <Webwoche
+                    tage={lernwoche.tage.map((tag) => ({
+                      ...tag,
+                      kurz: tagKurz.format(new Date(`${tag.tag}T12:00:00Z`)),
+                      lang: datumText(tag.tag, sprache),
+                      heute: tag.tag === heute,
+                    }))}
+                    texte={{
+                      tabelle: t('lernapp.tabelle'),
+                      tag: t('lernapp.tag'),
+                      lektionen: t('lernapp.lektionen'),
+                      xp: t('lernapp.xp'),
+                      pause: t('lernapp.pause'),
+                    }}
+                  />
+                  <p className="font-bold tabular-nums">{t('lernapp.summe', lernwoche.summe)}</p>
+                  <p className="text-16 text-pretty text-tinte-2">
+                    {t('lernapp.reihe')} {t('lernapp.text')}
+                  </p>
+                </>
+              ) : (
+                <p className="text-16 text-pretty text-tinte-2">{t(`lernapp.${lernwoche.art}`)}</p>
+              )}
+            </Heftseite>
+          ) : null}
+
+          <Heftseite id="anwesenheit" titel={t('anwesenheitTitel')}>
+            {sterne.length ? (
+              <>
+                <Sternreihe sterne={sterne} label={t('anwesenheitReihe')} legende />
+                <p className="max-w-text text-16 text-pretty text-tinte-2">
+                  {t('anwesenheitSatz', { gesamt: uebersicht.anwesenheit.length, ...zaehlung })}
+                </p>
+              </>
             ) : (
-              <p className="text-tinte-2">{t(`lernapp.${lernwoche.art}`)}</p>
+              <p className="text-tinte-2">{t('anwesenheitLeer')}</p>
             )}
-          </Abschnitt>
-        ) : null}
+          </Heftseite>
+        </Heft>
 
-        <Abschnitt id="einwilligungen" Icon={ShieldCheck} titel={t('einwilligungenTitel')} text={t('einwilligungenText')}>
+        <Abschnitt
+          id="einwilligungen"
+          Icon={ShieldCheck}
+          titel={offene ? t('einwilligungenZahl', { anzahl: offene }) : t('einwilligungenTitel')}
+          text={t('einwilligungenText')}
+        >
           {sechzehn.lage !== 'eltern' && sechzehn.ab ? (
             <div className="mb-4">
               <Meldung art="info">
@@ -491,84 +491,48 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
               </Meldung>
             </div>
           ) : null}
-          {/* Offene zuerst, als Urkunde mit dem ganzen Wortlaut; der lange Text der Lern-App klappt samt seinem Formular auf. Darunter
-              die erledigten in einer Zeile mit Siegel (Mühür), Wortlaut und Widerruf klappen auf */}
-          {offene.length ? (
-            <div className="flex flex-col gap-4">
-              <p id="einwilligungen-offen" className="text-18 font-bold">
-                {t('einwilligungenOffen')} ({offene.length})
-              </p>
-              <ul aria-labelledby="einwilligungen-offen" className="grid gap-5">
-                {offene.map((e) => {
-                  const titel = t(`einwilligung.${e.art}.titel`);
-                  return (
-                    <li key={e.art} id={`einwilligung-${e.art}`} className="scroll-mt-6">
-                      <article aria-labelledby={`einwilligung-${e.art}-titel`} className="urkunde flex flex-col gap-4 bg-weiss p-5 md:p-8">
-                        <div className="flex items-start gap-4">
-                          <div className="flex min-w-0 flex-1 flex-col gap-1">
-                            <h3 id={`einwilligung-${e.art}-titel`} className="text-24 leading-tight font-bold">
-                              {titel}
-                            </h3>
-                            <p className="text-16 text-tinte-2">
-                              {e.widerrufenAm ? t('widerrufenAm', { datum: datumLang.format(e.widerrufenAm) }) : t('inaktiv')}
-                            </p>
-                          </div>
-                          {/* Leere Stelle für das Siegel */}
-                          <span aria-hidden className="size-12 shrink-0 bg-gruen-100 sternform" />
-                        </div>
-                        {rueckmeldung(e.art)}
-                        {absaetze(t(`einwilligung.${e.art}.text`)).length > 3 ? (
-                          <details open={rueckmeldungArt === e.art} className="klappblatt">
-                            <summary className="klappzeile border-t border-linie">
-                              <ScrollText aria-hidden className="size-6" />
-                              <span className="text-18 leading-tight font-bold">{t('einwilligungLesen')}</span>
-                              <ChevronDown aria-hidden className="klapppfeil" />
-                            </summary>
-                            <div className="pt-2">{erteilen(e.art, titel, false)}</div>
-                          </details>
+          {/* Feste Reihenfolge: Nach dem Erteilen bleibt die Zeile, wo sie war, und bekommt ihr Siegel. Der Knopf steht erst nach dem
+              ganzen Wortlaut. */}
+          <ul className="border-b-2 border-tinte">
+            {einwilligungen.map((e) => {
+              const titel = t(`einwilligung.${e.art}.titel`);
+              const kindEntscheidet = nurKind(e);
+              const offen = !e.aktiv && !kindEntscheidet;
+              const meldung = rueckmeldung(e.art);
+              const fehlerHier = !!meldung && typeof sp.fehler === 'string';
+              const frisch = !!meldung && !fehlerHier && e.aktiv;
+              return (
+                <li key={e.art} id={`einwilligung-${e.art}`} className="scroll-mt-[30svh] border-t-2 border-tinte">
+                  <article aria-labelledby={`einwilligung-${e.art}-titel`}>
+                    <details open={fehlerHier} className="klappblatt">
+                      <summary className="klappzeile">
+                        <Siegel art={e.aktiv ? 'gesetzt' : kindEntscheidet ? 'ohne' : 'offen'} frisch={frisch} />
+                        <span className="flex flex-col">
+                          <h3 id={`einwilligung-${e.art}-titel`} className="font-text text-18 leading-tight font-bold text-pretty">
+                            {titel}
+                          </h3>
+                          {e.aktiv || offen ? (
+                            <span className={cn('text-16', offen ? 'font-bold text-gruen-800' : 'text-tinte-2')}>
+                              {t(offen ? 'einwilligungenOffen' : 'einwilligungenErteilt')}
+                            </span>
+                          ) : null}
+                          <span className="sr-only">
+                            {t(kindEntscheidet ? 'wortlaut' : offen ? 'wortlautUndErteilen' : 'wortlautUndWiderruf')}
+                          </span>
+                        </span>
+                        <ChevronDown aria-hidden className="klapppfeil" />
+                      </summary>
+                      <div className="flex flex-col gap-4 pt-1 pb-6">
+                        {fehlerHier ? meldung : null}
+                        {offen ? (
+                          <>
+                            {e.widerrufenAm ? (
+                              <p className="text-16 font-bold">{t('widerrufenAm', { datum: datumLang.format(e.widerrufenAm) })}</p>
+                            ) : null}
+                            {erteilen(e.art, titel)}
+                          </>
                         ) : (
-                          erteilen(e.art, titel)
-                        )}
-                      </article>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ) : null}
-          {erledigte.length ? (
-            <div className={cn('flex flex-col gap-3', offene.length > 0 && 'mt-8')}>
-              <p id="einwilligungen-erteilt" className="text-18 font-bold">
-                {t('einwilligungenErteilt')}
-              </p>
-              <ul aria-labelledby="einwilligungen-erteilt" className="border-b-2 border-tinte">
-                {erledigte.map((e) => {
-                  const titel = t(`einwilligung.${e.art}.titel`);
-                  const kindEntscheidet = nurKind(e);
-                  const meldung = rueckmeldung(e.art);
-                  return (
-                    <li key={e.art} id={`einwilligung-${e.art}`} className="scroll-mt-6 border-t-2 border-tinte">
-                      <article aria-labelledby={`einwilligung-${e.art}-titel`}>
-                        <details open={rueckmeldungArt === e.art && typeof sp.fehler === 'string'} className="klappblatt">
-                          <summary className="klappzeile">
-                            <span
-                              aria-hidden
-                              className={cn(
-                                'grid size-10 place-items-center sternform',
-                                e.aktiv ? 'bg-gruen-700 text-weiss' : 'bg-gruen-100 text-tinte-2',
-                              )}
-                            >
-                              {e.aktiv ? <Check className="size-5" strokeWidth={3} /> : <Minus className="size-5" strokeWidth={3} />}
-                            </span>
-                            <span>
-                              <h3 id={`einwilligung-${e.art}-titel`} className="font-text text-18 leading-tight font-bold text-pretty">
-                                {titel}
-                              </h3>
-                              <span className="sr-only">{t(kindEntscheidet ? 'wortlaut' : 'wortlautUndWiderruf')}</span>
-                            </span>
-                            <ChevronDown aria-hidden className="klapppfeil" />
-                          </summary>
-                          <div className="flex flex-col gap-4 pt-1 pb-6 md:ps-13">
+                          <>
                             <p className="text-16 font-bold">
                               {e.art === 'kinderkonto' && kopf.eigenesKonto
                                 ? t('eigenesKonto')
@@ -602,16 +566,21 @@ export default async function KindSeite({ params, searchParams }: PageProps<'/[l
                                 </button>
                               </form>
                             )}
-                          </div>
-                        </details>
-                        {meldung ? <div className="pb-4">{meldung}</div> : null}
-                      </article>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ) : null}
+                          </>
+                        )}
+                      </div>
+                    </details>
+                    {meldung && !fehlerHier ? (
+                      <div className="pb-4">
+                        <BlattZu key={String(sp.ok)} />
+                        {meldung}
+                      </div>
+                    ) : null}
+                  </article>
+                </li>
+              );
+            })}
+          </ul>
           <p className="mt-2 text-16">
             <Link href="/datenschutz" prefetch={false} className={TEXTLINK}>
               {t('datenschutz')}

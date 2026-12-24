@@ -239,7 +239,7 @@ async function beispielgruppe(o: {
   // Abmeldung der Eltern für heute (belegt die Anwesenheit mit „entschuldigt“ vor)
   await db.insert(schema.fehlmeldung).values({ lernendeId: o.zeynep.lernendeId, datum: heute, grund: 'krank', erstelltVon: o.eltern });
 
-  // Fortschritt (Elifbe) und ein Hifz-Eintrag
+  // Fortschritt (Elifbe) und Hifz
   const stufen = await db
     .select({ id: schema.lehrplanStufe.id, reihenfolge: schema.lehrplanStufe.reihenfolge })
     .from(schema.lehrplanStufe)
@@ -262,11 +262,26 @@ async function beispielgruppe(o: {
     return stufeId ? [{ lernendeId, stufeId, status, datum: tagPlus(heute, -7 + nr), lehrkraftId: o.lehrkraft }] : [];
   });
   if (werte.length) await db.insert(schema.lernfortschritt).values(werte).onConflictDoNothing();
-  const [sure] = await db.select({ nr: schema.quranSure.nr }).from(schema.quranSure).where(eq(schema.quranSure.nr, 1));
-  if (sure)
-    await db
-      .insert(schema.hifzEintrag)
-      .values({ lernendeId: o.yunus, sure: 1, vonVers: 1, bisVers: 7, bewertung: 4, datum: tagPlus(heute, -7), lehrkraftId: o.lehrkraft });
+  // Hifz: kurze Suren und bei einem Kind ein Stück einer langen, damit Band und Heft beides zeigen (nur Suren, die es in der Datenbank gibt)
+  const auswendig: [string, sure: number, von: number, bis: number, bewertung: number, vorTagen: number][] = [
+    [o.yunus, 1, 1, 7, 4, 28],
+    [o.yunus, 114, 1, 6, 5, 21],
+    [o.yunus, 113, 1, 5, 4, 14],
+    [o.yunus, 36, 1, 12, 3, 7],
+    [o.emre.lernendeId, 1, 1, 7, 5, 21],
+    [o.emre.lernendeId, 112, 1, 4, 4, 14],
+    [o.emre.lernendeId, 114, 1, 3, 4, 7],
+    [o.zeynep.lernendeId, 1, 1, 4, 3, 7],
+  ];
+  const suren = new Set((await db.select({ nr: schema.quranSure.nr }).from(schema.quranSure)).map((s) => s.nr));
+  const hifz = auswendig
+    .filter(([, sure]) => suren.has(sure))
+    .map(([lernendeId, sure, vonVers, bisVers, bewertung, vorTagen]) => ({
+      ...{ lernendeId, sure, vonVers, bisVers, bewertung },
+      datum: tagPlus(heute, -vorTagen),
+      lehrkraftId: o.lehrkraft,
+    }));
+  if (hifz.length) await db.insert(schema.hifzEintrag).values(hifz);
 
   // Chat: Gruppen- und Elternkanal mit Beispielnachrichten und einer offenen Meldung (Vorführung der Moderation)
   const kanal = await kanaeleDerGruppe(g.id);

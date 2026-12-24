@@ -35,6 +35,7 @@ export function Tagesblatt({
   datum,
   sprache,
   children,
+  schluss,
   fuss,
 }: {
   id: string;
@@ -50,6 +51,8 @@ export function Tagesblatt({
   datum: string;
   sprache: 'de' | 'tr' | 'en';
   children: ReactNode;
+  /** Abschluss der gehaltenen Stunde (`Schlussblatt`), steht vor allem anderen unter der Perforation */
+  schluss?: ReactNode;
   fuss?: ReactNode;
 }) {
   const { tag, wochentag, monat } = blattdatum(datum, sprache);
@@ -115,7 +118,12 @@ export function Tagesblatt({
               {children}
             </div>
           </div>
-          {fuss ? <div className="blattfuss px-5 md:px-8">{fuss}</div> : null}
+          {schluss || fuss ? (
+            <div className="blattfuss px-5 md:px-8">
+              {schluss ? <div className="blattschluss">{schluss}</div> : null}
+              {fuss}
+            </div>
+          ) : null}
         </section>
       </div>
     </div>

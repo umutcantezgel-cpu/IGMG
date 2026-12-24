@@ -22,7 +22,8 @@ folgen (Marke **[Bildschirmfoto folgt]**). Schaltflächen stehen in „Anführun
    Nach **„Erledigt“** liegt im Balken schon der nächste Brief: **„Nächster Brief“** öffnet den, der am längsten wartet.
 2. In der Detailansicht stehen alle Angaben, die Rolle der Eltern (Mutter, Vater, sorgeberechtigt), auf Wunsch
    Allergien/chronische Erkrankungen und das SEPA-Mandat (IBAN gekürzt).
-3. **„Aufnehmen“** legt das Kind als Lernende/n an, wahlweise gleich in einer Gruppe, und lädt die Eltern ein.
+3. Unter „Aufnahme“ wählst du die **Gruppe im Karteikasten** (mit Tag und Uhrzeit; Gruppen zum Wunschkurs stehen vorn) oder
+   „Später zuordnen“. **„Aufnehmen“** legt die Karteikarte des Kindes an und lädt die Eltern ein.
 4. Beitrag und Gesundheit fragt das Formular nur, wenn der Schalter **„Anmeldung: Kursbeitrag per SEPA-Lastschrift und
    Gesundheitsangaben“** an ist. Das Startklar-Cockpit zeigt nur, ob er an ist; umlegen lässt er sich dort nicht. Einschalten:
    in Vercel die Umgebungsvariable `FUNKTION_ANMELDUNG_BEITRAG=an` setzen und neu bereitstellen (die Formularseite wird beim

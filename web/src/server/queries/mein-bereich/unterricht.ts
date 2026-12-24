@@ -1,9 +1,11 @@
 import 'server-only';
-import { and, asc, count, desc, eq, gte, inArray, isNotNull, isNull, lt, lte, ne, notExists, or } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gt, gte, inArray, isNotNull, isNull, lt, lte, ne, notExists, or } from 'drizzle-orm';
 import { chatName } from '@/lib/chat/regeln';
 import { db, schema } from '@/lib/db';
 import type { Mehrsprachig } from '@/lib/db/schema/typen';
+import { zeitpunkt } from '@/lib/gebetszeiten/naechstes';
 import type { KursartSchluessel } from '@/lib/lernen/ansicht';
+import { type Hifzstand, standAus } from '@/lib/lernen/hifz';
 import { darfInGruppe, type GruppenKontext, type LeitungsRolle } from '@/lib/rechte/gruppen';
 
 /**
@@ -298,6 +300,87 @@ export async function terminDerGruppe(gruppeId: string, terminId: string) {
   return t ?? null;
 }
 
+export type Stundenstand = {
+  /** Eingetragene Anwesenheiten und Lernende, die an dem Tag zur Gruppe gehörten */
+  erfasst: number;
+  gesamt: number;
+  /** Seit der Stunde eine Stufe gesetzt oder Hifz eingetragen */
+  fortschritt: boolean;
+  /** Seit der Stunde eine Aufgabe gegeben, oder eine war schon bis zur nächsten Stunde gegeben */
+  aufgabe: boolean;
+};
+
+/**
+ * Abschluss einer Stunde (Tagesblatt der Gruppe): was für diesen Termin schon eingetragen ist. Nur Lehrkraft der Gruppe; ein Termin
+ * einer anderen Gruppe gilt als „gibt es nicht“. Stufen zählen nur aus der Kursart der Gruppe und nur von ihrer Leitung: Ein Kind
+ * kann noch in einer zweiten Gruppe lernen. `naechster` ist der Tag des nächsten Unterrichts.
+ */
+export async function standDerStunde(
+  gruppeId: string,
+  terminId: string,
+  kontext: GruppenKontext,
+  naechster: string | null,
+): Promise<Stundenstand | null> {
+  if (!darfInGruppe(kontext, 'fortschritt.erfassen', gruppeId)) return null;
+  const termin = await terminDerGruppe(gruppeId, terminId);
+  if (!termin) return null;
+  const { datum } = termin;
+  const m = schema.gruppenMitglied;
+  const dabei = and(eq(m.gruppeId, gruppeId), lte(m.seit, datum), or(isNull(m.bis), gte(m.bis, datum)));
+  const leitung = db
+    .select({ id: schema.gruppenLeitung.benutzerId })
+    .from(schema.gruppenLeitung)
+    .where(eq(schema.gruppenLeitung.gruppeId, gruppeId));
+  const [[zahl], stufen, hifz, aufgaben] = await Promise.all([
+    db
+      .select({ gesamt: count(), erfasst: count(schema.anwesenheit.terminId) })
+      .from(m)
+      .innerJoin(schema.lernende, and(eq(schema.lernende.id, m.lernendeId), eq(schema.lernende.status, 'aktiv')))
+      .leftJoin(schema.anwesenheit, and(eq(schema.anwesenheit.lernendeId, m.lernendeId), eq(schema.anwesenheit.terminId, terminId)))
+      .where(dabei),
+    db
+      .select({ id: schema.lernfortschritt.stufeId })
+      .from(schema.lernfortschritt)
+      .innerJoin(m, eq(m.lernendeId, schema.lernfortschritt.lernendeId))
+      .innerJoin(schema.gruppe, eq(schema.gruppe.id, m.gruppeId))
+      .innerJoin(schema.lehrplanStufe, eq(schema.lehrplanStufe.id, schema.lernfortschritt.stufeId))
+      .where(
+        and(
+          dabei,
+          gte(schema.lernfortschritt.datum, datum),
+          inArray(schema.lernfortschritt.lehrkraftId, leitung),
+          or(isNull(schema.gruppe.kursart), eq(schema.gruppe.kursart, schema.lehrplanStufe.kursart)),
+        ),
+      )
+      .limit(1),
+    db
+      .select({ id: schema.hifzEintrag.id })
+      .from(schema.hifzEintrag)
+      .innerJoin(m, eq(m.lernendeId, schema.hifzEintrag.lernendeId))
+      .where(and(dabei, gte(schema.hifzEintrag.datum, datum), inArray(schema.hifzEintrag.lehrkraftId, leitung)))
+      .limit(1),
+    db
+      .select({ id: schema.aufgabe.id })
+      .from(schema.aufgabe)
+      .where(
+        and(
+          eq(schema.aufgabe.gruppeId, gruppeId),
+          or(
+            gte(schema.aufgabe.erstelltAm, zeitpunkt(datum, '00:00')),
+            and(gt(schema.aufgabe.faellig, datum), naechster ? lte(schema.aufgabe.faellig, naechster) : undefined),
+          ),
+        ),
+      )
+      .limit(1),
+  ]);
+  return {
+    erfasst: zahl?.erfasst ?? 0,
+    gesamt: zahl?.gesamt ?? 0,
+    fortschritt: stufen.length > 0 || hifz.length > 0,
+    aufgabe: aufgaben.length > 0,
+  };
+}
+
 export type HifzZeile = {
   id: string;
   name: string;
@@ -306,12 +389,14 @@ export type HifzZeile = {
   bisVers: number;
   bewertung: number | null;
   datum: string;
+  /** Eigener Eintrag von heute: lässt sich zurücknehmen (`nimmHifzZurueck`) */
+  zurueck: boolean;
 };
 
 /** Letzte Hifz-Einträge der Lernenden einer Gruppe (nur Lehrkraft der Gruppe). */
 export async function hifzDerGruppe(gruppeId: string, kontext: GruppenKontext, heute: string): Promise<HifzZeile[] | null> {
   if (!darfInGruppe(kontext, 'fortschritt.erfassen', gruppeId)) return null;
-  return db
+  const zeilen = await db
     .select({
       id: schema.hifzEintrag.id,
       name: schema.lernende.anzeigename,
@@ -320,6 +405,7 @@ export async function hifzDerGruppe(gruppeId: string, kontext: GruppenKontext, h
       bisVers: schema.hifzEintrag.bisVers,
       bewertung: schema.hifzEintrag.bewertung,
       datum: schema.hifzEintrag.datum,
+      lehrkraftId: schema.hifzEintrag.lehrkraftId,
     })
     .from(schema.hifzEintrag)
     .innerJoin(schema.lernende, eq(schema.lernende.id, schema.hifzEintrag.lernendeId))
@@ -330,6 +416,52 @@ export async function hifzDerGruppe(gruppeId: string, kontext: GruppenKontext, h
     .where(mitgliedHeute(heute))
     .orderBy(desc(schema.hifzEintrag.datum), desc(schema.hifzEintrag.id))
     .limit(10);
+  return zeilen.map(({ lehrkraftId, ...z }) => ({ ...z, zurueck: z.datum === heute && lehrkraftId === kontext.benutzerId }));
+}
+
+const HIFZ = {
+  sure: schema.hifzEintrag.sure,
+  vonVers: schema.hifzEintrag.vonVers,
+  bisVers: schema.hifzEintrag.bisVers,
+  bewertung: schema.hifzEintrag.bewertung,
+  datum: schema.hifzEintrag.datum,
+  verse: schema.quranSure.verseAnzahl,
+};
+
+/** Hifz-Band: je Kind, das heute in der Gruppe ist, der letzte Stand je Sure (nur Lehrkraft der Gruppe). */
+export async function hifzStandDerGruppe(
+  gruppeId: string,
+  kontext: GruppenKontext,
+  heute: string,
+): Promise<Map<string, Hifzstand & { heute: boolean }> | null> {
+  if (!darfInGruppe(kontext, 'fortschritt.erfassen', gruppeId)) return null;
+  const zeilen = await db
+    .select({ kind: schema.hifzEintrag.lernendeId, ...HIFZ })
+    .from(schema.hifzEintrag)
+    .innerJoin(schema.quranSure, eq(schema.quranSure.nr, schema.hifzEintrag.sure))
+    .innerJoin(schema.lernende, eq(schema.lernende.id, schema.hifzEintrag.lernendeId))
+    .innerJoin(
+      schema.gruppenMitglied,
+      and(eq(schema.gruppenMitglied.lernendeId, schema.hifzEintrag.lernendeId), eq(schema.gruppenMitglied.gruppeId, gruppeId)),
+    )
+    .where(mitgliedHeute(heute));
+  return new Map(
+    [...Map.groupBy(zeilen, (z) => z.kind)].map(([kind, eintraege]) => [
+      kind,
+      { ...standAus(eintraege), heute: eintraege.some((e) => e.datum === heute) },
+    ]),
+  );
+}
+
+/** Dasselbe Band zum Ansehen: Eltern für ihr Kind, Lernende für sich. Die Bewertung zeigt diese Seite nicht, also kommt sie auch nicht mit. */
+export async function hifzDesKindes(lernendeId: string, kontext: GruppenKontext): Promise<Hifzstand | null> {
+  if (kontext.eigeneLernendeId !== lernendeId && !kontext.kinder.has(lernendeId)) return null;
+  const zeilen = await db
+    .select(HIFZ)
+    .from(schema.hifzEintrag)
+    .innerJoin(schema.quranSure, eq(schema.quranSure.nr, schema.hifzEintrag.sure))
+    .where(eq(schema.hifzEintrag.lernendeId, lernendeId));
+  return standAus(zeilen.map((z) => ({ ...z, bewertung: null })));
 }
 
 export type MeldungKurz = {

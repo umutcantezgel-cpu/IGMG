@@ -657,3 +657,13 @@ Die sechste Jury hat keine neue Schauseite verlangt, sondern Ordnung in den vorh
   zum Telefon; die Stufen hängen am Seitenverhältnis des Fensters (Container-Abfrage), nicht am Skript. Knöpfe führen denselben Weg ohne Ziehen. Die
   Breite wird hier ausnahmsweise je Bild als Layout gerechnet, weil sich der Text wirklich neu umbricht. Beim Anfragen fliegt der Entwurf aufs Blatt
   vor dem Formular und füllt Name und Notiz; eigene Worte dort bleiben stehen.
+- **Hifz eintragen am Band** (`unterricht/HifzBand.tsx`, `hifzband.css`, `lib/lernen/hifz.ts`): Kind antippen, zwei Griffe ziehen, eintragen. Die Sure
+  und das nächste Stück liegen schon bereit, Eingetragenes ist golden, derselbe Knopf führt zum nächsten Kind. Ein Vertipper lässt sich am selben Tag
+  zurücknehmen (`nimmHifzZurueck`); was am Netz scheiterte, bleibt als „!“ am Stern des Kindes liegen.
+- **Heft des Kindes** (`mein-bereich/Heft.tsx`, `heft.css`): Fortschritt, Hifz, Lernwoche und Anwesenheit auf einer Doppelseite statt in vier Listen,
+  daneben die Einwilligungen als Siegelzeilen. Der ganze Text steht vor dem Knopf, nichts ist vorangekreuzt.
+- **Fehlt noch etwas?** (`unterricht/Stundenschluss.tsx`, `stundenschluss.css`): Nach der Stunde stehen am Fuß des Tagesblatts Anwesenheit, Fortschritt
+  und Aufgabe mit dem Stand vom Server. Mit jeder Antwort geht ein Hoftor einen Spalt weiter auf; dahinter wartet der nächste Termin. Nichts sperrt,
+  nichts wertet. „Heute nichts“ bleibt nur im Gerät (`igmg-stundenschluss`, 14 Tage).
+- **Der gelesene Vers bleibt stehen** (`quran/verssprung.ts`, `bisRuhig`): Verse außerhalb des Fensters haben geschätzte Höhen; nach Nachsatz,
+  Schriftgröße und Pult wird je Bild nachgestellt, bis der Rollstand ruht oder jemand selbst rollt.

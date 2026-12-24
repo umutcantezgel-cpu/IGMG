@@ -278,3 +278,7 @@ eine fachliche oder muttersprachliche Durchsicht; bis dahin gilt die Annahme.
 | M-200 | C | Türkische Wortlaute der Welle 26 lesen (Webseite für Moscheen: „Görünüm“, „Genişliği değiştir“, „Taslağınız“; Koran und Elifbe; Hatim: „{nr}. cüzü üstlen“, „Okudum“; Anwesenheit; Tage bis zum Abflug). | Entwürfe, geführt in `messages/neu-uebersetzt.json`. | |
 | M-201 | C | Organisationen: Gibt es eigene Adressen, Telefonnummern oder E-Mail-Adressen für AT, KT, GT und KGT? | Bis dahin führt der Knopf auf allen vier Seiten zur Kontaktseite der Gemeinde. | |
 | M-202 | C | Organisationen: Titel und Beschreibungen ihrer Termine auf Türkisch und Englisch liefern. | Auf den Seiten tr und en stehen sie heute auf Deutsch, mit Vermerk. | |
+| M-203 | B | Bildung und Eltern: Sollen Eltern die Hifz-Bewertung (1 bis 5) sehen? | Nein, sie sehen Verse und Datum. Die Bewertung sehen nur die Lehrkräfte der Gruppe. | |
+| M-204 | B | Bildung: Darf die Lehrkraft einen Hifz-Eintrag nur am selben Tag und nur den eigenen zurücknehmen? | Ja. Ältere Einträge ändert zurzeit niemand. | |
+| M-205 | A | Rechtsberatung: Der Text der Einwilligungen ist unverändert, liegt jetzt aber in einer aufklappbaren Zeile. Der Knopf zum Zustimmen steht erst unter dem ganzen Text. Genügt das? | So gebaut; „Offen“ steht sichtbar an jeder Zeile. | |
+| M-206 | C | Türkische Wortlaute der Welle 28 lesen (Heft des Kindes: „Defter“, „Bekliyor“, „Onaylar: 1 bekliyor“; Hifz eintragen und zurücknehmen; „Fehlt noch etwas?“; Anliegen melden). | Entwürfe, geführt in `messages/neu-uebersetzt.json`. | |

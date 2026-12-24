@@ -159,7 +159,18 @@ test('Lehrkraft: Heute → Anwesenheit auf einem Bildschirm, Abmeldung vorbelegt
   await page.reload();
   await expect(page.getByRole('group', { name: lp.kinder.yunus.name }).getByRole('radio', { name: status.fehlt })).toBeChecked();
   await page.goto(`/mein-bereich/unterricht/${lp.gruppeId}`);
-  await expect(page.getByText(u.gruppe.erfasst.replace('{anzahl}', '3')).first()).toBeVisible();
+  // Abschluss der Stunde: Die Anwesenheit steht da, zwei Antworten genügen, dann geht das Tor zur nächsten Stunde auf
+  const abschluss = page.locator('#abschluss');
+  await expect(abschluss.getByText(u.gruppe.schluss.anzahl.replace('{erfasst}', '3').replace('{gesamt}', '3'))).toBeVisible();
+  const tor = abschluss.getByText(u.heute.naechster);
+  await expect(tor).toBeHidden();
+  const antworten = abschluss.getByRole('button', { pressed: false });
+  for (let offen = await antworten.count(); offen > 0; offen--) {
+    await antworten.first().click();
+    await expect(antworten).toHaveCount(offen - 1);
+  }
+  await expect(abschluss.getByRole('heading', { name: u.gruppe.schluss.fertig })).toBeVisible();
+  await expect(tor).toBeVisible();
 
   // Gruppenchat (nur mit Funktion „chat“): Die Leitung schreibt auch außerhalb der Chatzeiten. Senden über den Knopf per
   // Tastatur – danach steht der Fokus im leeren Feld, nicht auf <body> (Z-07 F-1, WCAG 2.4.3)

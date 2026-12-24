@@ -100,7 +100,8 @@ export default async function AnwesenheitSeite({ params }: PageProps<'/[locale]/
           texte={texte}
           weiter={
             <Link
-              href={{ pathname: '/mein-bereich/unterricht/[gruppe]', params: { gruppe: gruppeId } }}
+              // Zum Abschluss der Stunde: Dort steht gleich das neue Häkchen und was noch fehlt
+              href={{ pathname: '/mein-bereich/unterricht/[gruppe]', params: { gruppe: gruppeId }, hash: 'abschluss' }}
               className="inline-flex min-h-14 items-center gap-2 text-18 font-bold text-gruen-800 underline decoration-minze decoration-2 underline-offset-6"
             >
               {t('anwesenheit.zurueck')}

@@ -185,6 +185,10 @@ const FAELLE: Fall[] = [
     spion: ['lehrkraft'],
     aufruf: (fn) => fn(formular({ sprache: 'de', gruppeId: UUID, lernendeId: UUID, sure: '1', vonVers: '1', bisVers: '3', bewertung: '' })),
   }),
+  ...f('lehrkraft', ['hifzZuruecknehmen'], SOLL.lehrkraft, ['konten', 'lernplattform'], {
+    spion: ['lehrkraft'],
+    aufruf: (fn) => fn(formular({ sprache: 'de', gruppeId: UUID, id: UUID })),
+  }),
   ...f('lehrkraft', ['moderiereMeldung', 'kanalPauseSetzen'], SOLL.lehrkraft, ['konten', 'lernplattform', 'chat'], {
     spion: ['lehrkraft'],
     aufruf: (fn) => fn(formular({ gruppeId: UUID, meldungId: UUID, kanalId: UUID, pause: '1', grund: GRUND, massnahme: 'keine' })),
@@ -216,6 +220,10 @@ const FAELLE: Fall[] = [
   ...f('unterricht', ['speichereHifz'], SOLL.konto, ['konten', 'lernplattform'], {
     spion: null,
     aufruf: (fn) => fn({ gruppeId: UUID, lernendeId: UUID, sure: 1, vonVers: 1, bisVers: 7, bewertung: null }),
+  }),
+  ...f('unterricht', ['loescheHifz'], SOLL.konto, ['konten', 'lernplattform'], {
+    spion: null,
+    aufruf: (fn) => fn({ gruppeId: UUID, id: UUID }),
   }),
   ...f('unterricht', ['meldeKindFehlend'], SOLL.konto, ['konten', 'lernplattform'], {
     spion: null,

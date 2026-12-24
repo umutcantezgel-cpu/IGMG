@@ -52,9 +52,9 @@ Nachbauten einzelner Seiten.
 | 23 | Lern-App: erst zeigen, dann fragen; Nachspuren passt aufs Telefon; das eigene Band kommt in den Teppich (`WELLE-23.md`) | fertig |
 | 24 | Kleine Dienste zum Weitererzählen: Koran-Pult, Verslineal, Koffer, Führung, Freitagspause, Buchstabenschloss, leise Seite (`WELLE-24.md`) | fertig |
 | 25 | Hände, die mithelfen, und Seiten, die mehr zeigen: Dienstwand, Übungsblatt, Wissen, Projekte, fließende Zustandswechsel (`WELLE-25.md`) | fertig |
-| 26 | Was man antippt, antwortet: Teppichfeld wird Eintrittskarte, Band im Koran, Üben nach der Lektion, Rahmen ziehen, Cüz übernehmen, Lichterfeld (`WELLE-26.md`) | im Bau |
+| 26 | Was man antippt, antwortet: Teppichfeld wird Eintrittskarte, Band im Koran, Üben nach der Lektion, Rahmen ziehen, Cüz übernehmen, Lichterfeld (`WELLE-26.md`) | fertig |
 | 27 | Organisationsseiten: Das fertige Handwerk öffnet sich und gibt den nächsten Termin frei. Dazu Briefmarken im Kontakt, „Und Ihr Tag?“ im Kalender, Termin noch einmal, nächster Brief, die Klassentür kommt mit | fertig |
-| 28 | Räume, die antworten: Sitzteppich der Gruppe, Lernweg mit Stationsbildern und eigenem Stand, das Formularblatt wandert, Hifz-Band und Heft des Kindes, Abschluss der Stunde | im Bau |
+| 28 | Räume, die antworten: Sitzteppich der Gruppe, Lernweg mit Stationsbildern und eigenem Stand, das Formularblatt wandert, Hifz-Band mit „Zurücknehmen“ und Heft des Kindes, Abschluss der Stunde, Meldung als Zettel, Filter im Wochenteppich, „Alles im Lot“ und Karteikasten der Aufnahme in der Verwaltung | im Bau |
 | Schluss | E2E, Zugänglichkeit, Leistung, Bericht | bis 27.12.2026 |
 
 ## Verlauf

@@ -85,14 +85,18 @@ So geht es:
 
 ## 6. Hifz
 
-1. Öffne die Gruppe → „Fortschritt“ → Abschnitt „Hifz eintragen“ und wähle das Kind („Lernende/r“). [Bildschirmfoto folgt]
-2. Wähle die **Sure**, gib **Von Vers** und **Bis Vers** ein.
-3. Wähle freiwillig eine **Bewertung von 1 bis 5**.
-4. Tippe auf „Eintragen“.
+1. Öffne die Gruppe → „Fortschritt“ → Abschnitt „Hifz eintragen“ und tippe auf den **Stern des Kindes**. Die Sure liegt da, an der es zuletzt war; was schon eingetragen ist, ist golden. [Bildschirmfoto folgt]
+2. Das **nächste Stück** ist schon markiert. Zieh die beiden **Griffe** oder schreib die Zahlen in „Von Vers“ und „Bis Vers“. Eine andere **Sure** wählst du über ihren Namen.
+3. Wähle freiwillig eine **Bewertung von 1 bis 5** (Sterne).
+4. Tippe auf „Eintragen“. Danach führt derselbe Knopf mit **„Weiter mit …“** zum nächsten Kind.
+
+**Vertippt?** Tippe unter dem Knopf auf **„Zurücknehmen“**; das Stück liegt dann wieder markiert da, und du trägst es richtig ein. Später am selben Tag geht es unter „Zuletzt eingetragen“. Zurücknehmen kannst du nur **eigene** Einträge **von heute**.
+
+**Schlechtes Netz:** Kam ein Eintrag nicht an, steht am Stern des Kindes ein „!“ und unter dem Knopf „Nicht eingetragen: …“. Ein Tipp darauf holt das Stück zurück.
 
 Die Plattform **prüft Sure und Verse** gegen den Koran. Stimmt die Versnummer nicht (zu groß, „bis“ kleiner als „von“), kommt eine Meldung, und es wird nichts gespeichert. Die Plattform schreibt oder erklärt dabei keinen religiösen Text.
 
-Die Bewertung ist eine Hilfe für dich und die Eltern, kein Wettbewerb.
+Die Bewertung ist eine Hilfe für dich und die anderen Lehrkräfte der Gruppe, kein Wettbewerb. Eltern sehen Verse und Datum, die Bewertung nicht.
 
 ## 7. Mitteilungen an die Eltern
 

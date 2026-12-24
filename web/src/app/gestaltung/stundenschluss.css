@@ -1,0 +1,156 @@
+/*
+ * Abschluss der Stunde (Welle 28): drei Zeilen und ein breites, flaches Hoftor, wie es an Hanen steht, damit auch ein beladenes Tier
+ * hindurchkommt. Die Flügel bewegt `Stundenschluss.tsx`; hier steht nur, wie alles in Ruhe aussieht.
+ */
+.stundenschluss {
+  display: grid;
+  gap: 1rem 2rem;
+  padding-block: 1.125rem 1.5rem;
+  /* Der Weg zurück von der Anwesenheit endet hier: am Telefon rollt er bis zu den Zeilen, am Rechner bleibt das ganze Blatt stehen */
+  scroll-margin-block-start: 30vh;
+  @media (width >= 48rem) {
+    scroll-margin-block-start: 80vh;
+  }
+  @container (width >= 36rem) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
+  }
+}
+.schluss-zeile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-block-size: 3.5rem;
+}
+.schluss-marke {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  /* Als Schatten statt als Rahmen: So deckt der gefüllte Kreis den leeren genau zu */
+  box-shadow: inset 0 0 0 2px var(--color-rand);
+  border-radius: 999px;
+}
+.schluss-haken {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: var(--color-gruen-950);
+  color: var(--color-weiss);
+  html[data-nacht] & {
+    background: var(--color-minze);
+    color: var(--tag-tinte);
+  }
+}
+/* Der Name ist der Verweis, die ganze Zeile die Trefferfläche; „Heute keine“ liegt darüber */
+.schluss-weg {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1rem;
+  min-inline-size: 0;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  &:focus-visible {
+    outline: none;
+    &::after {
+      outline: 2px solid var(--color-gruen-950);
+      outline-offset: -1px;
+    }
+  }
+}
+
+/* Bogen aus zweifarbigen Keilsteinen, darin die Öffnung */
+.schlusstor {
+  --rundung: 50% 50% 0 0 / 4.5rem 4.5rem 0 0;
+  min-block-size: 10.5rem;
+  padding: 0.625rem 0.625rem 0;
+  overflow: clip;
+  border-radius: var(--rundung);
+  background: repeating-conic-gradient(from -93deg at 50% 100%, var(--color-minze) 0 6deg, var(--color-gruen-100) 6deg 12deg);
+  border-block-end: 0.25rem solid var(--color-gruen-950);
+}
+.schlusstor-licht {
+  position: relative;
+  display: grid;
+  block-size: 100%;
+  overflow: clip;
+  border-radius: var(--rundung);
+  /* Morgenlicht im Hof: am hellsten, wo die Flügel zusammentreffen */
+  background: radial-gradient(ellipse 60% 90% at 50% 100%, var(--tag-papier) 30%, var(--color-lampe));
+  color: var(--tag-tinte);
+  perspective: 36rem;
+}
+.schlusstor-dahinter {
+  display: grid;
+  align-content: end;
+  justify-items: center;
+  padding: 1.75rem 2.25rem 1rem;
+  text-align: center;
+  &:not([data-auf]) {
+    visibility: hidden;
+  }
+}
+.schlusstor-fluegel {
+  position: absolute;
+  inset-block: 0;
+  inline-size: calc(50% + 0.5px);
+  padding: 0.375rem;
+  background: var(--color-gruen-950);
+  pointer-events: none;
+  &[data-seite='links'] {
+    left: 0;
+    transform-origin: 0 50%;
+  }
+  &[data-seite='rechts'] {
+    right: 0;
+    transform-origin: 100% 50%;
+    /* Schlagleiste über der Fuge, mit Nägeln */
+    &::before {
+      content: '';
+      position: absolute;
+      z-index: 1;
+      inset-block: 0;
+      left: -0.1875rem;
+      inline-size: 0.375rem;
+      background:
+        radial-gradient(circle at 50% 50%, var(--color-gruen-950) 0 1px, transparent 1.5px) 0 0 / 100% 1.25rem,
+        var(--color-gold);
+    }
+  }
+}
+.schlusstor-feld {
+  display: block;
+  block-size: 100%;
+  overflow: clip;
+  outline: 2px solid var(--color-gold);
+  background: var(--color-gruen-800);
+  color: var(--color-gold);
+}
+.schlusstor-ring {
+  position: absolute;
+  inset-block-start: 56%;
+  inline-size: 1.5rem;
+  aspect-ratio: 1;
+  border: 3px solid var(--color-lampe);
+  border-radius: 999px;
+  background: var(--color-gruen-950);
+  [data-seite='links'] > & {
+    right: 0.875rem;
+  }
+  [data-seite='rechts'] > & {
+    left: 0.875rem;
+  }
+}
+.schlusstor-schatten {
+  position: absolute;
+  inset: 0;
+  background: black;
+}

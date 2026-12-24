@@ -1,0 +1,832 @@
+/*
+ * Hifz-Band (Welle 28): Je Vers ein Stern auf einer dunklen Tafel, von rechts nach links wie der Text. Golden heißt eingetragen. Zwei
+ * Buchstützen halten das Stück von heute. Auf dem Band steht nie Korantext.
+ */
+
+/* Ein Vers: als Ring offen, golden gefüllt eingetragen. Form und Farbe sagen dasselbe */
+.hifz-stern {
+  position: relative;
+  display: block;
+  flex-shrink: 0;
+  inline-size: var(--mass, 1.5rem);
+  aspect-ratio: 1;
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  &::before {
+    background: var(--color-minze);
+    clip-path: polygon(
+      evenodd,
+      50% 0,
+      64.64% 14.64%,
+      85.36% 14.64%,
+      85.36% 35.36%,
+      100% 50%,
+      85.36% 64.64%,
+      85.36% 85.36%,
+      64.64% 85.36%,
+      50% 100%,
+      35.36% 85.36%,
+      14.64% 85.36%,
+      14.64% 64.64%,
+      0 50%,
+      14.64% 35.36%,
+      14.64% 14.64%,
+      35.36% 14.64%,
+      50% 0,
+      50% 12%,
+      39.28% 22.8%,
+      22.8% 22.8%,
+      22.8% 39.28%,
+      12% 50%,
+      22.8% 60.72%,
+      22.8% 77.2%,
+      39.28% 77.2%,
+      50% 88%,
+      60.72% 77.2%,
+      77.2% 77.2%,
+      77.2% 60.72%,
+      88% 50%,
+      77.2% 39.28%,
+      77.2% 22.8%,
+      60.72% 22.8%,
+      50% 12%
+    );
+  }
+  &::after {
+    background: var(--color-gold);
+    clip-path: var(--achtstern);
+    opacity: 0;
+    scale: 0.3;
+  }
+  &[data-voll]::after,
+  [data-voll] > &::after {
+    opacity: 1;
+    scale: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &::after {
+      transition:
+        opacity var(--dauer-rueckmeldung) var(--ease-standard),
+        scale var(--dauer-wechsel) var(--ease-feder);
+    }
+  }
+}
+
+/* Die Kinder: am Telefon eine Reihe Sterne über der Tafel, am Rechner eine Spalte links davon */
+.hifz-bogen {
+  display: grid;
+  gap: 0.75rem;
+  @media (width >= 64rem) {
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: 2rem;
+  }
+}
+.hifz-kinder {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.25rem, 1fr));
+  align-content: start;
+  gap: 0.75rem 0.25rem;
+  min-inline-size: 0;
+  @media (width >= 48rem) {
+    grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  }
+  @media (width >= 64rem) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+}
+.hifz-kind {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding-block: 0.375rem;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  text-align: center;
+  line-height: 1.2;
+  &:has(> :checked) {
+    font-weight: 700;
+  }
+  &:has(> :focus-visible) {
+    outline: 3px solid var(--licht-text);
+    outline-offset: 2px;
+  }
+  @media (width >= 64rem) {
+    flex-direction: row;
+    gap: 1rem;
+    padding: 0.5rem;
+    text-align: start;
+    font-size: var(--text-18);
+  }
+}
+/* Wer gewählt ist, steht in einem zweiten Stern */
+.hifz-kind-stern {
+  position: relative;
+  isolation: isolate;
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    clip-path: var(--achtstern);
+    scale: 0.8;
+  }
+  &::before {
+    inset: -0.5rem;
+    background: currentColor;
+  }
+  &::after {
+    inset: -0.25rem;
+    background: var(--color-papier);
+  }
+  :checked ~ &::before,
+  :checked ~ &::after {
+    scale: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &::before,
+    &::after {
+      transition: scale var(--dauer-wechsel) var(--ease-feder);
+    }
+  }
+}
+/* Für dieses Kind steht heute schon etwas drin */
+.hifz-haken {
+  position: absolute;
+  inset: auto -0.375rem -0.25rem auto;
+  display: grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--tag-gruen-950);
+  color: var(--tag-weiss);
+  opacity: 0;
+  scale: 0.3;
+  &[data-da] {
+    opacity: 1;
+    scale: 1;
+  }
+  /* Der Eintrag ist nicht angekommen; ein Tipp auf den Stern holt ihn zurück */
+  &[data-fehlt] {
+    background: var(--color-fehler);
+    font: 700 var(--text-18) / 1 var(--font-display);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      opacity var(--dauer-rueckmeldung) var(--ease-standard),
+      scale var(--dauer-wechsel) var(--ease-feder);
+  }
+}
+
+.hifz-tafel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-inline-size: 0;
+  padding: 1rem 0 0.75rem;
+  background: var(--color-gruen-950);
+  color: var(--color-weiss);
+  & > * {
+    margin-inline: 1rem;
+  }
+  & :focus-visible {
+    outline-color: var(--color-weiss);
+  }
+  /* Unter dem Knopf ist nur Luft: Die darf beim Heranrollen hinter der Daumenleiste liegen */
+  scroll-margin-block: 1rem -2rem;
+  @media (width < 48rem) {
+    margin-inline: -1rem;
+  }
+  @media (width >= 48rem) {
+    gap: 1.5rem;
+    padding-block: 1.75rem 1.25rem;
+    & > * {
+      margin-inline: 2rem;
+    }
+  }
+  /* Neben einer großen Klasse bleibt die Tafel im Bild, bis zum letzten Kind */
+  @media (width >= 64rem) {
+    position: sticky;
+    inset-block-start: 1.5rem;
+    align-self: start;
+  }
+}
+.hifz-kopf {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+}
+.hifz-sure {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 3rem;
+  max-inline-size: 100%;
+  cursor: pointer;
+  text-align: start;
+  font: 700 var(--text-30) / 1.2 var(--font-display);
+  & > svg {
+    color: var(--color-gold);
+  }
+  &:hover {
+    @media (hover: hover) {
+      color: var(--color-gold);
+    }
+  }
+  @media (width >= 48rem) {
+    font-size: var(--text-36);
+  }
+}
+
+.hifz-stand {
+  min-block-size: 1.75rem;
+  color: var(--color-minze);
+  line-height: 1.75rem;
+  &[data-antwort] {
+    color: var(--color-lampe);
+    font-weight: 700;
+  }
+}
+
+/* Das Band rollt unter dem Daumen, wenn die Sure länger ist als der Bildschirm. `--p`: Breite eines Verses */
+.hifz-band {
+  container-type: inline-size;
+  .hifz-tafel > & {
+    margin-inline: 0.5rem;
+    @media (width >= 48rem) {
+      margin-inline: 1rem;
+    }
+  }
+}
+.hifz-rolle {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  @media (pointer: fine) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-minze) transparent;
+  }
+}
+.hifz-bahn {
+  --p: clamp(2.4rem, (100cqi - 6rem) / var(--n), 4.5rem);
+  position: relative;
+  inline-size: calc(var(--n) * var(--p) + 6rem);
+  margin-inline: auto;
+  padding-inline: 3rem;
+  font-family: var(--font-display);
+  /* Eine andere Sure rollt sich von rechts ab */
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      opacity var(--dauer-wechsel) var(--ease-eintritt),
+      translate var(--dauer-wechsel) var(--ease-eintritt);
+    @starting-style {
+      opacity: 0;
+      translate: 3rem 0;
+    }
+  }
+  & > ol {
+    display: flex;
+  }
+  & li {
+    --mass: min(var(--p) * 0.62, 2.25rem);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    inline-size: var(--p);
+    block-size: 5.5rem;
+    flex-shrink: 0;
+    padding-block: 1rem 0.375rem;
+    isolation: isolate;
+    cursor: pointer;
+    color: var(--color-minze);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+    /* Das Stück von heute: Die Felder schließen lückenlos aneinander */
+    &::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: 0 -0.5px;
+      background: var(--color-salbei);
+      opacity: 0;
+    }
+    &[data-seite='stueck'] {
+      color: var(--color-weiss);
+      &::before {
+        opacity: 1;
+      }
+      & > .hifz-stern::before {
+        background: currentColor;
+      }
+    }
+    &[data-zehn] {
+      color: var(--color-weiss);
+      font-weight: 700;
+    }
+    /* Die Verse rücken zur Seite, damit unter keiner Stütze einer verschwindet */
+    &[data-seite='davor'] {
+      translate: 3rem 0;
+    }
+    &[data-seite='danach'] {
+      translate: -3rem 0;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      transition: translate var(--dauer-wechsel) var(--ease-eintritt);
+      [data-zieht] & {
+        transition-duration: var(--dauer-rueckmeldung);
+      }
+      &::before {
+        transition: opacity var(--dauer-rueckmeldung) var(--ease-standard);
+      }
+      /* Nach dem Eintragen läuft das Gold in der Folge der Verse durch das Stück */
+      &[data-seite='stueck'] > .hifz-stern[data-voll]::after {
+        transition-delay: calc(var(--i) * var(--takt));
+      }
+    }
+  }
+}
+/* Buchstützen: gewöhnliche Regler, zu greifen ist nur der Knopf (48 px breit, so hoch wie das Band) */
+.hifz-griff {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  &[data-kante='von'] {
+    --ort: calc((var(--von) - 1) * var(--p));
+    --rand: 0rem;
+  }
+  &[data-kante='bis'] {
+    --ort: calc(var(--bis) * var(--p) + 3rem);
+    --rand: calc(var(--p) + 3rem);
+  }
+  & > input {
+    position: absolute;
+    inset-block: 0;
+    right: var(--rand);
+    width: calc((var(--n) - 1) * var(--p) + 3rem);
+    height: 100%;
+    margin: 0;
+    appearance: none;
+    background: none;
+    outline: none;
+    touch-action: none;
+    &::-webkit-slider-runnable-track {
+      height: 100%;
+    }
+    &::-webkit-slider-thumb {
+      appearance: none;
+      width: 3rem;
+      height: 100%;
+      cursor: grab;
+      pointer-events: auto;
+    }
+    &::-moz-range-thumb {
+      width: 3rem;
+      height: 5.5rem;
+      border: 0;
+      background: none;
+      cursor: grab;
+      pointer-events: auto;
+    }
+    &:active::-webkit-slider-thumb {
+      cursor: grabbing;
+    }
+  }
+  & > span {
+    position: absolute;
+    inset-block: 0;
+    right: 0;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 0.5rem;
+    width: 3rem;
+    translate: calc(-1 * var(--ort)) 0;
+    background: var(--color-lampe);
+    color: var(--color-tinte);
+    font: 700 var(--text-20) / 1 var(--font-display);
+    font-variant-numeric: tabular-nums;
+    /* Zwei Rillen sagen: hier anfassen */
+    &::after {
+      content: '';
+      inline-size: 0.75rem;
+      block-size: 1.25rem;
+      border-inline: 3px solid var(--color-gold);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      transition: translate var(--dauer-wechsel) var(--ease-eintritt);
+      [data-zieht] & {
+        transition-duration: var(--dauer-rueckmeldung);
+      }
+    }
+  }
+  &[data-kante='von'] > span {
+    border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+  }
+  &[data-kante='bis'] > span {
+    border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+  }
+  & > input:focus-visible + span {
+    outline: 3px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+}
+
+.hifz-eingabe {
+  display: grid;
+  gap: 1rem;
+  @media (width >= 48rem) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 1.5rem 2.5rem;
+  }
+  &[data-ruht] {
+    display: none;
+  }
+}
+.hifz-feld {
+  min-block-size: 3rem;
+  padding-inline: 0.75rem;
+  border: 2px solid var(--color-minze);
+  border-radius: var(--radius-md);
+  background: var(--color-gruen-950);
+  color: var(--color-weiss);
+  font: 700 var(--text-20) / 1.4 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  /* Die kleinen Pfeile am Rechner schnitten „286“ ab; die Pfeiltasten zählen weiter */
+  &[type='number'] {
+    appearance: textfield;
+    &::-webkit-inner-spin-button {
+      appearance: none;
+    }
+  }
+}
+.hifz-note {
+  --mass: 2rem;
+  position: relative;
+  display: grid;
+  inline-size: 3rem;
+  block-size: 3rem;
+  place-items: center;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  &:has(> :focus-visible) {
+    outline: 3px solid var(--color-weiss);
+  }
+}
+.hifz-note-ohne {
+  inline-size: auto;
+  padding-inline: 0.75rem;
+  color: var(--color-minze);
+  &:has(> :checked) {
+    color: var(--color-weiss);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--color-gold);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.375rem;
+  }
+}
+.hifz-schluss {
+  display: grid;
+  min-block-size: 6.5rem;
+  align-content: start;
+  justify-items: center;
+  & > .hifz-knopf {
+    inline-size: 100%;
+  }
+  @media (width >= 48rem) {
+    display: flex;
+    min-block-size: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 2rem;
+    & > .hifz-knopf {
+      inline-size: auto;
+      min-inline-size: 15rem;
+    }
+  }
+}
+.hifz-knopf {
+  display: inline-flex;
+  min-block-size: 3.5rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 1.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-gold);
+  color: var(--color-tinte);
+  cursor: pointer;
+  font-weight: 700;
+  font-size: var(--text-20);
+  line-height: 1.2;
+  &:hover {
+    @media (hover: hover) {
+      background: var(--color-lampe);
+    }
+  }
+  &[aria-disabled] {
+    cursor: wait;
+  }
+  & > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+  }
+}
+/* Lässt der Server auf sich warten, sagt der Knopf es; eine schnelle Antwort zeigt gleich das nächste Kind */
+.hifz-knopf > .hifz-eintragen {
+  display: grid;
+  justify-items: center;
+  & > span {
+    grid-area: 1 / 1;
+  }
+  &:has(> .hifz-sendet) > :first-child {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & > span {
+      transition: opacity var(--dauer-rueckmeldung) var(--ease-standard);
+    }
+    &:has(> .hifz-sendet) > span {
+      transition-delay: var(--dauer-wechsel);
+    }
+    & > .hifz-sendet {
+      @starting-style {
+        opacity: 0;
+      }
+    }
+  }
+}
+/* Dieselbe Stelle, neue Aufgabe: Das nächste Kind rückt von rechts in den Knopf */
+.hifz-kommt {
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      opacity var(--dauer-wechsel) var(--ease-eintritt),
+      translate var(--dauer-wechsel) var(--ease-eintritt);
+    @starting-style {
+      opacity: 0;
+      translate: 1rem 0;
+    }
+  }
+}
+.hifz-textlink {
+  display: inline-flex;
+  min-block-size: 3rem;
+  align-items: center;
+  align-self: start;
+  color: var(--color-gold);
+  cursor: pointer;
+  font-weight: 700;
+  font-size: var(--text-18);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.375rem;
+}
+.hifz-weiter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  & > [role='group'] {
+    margin-block: 0.5rem;
+  }
+}
+.hifz-tafelknopf {
+  display: flex;
+  min-block-size: 3.5rem;
+  flex-direction: column;
+  align-items: start;
+  justify-content: center;
+  padding: 0.5rem 1.25rem;
+  border-radius: var(--radius-md);
+  background: var(--color-zypresse);
+  cursor: pointer;
+  text-align: start;
+  font-size: var(--text-18);
+  line-height: 1.3;
+  &:hover {
+    @media (hover: hover) {
+      background: var(--color-salbei);
+    }
+  }
+}
+
+/* Alle Suren: am Telefon ein Blatt am unteren Rand, am Rechner in der Mitte */
+.hifz-suren {
+  position: fixed;
+  inset: auto 0 0;
+  inline-size: min(100%, 34rem);
+  max-inline-size: none;
+  margin: 0 auto;
+  padding: 1rem 1rem env(safe-area-inset-bottom);
+  border: 0;
+  background: var(--color-papier);
+  color: var(--color-tinte);
+  box-shadow: var(--shadow-s3);
+  &::backdrop {
+    background: color-mix(in oklab, var(--color-tinte) 45%, transparent);
+  }
+  &:popover-open {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  @media (width >= 48rem) {
+    inset: 0;
+    block-size: fit-content;
+    margin: auto;
+    padding-block-end: 1rem;
+    border-radius: var(--radius-lg);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      opacity var(--dauer-wechsel) var(--ease-eintritt),
+      translate var(--dauer-wechsel) var(--ease-eintritt);
+    @starting-style {
+      opacity: 0;
+      translate: 0 3rem;
+    }
+  }
+}
+.hifz-suche {
+  display: flex;
+  min-inline-size: 0;
+  min-block-size: 3rem;
+  flex: 1;
+  align-items: center;
+  gap: 0.625rem;
+  padding-inline: 0.875rem;
+  border: 2px solid var(--color-rand);
+  border-radius: var(--radius-md);
+  background: var(--background-color-weiss);
+  &:focus-within {
+    border-color: var(--text-color-gruen-950);
+    outline: 2px solid var(--text-color-gruen-950);
+  }
+  & > input {
+    min-inline-size: 0;
+    flex: 1;
+    min-block-size: 2.75rem;
+    background: none;
+    outline: none;
+    font-size: var(--text-18);
+  }
+}
+.hifz-zu {
+  display: grid;
+  inline-size: 3rem;
+  block-size: 3rem;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  &:hover {
+    @media (hover: hover) {
+      background: var(--background-color-gruen-100);
+    }
+  }
+}
+.hifz-liste {
+  block-size: min(60dvh, 28rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-inline: -1rem;
+  border-block-start: 2px solid var(--color-tinte);
+  & button {
+    --mass: 1.25rem;
+    display: flex;
+    inline-size: 100%;
+    min-block-size: 3.25rem;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 0.375rem 1.25rem;
+    cursor: pointer;
+    text-align: start;
+    font-size: var(--text-18);
+    &:hover {
+      @media (hover: hover) {
+        background: var(--background-color-gruen-100);
+      }
+    }
+    &[aria-current] {
+      background: var(--color-gruen-950);
+      color: var(--color-weiss);
+    }
+  }
+}
+
+/* Zum Ansehen: dieselben Sterne in einer Zeile, ohne Stützen */
+.hifz-faden {
+  display: flex;
+  gap: 0.125rem;
+  inline-size: 100%;
+  max-inline-size: calc(var(--n) * 2.5rem);
+  margin-inline: 0 auto;
+  /* Ohne eigene Breite: Dreißig Sterne schöben sonst am Telefon die Seite auf */
+  & > .hifz-stern {
+    inline-size: auto;
+    min-inline-size: 0;
+    flex: 1;
+  }
+}
+/* Im Heft: je Sure eine Zeile auf derselben dunklen Tafel */
+.hifz-blatt {
+  padding-inline: 1rem;
+  background: var(--color-gruen-950);
+  color: var(--color-weiss);
+  & li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding-block: 0.875rem 1rem;
+  }
+  & li + li,
+  & > details {
+    border-block-start: 1px solid var(--color-salbei);
+  }
+  & :focus-visible {
+    outline-color: var(--color-weiss);
+  }
+  & .hifz-lineal {
+    color: var(--color-minze);
+  }
+  @media (width >= 48rem) {
+    padding-inline: 1.5rem;
+  }
+}
+/* Lange Suren als Lineal: ein Strich je zehn Verse, darauf das Eingetragene in Gold */
+.hifz-lineal {
+  position: relative;
+  display: block;
+  font-family: var(--font-display);
+  block-size: 2.75rem;
+  background:
+    repeating-linear-gradient(to left, transparent 0 calc(1000% / var(--n) - 2px), var(--color-minze) 0 calc(1000% / var(--n))) 0 0 / 100%
+      0.875rem no-repeat,
+    linear-gradient(var(--color-minze) 0 0) 0 0.75rem / 100% 2px no-repeat;
+  & > i {
+    position: absolute;
+    inset-block-start: 0;
+    right: calc(var(--von) / var(--n) * 100%);
+    block-size: 0.875rem;
+    min-inline-size: 0.375rem;
+    inline-size: calc((var(--bis) - var(--von)) / var(--n) * 100%);
+    background: var(--color-gold);
+    /* Das Stück von heute steht darüber wie ein Reiter */
+    &[data-heute] {
+      inset-block-start: -0.375rem;
+      block-size: 1.375rem;
+      background: var(--color-lampe);
+      @media (prefers-reduced-motion: no-preference) {
+        transition: opacity var(--dauer-wechsel) var(--ease-standard);
+        @starting-style {
+          opacity: 0;
+        }
+      }
+    }
+  }
+  & > b {
+    position: absolute;
+    inset-block-end: 0;
+    right: calc(var(--bis) / var(--n) * 100%);
+    translate: 50% 0;
+    font-weight: 400;
+    font-size: var(--text-16);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25rem;
+  }
+}
+.hifz-ueberblick {
+  color: var(--color-minze);
+}
+
+/* Ohne Browser-Programm bleibt das gewöhnliche Formular: Sure als Liste, die Zahlenfelder und der Knopf */
+.hifz-ohne {
+  display: none;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+@media (scripting: none) {
+  .hifz-ohne {
+    display: flex;
+  }
+  .hifz-eingabe[data-ruht] {
+    display: grid;
+  }
+  .hifz-kopf,
+  .hifz-band,
+  .hifz-ueberblick,
+  .hifz-weiter {
+    display: none;
+  }
+}

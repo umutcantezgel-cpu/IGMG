@@ -12,8 +12,8 @@ import { funktionAn } from '@/lib/funktionen';
 import { versendeOffeneMails } from '@/lib/mail/ausgang';
 import { sendeGruppenPush } from '@/lib/push/gruppe';
 import { verlangeKontenAktion } from '@/lib/konto/zugang';
-import { MASSNAHMEN } from '@/lib/lernen/ansicht';
-import { aendereTermin, KeinGruppenRecht } from '@/lib/lernen/dienst';
+import { KURSARTEN, MASSNAHMEN } from '@/lib/lernen/ansicht';
+import { aendereTermin, KeinGruppenRecht, nimmHifzZurueck, trageHifzEin } from '@/lib/lernen/dienst';
 import { ladeGruppenKontext, verlangeKontoRecht } from '@/lib/rechte/gemeinde';
 import { darfInGruppe } from '@/lib/rechte/gruppen';
 import { KeinRecht } from '@/lib/rechte/pruefe';
@@ -77,6 +77,46 @@ export async function terminAusfallSetzen(fd: FormData): Promise<void> {
       ).catch(() => 0),
     );
   refresh();
+}
+
+const vers = z.coerce.number().int().min(1).max(286);
+const hifzSchema = z.object({
+  lernendeId: uuid,
+  sure: z.coerce.number().int().min(1).max(114),
+  vonVers: vers,
+  bisVers: vers,
+  bewertung: z.union([z.literal('').transform(() => null), z.coerce.number().int().min(1).max(5)]),
+});
+
+const zumHifz = (gruppe: string, kursart: string, hifz: 'eingetragen' | 'fehler' | 'zurueck' | 'nichtZurueck', sprache: Locale) =>
+  pfadFuer(
+    { pathname: '/mein-bereich/unterricht/[gruppe]/fortschritt', params: { gruppe }, query: { kursart, hifz }, hash: 'hifz' },
+    sprache,
+  );
+
+/** Hifz ohne JavaScript: dasselbe Formular wie das Band, abgeschickt auf dem gewöhnlichen Weg; danach zurück zum Abschnitt. */
+export async function hifzEintragen(fd: FormData): Promise<void> {
+  const sprache = spracheSchema.parse(fd.get('sprache')) as Locale;
+  const { kontext } = await lehrkraftKontext();
+  const gruppeId = uuid.safeParse(fd.get('gruppeId'));
+  if (!gruppeId.success || !darfInGruppe(kontext, 'fortschritt.erfassen', gruppeId.data)) throw new KeinRecht();
+  const kursart = z.enum(KURSARTEN).catch('elifbe').parse(fd.get('kursart'));
+  const p = hifzSchema.safeParse(
+    Object.fromEntries(['lernendeId', 'sure', 'vonVers', 'bisVers', 'bewertung'].map((n) => [n, fd.get(n) ?? ''])),
+  );
+  const ok = p.success && (await trageHifzEin(gruppeId.data, p.data, kontext));
+  redirect(zumHifz(gruppeId.data, kursart, ok ? 'eingetragen' : 'fehler', sprache));
+}
+
+/** Hifz-Eintrag von heute zurücknehmen, aus der Liste „Zuletzt eingetragen“. */
+export async function hifzZuruecknehmen(fd: FormData): Promise<void> {
+  const sprache = spracheSchema.parse(fd.get('sprache')) as Locale;
+  const { kontext } = await lehrkraftKontext();
+  const p = z.object({ gruppeId: uuid, id: uuid }).safeParse({ gruppeId: fd.get('gruppeId'), id: fd.get('id') });
+  if (!p.success || !darfInGruppe(kontext, 'fortschritt.erfassen', p.data.gruppeId)) throw new KeinRecht();
+  const kursart = z.enum(KURSARTEN).catch('elifbe').parse(fd.get('kursart'));
+  const ok = await nimmHifzZurueck(p.data.gruppeId, p.data.id, kontext);
+  redirect(zumHifz(p.data.gruppeId, kursart, ok ? 'zurueck' : 'nichtZurueck', sprache));
 }
 
 const meldungSchema = z.object({

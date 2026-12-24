@@ -70,7 +70,6 @@
         },
         "fortschrittWeitere": "{kursart}: {erreicht} von {gesamt} Stufen abgeschlossen",
         "hifzTitel": "Hifz",
-        "hifzEintrag": "Sure {sure}, Vers {von}–{bis}",
         "einwilligungenTitel": "Einwilligungen",
         "einwilligungenText": "Jede Einwilligung gilt für sich. Sie können sie jederzeit widerrufen – der Widerruf wirkt sofort.",
         "einwilligung": {
@@ -192,14 +191,20 @@
           "summe": "Diese Woche: {xp} XP, {lektionen} Lektionen, {lerntage} Lerntage",
           "keinKonto": "Ihr Kind hat noch keinen eigenen Zugang. Die Lern-App funktioniert auch ohne Konto; der Lernstand bleibt dann auf dem Gerät.",
           "einwilligung": "Die Lernwoche erscheint hier, sobald Ihre Einwilligung „Lern-App“ gilt und die App Ihres Kindes mit seinem Zugang abgleicht.",
-          "selbst": "Ihr Kind ist 16 Jahre alt und entscheidet nun selbst über seine Lerndaten."
+          "selbst": "Ihr Kind ist 16 Jahre alt und entscheidet nun selbst über seine Lerndaten.",
+          "reihe": "Jede Reihe ist eine Lektion."
         },
         "fehltAmTag": "{name} fehlt am {tag}",
         "fehltWeiter": "Weiteren Termin abmelden",
         "anwesenheitReihe": "Letzte Termine, der neueste zuletzt",
-        "einwilligungenOffen": "Noch offen",
+        "einwilligungenOffen": "Offen",
         "einwilligungenErteilt": "Erteilt",
-        "einwilligungLesen": "Ganzen Text lesen und einwilligen"
+        "heftTitel": "Das Heft",
+        "hifzVers": "Vers {verse} von {gesamt}",
+        "hifzHinweis": "Goldene Sterne: im Unterricht eingetragen.",
+        "hifzWeitere": "Weitere Suren ({anzahl})",
+        "einwilligungenZahl": "Einwilligungen: {anzahl} offen",
+        "wortlautUndErteilen": "Wortlaut und Einwilligung"
       },
       "familie": {
         "titel": "Bestenliste der Familie in der Lern-App",
@@ -375,7 +380,6 @@
         },
         "fortschrittWeitere": "{kursart}: {gesamt} seviyeden {erreicht} tanesi tamamlandı",
         "hifzTitel": "Hıfz",
-        "hifzEintrag": "Sure {sure}, ayet {von}–{bis}",
         "einwilligungenTitel": "Onaylar",
         "einwilligungenText": "Her onay ayrı geçerlidir. İstediğiniz zaman geri alabilirsiniz – geri alma hemen geçerli olur.",
         "einwilligung": {
@@ -497,14 +501,20 @@
           "summe": "Bu hafta: {xp} XP, {lektionen} ders, {lerntage} öğrenme günü",
           "keinKonto": "Çocuğunuzun henüz kendi erişimi yok. Öğrenme uygulaması hesapsız da çalışır; öğrenme durumu o zaman cihazda kalır.",
           "einwilligung": "“Öğrenme uygulaması” onayınız geçerli olduğunda ve çocuğunuzun uygulaması kendi erişimiyle eşitlendiğinde öğrenme haftası burada görünür.",
-          "selbst": "Çocuğunuz 16 yaşında ve artık öğrenme verilerine kendisi karar veriyor."
+          "selbst": "Çocuğunuz 16 yaşında ve artık öğrenme verilerine kendisi karar veriyor.",
+          "reihe": "Her sıra bir ders."
         },
         "fehltAmTag": "{name} {tag} günü gelemiyor",
         "fehltWeiter": "Başka bir ders için bildir",
         "anwesenheitReihe": "Son dersler, en yenisi sonda",
-        "einwilligungenOffen": "Henüz verilmedi",
+        "einwilligungenOffen": "Bekliyor",
         "einwilligungenErteilt": "Verildi",
-        "einwilligungLesen": "Metnin tamamını oku ve onay ver"
+        "heftTitel": "Defter",
+        "hifzVers": "Ayet {verse} (toplam {gesamt})",
+        "hifzHinweis": "Altın yıldızlar: derste kaydedilen ayetler.",
+        "hifzWeitere": "Diğer sureler ({anzahl})",
+        "einwilligungenZahl": "Onaylar: {anzahl} bekliyor",
+        "wortlautUndErteilen": "Onay metni ve onay verme"
       },
       "familie": {
         "titel": "Öğrenme uygulamasında ailenin başarı listesi",
@@ -680,7 +690,6 @@
         },
         "fortschrittWeitere": "{kursart}: {erreicht} of {gesamt} levels completed",
         "hifzTitel": "Hifz",
-        "hifzEintrag": "Surah {sure}, verses {von}–{bis}",
         "einwilligungenTitel": "Consents",
         "einwilligungenText": "Each consent stands on its own. You can withdraw it at any time – the withdrawal takes effect immediately.",
         "einwilligung": {
@@ -802,14 +811,20 @@
           "summe": "This week: {xp} XP, {lektionen} lessons, {lerntage} learning days",
           "keinKonto": "Your child does not have their own access yet. The learning app also works without an account; progress then stays on the device.",
           "einwilligung": "The learning week appears here once your “Learning app” consent applies and your child’s app syncs with their access.",
-          "selbst": "Your child is 16 and now decides about their learning data themselves."
+          "selbst": "Your child is 16 and now decides about their learning data themselves.",
+          "reihe": "Each row is one lesson."
         },
         "fehltAmTag": "{name} can’t come on {tag}",
         "fehltWeiter": "Report another lesson",
         "anwesenheitReihe": "Latest lessons, newest last",
-        "einwilligungenOffen": "Still open",
+        "einwilligungenOffen": "Pending",
         "einwilligungenErteilt": "Given",
-        "einwilligungLesen": "Read the full text and give consent"
+        "heftTitel": "The notebook",
+        "hifzVers": "Verses {verse} of {gesamt}",
+        "hifzHinweis": "Gold stars: recorded in class.",
+        "hifzWeitere": "More surahs ({anzahl})",
+        "einwilligungenZahl": "Consents: {anzahl} pending",
+        "wortlautUndErteilen": "Wording and consent"
       },
       "familie": {
         "titel": "Family leaderboard in the learning app",

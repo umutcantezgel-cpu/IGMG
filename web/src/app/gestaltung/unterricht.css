@@ -27,6 +27,20 @@
     background: var(--background-color-gruen-100);
   }
 }
+/* Abschluss der gehaltenen Stunde (`stundenschluss.css`): richtet sich nach der Breite des Blatts. Ist er weg, bleibt keine leere Perforation */
+.blattschluss {
+  container-type: inline-size;
+  &:not(:last-child) {
+    border-block-end: 1px solid var(--color-linie);
+  }
+}
+.blattfuss:has(> .blattschluss:only-child:empty) {
+  display: none;
+}
+/* Derselbe Weg steht eine Zeile tiefer */
+.tagesblatt:has(#abschluss) .im-abschluss {
+  display: none;
+}
 
 /* Eine Woche als Streifen: Unterrichtstage breit, freie Tage schmal (Vorbild Kelim, Streifen aus ungleichen Feldern) */
 .wochenleiste {

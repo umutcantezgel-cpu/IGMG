@@ -165,6 +165,8 @@ test('Voranmeldung → Aufnahme → Eltern-Einladung → Kinderzugang → Kind s
   await eltern.getByRole('link', { name: d.karte.oeffnenAria.replace('{name}', anzeigename) }).click();
   await expect(eltern.getByRole('heading', { level: 1, name: anzeigename })).toBeVisible();
   const zugangTitel = d.detail.einwilligung.kinderkonto.titel;
+  // Jede Einwilligung ist eine Zeile mit Siegel; ein Tipp öffnet den Bogen mit Wortlaut und Formular
+  await eltern.locator('#einwilligung-kinderkonto summary').click();
   await eltern.locator('#einvernehmen-kinderkonto').check();
   await eltern.getByRole('button', { name: d.detail.erteilenAria.replace('{titel}', zugangTitel) }).click();
   await expect(eltern).toHaveURL(/ok=erteilt/);
@@ -174,6 +176,7 @@ test('Voranmeldung → Aufnahme → Eltern-Einladung → Kinderzugang → Kind s
   await eltern.getByRole('button', { name: d.detail.zugang.anlegen }).click();
   await expect(eltern.getByText(d.detail.zugang.angelegt)).toBeVisible();
   // … und in den Gruppenchat (Kind unter 16, D-11)
+  await eltern.locator('#einwilligung-gruppenchat summary').click();
   await eltern.locator('#einvernehmen-gruppenchat').check();
   await eltern.getByRole('button', { name: d.detail.erteilenAria.replace('{titel}', d.detail.einwilligung.gruppenchat.titel) }).click();
   await expect(eltern).toHaveURL(/ok=erteilt/);

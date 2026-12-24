@@ -233,20 +233,41 @@ export async function setzeFortschritt(
   return true;
 }
 
-/** Hifz: geprüften Abschnitt eintragen (Lehrkraft der Gruppe). */
+/** Hifz: geprüften Abschnitt eintragen (Lehrkraft der Gruppe); die Kennung des Eintrags, sonst null. */
 export async function trageHifzEin(
   gruppeId: string,
   e: { lernendeId: string; sure: number; vonVers: number; bisVers: number; bewertung: number | null },
   kontext: GruppenKontext,
-): Promise<boolean> {
+): Promise<string | null> {
   pruefe(darfInGruppe(kontext, 'fortschritt.erfassen', gruppeId));
   const [sure] = await db.select({ verse: schema.quranSure.verseAnzahl }).from(schema.quranSure).where(eq(schema.quranSure.nr, e.sure));
-  if (!sure || e.vonVers < 1 || e.bisVers < e.vonVers || e.bisVers > sure.verse) return false;
-  if (e.bewertung !== null && (e.bewertung < 1 || e.bewertung > 5)) return false;
-  const mitglieder = await mitgliederAm(gruppeId, berlinerDatum(new Date()));
-  if (!mitglieder.some((m) => m.id === e.lernendeId)) return false;
-  await db.insert(schema.hifzEintrag).values({ ...e, lehrkraftId: kontext.benutzerId });
-  return true;
+  if (!sure || e.vonVers < 1 || e.bisVers < e.vonVers || e.bisVers > sure.verse) return null;
+  if (e.bewertung !== null && (e.bewertung < 1 || e.bewertung > 5)) return null;
+  const heute = berlinerDatum(new Date());
+  const mitglieder = await mitgliederAm(gruppeId, heute);
+  if (!mitglieder.some((m) => m.id === e.lernendeId)) return null;
+  const [neu] = await db
+    .insert(schema.hifzEintrag)
+    .values({ ...e, datum: heute, lehrkraftId: kontext.benutzerId })
+    .returning({ id: schema.hifzEintrag.id });
+  return neu?.id ?? null;
+}
+
+/**
+ * Hifz: einen Eintrag zurücknehmen (Welle 28). Vertippt ist schnell, und ein kürzeres Stück neu einzutragen nähme das zu lange nicht weg.
+ * Es geht nur mit dem eigenen Eintrag, nur am selben Tag und nur für Kinder, die heute in der Gruppe sind.
+ */
+export async function nimmHifzZurueck(gruppeId: string, id: string, kontext: GruppenKontext): Promise<boolean> {
+  pruefe(darfInGruppe(kontext, 'fortschritt.erfassen', gruppeId));
+  const heute = berlinerDatum(new Date());
+  const kinder = (await mitgliederAm(gruppeId, heute)).map((m) => m.id);
+  if (!kinder.length) return false;
+  const h = schema.hifzEintrag;
+  const weg = await db
+    .delete(h)
+    .where(and(eq(h.id, id), eq(h.lehrkraftId, kontext.benutzerId), eq(h.datum, heute), inArray(h.lernendeId, kinder)))
+    .returning({ id: h.id });
+  return weg.length > 0;
 }
 
 /** Fehlmeldung der Eltern für ein eigenes Kind (heute oder künftig, höchstens 60 Tage voraus). */
