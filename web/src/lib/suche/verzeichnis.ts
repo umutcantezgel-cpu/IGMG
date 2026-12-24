@@ -30,11 +30,21 @@ export async function suchVerzeichnis(sprache: Locale): Promise<VerzeichnisEintr
   cacheTag(TAG.nachrichten, TAG.veranstaltungen, TAG.wissen, TAG.einstellungen, TAG.menue, TAG.seiteninhalt('igmg'));
   const raum = <
     N extends
-      'kopf' | 'suche' | 'alleSeiten' | 'grusskarte' | 'urkunde' | 'meldung' | 'mitglied' | 'quranSeite' | 'dachverband' | 'todesfall',
+      | 'kopf'
+      | 'suche'
+      | 'alleSeiten'
+      | 'grusskarte'
+      | 'urkunde'
+      | 'meldung'
+      | 'mitglied'
+      | 'quranSeite'
+      | 'dachverband'
+      | 'todesfall'
+      | 'koffer',
   >(
     namespace: N,
   ) => getTranslations({ locale: sprache, namespace });
-  const [tk, ts, ta, tg, tu, tme, tm, tq, td, tt] = await Promise.all([
+  const [tk, ts, ta, tg, tu, tme, tm, tq, td, tt, tko] = await Promise.all([
     raum('kopf'),
     raum('suche'),
     raum('alleSeiten'),
@@ -45,6 +55,7 @@ export async function suchVerzeichnis(sprache: Locale): Promise<VerzeichnisEintr
     raum('quranSeite'),
     raum('dachverband'),
     raum('todesfall'),
+    raum('koffer'),
   ]);
   const [ausDb, { suren }, termine, nachrichten, themen, igmg] = await Promise.all([
     ladeKopfMenue(sprache),
@@ -88,6 +99,7 @@ export async function suchVerzeichnis(sprache: Locale): Promise<VerzeichnisEintr
         ['meldung', ta('meldung'), tme('kennung'), '/meldung'],
         ['grusskarte', tg('titel'), tg('kennung'), '/grusskarte'],
         ['urkunde', tu('titel'), tu('kennung'), '/urkunde'],
+        ['zehn-fragen', tko('titel'), tko('suche'), '/zehn-fragen'],
         ['alle-seiten', ta('titel'), ta('kennung'), '/alle-seiten'],
       ] as const
     ).map(([schluessel, label, beschreibung, ziel]) => ({ schluessel, label, beschreibung, href: weg(ziel), bereich: 'moschee' })),

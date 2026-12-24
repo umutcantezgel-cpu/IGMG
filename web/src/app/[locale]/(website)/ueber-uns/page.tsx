@@ -171,8 +171,8 @@ export default async function UeberUnsSeite() {
           <Aufruf
             titel={aufrufTitel}
             text={t('aufrufText')}
+            koffer={t('aufrufKoffer')}
             kontakt={{ text: t('aufrufKontakt'), label: t('linkKontext', { sichtbar: t('aufrufKontakt'), titel: aufrufTitel }) }}
-            mehr={{ text: t('aufrufMehr'), label: t('linkKontext', { sichtbar: t('aufrufMehr'), titel: aufrufTitel }) }}
           />
         </div>
       </div>

@@ -62,6 +62,10 @@ const SPRACHE_ERLAUBT: { ort: RegExp; grund: string }[] = [
     ort: /^messages\/en\.json:en\.sprachwahl\.(aendern|titelZweit)$/,
     grund: 'Die Sprachwahl ist zweisprachig beschriftet, damit Deutschsprachige von der englischen Seite zurückfinden.',
   },
+  {
+    ort: /^messages\/bereiche\/koffer\.json:tr\.koffer\.fragen\.[a-z]+\.klein$/,
+    grund: 'Die zehn Fragen stehen zweisprachig da, damit Großeltern und Enkel mitlesen: groß Türkisch, klein Deutsch (`lang="de"`).',
+  },
 ];
 
 /** Eigennamen, die vor der Sprachprüfung entfallen (sie bleiben in jeder Sprache gleich). */

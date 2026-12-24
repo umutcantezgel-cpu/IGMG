@@ -259,6 +259,13 @@ describe('Lernpfad aus dem Kursverzeichnis', () => {
     expect(themaVon(e, 'tr', 'de')).toEqual({ text: '[Konu 1]', sprache: 'tr' });
     expect(themaVon(e, 'ar', 'de')).toEqual({ text: '[Thema 1]', sprache: 'de' });
     expect(themaVon({ thema: {} }, 'ar', null)).toBeNull();
+    // Wissenskurs: Die Schule steht für sich, egal ob vor oder hinter dem Thema
+    for (const text of ['Nach hanefitischer Lehre – [Thema A: B – C]', '[Thema A: B – C] – nach hanefitischer Lehre'])
+      expect(themaVon({ thema: { de: text } }, 'de', null)).toEqual({
+        text: '[Thema A: B – C]',
+        sprache: 'de',
+        zusatz: 'Nach hanefitischer Lehre',
+      });
   });
 });
 

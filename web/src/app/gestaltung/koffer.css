@@ -1,0 +1,626 @@
+/*
+ * Der Koffer mit den zehn Fragen (/zehn-fragen, Welle 24): ein aufgeklappter Koffer aus rotem Leder. Am Telefon Deckel, Fach und
+ * Tasche untereinander, am Rechner liegt er offen wie ein Buch: links der Deckel mit der Tasche, rechts das Fach. Was noch niemand
+ * erzählt hat, ist auf dem Futter nur vorgezeichnet; `data-da` am Koffer nennt die Dinge mit Farbe (`koffer/fragen.ts`).
+ */
+.koffer-tisch {
+  padding: 0.75rem 0.75rem 4rem;
+  background: linear-gradient(var(--licht-2) 12rem, var(--color-sand) 12rem);
+}
+.koffer {
+  --leder: var(--color-koralle);
+  --rand: 0.75rem;
+  --futter: var(--color-minze);
+  --strich: var(--tag-gruen-950);
+  position: relative;
+  display: grid;
+  max-inline-size: 80rem;
+  margin-inline: auto;
+  border: var(--rand) solid var(--leder);
+  border-radius: 1.75rem;
+  background: var(--tag-gruen-950);
+  box-shadow: 0 1.25rem 2.5rem -0.75rem rgb(0 0 0 / 0.45);
+}
+/* Steppnaht im Leder */
+.koffer::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--rand) * -0.55);
+  border: 1.5px dashed color-mix(in oklab, var(--color-gold) 75%, var(--leder));
+  border-radius: 1.4rem;
+  pointer-events: none;
+}
+.koffer-ecke {
+  --k: 2.75rem;
+  position: absolute;
+  inline-size: var(--k);
+  block-size: var(--k);
+  background: var(--color-gold);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+  border-start-start-radius: 1.75rem;
+  inset-block-start: calc(var(--rand) * -1);
+  inset-inline-start: calc(var(--rand) * -1);
+  &[data-ecke$='r'] {
+    inset-inline: auto calc(var(--rand) * -1);
+    scale: -1 1;
+  }
+  &[data-ecke^='u'] {
+    inset-block: auto calc(var(--rand) * -1);
+    scale: 1 -1;
+  }
+  &[data-ecke='ur'] {
+    scale: -1 -1;
+  }
+}
+
+/* Deckel: gestreiftes Futter */
+.koffer-deckel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.75rem 1.25rem 1.5rem;
+  border-radius: 1rem 1rem 0 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 1.5rem,
+    color-mix(in oklab, var(--color-salbei) 42%, transparent) 1.5rem 1.625rem
+  );
+}
+/* Fach: helles Futter, an der Kante zum Deckel das Scharnier */
+.koffer-fach {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.5rem 0;
+  padding: 1.75rem 0.25rem 1rem;
+  background: var(--futter);
+  color: var(--strich);
+  box-shadow: inset 0 0.75rem 0.75rem -0.5rem rgb(0 0 0 / 0.35);
+  border-block-start: 0.5rem solid var(--leder);
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block-start: -0.875rem;
+    inline-size: 2.75rem;
+    block-size: 1.125rem;
+    border-radius: 0.1875rem;
+    background:
+      radial-gradient(circle at 25% 50%, var(--color-gold-tief) 0.125rem, transparent 0.15rem),
+      radial-gradient(circle at 75% 50%, var(--color-gold-tief) 0.125rem, transparent 0.15rem), var(--color-gold);
+  }
+  &::before {
+    inset-inline-start: 18%;
+  }
+  &::after {
+    inset-inline-end: 18%;
+  }
+}
+.koffer-fach > li {
+  grid-column: span 2;
+  &:is(:nth-child(4), :nth-child(5), :nth-child(9), :nth-child(10)) {
+    grid-column: span 3;
+  }
+}
+.koffer-fach button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.375rem;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 3rem;
+  padding: 0.5rem 0.125rem;
+  border-radius: 0.75rem;
+  outline-color: var(--strich);
+  cursor: pointer;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.koffer-fach svg {
+  inline-size: 5.75rem;
+  max-inline-size: 86%;
+  aspect-ratio: 1;
+  overflow: visible;
+  rotate: var(--lage, 0deg);
+}
+.koffer-fach > li:is(:nth-child(4), :nth-child(5), :nth-child(9), :nth-child(10)) svg {
+  inline-size: 8rem;
+}
+.koffer-fach > li:nth-child(3n + 1) {
+  --lage: -5deg;
+}
+.koffer-fach > li:nth-child(3n + 2) {
+  --lage: 4deg;
+}
+.koffer-fach > li:nth-child(5) {
+  --lage: -3deg;
+}
+.koffer-erzaehlt {
+  display: none;
+}
+:is(
+    .koffer[data-da~='fahrkarte'] [data-ding='fahrkarte'],
+    .koffer[data-da~='schluessel'] [data-ding='schluessel'],
+    .koffer[data-da~='brief'] [data-ding='brief'],
+    .koffer[data-da~='telefon'] [data-ding='telefon'],
+    .koffer[data-da~='teppich'] [data-ding='teppich'],
+    .koffer[data-da~='tee'] [data-ding='tee'],
+    .koffer[data-da~='topf'] [data-ding='topf'],
+    .koffer[data-da~='werkzeug'] [data-ding='werkzeug'],
+    .koffer[data-da~='foto'] [data-ding='foto'],
+    .koffer[data-da~='notizbuch'] [data-ding='notizbuch']
+  )
+  .koffer-erzaehlt {
+  display: inline;
+}
+/* Vorzeichnung: jede Form mit dem Futter gefüllt und in Tinte umrissen, Licht und Schatten fehlen noch */
+:is(
+    .koffer:not([data-da~='fahrkarte']) [data-ding='fahrkarte'],
+    .koffer:not([data-da~='schluessel']) [data-ding='schluessel'],
+    .koffer:not([data-da~='brief']) [data-ding='brief'],
+    .koffer:not([data-da~='telefon']) [data-ding='telefon'],
+    .koffer:not([data-da~='teppich']) [data-ding='teppich'],
+    .koffer:not([data-da~='tee']) [data-ding='tee'],
+    .koffer:not([data-da~='topf']) [data-ding='topf'],
+    .koffer:not([data-da~='werkzeug']) [data-ding='werkzeug'],
+    .koffer:not([data-da~='foto']) [data-ding='foto'],
+    .koffer:not([data-da~='notizbuch']) [data-ding='notizbuch']
+  )
+  :is(path, circle, ellipse) {
+  &:not([fill='none'], .fill-none) {
+    fill: var(--futter);
+  }
+  &:not([class^='dinge-'], .dinge-schein *) {
+    stroke: var(--strich);
+    stroke-width: 3;
+    stroke-linejoin: round;
+  }
+  &:is([class^='dinge-'], .dinge-schein *) {
+    fill-opacity: 0;
+  }
+}
+
+/* Tasche mit Gummizug: Darin steckt, was man mit dem Erzählten machen kann */
+.koffer-tasche {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.75rem 1.25rem 1.5rem;
+  border-radius: 0 0 1rem 1rem;
+  background:
+    linear-gradient(color-mix(in oklab, var(--color-gold) 80%, var(--leder)) 0 0) 0 0.5rem / 100% 2px no-repeat,
+    var(--color-zypresse);
+}
+.koffer-griff {
+  position: absolute;
+  inset: calc(100% + var(--rand)) 0 auto;
+  inline-size: 8rem;
+  block-size: 1.875rem;
+  margin-inline: auto;
+  border: 0.75rem solid var(--color-gold-tief);
+  border-block-start: 0;
+  border-radius: 0 0 1.125rem 1.125rem;
+}
+
+@media (48rem <= width < 64rem) {
+  .koffer-tisch {
+    padding-inline: 2rem;
+  }
+  .koffer-deckel,
+  .koffer-tasche {
+    padding-inline: 2.5rem;
+  }
+  .koffer-fach > li:nth-child(n) svg {
+    inline-size: 10rem;
+  }
+}
+@media (min-width: 64rem) {
+  .koffer-tisch {
+    padding: 1.25rem 4rem 4.5rem;
+    background: linear-gradient(var(--licht-2) 50%, var(--color-sand) 50%);
+  }
+  .koffer {
+    --rand: 1.125rem;
+    grid-template: minmax(0, 1fr) auto / minmax(0, 6fr) minmax(0, 7fr);
+  }
+  .koffer-ecke {
+    --k: 4rem;
+  }
+  .koffer-deckel {
+    gap: 1.25rem;
+    padding: 3rem 2.5rem 2rem;
+    border-radius: 0.75rem 0 0 0;
+  }
+  .koffer-tasche {
+    padding: 2rem 2.5rem 1.75rem;
+    border-radius: 0 0 0 0.75rem;
+  }
+  .koffer-fach {
+    grid-area: 1 / 2 / 3 / 3;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-content: space-evenly;
+    padding: 1.25rem 1.25rem 1.25rem 1.75rem;
+    border: solid var(--leder);
+    border-width: 0 0 0 0.75rem;
+    border-radius: 0 0.75rem 0.75rem 0;
+    box-shadow: inset 0.875rem 0 0.875rem -0.5rem rgb(0 0 0 / 0.35);
+    &::before,
+    &::after {
+      inset-block-start: 14%;
+      inset-inline-start: -1.125rem;
+      inline-size: 1.5rem;
+      block-size: 4rem;
+    }
+    &::after {
+      inset-block: auto 14%;
+      inset-inline-end: auto;
+    }
+  }
+  .koffer-fach > li,
+  .koffer-fach > li:is(:nth-child(9), :nth-child(10)) {
+    grid-column: span 4;
+  }
+  .koffer-fach > li:is(:nth-child(4), :nth-child(5), :nth-child(6), :nth-child(7)) {
+    grid-column: span 3;
+  }
+  .koffer-fach button {
+    font-size: 1.125rem;
+  }
+  .koffer-fach svg,
+  .koffer-fach > li:is(:nth-child(4), :nth-child(5), :nth-child(9), :nth-child(10)) svg {
+    inline-size: min(8rem, 14svh);
+  }
+  .koffer-griff {
+    inset: 0 auto 0 calc(100% + var(--rand));
+    inline-size: 2.25rem;
+    block-size: 9rem;
+    margin-block: auto;
+    border: 0.875rem solid var(--color-gold-tief);
+    border-inline-start: 0;
+    border-radius: 0 1.25rem 1.25rem 0;
+  }
+}
+
+/* Eine Frage über den ganzen Schirm */
+.kofferfrage {
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: 100dvh;
+  max-block-size: none;
+  margin: 0;
+  background: var(--color-papier);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.kofferfrage::backdrop {
+  background: var(--color-papier);
+}
+.kofferfrage-blatt {
+  position: relative;
+  display: grid;
+  /* Die Bühne nimmt, was die Felder übrig lassen: Der Knopf liegt immer unten beim Daumen */
+  grid-template-rows: minmax(clamp(6.5rem, 20dvh, 11rem), 1fr) auto;
+  min-block-size: 100%;
+}
+.kofferfrage-buehne {
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  container-type: size;
+}
+.kofferfrage-ding {
+  inline-size: min(84cqh, 80cqw);
+  aspect-ratio: 1;
+  overflow: visible;
+}
+.kofferfrage-zu {
+  position: absolute;
+  inset: 0.75rem 0.75rem auto auto;
+  display: grid;
+  place-items: center;
+  inline-size: 3rem;
+  block-size: 3rem;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.kofferfrage-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.25rem 1rem 1.5rem;
+}
+.kofferfrage-felder {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 1rem 0.75rem;
+}
+/* Kleines Telefon: Auch dort liegt der Knopf ohne Rollen im Bild */
+@media (width < 48rem) and (height < 45rem) {
+  .kofferfrage-blatt {
+    grid-template-rows: minmax(5rem, 1fr) auto;
+  }
+  .kofferfrage-text {
+    gap: 0.875rem;
+    padding-block: 0.875rem 1rem;
+  }
+  .kofferfrage-felder {
+    row-gap: 0.625rem;
+    & textarea {
+      block-size: 4.75rem;
+      min-block-size: 0;
+    }
+  }
+}
+@media (min-width: 64rem) {
+  .kofferfrage-blatt {
+    grid-template: minmax(0, 1fr) / minmax(0, 5fr) minmax(0, 7fr);
+  }
+  .kofferfrage-buehne {
+    align-items: center;
+  }
+  .kofferfrage-ding {
+    inline-size: min(76cqw, 64cqh);
+  }
+  .kofferfrage-zu {
+    inset: 1.5rem 1.5rem auto auto;
+    inline-size: 3.5rem;
+    block-size: 3.5rem;
+  }
+  .kofferfrage-text {
+    justify-content: center;
+    gap: 2rem;
+    max-inline-size: 52rem;
+    padding: 4rem 4rem 2.5rem;
+  }
+  .kofferfrage-felder {
+    gap: 1.25rem 1.5rem;
+  }
+}
+/* Niedriger Bildschirm am Rechner: Auch bei der längsten Frage bleibt der Knopf im Bild */
+@media (min-width: 64rem) and (height < 60rem) {
+  .kofferfrage-text {
+    gap: 1.25rem;
+    padding-block: 2.5rem 1.5rem;
+  }
+  .kofferfrage-felder {
+    row-gap: 0.75rem;
+  }
+}
+@media (min-width: 64rem) and (height < 48rem) {
+  .kofferfrage-text h2 {
+    font-size: var(--text-36);
+  }
+}
+
+/* „Der Gemeinde geben“ */
+.koffergabe {
+  inline-size: min(44rem, 100vw - 1.5rem);
+  max-inline-size: none;
+  max-block-size: calc(100dvh - 1.5rem);
+  margin: auto;
+  padding: 1.5rem 1.25rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 1rem;
+  &::backdrop {
+    background: rgb(0 0 0 / 0.6);
+  }
+}
+@media (min-width: 48rem) {
+  .koffergabe {
+    padding: 2.25rem 2.5rem;
+  }
+}
+
+@media (scripting: none) {
+  .kofferfrage-felder,
+  .koffer-tasche {
+    display: none;
+  }
+}
+
+@keyframes koffer-heraus {
+  from {
+    translate: var(--flug-x) var(--flug-y);
+    scale: var(--flug-g);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .koffer-fach svg {
+    transition:
+      translate var(--dauer-wechsel) var(--ease-feder),
+      scale var(--dauer-wechsel) var(--ease-feder);
+  }
+  .koffer-fach button:is(:hover, :focus-visible) svg {
+    translate: 0 -0.75rem;
+    scale: 1.06;
+  }
+  /* Was erzählt ist, bekommt Farbe, Stück für Stück */
+  :where(.koffer-fach svg) :where(path, circle, ellipse) {
+    transition-property: fill, fill-opacity, stroke, stroke-width;
+    transition-duration: 0.7s;
+    transition-timing-function: var(--ease-standard);
+    transition-delay: calc(0.2s + var(--zug, 0s));
+  }
+  :where(.koffer-fach svg) :where(:nth-child(3n + 1)) {
+    --zug: 0.12s;
+  }
+  :where(.koffer-fach svg) :where(:nth-child(3n + 2)) {
+    --zug: 0.24s;
+  }
+  .kofferfrage[open] .kofferfrage-ding {
+    animation: koffer-heraus var(--dauer-geste) var(--ease-eintritt) backwards;
+  }
+  .kofferfrage[open] .kofferfrage-text {
+    transition: opacity var(--dauer-wechsel) 0.12s var(--ease-standard);
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}
+
+/*
+ * Das Heft: ein Blatt A4 quer, zwei Seiten, nach dem Falten vier. Außen Rückseite (links) und Umschlag, innen acht Fragen. Wer auf
+ * dieser Seite druckt, bekommt immer das Heft und sonst nichts, auch ohne Skript.
+ */
+@media print {
+  @page koffer {
+    size: A4 landscape;
+    margin: 0;
+  }
+  body:has(main .fragenheft) :not(:has(.fragenheft), .fragenheft, .fragenheft *) {
+    display: none !important;
+  }
+  body:has(main .fragenheft),
+  body:has(main .fragenheft) :has(.fragenheft),
+  .fragenheft {
+    display: block !important;
+    position: static !important;
+    max-inline-size: none !important;
+    min-block-size: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: none !important;
+  }
+  .fragenheft-bogen {
+    page: koffer;
+    display: grid;
+    grid-template-columns: 148.5mm 148.5mm;
+    inline-size: 297mm;
+    block-size: 209.5mm;
+    overflow: hidden;
+    break-inside: avoid;
+    color: var(--tag-gruen-950);
+    font-size: 10.5pt;
+    line-height: 1.3;
+    & + & {
+      break-before: page;
+    }
+  }
+  .fragenheft-seite {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4mm;
+    min-block-size: 0;
+    padding: 10mm 12mm 9mm;
+    &[data-nr='1'] {
+      align-items: center;
+      gap: 0;
+      padding-block-start: 16mm;
+      & > h2 {
+        font-size: 40pt;
+        line-height: 1.05;
+        color: inherit;
+      }
+      & > svg {
+        inline-size: 108mm;
+        margin-block: auto;
+      }
+    }
+  }
+  .fragenheft-name {
+    align-self: stretch;
+    display: flex;
+    gap: 3mm;
+    margin-block-start: 5mm;
+    font-weight: 700;
+    &::after {
+      content: '';
+      flex: 1;
+      border-block-end: 0.35mm solid;
+    }
+  }
+  .fragenheft-frage {
+    display: grid;
+    flex: 1 1 43mm;
+    grid-template: auto auto minmax(0, 1fr) / 15mm minmax(0, 1fr);
+    column-gap: 4mm;
+    min-block-size: 0;
+    /* Eine lange Antwort nimmt sich Platz von den Fragen, die noch leer sind */
+    &[data-voll] {
+      min-block-size: max-content;
+    }
+    & > svg {
+      grid-row: 1 / 3;
+      inline-size: 15mm;
+      block-size: 15mm;
+    }
+    & > div > p:first-child {
+      font-size: 13.5pt;
+      line-height: 1.15;
+    }
+  }
+  .fragenheft-zeit {
+    display: flex;
+    gap: 4mm;
+    margin-block-start: 2.5mm;
+    font-weight: 700;
+    & > span {
+      display: flex;
+      flex: 3;
+      gap: 2mm;
+      &:first-child {
+        flex: 2;
+      }
+      &::after {
+        content: '';
+        flex: 1;
+        border-block-end: 0.25mm solid;
+      }
+    }
+    [data-voll] > &[data-wert=''] {
+      display: none;
+    }
+    &[data-wert]:not([data-wert='']) {
+      margin-block-start: 0.5mm;
+      &::before {
+        content: attr(data-wert);
+      }
+      & > span {
+        display: none;
+      }
+    }
+  }
+  /* Linien zum Schreiben, 7 mm wie im Schulheft; wer schon Stichworte hat, bekommt sie gedruckt */
+  .fragenheft-notiz {
+    grid-column: 1 / -1;
+    min-block-size: 0;
+    overflow: hidden;
+    font-size: 11.5pt;
+    line-height: 1.35;
+    white-space: pre-line;
+    [data-heft]:not([data-voll]) > & {
+      background: linear-gradient(transparent 6.4mm, var(--color-salbei) 6.4mm 6.7mm, transparent 6.7mm) 0 0 / 100% 7mm;
+    }
+    [data-voll] > & {
+      padding-block-start: 1.5mm;
+    }
+    [data-voll='lang'] > & {
+      font-size: 9pt;
+      line-height: 1.3;
+    }
+  }
+  [data-heft='foto'] {
+    grid-template-rows: auto auto 78mm minmax(14mm, 1fr);
+    flex: 0 0 auto;
+    & > .fragenheft-foto {
+      grid-area: 3 / 1 / 4 / 3;
+      display: grid;
+      place-items: center;
+      margin-block: 4mm 2mm;
+      border: 0.35mm dashed;
+      border-radius: 2mm;
+    }
+    & > .fragenheft-notiz {
+      grid-row: 4;
+    }
+  }
+  .fragenheft-herkunft {
+    font-weight: 700;
+    text-align: center;
+  }
+}

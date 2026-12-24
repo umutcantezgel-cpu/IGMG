@@ -94,8 +94,11 @@ describe('Wortbank-Ablenker nur aus sichtbaren Zieleinträgen', () => {
   });
 
   it('Kacheln in fremder Schrift fallen weg: Sie verrieten sich sofort', () => {
-    const e = eingabe(false);
-    e.uebersetzungen.set('tr.a1.e01.w002', uebersetzung('tr.a1.e01.w002', 'Bleistift قلم'));
+    const roh = eingabe(false);
+    const e = {
+      ...roh,
+      uebersetzungen: new Map(roh.uebersetzungen).set('tr.a1.e01.w002', uebersetzung('tr.a1.e01.w002', 'Bleistift قلم')),
+    };
     const a = baueEinheit(e, { ungeprueftZeigen: false })!.paket.lektionen[0]!.aufgaben[0]!;
     expect(a.typ === 'wortbank' && a.kacheln).toEqual(expect.arrayContaining(['Tisch', 'Bleistift']));
     expect(a.typ === 'wortbank' && a.kacheln).not.toContain('قلم');

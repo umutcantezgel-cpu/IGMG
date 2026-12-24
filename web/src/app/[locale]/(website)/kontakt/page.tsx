@@ -10,6 +10,7 @@ import { Angebote } from '@/components/website/kontakt/Angebote';
 import { Besuch } from '@/components/website/kontakt/Besuch';
 import { Brief } from '@/components/website/kontakt/Brief';
 import { IchMoechte } from '@/components/website/kontakt/IchMoechte';
+import { Mitgebracht } from '@/components/website/kontakt/Mitgebracht';
 import { Oeffnungszeiten } from '@/components/website/kontakt/Oeffnungszeiten';
 import { Umschlag } from '@/components/website/kontakt/Umschlag';
 import { PageHeader } from '@/components/website/PageHeader';
@@ -70,6 +71,7 @@ export default async function KontaktSeite() {
         }
       >
         <FormularInsel aktion={sendeKontakt} ohneSkript={tf('ohneSkript')} hinweis={<FormularTestHinweis sprache={sprache} />}>
+          <Mitgebracht text={tk('mitgebracht')} />
           <KontaktFormular sprache={sprache} />
         </FormularInsel>
       </Brief>

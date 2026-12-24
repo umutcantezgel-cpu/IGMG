@@ -131,18 +131,86 @@
         }
       },
       "blatt": {
-        "titel": "Für die Klasse: ein Blatt zum Ausdrucken",
-        "text": "Der Raum als Zeichnung zum Ausmalen, dazu die zwölf Rätsel. Ein Blatt A4 quer, die Lösung steht klein und kopfüber am Rand.",
-        "drucken": "Arbeitsblatt drucken",
         "ueberschrift": "Wer bin ich?",
         "aufgabe": "Schreib die Nummer aus dem Bild in den Stern. Danach darfst du den Raum ausmalen.",
         "name": "Name",
         "loesung": "Lösung"
       },
       "besuch": {
-        "titel": "Und in echt?",
         "text": "Am schönsten ist es, selbst im Raum zu stehen. Alle Menschen sind herzlich eingeladen, Führungen gibt es nach Vereinbarung.",
         "ziel": "Besuch vereinbaren"
+      },
+      "fuehrung": {
+        "titel": "Stellen Sie Ihre Führung zusammen",
+        "was": "Was möchten Sie sehen?",
+        "bis": "Bis zu sechs",
+        "voll": "Sechs Dinge passen ins Heft. Nehmen Sie zuerst eines heraus.",
+        "keins": "Bitte wählen Sie mindestens ein Ding.",
+        "wer": "Wer kommt?",
+        "gruppen": {
+          "kindergarten": "Kindergarten",
+          "schulklasse": "Schulklasse",
+          "erwachsene": "Erwachsene",
+          "familie": "Familie"
+        },
+        "personen": "Personen",
+        "wann": "Wann passt es?",
+        "vorschlag": "Vorschlag",
+        "uhr": "{zeit} Uhr",
+        "zusage": "Fest wird der Termin erst mit unserer Zusage.",
+        "wunschzeit": "Wunschzeit",
+        "anfrage": "Anfrage schreiben",
+        "drucken": "Heft drucken",
+        "blatt": "Arbeitsblatt mit zwölf Rätseln",
+        "fehler": "Das hat nicht geklappt. Bitte schreiben Sie uns über die Seite Kontakt.",
+        "kurz": {
+          "brunnen": "Brunnen",
+          "tuer": "Tür",
+          "buecher": "Bücher",
+          "fenster": "Buntglas",
+          "kuersue": "Predigtstuhl",
+          "leuchter": "Leuchter",
+          "mihrab": "Gebetsnische",
+          "minbar": "Kanzel",
+          "mahfil": "Empore",
+          "uhr": "Uhren",
+          "teppich": "Teppich",
+          "rahle": "Buchständer"
+        },
+        "brief": {
+          "betreff": "Anfrage: Führung",
+          "anfang": "Guten Tag,\n\nwir möchten die Moschee besuchen.",
+          "wer": "Wer kommt",
+          "person": "{zahl} Person",
+          "personen": "{zahl} Personen",
+          "wann": "Wunschzeit",
+          "ohneZeit": "Bitte schlagen Sie uns eine Zeit vor.",
+          "was": "Uns interessieren",
+          "schluss": "Passt das?"
+        },
+        "heft": {
+          "titel": "Unser Besuch in der Moschee",
+          "name": "Name",
+          "datum": "Datum",
+          "bild": "Auf dem Bild",
+          "echt": "Und in echt?",
+          "fragen": "Das möchte ich fragen",
+          "hinweis": "Bei uns sieht manches anders aus als auf der Zeichnung.",
+          "aufgaben": {
+            "brunnen": "Wie viele Hähne siehst du?",
+            "tuer": "Wie viele Paar Schuhe stehen davor?",
+            "buecher": "Wie viele Reihen Bücher siehst du?",
+            "fenster": "Welche Farben hat das Glas?",
+            "kuersue": "Wie viele Stufen führen hinauf?",
+            "leuchter": "Zähl die Lampen.",
+            "mihrab": "Wie viele große Kerzen stehen daneben?",
+            "minbar": "Zähl die Stufen.",
+            "mahfil": "Auf wie vielen Säulen steht sie?",
+            "uhr": "Wie viele Uhren hängen da?",
+            "teppich": "Jedes Feld ist ein Platz. Wie viele Reihen siehst du?",
+            "rahle": "Was liegt neben dem Buchständer?"
+          }
+        }
       },
       "quellen": "Woher wir das wissen"
     }
@@ -279,18 +347,86 @@
         }
       },
       "blatt": {
-        "titel": "Sınıf için: yazdırılacak bir sayfa",
-        "text": "Boyanacak bir çizim olarak mekân ve on iki bilmece. Yatay bir A4, cevaplar kenarda küçük ve baş aşağı.",
-        "drucken": "Çalışma kâğıdını yazdır",
         "ueberschrift": "Ben neyim?",
         "aufgabe": "Resimdeki numarayı yıldızın içine yaz. Sonra resmi boyayabilirsin.",
         "name": "Ad",
         "loesung": "Cevaplar"
       },
       "besuch": {
-        "titel": "Ya gerçeği?",
         "text": "En güzeli, mekânın içinde kendiniz durmak. Herkes davetlidir, rehberli turlar randevu ile yapılır.",
         "ziel": "Ziyaret için randevu alın"
+      },
+      "fuehrung": {
+        "titel": "Rehberli ziyaretinizi hazırlayın",
+        "was": "Neleri görmek istersiniz?",
+        "bis": "En fazla altı",
+        "voll": "Kitapçığa altı şey sığar. Önce birini çıkarın.",
+        "keins": "Lütfen en az bir şey seçin.",
+        "wer": "Kimler geliyor?",
+        "gruppen": {
+          "kindergarten": "Anaokulu",
+          "schulklasse": "Okul sınıfı",
+          "erwachsene": "Yetişkinler",
+          "familie": "Aile"
+        },
+        "personen": "Kişi sayısı",
+        "wann": "Ne zaman uygun?",
+        "vorschlag": "Öneri",
+        "uhr": "{zeit}",
+        "zusage": "Randevu ancak bizim onayımızla kesinleşir.",
+        "wunschzeit": "İstediğiniz zaman",
+        "anfrage": "İstek yaz",
+        "drucken": "Kitapçığı yazdır",
+        "blatt": "On iki bilmeceli çalışma kâğıdı",
+        "fehler": "Olmadı. Lütfen bize İletişim sayfasından yazın.",
+        "kurz": {
+          "brunnen": "Şadırvan",
+          "tuer": "Kapı",
+          "buecher": "Kitaplık",
+          "fenster": "Renkli cam",
+          "kuersue": "Kürsü",
+          "leuchter": "Kandiller",
+          "mihrab": "Mihrap",
+          "minbar": "Minber",
+          "mahfil": "Mahfil",
+          "uhr": "Saatler",
+          "teppich": "Halı",
+          "rahle": "Rahle"
+        },
+        "brief": {
+          "betreff": "Rehberli ziyaret isteği",
+          "anfang": "Merhaba,\n\ncamiyi ziyaret etmek istiyoruz.",
+          "wer": "Kimler geliyor",
+          "person": "{zahl} kişi",
+          "personen": "{zahl} kişi",
+          "wann": "İstediğimiz zaman",
+          "ohneZeit": "Lütfen bize bir zaman önerin.",
+          "was": "Görmek istediklerimiz",
+          "schluss": "Uygun mu?"
+        },
+        "heft": {
+          "titel": "Cami ziyaretimiz",
+          "name": "Ad",
+          "datum": "Tarih",
+          "bild": "Resimde",
+          "echt": "Ya gerçeği?",
+          "fragen": "Sormak istediklerim",
+          "hinweis": "Bizim camimizde bazı şeyler çizimdekinden farklıdır.",
+          "aufgaben": {
+            "brunnen": "Kaç musluk görüyorsun?",
+            "tuer": "Önünde kaç çift ayakkabı var?",
+            "buecher": "Kaç sıra kitap görüyorsun?",
+            "fenster": "Camda hangi renkler var?",
+            "kuersue": "Yukarı kaç basamak çıkıyor?",
+            "leuchter": "Kandilleri say.",
+            "mihrab": "Yanında kaç büyük mum var?",
+            "minbar": "Basamakları say.",
+            "mahfil": "Kaç sütunun üzerinde duruyor?",
+            "uhr": "Orada kaç saat asılı?",
+            "teppich": "Her bölme bir kişilik yer. Kaç sıra görüyorsun?",
+            "rahle": "Rahlenin yanında ne duruyor?"
+          }
+        }
       },
       "quellen": "Bilgilerin kaynağı"
     }
@@ -427,18 +563,86 @@
         }
       },
       "blatt": {
-        "titel": "For the classroom: a sheet to print",
-        "text": "The room as a drawing to colour in, together with the twelve riddles. One A4 page, landscape, with the answers small and upside down at the edge.",
-        "drucken": "Print the worksheet",
         "ueberschrift": "Who am I?",
         "aufgabe": "Write the number from the picture in the star. Then you can colour the room.",
         "name": "Name",
         "loesung": "Answers"
       },
       "besuch": {
-        "titel": "And for real?",
         "text": "The best thing is to stand in the room yourself. Everyone is warmly invited, guided tours are available by appointment.",
         "ziel": "Arrange a visit"
+      },
+      "fuehrung": {
+        "titel": "Put together your visit",
+        "was": "What would you like to see?",
+        "bis": "Up to six",
+        "voll": "Six things fit in the booklet. Take one out first.",
+        "keins": "Please choose at least one thing.",
+        "wer": "Who is coming?",
+        "gruppen": {
+          "kindergarten": "Nursery group",
+          "schulklasse": "School class",
+          "erwachsene": "Adults",
+          "familie": "Family"
+        },
+        "personen": "People",
+        "wann": "When would suit you?",
+        "vorschlag": "Suggestion",
+        "uhr": "{zeit}",
+        "zusage": "The date is only fixed once we confirm it.",
+        "wunschzeit": "Preferred time",
+        "anfrage": "Write a request",
+        "drucken": "Print the booklet",
+        "blatt": "Worksheet with twelve riddles",
+        "fehler": "That did not work. Please write to us on the contact page.",
+        "kurz": {
+          "brunnen": "Fountain",
+          "tuer": "Door",
+          "buecher": "Books",
+          "fenster": "Stained glass",
+          "kuersue": "Preacher’s chair",
+          "leuchter": "Lamps",
+          "mihrab": "Prayer niche",
+          "minbar": "Pulpit",
+          "mahfil": "Gallery",
+          "uhr": "Clocks",
+          "teppich": "Carpet",
+          "rahle": "Book stand"
+        },
+        "brief": {
+          "betreff": "Request: guided visit",
+          "anfang": "Hello,\n\nwe would like to visit the mosque.",
+          "wer": "Who is coming",
+          "person": "{zahl} person",
+          "personen": "{zahl} people",
+          "wann": "Preferred time",
+          "ohneZeit": "Please suggest a time.",
+          "was": "We are interested in",
+          "schluss": "Would that work?"
+        },
+        "heft": {
+          "titel": "Our visit to the mosque",
+          "name": "Name",
+          "datum": "Date",
+          "bild": "In the picture",
+          "echt": "And for real?",
+          "fragen": "What I want to ask",
+          "hinweis": "Some things here look different from the drawing.",
+          "aufgaben": {
+            "brunnen": "How many taps can you see?",
+            "tuer": "How many pairs of shoes are outside?",
+            "buecher": "How many rows of books can you see?",
+            "fenster": "Which colours are in the glass?",
+            "kuersue": "How many steps lead up?",
+            "leuchter": "Count the lamps.",
+            "mihrab": "How many tall candles stand beside it?",
+            "minbar": "Count the steps.",
+            "mahfil": "How many columns does it stand on?",
+            "uhr": "How many clocks are there?",
+            "teppich": "Each field is one place. How many rows can you see?",
+            "rahle": "What is lying next to the book stand?"
+          }
+        }
       },
       "quellen": "How we know this"
     }

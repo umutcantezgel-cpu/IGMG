@@ -34,7 +34,7 @@ export async function ladeGeruest(kurs: KursSlug, ui: Oberflaeche): Promise<Lern
       ...v,
       einheiten: v.einheiten.map((e) => {
         const thema = e.stufe === erste.stufe ? themaVon(e, ui, v.ausgangssprache) : null;
-        return { ...e, thema: thema ? { [thema.sprache]: thema.text } : {}, hash: '', bytes: 0, audio: [] };
+        return { ...e, thema: thema ? { [thema.sprache]: e.thema[thema.sprache] } : {}, hash: '', bytes: 0, audio: [] };
       }),
     },
     einheit: erste.schluessel,

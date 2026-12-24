@@ -369,7 +369,7 @@ function anfang(g: LernpfadGeruest | null | undefined): Zustand {
 
 /**
  * Was der Startbalken anbietet: die Lektion, die in der laufenden Einheit dran ist (`dran`). Lektionen des Wissenskurses nennt er
- * nur mit ihrer Nummer; ihr Titel steht darunter bei seinem Prüfvermerk. `null`: der ganze Kurs ist geschafft.
+ * nur mit ihrer Nummer unter dem Thema der Einheit; ihr Titel steht im Lernpfad bei seinem Prüfvermerk. `null`: der ganze Kurs ist geschafft.
  */
 function anfangVon(liste: readonly Abschnitt[], k: StationsKontext): Anfang | null {
   const s = liste.flatMap((a) => a.stationen).find((x) => x.aktuell);
@@ -380,12 +380,13 @@ function anfangVon(liste: readonly Abschnitt[], k: StationsKontext): Anfang | nu
   const einheit = f(k.texte.einheit, s.nummer);
   const thema = themaVon(s.einheit, k.ui, k.ausgang);
   const titel = lektion && !lektion.vermerk ? lektion.titel : undefined;
+  const lektionNr = lektion ? { text: f(k.texte.lektion, nr + 1) } : null;
   return {
     lektion: lektion ? `${k.adresse}/ueben?l=${encodeURIComponent(lektion.schluessel)}` : null,
     nummer: s.nummer,
     zeile: `${s.nummer === 1 && s.erledigt === 0 && nr <= 0 ? k.texte.ersteLektion : k.texte.aktuell} · ${einheit}`,
-    titel: titel ? { text: titel, sprache: k.titelSprache } : lektion ? { text: f(k.texte.lektion, nr + 1) } : (thema ?? { text: einheit }),
-    einheit: lektion ? thema : null,
+    titel: titel ? { text: titel, sprache: k.titelSprache } : (thema ?? lektionNr ?? { text: einheit }),
+    einheit: titel ? thema : thema ? lektionNr : null,
   };
 }
 
@@ -659,6 +660,16 @@ function Feldstreifen({ gesamt, fertig }: { gesamt: number; fertig: number }) {
   );
 }
 
+/** Zusatz im Vermerk: bricht nur als Ganzes um, sein Punkt bleibt am Ende der Zeile davor. */
+function Zusatz({ children }: { children: ReactNode }) {
+  return (
+    <>
+      {' · '}
+      <span className="inline-block">{children}</span>
+    </>
+  );
+}
+
 /**
  * Eine Station: Nummer auf dem Läufer, daneben Thema, Fortschritt, die Lektionen als Fliesenfeld in der Glasur der Einheit
  * (falls das Paket auf dem Gerät liegt, sonst ein Streifen des Felds und „Lektionen zeigen“), Grammatik-Tipps und „Einheit
@@ -699,6 +710,15 @@ function StationEintrag({ s, i, letzte, k }: { s: Station; i: number; letzte: bo
               <span className="font-bold">{kennung}</span>
               <span className="text-tinte-2">{f(texte.fortschritt, { erledigt: s.erledigt, gesamt: n })}</span>
               {s.einheit.hinweis ? <span className="text-16 text-tinte-2">{texte.ungeprueft}</span> : null}
+              {s.einheit.vorschau ? (
+                // Vorschau des Wissenskurses (L3-E22): Einheit mit ungeprüften Entwürfen als Text-Marke, nicht nur farbig
+                <span
+                  data-einheit-entwurf={s.einheit.schluessel}
+                  className="rounded-pill border border-warnung bg-warnung-toenung px-3 py-0.5 text-16 font-bold text-tinte"
+                >
+                  {texte.einheitEntwurf}
+                </span>
+              ) : null}
             </p>
             <h4
               id={`einheit-${s.nummer}`}
@@ -712,13 +732,9 @@ function StationEintrag({ s, i, letzte, k }: { s: Station; i: number; letzte: bo
                 kennung
               )}
             </h4>
-            {s.einheit.vorschau ? (
-              // Vorschau des Wissenskurses (L3-E22): Einheit mit ungeprüften Entwürfen als Text-Marke, nicht nur farbig
-              <p
-                data-einheit-entwurf={s.einheit.schluessel}
-                className="self-start rounded-pill border border-warnung bg-warnung-toenung px-3 py-0.5 text-16 font-bold text-tinte"
-              >
-                {texte.einheitEntwurf}
+            {thema?.zusatz ? (
+              <p lang={thema.sprache} dir={richtung(thema.sprache)} className="text-18 text-tinte-2">
+                {thema.zusatz}
               </p>
             ) : null}
           </div>
@@ -760,18 +776,19 @@ function StationEintrag({ s, i, letzte, k }: { s: Station; i: number; letzte: bo
                     {l.vermerk ? (
                       <div className="feld-vermerk">
                         {l.vermerk.entwurf ? (
-                          // Vorschau (L3-E22): ungeprüfter Entwurf statt Prüfvermerk, mit derselben Kennzeichnung je Lektion
+                          // Vorschau (L3-E22): ungeprüfter Entwurf statt Prüfvermerk, mit derselben Kennzeichnung je Lektion.
+                          // Was das heißt, steht einmal oben auf der Seite (`EntwurfHinweis`)
                           <p data-entwurf={l.schluessel} className="text-tinte-2">
                             <strong className="font-bold text-warnung">{texte.entwurfVermerk}</strong>
-                            {l.vermerk.kinderGeeignet ? <> · {texte.fuerKinder}</> : null}
-                            {l.vermerk.strittig ? <> · {texte.strittig}</> : null}
+                            {l.vermerk.kinderGeeignet ? <Zusatz>{texte.fuerKinder}</Zusatz> : null}
+                            {l.vermerk.strittig ? <Zusatz>{texte.strittig}</Zusatz> : null}
                           </p>
                         ) : l.vermerk.geprueftAm ? (
                           // Wissenskurs: Prüfvermerk ohne Namen und Kennzeichnung je Lektion (KERN 4.0 §2.3, PLAN §6.7 Nr. 7)
                           <p data-pruefvermerk={l.schluessel} className="text-tinte-2">
                             {formatiere(texte.pruefvermerk, { datum: datum(l.vermerk.geprueftAm) }, ui, ziffern)}
-                            {l.vermerk.kinderGeeignet ? <> · {texte.fuerKinder}</> : null}
-                            {l.vermerk.strittig ? <> · {texte.strittig}</> : null}
+                            {l.vermerk.kinderGeeignet ? <Zusatz>{texte.fuerKinder}</Zusatz> : null}
+                            {l.vermerk.strittig ? <Zusatz>{texte.strittig}</Zusatz> : null}
                           </p>
                         ) : null}
                         {l.vermerk.aussagen.length ? (

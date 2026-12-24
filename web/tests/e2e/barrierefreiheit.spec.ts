@@ -116,6 +116,9 @@ const ROUTEN: Route[] = [
   { name: 'Spenden', pfad: { de: '/spenden', tr: '/tr/bagis', en: '/en/donate' } },
   { name: 'Hatim', pfad: { de: '/hatim', tr: '/tr/hatim', en: '/en/khatm' } },
   { name: 'Newsletter', pfad: { de: '/newsletter', tr: '/tr/bulten', en: '/en/newsletter' } },
+  // Welle 24: Führung zusammenstellen, Koffer mit den zehn Fragen
+  { name: 'Moschee entdecken', pfad: { de: '/moschee-entdecken', tr: '/tr/camiyi-kesfet', en: '/en/explore-the-mosque' } },
+  { name: 'Zehn Fragen', pfad: { de: '/zehn-fragen', tr: '/tr/on-soru', en: '/en/ten-questions' } },
 ];
 
 const SPRACHEN: Sprache[] = ['de', 'tr', 'en'];

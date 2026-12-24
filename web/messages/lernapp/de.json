@@ -106,7 +106,7 @@
     "pruefvermerk": "Nach hanefitischer Lehre; geprüft von zwei Gelehrten der Gemeinde am {datum}",
     "fuerKinder": "Für Kinder geeignet",
     "strittig": "Enthält strittige Themen",
-    "inhalt": "Inhalt der Lektion ({anzahl, plural, one {# Aussage} other {# Aussagen}})",
+    "inhalt": "Inhalt: {anzahl, plural, one {# Aussage} other {# Aussagen}}",
     "quelle": "Quelle",
     "strittigesThema": "Strittiges Thema",
     "offline": "Einheit offline speichern",
@@ -131,7 +131,7 @@
     "stufeOfflineAbgebrochen": "Speichern abgebrochen. Was schon gespeichert ist, bleibt auf dem Gerät.",
     "vorschauTitel": "Entwurf zur Prüfung",
     "vorschauText": "Diese Inhalte sind ein ungeprüfter Entwurf. Lektionen mit dem Vermerk „Entwurf“ haben die Gelehrten der Gemeinde noch nicht geprüft – sie sind keine geprüfte Lehrmeinung und können Fehler enthalten. Zu jeder Aussage steht die Quelle. Was zwei Gelehrte geprüft haben, trägt den Prüfvermerk.",
-    "entwurfVermerk": "Entwurf – noch nicht von den Gelehrten der Gemeinde geprüft",
+    "entwurfVermerk": "Entwurf, noch nicht geprüft",
     "einheitEntwurf": "Enthält ungeprüfte Entwürfe"
   },
   "koranpfad": {

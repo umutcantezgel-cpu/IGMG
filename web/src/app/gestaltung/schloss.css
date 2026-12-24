@@ -218,7 +218,7 @@
   }
   & > [data-lage='unten'] {
     font-size: 2.25rem;
-    translate: 0 -0.28em;
+    translate: 0 -0.42em;
   }
   & > [data-dehnt] {
     font-size: 1.75rem;
@@ -322,6 +322,13 @@
   visibility: hidden;
   opacity: 0;
   rotate: y -84deg;
+}
+/* Mit reduzierter Bewegung laufen Übergänge in globals.css nur kürzer. Auch `visibility` tut das, der Knopf wäre beim Zuschließen noch
+   einen Augenblick verborgen und bekäme den Fokus nicht zurück. `inert` und die Deckkraft halten die offene Tür allein weg. */
+@media (prefers-reduced-motion: reduce) {
+  .schloss-rahmen[data-offen] > .schloss-tuer {
+    visibility: visible;
+  }
 }
 
 @media (width >= 48rem) {

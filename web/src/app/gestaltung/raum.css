@@ -531,7 +531,7 @@ html:is([data-licht='aksam'], [data-licht='yatsi'], [data-licht='imsak'], [data-
 
 /*
  * Druck: Die Seite wird zum Arbeitsblatt. Die Bühne steht still im ganzen Bild, alle Flächen sind Papier, alle Kanten Tinte,
- * die Sterne tragen Nummern.
+ * die Sterne tragen Nummern. Trägt der `body` ein `data-druckt`, druckt die Seite etwas anderes (das Heft, `fuehrung.css`).
  */
 @media print {
   @page raumblatt {
@@ -539,7 +539,7 @@ html:is([data-licht='aksam'], [data-licht='yatsi'], [data-licht='imsak'], [data-
     margin: 9mm;
   }
   *:has(> main .raum) > header,
-  main:has(.raum) :not(:has(.raum), .raum, .raum *) {
+  body:not([data-druckt]) main:has(.raum) :not(:has(.raum), .raum, .raum *) {
     display: none !important;
   }
   *:has(> main .raum),

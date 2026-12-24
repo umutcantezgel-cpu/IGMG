@@ -1,15 +1,14 @@
-import { ArrowRight, ExternalLink, Printer, Search } from 'lucide-react';
+import { ChevronDown, ExternalLink, Search } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { DruckKnopf } from '@/components/website/gebetszeiten/DruckKnopf';
 import { Blattfragen, Blattkopf } from '@/components/website/moschee/Blatt';
+import { Fuehrung } from '@/components/website/moschee/Fuehrung';
 import { Raetsel } from '@/components/website/moschee/Raetsel';
 import { Raum, type Stationstext } from '@/components/website/moschee/Raum';
 import { Raumkopf } from '@/components/website/moschee/Raumkopf';
 import { STATIONEN, type Station } from '@/components/website/moschee/stationen';
 import type { Ziel } from '@/components/website/navigation';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
-import { Link } from '@/i18n/link';
 import { metadatenFuer } from '@/lib/seo/metadaten';
 
 export const ensureStatic = 'navigation';
@@ -124,56 +123,36 @@ export default async function MoscheeEntdecken() {
         }
         unten={<Blattfragen fragen={fragen} nummer={(s) => STATIONEN.findIndex((x) => x.id === s) + 1} loesung={t('blatt.loesung')} />}
       />
-      <section
-        aria-labelledby="raum-blatt"
-        className="mx-auto grid w-full max-w-(--container-inhalt) gap-x-16 gap-y-12 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,0.5fr)]"
-      >
-        <div className="fuge flex flex-col items-start gap-5">
-          <h2 id="raum-blatt" className="text-36 leading-tight font-bold text-balance md:text-48">
-            {t('blatt.titel')}
-          </h2>
-          <p className="max-w-text text-20 leading-einleitung text-pretty text-tinte-2">{t('blatt.text')}</p>
-          <DruckKnopf voll>
-            <Printer aria-hidden className="size-6" />
-            {t('blatt.drucken')}
-          </DruckKnopf>
-        </div>
-        <div className="fuge flex flex-col items-start gap-5">
-          <h2 className="text-30 leading-tight font-bold text-balance">{t('besuch.titel')}</h2>
-          <p className="max-w-text text-18 text-pretty text-tinte-2">{t('besuch.text')}</p>
-          <Link
-            href={{ pathname: '/kontakt', hash: 'kontakt-besuch' }}
-            className="inline-flex min-h-12 items-center gap-2 text-18 font-bold text-gruen-800 underline decoration-minze decoration-2 underline-offset-6 hover:decoration-current"
-          >
-            {t('besuch.ziel')}
-            <ArrowRight aria-hidden className="size-5" />
-          </Link>
-        </div>
-      </section>
-      <section aria-labelledby="raum-quellen" className="mx-auto w-full max-w-(--container-inhalt) px-4 pb-abschnitt md:px-8">
-        <h2 id="raum-quellen" className="text-20 leading-tight font-bold">
-          {t('quellen')}
-        </h2>
-        <ul className="mt-4 grid gap-x-16 text-16 lg:grid-cols-2">
-          {QUELLEN.map((q) => (
-            <li key={q.url} className="border-t border-linie">
-              <a
-                href={q.url}
-                rel="noopener noreferrer"
-                className="flex min-h-12 items-center justify-between gap-6 py-2.5 text-tinte no-underline hover:text-gruen-700"
-              >
-                <span className="flex flex-col">
-                  <span lang={q.sprache} className="font-bold">
-                    {q.name}
+      <Fuehrung />
+      <section aria-labelledby="raum-quellen" className="mx-auto w-full max-w-(--container-inhalt) px-4 py-8 md:px-8 md:py-12">
+        <p className="max-w-text text-18 text-pretty">{t('hinweis')}</p>
+        <details className="group mt-4">
+          <summary className="flex min-h-12 w-fit cursor-pointer list-none items-center gap-3 text-20 [&::-webkit-details-marker]:hidden">
+            <h2 id="raum-quellen" className="leading-tight font-bold">
+              {t('quellen')}
+            </h2>
+            <ChevronDown aria-hidden className="size-5 group-open:rotate-180" />
+          </summary>
+          <ul className="mt-2 grid gap-x-16 text-16 lg:grid-cols-2">
+            {QUELLEN.map((q) => (
+              <li key={q.url} className="border-t border-linie">
+                <a
+                  href={q.url}
+                  rel="noopener noreferrer"
+                  className="flex min-h-12 items-center justify-between gap-6 py-2.5 text-tinte no-underline hover:text-gruen-700"
+                >
+                  <span className="flex flex-col">
+                    <span lang={q.sprache} className="font-bold">
+                      {q.name}
+                    </span>
+                    <span className="text-tinte-2">{q.haus}</span>
                   </span>
-                  <span className="text-tinte-2">{q.haus}</span>
-                </span>
-                <ExternalLink aria-hidden className="size-5 shrink-0" />
-              </a>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-6 max-w-text text-16 text-pretty text-tinte-2">{t('hinweis')}</p>
+                  <ExternalLink aria-hidden className="size-5 shrink-0" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
       </section>
     </Seitenrahmen>
   );

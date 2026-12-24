@@ -23,6 +23,7 @@ import tesbih from './tesbih.json';
 import todesfall from './todesfall.json';
 import bord from './bord.json';
 import gestaltung from './gestaltung.json';
+import koffer from './koffer.json';
 import raum from './raum.json';
 import zelt from './zelt.json';
 import ramadankalender from './ramadankalender.json';
@@ -70,6 +71,8 @@ import grusskarte from './grusskarte.json';
 import urkunde from './urkunde.json';
 import werkstatt from './werkstatt.json';
 import terminliste from './terminliste.json';
+// Dienstwand (Welle 25)
+import ehrenamt from './ehrenamt.json';
 type Teil = Record<string, unknown>;
 export type BereichsDatei = { de: Teil; tr: Teil; en: Teil };
 
@@ -94,6 +97,7 @@ export const BEREICHE: Record<string, BereichsDatei> = {
   todesfall,
   bord,
   gestaltung,
+  koffer,
   raum,
   ramadankalender,
   unserJahr,
@@ -136,4 +140,5 @@ export const BEREICHE: Record<string, BereichsDatei> = {
   werkstatt,
   terminliste,
   zelt,
+  ehrenamt,
 };

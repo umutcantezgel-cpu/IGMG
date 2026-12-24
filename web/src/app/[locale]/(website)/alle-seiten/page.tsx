@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default async function AlleSeiten() {
   const sprache = (await getLocale()) as Locale;
-  const [t, tk, tf, tb, tq, tg, tu, ts] = await Promise.all([
+  const [t, tk, tf, tb, tq, tg, tu, ts, tko] = await Promise.all([
     getTranslations('alleSeiten'),
     getTranslations('kopf'),
     getTranslations('fuss'),
@@ -35,6 +35,7 @@ export default async function AlleSeiten() {
     getTranslations('grusskarte'),
     getTranslations('urkunde'),
     getTranslations('suche'),
+    getTranslations('koffer'),
   ]);
   const weg = (titel: string, ziel: Ziel, text?: string): Beetlink => ({ titel, href: pfadFuer(ziel, sprache), text });
   const menues = baueMenues(
@@ -96,6 +97,7 @@ export default async function AlleSeiten() {
                   weg(t('meldung'), '/meldung'),
                   weg(tg('titel'), '/grusskarte'),
                   weg(tu('titel'), '/urkunde'),
+                  weg(tko('titel'), '/zehn-fragen'),
                   weg(tf('moscheeWebseite'), '/webseite-fuer-moscheen'),
                 ]}
               />

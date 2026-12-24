@@ -1170,6 +1170,14 @@ html[data-lernstand] .heute + section {
       padding: 0.75rem 0 0.5rem 1.75rem;
     }
   }
+  /* Breite Karte: zwei Lektionen nebeneinander, damit die Einheit auf einen Schirm passt */
+  @container (width >= 58rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2rem;
+    & > li {
+      grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+    }
+  }
 }
 
 /* Läufer am Lernpfad: 16 Knoten breit, so lang wie die Station; Fransen am Ende. Ein Rapport je Motiv, gekachelt */

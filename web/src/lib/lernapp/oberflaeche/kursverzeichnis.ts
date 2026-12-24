@@ -25,15 +25,23 @@ export function einheitDerLektion(v: Pick<Verzeichnis, 'kurs' | 'kursId'>, lekti
   return rest ? `${v.kursId}${rest}` : null;
 }
 
-/** Thema einer Einheit in der Oberflächensprache, sonst Ausgangssprache, sonst Deutsch oder Türkisch (mit Sprache für `lang`). */
+/** Die Schule steht in den Themen des Wissenskurses mal vorn, mal hinten; angezeigt wird sie als eigene kleine Zeile. */
+const SCHULE = /^(Nach hanefitischer Lehre) – (.+)$|^(.+) – (nach hanefitischer Lehre)$/;
+
+/**
+ * Thema einer Einheit in der Oberflächensprache, sonst Ausgangssprache, sonst Deutsch oder Türkisch (mit Sprache für `lang`).
+ * Der Zusatz „Nach hanefitischer Lehre“ ist vom Thema getrennt.
+ */
 export function themaVon(
   e: Pick<VerzeichnisEinheit, 'thema'>,
   ui: Oberflaeche,
   ausgang: Sprache | null,
-): { text: string; sprache: Sprache } | null {
+): { text: string; sprache: Sprache; zusatz?: string } | null {
   for (const s of [ui, ausgang, 'de', 'tr', 'ar'] as const) {
     const text = s ? e.thema[s] : undefined;
-    if (s && text) return { text, sprache: s };
+    if (!s || !text) continue;
+    const schule = SCHULE.exec(text);
+    return schule ? { text: schule[2] ?? schule[3]!, sprache: s, zusatz: 'Nach hanefitischer Lehre' } : { text, sprache: s };
   }
   return null;
 }

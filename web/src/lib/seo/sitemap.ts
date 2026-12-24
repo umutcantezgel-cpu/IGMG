@@ -56,6 +56,7 @@ export const FESTE_ZIELE = [
   '/astrolabium',
   '/grusskarte',
   '/urkunde',
+  '/zehn-fragen',
   '/alle-seiten',
 ] as const satisfies readonly Ziel[];
 

@@ -15,7 +15,8 @@ export type Glasurtexte = {
 };
 
 const hoerer = new Set<() => void>();
-function abonnieren(h: () => void) {
+/** Auch für `Zusammenstellen`: Was besucht ist, steht dort schon auf der Liste */
+export function abonniereGlasur(h: () => void) {
   hoerer.add(h);
   addEventListener('storage', h);
   return () => {
@@ -24,7 +25,7 @@ function abonnieren(h: () => void) {
   };
 }
 /** Besuchte Stationen in fester Reihenfolge; ohne Speicher `null`: Dann bleibt der Raum farbig */
-function lies(): string | null {
+export function liesGlasur(): string | null {
   try {
     const da = new Set((localStorage.getItem(GLASUR_SPEICHER) ?? '').split(' '));
     return STATIONEN.filter((s) => da.has(s.id))
@@ -48,7 +49,7 @@ function schreibe(stand: string) {
  * `data-glasur` am `.raum`; das Bild dazu macht `gestaltung/raum.css`. `data-frisch` nennt das Ding, das gerade glasiert wird.
  */
 export function Glasurstand({ texte }: { texte: Glasurtexte }) {
-  const stand = useSyncExternalStore(abonnieren, lies, () => null);
+  const stand = useSyncExternalStore(abonniereGlasur, liesGlasur, () => null);
   const wurzel = useRef<HTMLDivElement>(null);
   const besucht = stand ? stand.split(' ').length : 0;
   const fertig = besucht === STATIONEN.length;
@@ -66,7 +67,7 @@ export function Glasurstand({ texte }: { texte: Glasurtexte }) {
       const feld = e.target;
       const raum = wurzel.current?.closest<HTMLElement>('.raum');
       if (!raum || !(feld instanceof HTMLInputElement) || !raum.contains(feld) || !feld.checked) return;
-      const bisher = lies();
+      const bisher = liesGlasur();
       if (bisher === null || !STATIONEN.some((s) => s.id === feld.value)) return;
       if (bisher.split(' ').includes(feld.value)) {
         delete raum.dataset.frisch;
@@ -74,7 +75,7 @@ export function Glasurstand({ texte }: { texte: Glasurtexte }) {
       }
       raum.dataset.frisch = feld.value;
       schreibe(`${bisher} ${feld.value}`.trim());
-      if (lies()?.split(' ').length === STATIONEN.length) raum.dataset.leuchtet = '';
+      if (liesGlasur()?.split(' ').length === STATIONEN.length) raum.dataset.leuchtet = '';
     };
     document.addEventListener('change', besuch);
     return () => document.removeEventListener('change', besuch);

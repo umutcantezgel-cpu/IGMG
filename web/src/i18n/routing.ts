@@ -88,6 +88,8 @@ export const routing = defineRouting({
     '/spenden': { de: '/spenden', tr: '/bagis', en: '/donate' },
     '/newsletter': { de: '/newsletter', tr: '/bulten', en: '/newsletter' },
     '/quellen': { de: '/quellen', tr: '/kaynaklar', en: '/sources' },
+    // Der Koffer mit den zehn Fragen an die Älteren (Welle 24)
+    '/zehn-fragen': { de: '/zehn-fragen', tr: '/on-soru', en: '/ten-questions' },
     // Die leise Seite: was zu tun ist, wenn jemand gestorben ist (Welle 24)
     '/todesfall': { de: '/todesfall', tr: '/vefat', en: '/bereavement' },
     '/barrierefreiheit': { de: '/barrierefreiheit', tr: '/erisilebilirlik', en: '/accessibility' },

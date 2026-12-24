@@ -104,7 +104,7 @@ function Lampe({ x, y, nr }: { x: number; y: number; nr: number }) {
 
 function Hof({ roh }: Roh) {
   return (
-    <g data-ding="brunnen">
+    <g id="raum-brunnen" data-ding="brunnen">
       <path d="M0 0H470V760H0Z" fill="url(#raum-himmel)" />
       {roh ? <path d="M0 0H470V760H0Z" className="raum-vorzeichnung raum-rohgrund" /> : null}
       {/* Zypressen hinter der Mauer */}
@@ -178,7 +178,7 @@ function Laterne({ x, y, kette }: { x: number; y: number; kette: number }) {
 
 function Tuer({ roh }: Roh) {
   return (
-    <g data-ding="tuer">
+    <g id="raum-tuer" data-ding="tuer">
       <path d="M470 0H770V1000H470Z" className="raum-stein" />
       <path
         d="M470 90H770M470 180H770M470 270H770M470 360H770M470 450H770M470 540H770M470 630H770M470 720H770M560 0V90M680 0V90M510 90V180M620 90V180M720 90V180M560 180V270M680 180V270M490 270V360M750 270V360M490 450V540M752 450V540M490 630V720M752 630V720"
@@ -257,7 +257,7 @@ function Wand({ roh }: Roh) {
 function Buecher() {
   const farben = ['fill-koralle', 'fill-kobalt', 'fill-gold', 'fill-gruen-700', 'fill-salbei', 'fill-lampe', 'fill-minze'];
   return (
-    <g data-ding="buecher">
+    <g id="raum-buecher" data-ding="buecher">
       <path d={kiel(846, 404, 228, 352)} className="fill-gold" />
       <path d={kiel(856, 418, 208, 338)} className="fill-gruen-950" />
       {[0, 1, 2].map((r) => {
@@ -290,7 +290,7 @@ function Buecher() {
 
 function Kuersue({ roh }: Roh) {
   return (
-    <g data-ding="kuersue">
+    <g id="raum-kuersue" data-ding="kuersue">
       {/* Predigtstuhl: hoher Sitz mit Lehne, Stufen an der Seite */}
       <path d="M1118 520H1262V770H1118Z" className="fill-koralle" />
       <Gemustert roh={roh} d="M1130 566H1250V756H1130Z" muster="raum-holz" className="stroke-gold" strokeWidth="5" />
@@ -363,7 +363,7 @@ function Mihrab({ roh }: Roh) {
 function Minbar({ roh }: Roh) {
   const stufen = 9;
   return (
-    <g data-ding="minbar">
+    <g id="raum-minbar" data-ding="minbar">
       {/* Seitenwand als Dreieck, Treppe mit Geländer, oben der überdachte Platz */}
       <path d="M1760 770V716L1908 456H2020V770Z" className="fill-gruen-950" />
       <Gemustert roh={roh} d="M1806 758 1916 566H1928V758Z" muster="raum-holz" className="stroke-gold" strokeWidth="5" />
@@ -408,7 +408,7 @@ function Minbar({ roh }: Roh) {
 
 function Mahfil({ roh }: Roh) {
   return (
-    <g data-ding="mahfil">
+    <g id="raum-mahfil" data-ding="mahfil">
       {[2084, 2212, 2340].map((x) => (
         <g key={x}>
           <path d={`M${x - 10} 580H${x + 10}V770H${x - 10}Z`} className="fill-weiss" />
@@ -435,7 +435,7 @@ const STUNDEN = Array.from({ length: 12 }, (_, i) => {
 /** Tafel mit sechs Uhren ohne Uhrzeit: die Zeiten selbst stehen auf der Seite Gebetszeiten */
 function Uhr() {
   return (
-    <g data-ding="uhr">
+    <g id="raum-uhr" data-ding="uhr">
       <path d="M2072 146H2358V374H2072Z" className="fill-gold" />
       <path d="M2080 154H2350V366H2080Z" className="fill-gruen-950" />
       {[0, 1, 2, 3, 4, 5].map((i) => {
@@ -462,7 +462,7 @@ function Teppich() {
   /** Gestufte Nische wie auf Reihenteppichen */
   const nische = 'M10 104V46H20V34H30V22H40V10H60V22H70V34H80V46H90V104Z';
   return (
-    <g data-ding="teppich">
+    <g id="raum-teppich" data-ding="teppich">
       <path d="M770 770H2400V1000H770Z" className="fill-koralle" />
       <path d="M770 770H2400V778H770ZM770 884H2400V892H770Z" className="fill-gold" />
       {/* Farben erbt der Platz vom `use` (Fläche, Linie, `color` als Umriss): Regeln von außen reichen nicht in die Kopie */}
@@ -494,7 +494,7 @@ function Teppich() {
 
 function Rahle() {
   return (
-    <g data-ding="rahle">
+    <g id="raum-rahle" data-ding="rahle">
       <path d="M1062 934L1080 916 1196 836 1214 852 1098 934Z" className="fill-gold-tief" />
       <path d="M1198 934L1180 916 1064 836 1046 852 1162 934Z" className="fill-gold" />
       <path d="M1092 912 1108 926M1168 912 1152 926" strokeWidth="4" className="stroke-gruen-950" />
@@ -536,7 +536,7 @@ function Leuchter() {
     return [1480 - Math.cos(w) * 330, 150 + Math.sin(w) * 34] as const;
   });
   return (
-    <g data-ding="leuchter">
+    <g id="raum-leuchter" data-ding="leuchter">
       <path
         d="M1480 0V52M1480 52 1150 150M1480 52 1310 176M1480 52 1650 176M1480 52 1810 150"
         fill="none"
@@ -557,6 +557,7 @@ function Leuchter() {
  * Der gedachte Gebetsraum als flache Zeichnung wie in der osmanischen Miniatur: Alles steht nebeneinander und ist zugleich zu
  * sehen, vom Brunnen im Hof bis zur Empore. Jedes Ding trägt `data-ding`; was es auf seiner Station tut, steht in
  * `gestaltung/raum.css`. Himmel und Fensterlicht folgen der Gebetszeit (`--licht-*`). Reines Bild, die Texte stehen daneben.
+ * Jedes Ding hat dazu eine `id` (`raum-minbar`): `Dingbild` zeigt es damit an anderer Stelle derselben Seite noch einmal.
  * `roh` legt die Linien der Vorzeichnung bereit (nur `Raum`): Dort bekommt ein Ding seine Farbe erst mit dem ersten Besuch.
  */
 export function Raumbild({ className, ausschnitt = `0 0 ${RAUM.b} ${RAUM.h}`, roh }: Roh & { className?: string; ausschnitt?: string }) {
@@ -653,7 +654,7 @@ export function Raumbild({ className, ausschnitt = `0 0 ${RAUM.b} ${RAUM.h}`, ro
         />
       </defs>
       <Wand roh={roh} />
-      <g data-ding="fenster">
+      <g id="raum-fenster" data-ding="fenster">
         <Fenster roh={roh} x={830} y={120} b={120} h={230} />
         <Fenster roh={roh} x={1040} y={120} b={120} h={230} />
       </g>

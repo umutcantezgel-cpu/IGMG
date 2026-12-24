@@ -16,6 +16,7 @@ export const ZIEL_VORSCHLAEGE = [
   '/veranstaltungen',
   '/nachrichten',
   '/ueber-uns',
+  '/zehn-fragen',
   '/vorstand',
   '/projekte',
   '/kontakt',

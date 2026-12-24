@@ -16,7 +16,11 @@ export const kontaktSchema = z.object({
     .refine((t) => t === '' || TELEFON.test(t), 'telefon')
     .default(''),
   betreff: z.string().trim().max(100, 'zuLang').default(''),
-  nachricht: z.string('pflicht').trim().min(1, 'pflicht').max(2000, 'zuLang'),
+  // Beim Absenden macht der Browser aus jedem Umbruch zwei Zeichen, das Feld zählt eines: Ein Brief, der hineinpasst, ist nie „zu lang“
+  nachricht: z
+    .string('pflicht')
+    .transform((s) => s.replace(/\r\n?/g, '\n').trim())
+    .pipe(z.string().min(1, 'pflicht').max(2000, 'zuLang')),
   einwilligung: z.literal('ja', 'einwilligung'),
 });
 export type Kontaktanfrage = z.infer<typeof kontaktSchema>;

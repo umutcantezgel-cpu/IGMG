@@ -1,0 +1,101 @@
+{
+  "de": {
+    "ehrenamt": {
+      "titel": "Mithelfen",
+      "nav": "Dienste",
+      "kurz": "Dienste",
+      "einleitung": "Jeder Umriss ist ein freier Platz.",
+      "zusagen": "Ich mache mit",
+      "absagen": "Doch nicht",
+      "frei": "{n, plural, one {1 Platz frei} other {# Plätze frei}}",
+      "voll": "Alle da",
+      "dabei": "Sie sind dabei",
+      "sie": "Sie",
+      "zurueck": "Sie sind nicht mehr eingetragen.",
+      "faelltAus": "Fällt aus",
+      "geradeVoll": "Der letzte Platz ist gerade vergeben.",
+      "vorbei": "Dieser Dienst hat schon begonnen.",
+      "grenze": "Sie haben schon 12 Dienste übernommen. Das reicht erst einmal.",
+      "kurzVorher": "Es ist bald so weit. Bitte sagen Sie auch in der Gemeinde Bescheid.",
+      "leer": "Zurzeit fehlt niemand. Neue Dienste stehen hier.",
+      "ohneKonto": "Ohne Konto? Sagen Sie uns Bescheid.",
+      "fehler": "Das hat nicht geklappt. Bitte noch einmal.",
+      "beispiel": "Beispiel",
+      "symbol": {
+        "tee": "Tee",
+        "kueche": "Küche",
+        "putzen": "Putzen",
+        "aufbau": "Aufbauen",
+        "schluessel": "Aufschließen",
+        "empfang": "Empfang",
+        "handwerk": "Handwerk"
+      }
+    }
+  },
+  "tr": {
+    "ehrenamt": {
+      "titel": "Gönüllü ol",
+      "nav": "Görevler",
+      "kurz": "Görevler",
+      "einleitung": "Her boş çizim bir boş yer demek.",
+      "zusagen": "Ben yaparım",
+      "absagen": "Vazgeçtim",
+      "frei": "{n} boş yer",
+      "voll": "Kadro tamam",
+      "dabei": "Siz de varsınız",
+      "sie": "Siz",
+      "zurueck": "Kaydınız silindi.",
+      "faelltAus": "İptal",
+      "geradeVoll": "Son yer az önce doldu.",
+      "vorbei": "Bu görev başladı.",
+      "grenze": "Zaten 12 görev aldınız. Şimdilik bu yeter.",
+      "kurzVorher": "Az zaman kaldı. Lütfen cemiyete de haber verin.",
+      "leer": "Şu anda eksik yok. Yeni görevler burada görünür.",
+      "ohneKonto": "Hesabınız yok mu? Bize haber verin.",
+      "fehler": "Olmadı. Lütfen tekrar deneyin.",
+      "beispiel": "Örnek",
+      "symbol": {
+        "tee": "Çay",
+        "kueche": "Mutfak",
+        "putzen": "Temizlik",
+        "aufbau": "Kurulum",
+        "schluessel": "Kapı açma",
+        "empfang": "Karşılama",
+        "handwerk": "Tamirat"
+      }
+    }
+  },
+  "en": {
+    "ehrenamt": {
+      "titel": "Help out",
+      "nav": "Tasks",
+      "kurz": "Tasks",
+      "einleitung": "Each outline is an open place.",
+      "zusagen": "I’ll help",
+      "absagen": "Not after all",
+      "frei": "{n, plural, one {1 place open} other {# places open}}",
+      "voll": "All set",
+      "dabei": "You are in",
+      "sie": "You",
+      "zurueck": "You are no longer signed up.",
+      "faelltAus": "Cancelled",
+      "geradeVoll": "The last place has just been taken.",
+      "vorbei": "This task has already started.",
+      "grenze": "You already have 12 tasks. That is plenty for now.",
+      "kurzVorher": "It starts soon. Please tell the community as well.",
+      "leer": "Nobody is needed right now. New tasks appear here.",
+      "ohneKonto": "No account? Let us know.",
+      "fehler": "That did not work. Please try again.",
+      "beispiel": "Sample",
+      "symbol": {
+        "tee": "Tea",
+        "kueche": "Kitchen",
+        "putzen": "Cleaning",
+        "aufbau": "Setting up",
+        "schluessel": "Opening up",
+        "empfang": "Welcome",
+        "handwerk": "Repairs"
+      }
+    }
+  }
+}

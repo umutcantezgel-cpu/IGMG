@@ -1,5 +1,7 @@
 import { cn } from '@/lib/utils';
+import { besen, stuhl } from './dinge/arbeit';
 import { brunnen, gebetskette, gebetsraum, kanzel, laterne, saeulen, teppich, tuer } from './dinge/gebet';
+import { fahrkarte, foto, kofferOffen, notizbuch, schluessel, telefon, werkzeug } from './dinge/erinnerung';
 import type { Zeichnung } from './dinge/form';
 import { datteln, kessel, koffer, sadakastein, tee, weg, zelt } from './dinge/gemeinschaft';
 import { brief, buch, handschrift, kalender, kompass, plan, regal, tafel, uhr } from './dinge/wissen';
@@ -14,10 +16,13 @@ type Ding = readonly [bild: Zeichnung, grund: string];
  * Gegenstände, keine Aussagen. Rein dekorativ, Server-Komponenten, Farben nur aus den Tokens.
  */
 const DINGE = {
+  besen: [besen, 'bg-minze'],
   brief: [brief, 'bg-gruen-700'],
   brunnen: [brunnen, 'bg-gruen-700'],
   buch: [buch, 'bg-gruen-950'],
   datteln: [datteln, 'bg-salbei'],
+  fahrkarte: [fahrkarte, 'bg-salbei'],
+  foto: [foto, 'bg-salbei'],
   gebetskette: [gebetskette, 'bg-minze'],
   gebetsraum: [gebetsraum, 'bg-salbei'],
   handschrift: [handschrift, 'bg-gold'],
@@ -25,18 +30,24 @@ const DINGE = {
   kanzel: [kanzel, 'bg-minze'],
   kessel: [kessel, 'bg-salbei'],
   koffer: [koffer, 'bg-salbei'],
+  kofferOffen: [kofferOffen, 'bg-minze'],
   kompass: [kompass, 'bg-koralle'],
   laterne: [laterne, 'bg-gruen-700'],
+  notizbuch: [notizbuch, 'bg-minze'],
   plan: [plan, 'bg-koralle'],
   regal: [regal, 'bg-minze'],
   sadakastein: [sadakastein, 'bg-koralle'],
   saeulen: [saeulen, 'bg-koralle'],
+  schluessel: [schluessel, 'bg-minze'],
+  stuhl: [stuhl, 'bg-minze'],
   tafel: [tafel, 'bg-salbei'],
   tee: [tee, 'bg-minze'],
+  telefon: [telefon, 'bg-minze'],
   teppich: [teppich, 'bg-minze'],
   tuer: [tuer, 'bg-salbei'],
   uhr: [uhr, 'bg-minze'],
   weg: [weg, 'bg-gold'],
+  werkzeug: [werkzeug, 'bg-minze'],
   zelt: [zelt, 'bg-gruen-700'],
 } satisfies Record<string, Ding>;
 export type DingName = keyof typeof DINGE;
