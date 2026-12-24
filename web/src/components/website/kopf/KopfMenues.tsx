@@ -56,16 +56,19 @@ export function KopfMenues({
 
   return (
     <nav ref={wurzel} aria-label={label} data-wechsel={wechsel} className="hidden min-w-0 flex-1 justify-center menu:flex">
-      <ul className="flex items-center gap-1">
+      {/* Auf schmalen Rechnern (bis 1360 px) rücken die Punkte zusammen, sonst schiebt sich der erste in den Namen */}
+      <ul className="flex items-center [--punkt:0.625rem] min-[85rem]:gap-1 min-[85rem]:[--punkt:1rem]">
         <li className="relative">
           <Link
             href={startHref}
             prefetch={prefetch}
             aria-current={aktuell === 'startseite' ? 'page' : undefined}
-            className={`relative inline-flex min-h-12 items-center rounded-pill px-4 text-18 font-bold whitespace-nowrap text-current no-underline transition duration-(--dauer-rueckmeldung) hover:bg-licht-text hover:text-licht-1`}
+            className={`relative inline-flex min-h-12 items-center rounded-pill px-(--punkt) text-18 font-bold whitespace-nowrap text-current no-underline transition duration-(--dauer-rueckmeldung) hover:bg-licht-text hover:text-licht-1`}
           >
             <span>{startseite}</span>
-            {aktiv === 'startseite' ? <span aria-hidden className="absolute inset-x-4 bottom-1.5 h-0.75 rounded-sm bg-current" /> : null}
+            {aktiv === 'startseite' ? (
+              <span aria-hidden className="absolute inset-x-(--punkt) bottom-1.5 h-0.75 rounded-sm bg-current" />
+            ) : null}
           </Link>
         </li>
         {menues.map((m) => {
@@ -78,12 +81,12 @@ export function KopfMenues({
                 aria-expanded={ist}
                 aria-controls={`menue-${m.schluessel}`}
                 onClick={() => waehle(m.schluessel)}
-                className={`relative inline-flex min-h-12 druck cursor-pointer items-center gap-1 rounded-pill px-4 text-18 font-bold whitespace-nowrap outline-licht-text transition duration-(--dauer-rueckmeldung) hover:bg-licht-text hover:text-licht-1 ${ist ? 'bg-licht-text text-licht-1' : 'text-current'}`}
+                className={`relative inline-flex min-h-12 druck cursor-pointer items-center gap-1 rounded-pill px-(--punkt) text-18 font-bold whitespace-nowrap outline-licht-text transition duration-(--dauer-rueckmeldung) hover:bg-licht-text hover:text-licht-1 ${ist ? 'bg-licht-text text-licht-1' : 'text-current'}`}
               >
                 <span>{m.label}</span>
                 {ist ? <ChevronUp aria-hidden className="size-4" /> : <ChevronDown aria-hidden className="size-4" />}
                 {aktiv === m.schluessel ? (
-                  <span aria-hidden className="absolute inset-x-4 bottom-1.5 h-0.75 rounded-sm bg-current" />
+                  <span aria-hidden className="absolute inset-x-(--punkt) bottom-1.5 h-0.75 rounded-sm bg-current" />
                 ) : null}
               </button>
               <div id={`menue-${m.schluessel}`} hidden={!ist} className="klappblende absolute inset-x-0 top-full z-(--ebene-dialog)">

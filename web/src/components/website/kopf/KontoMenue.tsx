@@ -52,7 +52,7 @@ export function KontoMenue({
           {initiale}
         </span>
         {/* Name = sichtbarer Vorname plus Zusatz für Screenreader (WCAG 2.5.3), „Selin: Konto-Menü“ */}
-        <span className="max-w-40 truncate">{vorname}</span>
+        <span className="max-w-20 truncate min-[85rem]:max-w-40">{vorname}</span>
         <span className="sr-only">: {label}</span>
         <ChevronDown
           aria-hidden
