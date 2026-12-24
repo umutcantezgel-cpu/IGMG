@@ -9,6 +9,7 @@ import { PILLE } from '@/components/verwaltung/seiten/Ansichten';
 import { ListenLeer, TabellenRahmen } from '@/components/verwaltung/TabellenRahmen';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { datumLang, uhrzeit } from '@/lib/i18n/format';
+import { ohneAktenzeichen } from '@/lib/inhalt/aktenzeichen';
 import { darf, verlangeSeitenRecht, type Angemeldet } from '@/lib/rechte/pruefe';
 import { cn } from '@/lib/utils';
 import { entscheideFreigabe } from '@/server/actions/freigaben';
@@ -94,7 +95,7 @@ export default async function Freigaben({ searchParams }: PageProps<'/[locale]/v
                       <span className={cn(PILLE, STATUS_FARBE[z.status])}>{t(`status.${z.status}`)}</span>
                     </td>
                     <td className="px-4 py-3">{z.verdeckt ? t('verdeckt') : (z.von ?? t('unbekannt'))}</td>
-                    <td className="px-4 py-3 text-16">{z.kommentar}</td>
+                    <td className="px-4 py-3 text-16">{z.kommentar ? ohneAktenzeichen(z.kommentar) : null}</td>
                   </tr>
                 ))}
               </tbody>

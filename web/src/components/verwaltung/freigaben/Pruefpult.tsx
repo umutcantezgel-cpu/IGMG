@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { PILLE } from '@/components/verwaltung/seiten/Ansichten';
 import { RichText } from '@/components/website/RichText';
 import { datumLang, uhrzeit } from '@/lib/i18n/format';
+import { ohneAktenzeichen } from '@/lib/inhalt/aktenzeichen';
 import { cn } from '@/lib/utils';
 import type { FreigabeEintrag } from '@/server/queries/verwaltung/freigaben';
 import { Klebebalken } from './Klebebalken';
@@ -123,7 +124,7 @@ export async function Pruefblatt({
                   ? t('eingereicht', { name: e.eingereichtVon, datum: zeit(e.eingereichtAm) })
                   : t('eingereichtOhneName', { datum: zeit(e.eingereichtAm) })
                 : e.eingereichtVon
-                  ? t('verfasstVon', { name: e.eingereichtVon })
+                  ? t('verfasstVon', { name: ohneAktenzeichen(e.eingereichtVon) })
                   : null}
             </p>
           </div>

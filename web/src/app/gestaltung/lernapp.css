@@ -847,6 +847,14 @@ html[data-lernstand] .heute + section {
     grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
     gap: 2.5rem;
   }
+  /* Große Schrift: Bogen oben, Name darunter über die ganze Breite */
+  @media (width < 19rem) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+    & > .kursnische-bogen {
+      max-inline-size: 40vw;
+    }
+  }
 }
 
 /*

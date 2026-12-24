@@ -9,6 +9,7 @@ import { PILLE } from '@/components/verwaltung/seiten/Ansichten';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { WissenFormular } from '@/components/verwaltung/wissen/WissenFormular';
 import { datumLang, datumOhneWochentag } from '@/lib/i18n/format';
+import { ohneAktenzeichen } from '@/lib/inhalt/aktenzeichen';
 import { verlangeSeitenRecht } from '@/lib/rechte/pruefe';
 import { cn } from '@/lib/utils';
 import { wissenUebersetzungsstand } from '@/lib/validierung/wissen';
@@ -127,11 +128,16 @@ export default async function WissensThemaBearbeiten({ params, searchParams }: P
                 : t('stand.geprueftOhneName', { datum: datumOhneWochentag(z.geprueftAm, 'de') })
               : t(`stand.${z.freigabe}`)}
         </p>
-        {z.verfasstVonName ? <p className="text-16 text-tinte-2">{t('stand.verfasst', { name: z.verfasstVonName })}</p> : null}
+        {z.verfasstVonName ? (
+          <p className="text-16 text-tinte-2">{t('stand.verfasst', { name: ohneAktenzeichen(z.verfasstVonName) })}</p>
+        ) : null}
         {z.status === 'entwurf' ? <p className="text-16 font-bold text-tinte-2">{t('stand.ausgeblendet')}</p> : null}
         {rueckmeldung && z.freigabe === 'entwurf' ? (
           <Meldung art="info">
-            {t('stand.rueckmeldung', { datum: datumLang(rueckmeldung.am, 'de'), kommentar: rueckmeldung.kommentar ?? '' })}
+            {t('stand.rueckmeldung', {
+              datum: datumLang(rueckmeldung.am, 'de'),
+              kommentar: ohneAktenzeichen(rueckmeldung.kommentar ?? ''),
+            })}
           </Meldung>
         ) : null}
         <p className="flex flex-wrap gap-x-6 gap-y-1 text-16 tabular-nums">

@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 
 /** „Anwesenheit erfassen“ auf dem Blatt: die eine goldene Taste */
 export const KNOPF_BLATT =
-  'inline-flex min-h-14 druck cursor-pointer items-center justify-center gap-3 rounded-pill bg-gold px-6 text-20 leading-tight font-bold text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-950 hover:text-weiss max-sm:w-full sm:self-start';
+  'inline-flex min-h-14 druck cursor-pointer items-center justify-center gap-3 rounded-pill bg-gold px-6 text-20 leading-tight font-bold text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-950 hover:text-weiss max-sm:w-full sm:self-start gross:px-3 gross:[&>svg]:hidden';
 
 /** Teile eines Kalendertags für das Blatt, z. B. „26“, „Samstag“, „Dezember 2026“ */
 export function blattdatum(datum: string, sprache: string) {
@@ -105,7 +105,7 @@ export function Tagesblatt({
             <h2 id={`${id}-titel`} className="font-display text-20 font-bold min-[26rem]:text-24 md:text-30">
               {blattTitel}
             </h2>
-            <span className="shrink-0">{monat}</span>
+            <span className="shrink-0 gross:shrink">{monat}</span>
           </div>
           <div className="grid md:grid-cols-[auto_minmax(0,1fr)]">
             <time
@@ -114,7 +114,7 @@ export function Tagesblatt({
             >
               <span className="zeit text-anzeige-96 leading-[0.8] text-koralle md:text-anzeige-144">{tag}</span>
               <span className="flex flex-col md:mt-5 md:items-center">
-                <span className="font-display text-24 leading-tight font-bold md:text-30">{wochentag}</span>
+                <span className="font-display text-24 leading-tight font-bold md:text-30 gross:text-20">{wochentag}</span>
                 <span className="text-16 text-tinte-2 md:text-18">{hijriText(datum, sprache)}</span>
               </span>
             </time>

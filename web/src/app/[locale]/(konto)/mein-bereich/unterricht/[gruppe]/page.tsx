@@ -278,7 +278,7 @@ export default async function GruppeSeite({ params }: PageProps<'/[locale]/mein-
         >
           {stunde ? (
             <div className="flex flex-col gap-4 max-md:pt-5">
-              <p className="zeit text-36 leading-none md:text-48">{zeitspanne(stunde.beginn, stunde.ende)}</p>
+              <p className="zeit text-36 leading-none md:text-48 gross:text-24">{zeitspanne(stunde.beginn, stunde.ende)}</p>
               {planung(stunde)}
               {abgemeldet.length ? (
                 <p className="text-18 text-pretty">{tg('abgemeldet', { namen: abgemeldet.map((l) => l.name).join(', ') })}</p>
@@ -437,7 +437,7 @@ export default async function GruppeSeite({ params }: PageProps<'/[locale]/mein-
         <div className="min-w-0 xl:col-span-3">
           <Abschnitt id="lernende" Icon={UserRound} titel={tg('lernendeTitel')}>
             {g.lernende.length ? (
-              <ul className="grid grid-cols-2 gap-x-3 gap-y-4 gross:grid-cols-1 sm:gap-x-8">
+              <ul className="grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-x-8 gross:grid-cols-1">
                 {g.lernende.map((l) => (
                   <li key={l.id} className="flex min-w-0 items-center gap-2.5 sm:gap-4">
                     <Sternmarke name={l.name} />

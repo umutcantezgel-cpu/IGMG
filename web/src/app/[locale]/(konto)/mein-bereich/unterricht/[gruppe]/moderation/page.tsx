@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { connection } from 'next/server';
 import { Abschnitt } from '@/components/mein-bereich/Abschnitt';
-import { FELD, KNOPF_PRIMAER, KNOPF_SEKUNDAER, LeerHinweis, Pille } from '@/components/mein-bereich/Bausteine';
+import { FELD, KNOPF_PRIMAER, KNOPF_SEKUNDAER, LeerHinweis, Pille, TEXTLINK } from '@/components/mein-bereich/Bausteine';
 import { MeinBereichRahmen } from '@/components/mein-bereich/MeinBereichRahmen';
 import { Meldung } from '@/components/verwaltung/Meldung';
 import { Link } from '@/i18n/link';
@@ -61,12 +61,13 @@ export default async function ModerationSeite({
   const [{ gruppe: gruppeId }, sp] = await Promise.all([params, searchParams]);
   if (!UUID.test(gruppeId)) notFound();
   const kontext = await ladeGruppenKontext(k.benutzerId);
-  const [g, meldungen, kanaele, t, tc] = await Promise.all([
+  const [g, meldungen, kanaele, t, tc, tf] = await Promise.all([
     gruppeFuerLeitung(gruppeId, kontext, berlinerDatum(new Date())),
     offeneMeldungen(gruppeId, kontext),
     kanalStatus(gruppeId),
     getTranslations('unterricht'),
     getTranslations('chatFenster'),
+    getTranslations('fuss'),
   ]);
   if (!g || !meldungen) notFound();
   const name = text(g.name, sprache);
@@ -95,7 +96,12 @@ export default async function ModerationSeite({
     >
       {ok ? <Meldung art="erfolg">{tm(`ok.${ok}`)}</Meldung> : null}
       {fehler ? <Meldung art="fehler">{tm(`fehler.${fehler}`)}</Meldung> : null}
-      <p className="max-w-text text-18 font-bold text-pretty">{tm('kinderschutz')}</p>
+      <p className="max-w-text text-18 font-bold text-pretty">
+        {tm('kinderschutz')}{' '}
+        <Link href="/kontakt" className={TEXTLINK}>
+          {tf('kontakt')}
+        </Link>
+      </p>
 
       <Abschnitt id="meldungen" Icon={Flag} titel={tm('meldungenTitel')}>
         {meldungen.length ? (

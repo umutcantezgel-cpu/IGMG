@@ -48,11 +48,14 @@ export function Wochenband({
           <li
             key={tag.datum}
             className={cn(
-              'flex gap-5 p-4 md:min-h-56 md:flex-col md:justify-between md:gap-6',
+              'flex gap-5 p-4 md:min-h-56 md:flex-col md:justify-between md:gap-6 gross:flex-col gross:gap-2',
               voll ? GLASUR[glasiert++ % GLASUR.length] : 'bg-gruen-50 text-tinte-2 max-md:hidden',
             )}
           >
-            <span aria-hidden className="flex shrink-0 flex-col gap-1 max-md:w-14">
+            <span
+              aria-hidden
+              className="flex shrink-0 flex-col gap-1 max-md:w-14 gross:w-auto gross:flex-row gross:items-baseline gross:gap-3"
+            >
               <span className="text-16 font-bold">{wochentagKurz(tag.datum, sprache)}</span>
               <span className={cn('zeit leading-none', voll ? 'text-48' : 'text-30')}>{Number(tag.datum.slice(8, 10))}</span>
             </span>

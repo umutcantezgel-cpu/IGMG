@@ -1298,6 +1298,13 @@ main:has([data-seite] > section[data-vor-fuss='tiefgruen']:last-child) + footer 
     .rounded-pill.px-4 {
       border-radius: 0.8rem / 50%;
     }
+    /* Große Schrift: Der Knopf hat zwei, drei Zeilen; die lange Spitze fräße die Buchstaben, darum nur gekehlte Ecken */
+    @media (width < 19rem) {
+      .rounded-pill:is(.px-4, .px-5, .px-6, .px-7, .px-8) {
+        border-radius: 14px;
+        corner-shape: scoop;
+      }
+    }
   }
 }
 

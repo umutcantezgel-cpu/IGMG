@@ -132,6 +132,8 @@ export default async function KontoSeite({ searchParams }: PageProps<'/[locale]/
   const pflicht = faktorPflicht(k);
   const passkeysErlaubt = !k.istKind && k.verwaltungsRollen.length === 0;
   const andere = details.sitzungen.filter((x) => !x.aktuell).length;
+  /** In der Vorführung liegt die eigene Sitzung mitunter auf einem anderen Rechner; dieses Gerät zählt trotzdem mit */
+  const fehltDieses = !details.sitzungen.some((x) => x.aktuell);
   const abgabenMeldung = typeof s.abgaben === 'string' && s.abgaben in ABGABEN_MELDUNG ? (s.abgaben as keyof typeof ABGABEN_MELDUNG) : null;
   const lernappMeldung = typeof s.lernapp === 'string' && s.lernapp in LERNAPP_MELDUNG ? (s.lernapp as keyof typeof LERNAPP_MELDUNG) : null;
   /** Kinder lesen die Du-Form, wo es sie gibt (`konto.bund.kind`, gleicher Schlüssel wie unter `meinBereich`) */
@@ -169,11 +171,12 @@ export default async function KontoSeite({ searchParams }: PageProps<'/[locale]/
       {...fach(
         'sitzungen',
         t('konto.sitzungen.titel'),
-        tb('stand.geraete', { anzahl: details.sitzungen.length }),
+        tb('stand.geraete', { anzahl: details.sitzungen.length + (fehltDieses ? 1 : 0) }),
         w('konto.sitzungen.text'),
       )}
     >
       <ul className="flex flex-col divide-y-2 divide-tinte border-t-2 border-b-2 border-tinte">
+        {fehltDieses ? <li className="py-4 font-bold">{t('konto.sitzungen.aktuell')}</li> : null}
         {details.sitzungen.map((x) => {
           const geraet = [x.geraet.browser, x.geraet.system].filter(Boolean).join(' · ') || t('konto.sitzungen.unbekannt');
           return (

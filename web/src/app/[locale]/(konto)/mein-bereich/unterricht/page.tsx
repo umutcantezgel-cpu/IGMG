@@ -116,7 +116,7 @@ export default async function UnterrichtSeite() {
                 const fehlen = abgemeldet(termin.id);
                 return (
                   <li key={termin.id} className="flex flex-col gap-2 py-5">
-                    {zeit ? <p className="zeit text-48 leading-none">{zeit}</p> : null}
+                    {zeit ? <p className="zeit text-48 leading-none gross:text-24">{zeit}</p> : null}
                     <p className="font-display text-24 leading-tight font-bold text-balance">{gruppe}</p>
                     {fehlen ? (
                       <p className="flex gap-1.5 text-18 leading-snug font-bold">

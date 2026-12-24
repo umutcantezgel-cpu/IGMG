@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ohneAktenzeichen } from '@/lib/inhalt/aktenzeichen';
 import { angabe, hatPlatzhalter, istNurPlatzhalter, ohnePlatzhalter } from '@/lib/inhalt/platzhalter';
 
 /**
@@ -73,5 +74,16 @@ describe('ohnePlatzhalter', () => {
     expect(ohnePlatzhalter('The mosque is complete. Opening: [date – from the community]. Welcome!')).toBe(
       'The mosque is complete. Welcome!',
     );
+  });
+});
+
+describe('Aktenzeichen', () => {
+  it('verschwinden aus der Anzeige, andere Klammern bleiben', () => {
+    expect(ohneAktenzeichen('KI-Entwurf (ADR 0047): eigenständig formuliert')).toBe('KI-Entwurf: eigenständig formuliert');
+    expect(ohneAktenzeichen('Rechte beim Herausgeber (Freigabe MN-02)')).toBe('Rechte beim Herausgeber');
+    expect(ohneAktenzeichen('Bestand vor der Freigabepflicht (F-40), ohne Einzelprüfung')).toBe(
+      'Bestand vor der Freigabepflicht, ohne Einzelprüfung',
+    );
+    expect(ohneAktenzeichen('Sure 2 (Vers 255), gelesen (3 Personen)')).toBe('Sure 2 (Vers 255), gelesen (3 Personen)');
   });
 });

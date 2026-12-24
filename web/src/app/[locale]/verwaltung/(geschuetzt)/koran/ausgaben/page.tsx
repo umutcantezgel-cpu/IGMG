@@ -8,6 +8,7 @@ import { Meldung } from '@/components/verwaltung/Meldung';
 import { ListenLeer } from '@/components/verwaltung/TabellenRahmen';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { datumOhneWochentag } from '@/lib/i18n/format';
+import { ohneAktenzeichen } from '@/lib/inhalt/aktenzeichen';
 import { istFreigegeben } from '@/lib/quran/ausgaben';
 import { abrufVeraltet, tageSeit } from '@/lib/religioes/freigabe';
 import { darf } from '@/lib/rechte/pruefe';
@@ -61,7 +62,7 @@ export default async function AusgabenSeite() {
                 </a>,
               ],
               [t('ausgaben.version'), g.version || '–'],
-              [t('ausgaben.lizenz'), g.lizenz],
+              [t('ausgaben.lizenz'), ohneAktenzeichen(g.lizenz)],
               [
                 t('ausgaben.abgerufen'),
                 t('ausgaben.abgerufenText', { datum: datumOhneWochentag(g.abgerufenAm, 'de'), tage: tageSeit(g.abgerufenAm, jetzt) }),
