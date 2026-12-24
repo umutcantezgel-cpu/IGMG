@@ -684,4 +684,237 @@ Beide Seiten sind gut gezeichnet und fallen danach ab. Ziel: weniger Leere, ein 
 
 ## Block R: Fließende Zustandswechsel
 
-Folgt, sobald der Bauplan steht.
+Pfade ohne Vorsatz gelten ab ``. Grundlage: nur gelesen, nichts gestartet. Zeilennummern Stand 24.12.2026. Im Baum bauen andere, darum vor jeder Datei `git status` und die Zeile neu suchen.
+
+### 1. Was heute geschieht
+
+**Schon flüssig, nicht anfassen:** Seitenwechsel samt Karte → Einzelseite, Sprachwechsel, Nacht, Himmel, Klappfelder und alle `details`, Dialoge, Telefon-Schublade, Formularschritte, Tageswechsel der Gebetszeiten, Satzwechsel im Koran-Leser, Reihenfolge der Tageszeilen, Sternabmeldung.
+
+**Hart, nach Wirkung geordnet (die acht):**
+
+| Nr. | Stelle | Befund |
+|---|---|---|
+| 1 | Reiterfelder: Gebetszeiten, IGMG, Wissen. Gleiches Muster: Anmeldung, Kursarten, Verwaltung/Gebetszeiten | `src/components/website/gebetszeiten/GebetszeitenTabs.tsx:104–113, 175–187`; `igmg/IGMGTabs.tsx:75–82, 149–161`; `wissen/WissenInhalte.tsx:114–126`; `src/components/konto/AnmeldeBereich.tsx:42–72`; `src/components/verwaltung/lernen/Kursarten.tsx:47–52, 106–117`; `src/components/verwaltung/gebetszeiten/GebetszeitenFormulare.tsx:150–157`. Das neue Feld kommt mit `.reiterfeld` herein, aber die Höhe springt in einem Bild und alles darunter springt mit. |
+| 2 | Filter bei Terminen und Nachrichten | `veranstaltungen/VeranstaltungsFilter.tsx:44–61`, `nachrichten/NachrichtenFilter.tsx:55–74`: Das Häkchen erscheint und ändert die Knopfbreite, alle Nachbarn springen. Die Liste gleitet schon, braucht aber bis 890 ms (`src/lib/gestaltung/gleiten.ts`: 90 + 8 × 40 + 480). |
+| 3 | Angetipptes Wort → Überschrift | Fehlt. Ohne `data-morph-karte` hat ein Link keinen Partner auf der neuen Seite (`website/seitenwechsel.ts`, `starteUebergang`). Bei rund der Hälfte der Menüziele ist die Beschriftung in de und tr gleich der `h1`. |
+| 4 | Surensuche | `quran/SurenSuche.tsx:38–52`: setzt je Tastendruck `hidden` an bis zu 114 Zeilen. |
+| 5 | Wissen: Suche und Wechsel zum ähnlichen Artikel | `wissen/WissenInhalte.tsx:205` (`setSuche` direkt) und `onWechsel` im Dialog: Inhalt springt, Rollstand bleibt unten, der Fokus geht verloren. |
+| 6 | Verwaltungslisten | `src/components/verwaltung/brief/Faecherwand.tsx:31–56, 65–93`: Nach dem Tipp auf einen Reiter geschieht bis zur Antwort nichts, dann springen Strich und Liste. Ebenso nach „In den Papierkorb“. |
+| 7 | Schülertabelle | `src/components/verwaltung/lernen/SchuelerTabelle.tsx:243–250` (`zeigeAnsicht`): Sortieren, Filtern und Suchen ordnen alle Zeilen in einem Bild um. |
+| 8 | Mein Bereich, Lesezeichen entfernen | `src/components/mein-bereich/LesezeichenListe.tsx:60–69`: Band weg, die übrigen springen auf, der Fokus fällt auf die Seite zurück. |
+
+### 2. Entscheidung
+
+**Kein `document.startViewTransition` für Wechsel an Ort und Stelle.** Es hält das Bild an, fängt Klicks ab, nimmt feste Namen (`kopf`, `seite`, `daumenleiste`, `schublade`) mit auf, beißt sich mit `data-uebergang` und taugt nicht beim Tippen. Es bleibt für Seitenwechsel, Sprache, Nacht, Himmel, Klassenbuch und Nr. 3.
+
+Für alles andere wird das vorhandene `gleite` (messen, wechseln, von der alten Lage loslassen) gekürzt und um einen Feldwechsel ergänzt. Bewegt werden nur `translate`, `opacity` und `clip-path`. **Keine neuen `@keyframes`**, das Register in `tests/unit/bewegung-regeln.test.ts` bleibt gleich.
+
+Drei Regeln für alle acht:
+1. Der neue Zustand gilt sofort: DOM, ARIA und Fokus stehen, bevor die Bewegung beginnt.
+2. Höchstens 350 ms einschließlich Verzögerung.
+3. Ein zweiter Tipp setzt dort an, wo gerade alles steht. Es wird nichts gesperrt und nichts abgewartet.
+
+### 3. Gemeinsame Teile
+
+#### 3.1 `src/lib/gestaltung/takt.ts` (neu)
+```ts
+export const RUECKMELDUNG = 150; // wie --dauer-rueckmeldung
+export const WECHSEL = 320;      // wie --dauer-wechsel
+export const EINTRITT = 180;     // neue Einträge
+export const LUFT = 90;          // neue warten, wenn alte gerade gehen
+export const STUFE = 20;
+export const STUFEN = 4;
+export const ruhig = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const kurve = () =>
+  getComputedStyle(document.documentElement).getPropertyValue('--ease-eintritt').trim() || 'ease-out';
+export const eintritt = (nr: number, geht: boolean) => ({
+  duration: EINTRITT, delay: (geht ? LUFT : 0) + Math.min(nr, STUFEN) * STUFE,   // höchstens 90 + 80 + 180 = 350
+});
+/** Kante unter einer Fläche: [Anfang, Ende] als Versatz zur neuen Lage, am Fensterrand gekappt */
+export const kante = (alt: number, neu: number, hoehe: number): [number, number] => {
+  const sicht = (y: number) => Math.max(0, Math.min(y, hoehe));
+  return [sicht(alt) - neu, sicht(neu) - neu];
+};
+/** Für Übergänge des ganzen Bilds, die einen laufenden Wechsel nie stören dürfen */
+export const darfUebergang = () => {
+  const w = document.documentElement.dataset;
+  return typeof document.startViewTransition === 'function' && document.visibilityState === 'visible'
+    && w.uebergang === undefined && w.richtung === undefined && !ruhig();
+};
+```
+`darfUebergang` ersetzt die Prüfungen in `verwaltung/lernen/aufschlagen.ts:16` und `website/leiste/himmelswechsel.ts:30–35`. `SeitenUebergang.tsx:94` und das eingebettete `nachtskript.ts` bleiben (anderer Zweck). `wenigBewegung` in `useWandern.ts` und `aufschlagen.ts` wird zu `ruhig`. Die Dauern stehen als Zahl hier, weil der Bau die CSS-Zeitwerte kürzt. Ein Unit-Test vergleicht sie mit `globals.css`.
+
+#### 3.2 `src/lib/gestaltung/gleiten.ts` (umbauen)
+Neue Signatur `gleite(flaeche, wechsel: () => void | false, { abbild = 'seite' }: { abbild?: 'seite' | 'liste' | false } = {})`. Der dritte Parameter `dauer` entfällt; Aufrufer mit `320` streichen ihn (`LernendeKartei.tsx:63`, `suche/Sofortliste.tsx:49`).
+
+Ablauf:
+1. `ruhig()` oder keine Fläche: nur `wechsel()`.
+2. **Merken:** alle `[data-gleitet]` mit `getClientRects().length > 0` (versteckte zählen nicht) und ihre Lage, wie sie gerade zu sehen ist, also samt laufendem Weg. Dazu Ober- und Unterkante der Fläche, die Folger und deren laufender Versatz (`parseFloat(getComputedStyle(folger).translate.split(' ')[1] ?? '0') || 0`).
+3. `wechsel()`. Liefert es `false`, wechselt die Liste ohne Weg (Surensuche, wenn die Seite dabei rollt).
+4. **Beenden:** eigene Animationen abbrechen (`a.id === 'gleitet'` an Einträgen und Folgern), dann alles neu messen, erst danach bewegen.
+5. **Bleibende:** `translate` von alt nach neu, `WECHSEL`, `kurve()`, ohne Verzögerung. Nur wenn alte oder neue Lage im Fenster liegt; der Weg wird auf eine Fensterhöhe gekappt.
+6. **Neue:** `opacity` 0→1 und `translate` 0 1.5rem→0 mit `eintritt(nr, geht)`, `fill: 'backwards'`. `geht` heißt: Es gibt mindestens ein Abbild.
+7. **Wegfallende:** erst jetzt klonen und nur die, deren Kennung fehlt (`cloneNode` geht auch an abgehängten Elementen; heute wird jeder sichtbare Eintrag geklont). 150 ms ausblenden wie bisher, aus dem Klon `id` entfernen. `'seite'` hängt an `main` oder Popover wie heute. `'liste'` hängt ans Ende der alten Liste, damit `.liste > li`-Regeln gelten; ist die Liste selbst weg, gibt es kein Abbild. `false`: kein Abbild.
+8. **Folger** über `kante(...)` nachrücken, `WECHSEL`.
+
+Jede Animation bekommt `id: 'gleitet'`.
+
+`folger(flaeche)` löst die heutige Schleife ab: nächste Geschwister der Fläche und ihrer Ahnen bis `main`, `[popover]` oder `dialog`; auf der Ebene von `main` zusätzlich nur Geschwister mit `[data-geht]` (Fuß), damit er nicht als Einziger springt. Nur Elemente mit Kasten, ohne `position: fixed/absolute`, deren Oberkante auf oder unter der alten Unterkante liegt. So rücken Spalten daneben nicht mit.
+
+Neu in derselben Datei:
+```ts
+/** Vor dem Wechsel rufen; das Ergebnis nach dem Wechsel, im selben Bild */
+export function merkeFeld(huelle: HTMLElement | null): (() => void) | undefined
+```
+`huelle` ist der Rahmen um Reiterleiste und Felder. Nach dem Wechsel:
+- Hat sich die Oberkante der Hülle um mehr als 1 px verschoben (Seite kürzer als der Rollstand, Scroll Anchoring, Nutzer rollt), geschieht nichts.
+- Sonst rücken die Folger um `kante(alteUnterkante + Versatz, neueUnterkante, innerHeight)` nach.
+- Wächst die Hülle, deckt das sichtbare Feld (`[role="tabpanel"]:not([hidden])`, sonst letztes sichtbares Kind) im selben Takt auf: `clipPath` von `inset(-2rem -100vw ${neu - sicht(alt)}px -100vw)` nach `inset(-2rem -100vw ${neu - sicht(neu)}px -100vw)`. So liegen neuer Inhalt und das Nachrückende nie übereinander.
+
+Das seitliche Hereinkommen bleibt bei `.reiterfeld` (`register.css:149–153`, 320 ms).
+
+#### 3.3 `src/lib/gestaltung/spaeter.ts` (neu, für öffentliche Seiten)
+```ts
+let teil: typeof import('./gleiten') | undefined;
+export function ladeBewegung() {
+  const hole = () => void import('./gleiten').then((m) => { teil = m; }, () => undefined);
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(hole, { timeout: 3000 }); else setTimeout(hole, 300);
+}
+export const gleite: typeof import('./gleiten').gleite = (f, wechsel, o) => (teil ? teil.gleite(f, wechsel, o) : void wechsel());
+export const merkeFeld = (h: HTMLElement | null) => teil?.merkeFeld(h);
+```
+Öffentliche Bausteine rufen `useEffect(ladeBewegung, [])` und importieren nur aus `spaeter.ts` (Muster ADR „Flüssig“ Nr. 35). Ohne den Teil (kein Netz) wechselt alles wie heute. Verwaltung, Konto und Mein Bereich importieren `gleiten.ts` direkt.
+
+### 4. Die acht Stellen
+
+#### 1 Reiterfelder
+- **IGMGTabs, WissenInhalte, GebetszeitenFormulare, AnmeldeBereich, Kursarten:** `ref` an die Hülle, in der Wechselfunktion `const los = merkeFeld(huelle.current); flushSync(() => { …bisherige setState… }); los?.();`. `replaceState` und Fokus danach wie heute. Bei Kursarten steht in `flushSync` das `dispatchEvent(new Event(WECHSEL))`, `replaceState` bleibt davor. Wissen: Hülle ist der `div` mit `overflow-x-clip` um Reiter und Felder.
+- **GebetszeitenTabs:** `useDeferredValue` bleibt (Reaktionszeit). In `zeige` nur `los.current = merkeFeld(huelle.current)`, eingelöst in `useLayoutEffect(() => { los.current?.(); los.current = undefined; }, [sichtbar])`. Rollt „Monatlich“ zum heutigen Tag (`zuHeute.current`), wird nichts gemerkt.
+- **AnmeldeBereich:** `tritt-auf` → `reiterfeld` mit `--seite` (±1, beim ersten Laden ohne Klasse), Leiste in der Bauform von `GebetszeitenTabs` (Linie als eigene `span`, Knöpfe mit `.reiter`, `.reiter-strich`, ohne Stern), `register.css` im Baustein laden.
+- **Kursarten:** `tritt-auf` → `reiterfeld` mit `--seite` aus der Reihenfolge der Reiter.
+- Beim ersten Laden und beim Aufruf mit Anker (`#…`) bewegt sich nichts (`seite === 0`).
+
+#### 2 Termin- und Nachrichtenfilter
+- Häkchen immer im DOM in festem Platz: Knopf `relative px-7` statt `px-5`/`px-4`, `Check` als `absolute start-2 size-4`, `opacity-0 scale-50` → `opacity-100 scale-100`, `transition-[opacity,scale] duration-(--dauer-rueckmeldung) motion-reduce:transition-none`. Die Knopfbreite ist in beiden Zuständen gleich.
+- `gleite` kommt aus `spaeter.ts`, sonst unverändert. Der kürzere Takt gilt damit auch für Sofortsuche, `KlassenWahl` und `LernendeKartei`.
+
+#### 3 Angetipptes Wort wird Überschrift
+- **Kennzeichen** `data-titelwort` (nicht `data-wort`, das gehört der Lern-App) am Element, das genau die Beschriftung enthält: `kopf/KopfMenues.tsx:123`, `kopf/MobilMenue.tsx:291, 343` (bei Zeile 291 in eine `span` setzen), `weiter/Bord.tsx:40`, `suche/Sofortzeilen.tsx` (Span um `{e.titel}`), `suche/TitelTrefferliste.tsx:67`, `suche/Trefferliste.tsx:93`, `Registerzeile.tsx` (interner Link), `garten/Garten.tsx` `Beetliste` (Span um `{l.titel}`).
+- **`src/components/website/titelwort.ts` (neu)**, importiert nur von `seitenwechsel.ts` (lädt also nach):
+  - `gleichesWort(a, b, sprache)`: U+00AD, U+2060 und U+200B entfernen, Leerraum zusammenfassen, dann `a.localeCompare(b, sprache, { sensitivity: 'accent' }) === 0`.
+  - `nimmWort(link)`: Element suchen; `undefined`, wenn es fehlt, `checkVisibility()` falsch ist, `getClientRects().length !== 1` (umbrochenes Wort) oder es nicht ganz im Fenster liegt. Sonst Name `wort` und Klasse `morph text wort` setzen. Liefert Text und Rückweg.
+  - `setzeWort(neu, text)`: `h1` in der neuen Seite. Nur wenn sie im Fenster liegt, breiter als 2 px ist (nicht `sr-only`) und `gleichesWort` stimmt: bisherigen Namen und Klasse merken, dann `wort` setzen. Liefert den Rückweg.
+- **In `starteUebergang`:** `nimmWort` nur, wenn kein Tor, kein Blatt, keine Karte (`markiert.length === 0`) und `richtung !== 'hoeher'`. Beim Weg nach oben deckt die Fliesenkante den Kopf zuletzt auf, die neue Überschrift stünde sonst kurz auf der alten Seite. Im Update-Rückruf zuerst den Namen am alten Wort lösen (alte und neue Seite stehen beide im DOM), nach `nurPaare(neu, paare)` dann `setzeWort`. In `finished.finally` den Rückweg der `h1` **vor** der Schleife über `zurueck` ausführen. `data-uebergang` bleibt ungesetzt.
+- **CSS** in `globals.css` hinter den `.text`-Regeln:
+```css
+/* Angetipptes Wort → Überschrift: über Schublade und Suchfenster (`obenauf`, 20) */
+::view-transition-group(.wort) {
+  animation-duration: var(--dauer-wechsel);
+  z-index: 21;
+}
+```
+Alt geht in 150 ms, neu kommt danach in 150 ms (vorhandene `.text`-Regeln).
+- **Ohne Partner** (andere Überschrift, langsames Netz mit schon geschlossenem Menü): Das Wort geht in 150 ms an seinem Platz aus oder nimmt gar nicht teil, sonst der gewöhnliche Wechsel.
+
+#### 4 Surensuche
+`SurenRegister.tsx`: `data-gleitet={s.nr}` an `li[data-nr]`. `SurenSuche.tsx`: Schleife und `scrollIntoView` in `gleite(huelle.current, () => { …; return gerolltJetzt ? false : undefined; }, { abbild: false })`; `setEingabe` und `setAnzahl` bleiben außerhalb. `useEffect(ladeBewegung, [])`. Die Nachholung vor der Hydrierung wechselt ohne Weg. Ohne Abbilder bleibt schnelles Tippen ruhig, und kein arabischer Name steht doppelt.
+
+#### 5 Wissen
+- **Suche:** `onChange` → `gleite(huelle.current, () => flushSync(() => setSuche(wert)), { abbild: false })`. `data-gleitet` an den `li`: `thema-…`, `artikel-…`, `video-…` (Schlüssel). Der Leerzustand bekommt `data-gleitet="leer-artikel"` bzw. `"leer-videos"`.
+- **Ähnlicher Artikel im Dialog:** `ArtikelInhalt` in `<div key={schluessel} className={gewechselt ? 'reiterfeld' : undefined} style={{ '--seite': 1 }}>`, die weiße Karte darum bekommt `overflow-x-clip` (sonst blitzt ein Rollbalken auf). Nach dem Wechsel per `flushSync`: `dialogRef.current.scrollTop = 0`, Fokus auf die Überschrift (`h2` in `WissenDialogInhalt.tsx` mit `tabIndex={-1}` und `outline-none`), `preventScroll`. `gewechselt` beim Öffnen zurücksetzen. Die Höhe des Dialogs darf in einem Bild wechseln.
+
+#### 6 Verwaltungslisten
+- **`src/components/verwaltung/bewegung/Listenweg.tsx` (neu, Client):** `<div ref={kasten} data-zug="ruhig" className={className}><Wandern kasten={kasten} anlass={folge}>{children}</Wandern></div>`.
+- **`verwaltung.css`** neben `[data-unterwegs]`, in derselben Medienabfrage: `[data-zug='ruhig'] [data-unterwegs] { transition: translate var(--dauer-wechsel) var(--ease-eintritt); }`. Das Ziehen von Hand behält die Feder.
+- **`useWandern.ts`:** `gleite` blendet in einem Kasten mit `data-zug="ruhig"` Reihen ohne alten Ort ein (`opacity` 0→1, 180 ms, 150 ms Verzögerung, `fill: 'backwards'`). Wegfallende Reihen verschwinden ohne Abbild (Vertrauliches).
+- **`TabellenRahmen.tsx`:** neue Prop `folge?: string`; mit ihr ist die äußere Hülle ein `Listenweg`. `ListenKarte` bekommt `wandert?: string` → `data-wandert`.
+- **Seiten mit Tabelle** (unter `src/app/[locale]/verwaltung/(geschuetzt)/`): ankuendigungen, besondere-tage, eingaenge, freigaben, gruppen, kurse, neuigkeiten, seiten, tickets, veranstaltungen, wissen. Je Seite `folge={liste.map((z) => z.id).join('|')}`, `data-wandert={z.id}` am `tr`, `wandert={z.id}` an der Karte. Seitensegment und Instanz bleiben beim Wechsel von `?status=` und nach `revalidatePath` erhalten, darum greift `getSnapshotBeforeUpdate`.
+- **Antwort auf den Tipp:** `src/components/verwaltung/brief/Hinweg.tsx` (neu, Client) steht im Link, liest `useLinkStatus()` aus `next/link` und rendert `<span className={className} data-hin={pending || undefined}>{children}</span>`.
+  - `StandReiter`: `nav` mit Klasse `standreiter`, dazu ein `<span aria-hidden className="stand-strich" />`. In `verwaltung.css` unter `@supports (anchor-name: --a)`: `.standreiter { anchor-scope: --stand, --stand-hin }`, `[aria-current]` trägt `--stand`, `[data-hin]` trägt `--stand-hin`, der Strich steht bei `left: anchor(--stand-hin left, anchor(--stand left))`, rechts ebenso, mit 320 ms Übergang nur bei `no-preference`. Der eigene Rand des Links wird dort durchsichtig. Browser ohne Anker behalten den heutigen Rand.
+  - `Faecherwand`: Das getippte Fach nimmt mit `data-hin` sofort das Aussehen unter dem Zeiger an (`bg-lampe`). Dunkel wird es erst mit der Antwort, so sehen nie zwei Fächer gewählt aus.
+  - `aria-current` wechselt erst mit der Antwort.
+- An Server Actions, Rechten und Abfragen ändert sich nichts.
+
+#### 7 Schülertabelle
+`SchuelerZeile.tsx`: `data-gleitet={zeile.id}` am `tr`. `zeigeAnsicht`: die drei `setState` in `gleite(tabelle.current, () => flushSync(() => { … }), { abbild: false })`, `replaceState` danach. Bei anderem `neu.reiter` ohne Weg, nur `flushSync`. Die Zeile bewegt sich als Ganzes; der Kopf (`sticky top-0 z-2`) bleibt darüber, die festen Namensspalten liegen in der Zeile und fahren mit. Zellfokus, `aria-sort`, `role="status"` und „Gitter zu“ bleiben unberührt. Bearbeiten, Speichern und neue Zeilen (`tritt-auf`) bleiben wie heute.
+
+#### 8 Lesezeichen entfernen
+`LesezeichenListe.tsx`: `ref` an die äußere Hülle, `data-gleitet` an jedes `li` (derselbe Wert wie `key`) und `data-gleitet="leer"` am Leerzustand. In `entfernen` steht statt der nackten Schleife `gleite(huelle.current, () => flushSync(() => { for (const f of zuhoerer) f(); }), { abbild: 'liste' })`. Danach Fokus mit `preventScroll`: der Entfernen-Knopf an derselben Stelle, sonst der letzte, sonst „Zum Koran“ im Leerzustand. `TagesZeile.tsx:60–73` nimmt nur `WECHSEL` und `kurve()` aus `takt.ts`.
+
+### 5. Zustände
+
+| Zustand | Verhalten |
+|---|---|
+| Leer | Leerzustand kommt wie ein neuer Eintrag. In der Verwaltung ersetzt `ListenLeer` die Tabelle ohne Weg. |
+| Voll (114 Suren, volle Klasse) | Gemessen wird einmal, bewegt nur, was im Fenster liegt oder hineinkommt. |
+| Schnelles Tippen, Doppeltipp | Neuer Weg beginnt an der gerade sichtbaren Stelle. |
+| Langsames Netz | Reiter der Verwaltung antwortet sofort, Liste folgt mit der Antwort. Wort im geschlossenen Menü nimmt nicht teil. |
+| Fehler, Bewegungsteil fehlt | Zustand wechselt wie heute. Wirft `animate`, steht der neue Zustand trotzdem schon im DOM. |
+| Ohne Skript, Druck | Unverändert. Es gibt keine Anfangslage im CSS, nichts kann versteckt stehen bleiben. |
+| Nacht | Nur vorhandene Farb-Token, keine neue Regel. |
+| Reduzierte Bewegung | Keine Animation aus `gleiten.ts`, kein Übergang am Strich, Häkchen steht sofort. |
+
+**Texte de/tr:** Es werden keine neuen gebraucht. `messages/` bleibt unberührt.
+
+### 6. Reihenfolge (je ein Commit, jeder für sich lieferbar)
+1. Takt, `gleiten.ts`, `spaeter.ts` und Stelle 2 (Aufrufer anpassen, Unit-Tests).
+2. Stelle 1, erst IGMG und Wissen, dann Gebetszeiten, zuletzt Anmeldung, Kursarten, Verwaltung.
+3. Stellen 4, 5, 8.
+4. Stelle 3.
+5. Stellen 6 und 7: zuerst neuigkeiten und eingaenge ansehen, dann die übrigen neun Seiten.
+6. ADR 0055 „Flüssig“: Nr. 16 auf den neuen Takt berichtigen, danach drei Einträge ab der nächsten freien Nummer (heute 37): „Ein Takt“, „Der Rest rückt nach“, „Das angetippte Wort“.
+
+### 7. Abnahme
+**Unit**
+- `takt.test.ts` (neu): `RUECKMELDUNG` und `WECHSEL` gleichen den Token in `globals.css`. `delay + duration` von `eintritt(n, true)` ist für n = 0…200 höchstens 350. `kante` liefert für beide Kanten unter dem Fenster zwei gleiche Werte, für beide im Fenster `[alt - neu, 0]`.
+- `titelwort.test.ts` (neu): „Kur’an“ = „Kur’an“ mit weichem Trennzeichen, geschütztes Leerzeichen = Leerzeichen, „Vorstand“ ≠ „Unser Vorstand“, İ/i in tr.
+- `bewegung-regeln`, `gestaltung-tempo`, `gestaltung-laden` und `gestaltung-klassen` bleiben grün, ohne neuen Registereintrag für `@keyframes`.
+
+**E2E `tests/e2e/zustandswechsel.spec.ts` (neu), Projekte telefon und desktop**
+- Nach dem Klick auf einen Terminfilter ist die Breite jedes Filterknopfs dieselbe wie davor (±0,5 px).
+- Alle laufenden Animationen mit `id === 'gleitet'` enden laut `getComputedTiming().endTime` bei höchstens 350. Geprüft bei Terminen, IGMG, Koran-Suche und Wissen-Suche.
+- Mit `reducedMotion: 'reduce'` gibt es an denselben Stellen keine Animation mit dieser Kennung, der Zustand stimmt trotzdem.
+- `/igmg`: Unmittelbar nach dem Reiterwechsel ist das neue Feld sichtbar, `aria-selected` stimmt, der Fokus liegt auf dem Reiter. Nach 400 ms hat kein Element unter den Reitern noch ein `translate`.
+- Fünf Reiterwechsel per Pfeiltaste ohne Pause enden beim richtigen Feld, ohne übrig gebliebenes `clip-path`.
+- `/quran`: „yasin“ zügig getippt zeigt dieselben Treffer wie heute, kein `li[data-nr]` ist doppelt im DOM.
+- Von der Startseite über das Menü zu „Über uns“ läuft eine Animation an `::view-transition-group(wort)`; bei „Vorstand“ läuft an `::view-transition-new(wort)` keine. Danach trägt kein Element mehr den Namen `wort`, und Zurück funktioniert.
+- Lesezeichen: Nach dem Entfernen liegt der Fokus auf dem nächsten Entfernen-Knopf, nach dem letzten auf dem Link zum Koran.
+- Wissen-Dialog: Nach dem Wechsel zum ähnlichen Artikel ist `scrollTop` 0 und die Überschrift hat den Fokus.
+- Verwaltung: Bei künstlich verzögerter Antwort trägt der getippte Reiter sofort `data-hin`, `aria-current` steht bis zur Antwort am alten. Nach „In den Papierkorb“ rücken die übrigen Zeilen auf.
+- Schülertabelle: Nach Sortieren stimmen Reihenfolge und `aria-sort`, während des Wegs liegt der Tabellenkopf über den Zeilen (`elementFromPoint`).
+
+**Bestehende Specs bleiben grün:** `veranstaltungen`, `quran`, `suche`, `konten`, `gebetszeiten-quelle`, `verwaltung-eingaenge`, `verwaltung-lernen`, `verwaltung-neuigkeiten`, `verwaltung-gebetszeiten`, `verwaltung-reihenfolge`.
+
+**Leistung:** Erste Ladung je öffentlicher Seite höchstens 180 kB und je Seite höchstens 0,3 kB (gzip) mehr als davor. Mit vierfach gedrosseltem Prozessor keine Aufgabe über 50 ms durch `gleite` auf `/quran` und in der Schülertabelle. Wird der Wert gerissen, zuerst die Zahl der bewegten Zeilen begrenzen, nicht die Dauer.
+
+**Mit dem Auge (390 px und 1440 px, Tag und Nacht):** Unter den Reitern springt nichts, und nirgends stehen zwei Texte lesbar übereinander.
+
+### 8. Bewusst nicht gebaut
+- Karte → Einzelseite: fertig, wo es Einzelseiten gibt.
+- Hochzählende Zahlen: vom Grundsatz ausgeschlossen, Zahlen stehen sofort.
+- Kalendermonate: statisch mit Sprungmarken, dort schaltet nichts um.
+- Animierte Höhe (`height`, `interpolate-size`) bei Reitern und Dialog: rechnet bei jedem Bild das ganze Layout.
+- Überblenden von altem und neuem Reiterfeld: zwei Texte übereinander. Bei Korantext ohnehin verboten.
+- Wort → Überschrift aus Fußzeile, Daumenleiste und Türen sowie beim Weg nach oben.
+- Abreißkalender „Zurücklegen/Heute“, Fastenvorschau der Startbühne, Ergebnis in „Mein Ort“: kleine Wirkung, später möglich.
+- Lern-App: eigene Regeln (keine Bewegung per Skript), dort bauen gerade andere.
+- Ladegerippe in der Verwaltung: Die alte Liste bleibt bis zur Antwort lesbar stehen.
+
+**Risiken**
+
+- Nur gelesen, nichts gemessen: Dauer, Bildrate und Zuwachs an JavaScript sind Vorgaben, keine Messwerte. Nach Schritt 1 am gedrosselten Telefonprofil messen, bevor die übrigen Stellen folgen.
+- Der gekürzte Takt von gleite wirkt sofort auf alle Nutzer (Sofortsuche, Klassenwahl, Lernenden-Kartei). Die bisherigen bis zu 890 ms waren gewollt gestaltet; es wirkt danach knapper.
+- Andere bauen im selben Baum. GebetszeitenTabs.tsx hat offene Änderungen, KopfMenues, MobilMenue, Sofortliste und Garten.tsx waren zuletzt in Arbeit. Vor jeder Datei git status prüfen, Beetliste nur nach Absprache kennzeichnen.
+- globals.css gehört laut Leitfaden der Leitung. Die Regel für ::view-transition-group(.wort) muss dort stehen, weil der Seitenwechsel auf jeder Seite gilt.
+- flushSync in Eingabe-Ereignissen (Wissen-Suche, Schülertabelle) zeichnet synchron. Bei sehr vollen Klassen kann das Tippen zäh werden; dann beim Tippen ohne Weg wechseln und nur beim Sortieren gleiten.
+- translate an tr: In Tabellen mit border-collapse malt die Tabelle die Linien, sie bleiben während des Wegs stehen und nur der Inhalt fährt. In Safari gesondert ansehen; stört es, dort die Zeilen ohne Weg wechseln.
+- translate an einem Folger macht ihn zum Bezugsrahmen für darin liegende position: fixed. Vor dem Bau prüfen, ob unter den Reitern etwas fest steht.
+- Das Abbild 'liste' hängt für 150 ms ein fremdes Element ans Ende einer React-Liste. Regeln mit :last-child oder Zählungen in Tests können kurz abweichen; Tests wiederholend prüfen (toHaveCount).
+- Wort und Überschrift: Trägt die h1 schon einen festen Übergangsnamen (Einzelseiten), muss der Rückweg vor dem von nurPaare laufen. Sonst bleibt view-transition-name auf none und Karte → Einzelseite verliert ihren Weg.
+- CSS-Anker und anchor() mit Rückfallwert fehlen in älteren Browsern. Dort springt der Strich der Verwaltungsreiter wie heute, die Auswahl bleibt über den Rand sichtbar.
+- useLinkStatus zeigt nichts, wenn die Antwort schon vorgeladen ist. Der E2E-Test muss die Antwort deshalb künstlich verzögern.
+- Die Filterknöpfe werden im nicht gewählten Zustand bis zu 16 px breiter. Am Telefon passt in der Wischleiste etwas weniger ins Bild.
+
+**Für Menschen**
+
+- Nach dem Bau einmal auf einem echten iPhone und einem einfachen Android-Telefon ansehen: Terminfilter, Reiter auf der IGMG-Seite, Surensuche, Menü zu „Über uns“. Eine Entscheidung der Gemeinde ist nicht nötig, es kommen keine neuen Texte oder Angaben dazu.
