@@ -516,3 +516,36 @@ html[data-nacht] .angabenblatt {
     opacity: 0;
   }
 }
+/*
+ * Das ausgefüllte Blatt auf dem Weg in die Schultasche oder den Webstuhl (`lib/gestaltung/blatt.ts`): zwei Hälften, die untere klappt
+ * nach oben. Es trägt nur Striche an den Stellen der Felder, nie eine Angabe.
+ */
+.formblatt {
+  position: fixed;
+  z-index: 30;
+  pointer-events: none;
+  perspective: 240rem;
+  transform-origin: 50% 25%;
+  & > div {
+    position: absolute;
+    inset: 0 0 50%;
+    overflow: clip;
+    border: 2px solid var(--color-rand);
+    border-block-end-width: 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    background: var(--background-color-weiss);
+  }
+  & > div + div {
+    inset: 50% 0 0;
+    border-block-width: 0 2px;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    transform-origin: 50% 0;
+    /* Rückseite: Sobald die Hälfte über die Kante klappt, liegt der Falz oben */
+    background: linear-gradient(var(--background-color-gruen-100), var(--background-color-weiss) 1.5rem);
+  }
+  & span {
+    position: absolute;
+    border-radius: var(--radius-md);
+    background: var(--background-color-gruen-100);
+  }
+}

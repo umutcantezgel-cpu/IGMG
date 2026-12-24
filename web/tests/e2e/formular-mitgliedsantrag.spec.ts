@@ -107,3 +107,35 @@ test('Mitgliedsantrag in drei Schritten bis zur Bestätigung', async ({ page }) 
   await mailAn(verwaltung, /^Neuer Eingang: Mitgliedsanfrage$/);
   expect(konsole).toEqual([]);
 });
+
+// ADR 0055, „Flüssig“: Das ausgefüllte Blatt wandert weiter, der neue Schritt ist trotzdem sofort da
+for (const ruhig of [false, true]) {
+  test(`Schrittwechsel: ${ruhig ? 'mit reduzierter Bewegung wandert kein Blatt' : 'Blatt wandert ohne Angaben und räumt sich weg'}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: ruhig ? 'reduce' : 'no-preference' });
+    await page.goto('/mitglied-werden');
+    const form = page.locator('main form');
+    await page.evaluate(() => {
+      const gesehen: string[] = [];
+      Object.assign(window, { blaetter: gesehen });
+      new MutationObserver((m) => {
+        for (const n of m.flatMap((x) => [...x.addedNodes]))
+          if (n instanceof HTMLElement && n.matches('.formblatt')) gesehen.push(`${n.ariaHidden}|${n.textContent}`);
+      }).observe(document.body, { childList: true });
+    });
+    const blatt = page.waitForResponse((r) => r.request().method() === 'POST');
+    await form.getByLabel(feld(m.feld.vorname)).fill('Testperson');
+    await form.getByLabel(feld(m.feld.nachname)).fill('Sieben');
+    await form.getByLabel(feld(m.feld.email)).fill('testperson@example.test');
+    await form.getByLabel(feld(m.feld.stadt)).fill('Testort');
+    await page.waitForLoadState('networkidle');
+    await form.getByRole('button', { name: fw.wizard.weiter }).click();
+    await blatt;
+    await expect(page.getByText(`Schritt 2 von 3: ${m.schritt.interessen}`, { exact: true })).toBeFocused();
+    await form.getByRole('button', { name: fw.wizard.zurueck }).click();
+    await expect(form.getByLabel(feld(m.feld.vorname))).toHaveValue('Testperson');
+    await expect(page.locator('.formblatt')).toHaveCount(0);
+    expect(await page.evaluate(() => (window as unknown as { blaetter: string[] }).blaetter)).toEqual(ruhig ? [] : ['true|', 'true|']);
+  });
+}

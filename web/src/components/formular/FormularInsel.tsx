@@ -1,6 +1,6 @@
 'use client';
 
-import { type InputEvent, useActionState, useEffect, useRef, useState, type ReactNode } from 'react';
+import { type InputEvent, useActionState, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { FormularAntwort } from '@/lib/formulare/ergebnis';
 
 /**
@@ -20,6 +20,18 @@ function behoben(e: InputEvent<HTMLFormElement>) {
 function zuruecknehmen(form: HTMLFormElement) {
   form.querySelectorAll('[aria-invalid="false"]').forEach((el) => el.setAttribute('aria-invalid', 'true'));
   form.querySelectorAll('[data-behoben]').forEach((el) => el.removeAttribute('data-behoben'));
+}
+
+/** Das Blatt, das mit „Weiter“ in die Tasche wandert: lädt beim ersten Feld eines mehrstufigen Formulars */
+let blatt: typeof import('@/lib/gestaltung/blatt') | undefined;
+function ladeBlatt(form: HTMLFormElement) {
+  if (blatt || !form.querySelector('[data-schritt]')) return;
+  void import('@/lib/gestaltung/blatt').then(
+    (m) => {
+      blatt = m;
+    },
+    () => undefined,
+  );
 }
 
 /**
@@ -51,12 +63,16 @@ type Angaben = {
 function Formular({ aktion, ohneSkript, hinweis, children, beimVerlassen }: Angaben & { beimVerlassen: () => void }) {
   const [antwort, absenden, laeuft] = useActionState(aktion, null);
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  const wandert = useRef<(() => void) | undefined>(undefined);
+  // Vor dem nächsten Bild: Neuer Schritt, Rollstand und wanderndes Blatt erscheinen zusammen
+  useLayoutEffect(() => {
     if (!antwort) return;
     const ziel = ref.current?.querySelector<HTMLElement>('[data-fokus]');
     const schritte = ziel?.closest<HTMLElement>('[data-schritt]');
     ziel?.focus({ preventScroll: Boolean(schritte) });
     (ziel?.dataset.fokus === 'hier' ? ziel : schritte)?.scrollIntoView({ block: 'start' });
+    wandert.current?.();
+    wandert.current = undefined;
   }, [antwort]);
   const wegwerfen = useRef<(() => void) | undefined>(undefined);
   useEffect(() => {
@@ -86,7 +102,11 @@ function Formular({ aktion, ohneSkript, hinweis, children, beimVerlassen }: Anga
           <form
             action={absenden}
             onInput={behoben}
-            onSubmit={(e) => zuruecknehmen(e.currentTarget)}
+            onFocus={(e) => ladeBlatt(e.currentTarget)}
+            onSubmit={(e) => {
+              wandert.current = blatt?.merkeBlatt(e.currentTarget);
+              zuruecknehmen(e.currentTarget);
+            }}
             className="relative flex flex-col gap-4"
             noValidate
           >

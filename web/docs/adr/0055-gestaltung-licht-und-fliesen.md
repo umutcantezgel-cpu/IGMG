@@ -329,6 +329,10 @@ Der Türbogen wuchs über `clip-path`, also wurde der ganze Raum bei jedem Bild 
 40. **Der Kopf reißt nie ab** (`data-kopf` an `<html>`): Wer gerollt hat, behält die alte Seite bis zum oberen Rand, und der Kopf schiebt sich deckend
     darüber (`kommt`). Führt der Weg mitten in eine Seite, kommt die Fliesenkante hinter dem stehenden Kopf hervor, und erst dann geht er nach oben
     hinaus (`geht`). Rückt das Ziel noch nach (Sprung zum Vers), geht das Fenster mit: `--seite-oben` wird während des Wechsels nachgemessen.
+41. **Das fertige Blatt wandert weiter** (`lib/gestaltung/blatt.ts`, mehrstufige Formulare): Mit „Weiter“ klappt das ausgefüllte Blatt zusammen und
+    rutscht in das, was neben dem Formular mitwächst (Schultasche, Webstuhl, Fliesenwand), sonst auf die Marke seines Schritts; „Zurück“ holt es wieder
+    heraus. Das Blatt ist gezeichnet: Striche an den Stellen der Felder, nie eine Angabe. Der neue Schritt steht vor dem nächsten Bild und ist sofort zu
+    bedienen; bei Fehlern bewegt sich nichts. Der Teil lädt mit dem ersten berührten Feld.
 
 ## Fortschreibung 23.12.2026: Bilder, die etwas sagen (Welle 16)
 
