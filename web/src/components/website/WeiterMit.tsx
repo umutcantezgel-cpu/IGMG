@@ -11,6 +11,7 @@ import { Fliese, type FliesenTon } from './ornament/Fliese';
 import { Gitter } from './ornament/Gitter';
 import { Titeltext } from './Titeltext';
 import { Einband } from './weiter/Einband';
+import { heuteHinter } from './weiter/Heute';
 import { Zieltuer } from './weiter/Zieltuer';
 import { OHNE_ZEICHNUNG, TUERZIELE, type Tuerziel } from './weiter/ziele';
 
@@ -46,7 +47,8 @@ const OHNE = new Set([
  * „Weiter mit“ (ADR 0055): In osmanischen Handschriften steht unter jedem Blatt das erste Wort des nächsten (Reddâde). So
  * endet eine Bereichsseite mit dem Titel der nächsten im selben Bereich – die ganze Fläche ist ein Link, daneben die
  * Fliese der Zielseite mit einer Tür darin, darüber eine helle Fuge zur Fläche davor. Die Tür geht beim Heranrollen auf, dahinter
- * steht der Gegenstand des Ziels (`weiter/ziele.ts`), und der Klick führt hindurch: Der Bogen im neuen Seitenkopf wächst aus der Tür
+ * steht der Gegenstand des Ziels (`weiter/ziele.ts`) oder, was dort heute ist: der nächste Termin, die neueste Meldung
+ * (`weiter/Heute`), und der Klick führt hindurch: Der Bogen im neuen Seitenkopf wächst aus der Tür
  * (`data-tor`, `tor.css`, `weiter/Kopfbogen`). Die Islam-Seiten enden stattdessen mit einem Buch, dessen Klappe sich öffnet
  * (`weiter/Einband`, `klappe.css`). Am Telefon ist es ein Streifen: Tür oder Buch schmal links, der Titel rechts daneben. Reihenfolge =
  * Reihenfolge im Menü; die letzte führt zur ersten zurück.
@@ -81,6 +83,7 @@ export async function WeiterMit({
   const tuer = ziel.einband;
   // Die Islam-Seiten enden mit einem Buch statt einer Tür: Der Weg führt dann nicht durch den Bogen, es gilt der normale Seitenwechsel
   const buch = bereich === 'islam';
+  const heute = eigenes ? null : await heuteHinter(naechste.schluessel, sprache);
   return (
     <nav
       aria-label={t('label')}
@@ -123,7 +126,16 @@ export async function WeiterMit({
             </NextLink>
           </p>
           <p className="flex items-center gap-3 text-16 leading-snug max-md:justify-between md:text-20">
-            {ziel.beschreibung}
+            {heute ? (
+              <span className="min-w-0">
+                <span lang={heute.lang} className="line-clamp-2 text-18 leading-tight font-bold text-balance md:text-24">
+                  {heute.zeile}
+                </span>
+                <span className="block pt-1 zeit">{heute.wann}</span>
+              </span>
+            ) : (
+              ziel.beschreibung
+            )}
             <ArrowRight
               aria-hidden
               className="size-6 shrink-0 motion-safe:transition motion-safe:duration-(--dauer-geste) motion-safe:ease-feder motion-safe:group-hover:translate-x-2"
@@ -146,7 +158,7 @@ export async function WeiterMit({
               ton={tuer.wand ?? glasur.ton}
               className="absolute inset-0 size-full max-md:-inset-y-1/5 max-md:h-7/5 md:w-[calc(100%+max(0px,(100vw-var(--container-inhalt))/2))]"
             />
-            <Zieltuer ziel={tuer} />
+            <Zieltuer ziel={tuer} bild={heute?.bild} />
           </div>
         )}
       </div>

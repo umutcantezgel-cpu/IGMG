@@ -597,6 +597,9 @@ Die sechste Jury hat keine neue Schauseite verlangt, sondern Ordnung in den vorh
   schwingt auf, das Papier gleitet lagenweise zur Seite, der Kilim wickelt sich auf den Baum, der Ebru-Bogen hebt sich an einer Ecke ab. Nur CSS
   (`view-timeline`), Grundzustand offen; Tastaturfokus öffnet sofort, im Druck entfällt das Stück. Die Zeichen der Aktivitäten sind Teile des
   Werkstücks. Diese Seiten haben ein Ende: „Familie der vier“, ohne „Weiter mit“; ein leerer Neuigkeitenblock entfällt.
+- **Hinter der Tür steht, was dort heute ist** (`weiter/Heute.tsx`): Vor „Veranstaltungen“ zeigt die Tür von „Weiter mit“ das Kalenderblatt des
+  nächsten Termins, vor „Neuigkeiten“ die neueste Meldung an der Nadel, vor „Unser Jahr“ nennt die Zeile den nächsten besonderen Tag. Ziele ohne
+  Tagesdaten behalten Gegenstand und Beschreibung; ein Trauerfall wirbt nie für die nächste Seite.
 - **Offene Tür** (`projekte/Meilensteine.tsx`): Ist alles gebaut, fällt das Licht aus dem fertigen Bogen auf den Boden, und darin steht der Weg in die Moschee.
   Der Bogen ist schon die Tür, eine zweite wird nicht gezeichnet.
 - **Werkzeuge erst, wenn es etwas zu tun gibt** (`wissen/WissenInhalte.tsx`): Suche und Reiter erscheinen ab fünf Einträgen, davor liegen die Dinge einfach da.

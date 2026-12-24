@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { Gitter } from '../ornament/Gitter';
 import { Gegenstand } from './Gegenstand';
@@ -23,10 +24,10 @@ function Blatt({ seite }: { seite: 'links' | 'rechts' }) {
 
 /**
  * Tür von „Weiter mit“ (ADR 0055, Welle 13): ein Steinbogen in der Fliesenwand, dahinter ein erleuchteter Raum mit dem
- * Gegenstand der nächsten Seite. Beim Heranrollen geht sie auf, unter dem Zeiger ganz (`gabe.css`). Der Seitenwechsel nimmt Lage
+ * Gegenstand der nächsten Seite, oder was dort heute steht (`bild`, `weiter/Heute`). Beim Heranrollen geht sie auf, unter dem Zeiger ganz (`gabe.css`). Der Seitenwechsel nimmt Lage
  * und Größe von `data-tuer` (`SeitenUebergang`). Reines Bild – wohin es geht, sagt der Verweis daneben.
  */
-export function Zieltuer({ ziel }: { ziel: Tuerziel }) {
+export function Zieltuer({ ziel, bild }: { ziel: Tuerziel; bild?: ReactNode }) {
   const form = ziel.form ?? 'tor-kiel';
   return (
     <div data-tuer={ziel.tuer} data-raum={ziel.raum} data-taglicht="" className="ziel-tor">
@@ -34,7 +35,13 @@ export function Zieltuer({ ziel }: { ziel: Tuerziel }) {
       <span className={cn('ziel-stein', form)} />
       <div className={cn('ziel-oeffnung', form)}>
         <span className="ziel-schein" />
-        <Gegenstand name={ziel.ding} className="ziel-ding" />
+        {bild ? (
+          <svg viewBox="0 0 200 200" aria-hidden="true" className="ziel-ding">
+            {bild}
+          </svg>
+        ) : (
+          <Gegenstand name={ziel.ding} className="ziel-ding" />
+        )}
         <Blatt seite="links" />
         <Blatt seite="rechts" />
       </div>
