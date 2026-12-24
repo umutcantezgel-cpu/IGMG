@@ -36,7 +36,12 @@ export default async function ProjekteSeite() {
   const kennung = (
     <p className="flex flex-wrap items-center gap-x-4 gap-y-2 text-18 font-bold">
       {t('kopf.eyebrow')}
-      {eroeffnet ? <StatusPille status={inhalt.projekt.status} text={t(`status.${inhalt.projekt.status}`)} /> : null}
+      {/* Mauer, Haken und Titel sagen es schon: „Fertiggestellt“ nur zum Vorlesen */}
+      {eroeffnet ? (
+        <span className="sr-only">
+          <StatusPille status={inhalt.projekt.status} text={t(`status.${inhalt.projekt.status}`)} />
+        </span>
+      ) : null}
     </p>
   );
   const unterzeile = 'max-w-text text-20 leading-einleitung text-pretty text-tinte-2 md:text-24 md:leading-snug';

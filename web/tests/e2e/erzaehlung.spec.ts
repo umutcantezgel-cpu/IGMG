@@ -49,6 +49,12 @@ test.describe('Startseite', () => {
     const buehne = page.getByRole('region', { name: START.titel });
     if (istRamadan(berlinerDatum(new Date()))) {
       await expect(buehne.getByRole('link', { name: START.fasten.ramadan })).toHaveAttribute('href', '/ramadan');
+      // Am Telefon vor dem Tor: Iftar oder Imsak und ein Stern je Tag des Monats; am letzten Abend bleibt die Zeile leer
+      if (info.project.name === 'telefon' && istRamadan(berlinerDatum(new Date(Date.now() + 86_400_000)))) {
+        const sterne = buehne.locator('.fasten-punkte > span');
+        await expect(sterne.first()).toBeVisible();
+        expect([29, 30]).toContain(await sterne.count());
+      }
     } else if (info.project.name === 'telefon') {
       await expect(buehne.locator('#buehne-gebet').getByRole('list', { name: LEISTE.listeHeute }).getByRole('listitem')).toHaveCount(6);
       await expect(buehne.getByRole('link', { name: de.kopf.gebetszeiten, exact: true })).toHaveAttribute('href', '/gebetszeiten');

@@ -54,18 +54,17 @@ export function Sternfeld({
   );
 }
 
-/** Anteil als Kranz aus zwanzig Strahlen, je Strahl fünf Prozent; in der Mitte steht die Zahl. */
-export function Strahlenkranz({ prozent, children }: { prozent: number | null; children: React.ReactNode }) {
+/** Anteil als Kranz aus zwanzig Strahlen, je Strahl fünf Prozent; die Zahl steht daneben. Dekorativ. */
+export function Strahlenkranz({ prozent, className, children }: { prozent: number; className?: string; children?: React.ReactNode }) {
   return (
-    <span className="relative grid aspect-square w-full max-w-60 place-items-center">
-      <svg viewBox="-100 -100 200 200" aria-hidden className="absolute inset-0 size-full">
+    <span aria-hidden className={cn('relative grid aspect-square w-full max-w-36 place-items-center', className)}>
+      <svg viewBox="-100 -100 200 200" className="absolute inset-0 size-full">
         {Array.from({ length: 20 }, (_, i) => (
           <path
             key={i}
             d="M0-98 11-78 5-54H-5L-11-78Z"
             transform={`rotate(${i * 18})`}
-            strokeWidth={1.6}
-            className={prozent === null ? 'fill-none stroke-rand' : prozent >= (i + 0.5) * 5 ? 'fill-gold' : 'fill-gruen-100'}
+            className={prozent >= (i + 0.5) * 5 ? 'fill-gold' : 'fill-gruen-100'}
           />
         ))}
       </svg>

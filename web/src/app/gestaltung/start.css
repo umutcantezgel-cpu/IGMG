@@ -88,6 +88,21 @@ html[data-nacht] .lichtraum.lichtraum,
     }
   }
 }
+/* Ramadan am Telefon (`start/FastenZeile.tsx`): Name, Uhrzeit und Restzeit in einer Zeile, auf schmalen Telefonen eine Stufe kleiner */
+.fasten-worte {
+  --wort: var(--text-20);
+  --rest: var(--text-16);
+  @media (width >= 24rem) {
+    --wort: var(--text-24);
+    --rest: var(--text-18);
+  }
+}
+/* Der Monat als feine Sternreihe, ein Stern je Fastentag */
+.fasten-punkte {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 0.5rem));
+  justify-content: space-between;
+}
 @media (width < 48rem) {
   /* Zeiten und Wege stehen am Telefon auf der Wand: Die Fugen treten zurück */
   .buehne-wand .buehne-lichtkegel {

@@ -24,8 +24,9 @@ const STICHWORT: readonly (readonly [RegExp, DingName])[] = [
   [/teppich/, 'teppich'],
   [/waschraum|waschräume|brunnen/, 'brunnen'],
 ];
-/** Hier bleibt es bei der ruhigen Fliese */
+/** Trauerfall: Hier bleibt es bei der ruhigen Fliese, und nach dem Anlegen beim leisen Hinweis */
 const TRAUER = /trauer|verstorben|beerdigung|todesfall|dschanaza|janaza|cenaze/;
+export const istTrauer = (titel: string): boolean => TRAUER.test(titel.toLocaleLowerCase('de'));
 const RUBRIK: Partial<Record<string, DingName>> = {
   ankuendigung: 'brief',
   bildung: 'tafel',
@@ -35,7 +36,7 @@ const RUBRIK: Partial<Record<string, DingName>> = {
 };
 
 export function dingFuerNachricht({ titel, kategorie }: { titel: string; kategorie: string }): DingName | null {
+  if (istTrauer(titel)) return null;
   const t = titel.toLocaleLowerCase('de');
-  if (TRAUER.test(t)) return null;
   return STICHWORT.find(([muster]) => muster.test(t))?.[1] ?? RUBRIK[kategorie] ?? null;
 }

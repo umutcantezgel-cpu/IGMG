@@ -109,6 +109,43 @@ export async function gruppenDerLeitung(kontext: GruppenKontext, heute: string):
     .sort((a, b) => (a.name.de ?? '').localeCompare(b.name.de ?? '', 'de'));
 }
 
+/**
+ * Von den Eltern abgemeldete Lernende je Termin der eigenen Gruppen, von heute bis `bis` (Übersicht „Unterricht“). Wie in
+ * `gruppeFuerLeitung` gilt nur die eigene Leitung, dazu laufende Mitgliedschaft (heute und am Tag des Termins) und aktive
+ * Lernende. Nur Anzeigenamen, nie der Grund (Datenschutz); ausgefallene Termine brauchen keine Auskunft.
+ */
+export async function abgemeldeteJeTermin(kontext: GruppenKontext, heute: string, bis: string): Promise<Map<string, string[]>> {
+  const ids = [...kontext.leitung.keys()];
+  if (!ids.length) return new Map();
+  const zeilen = await db
+    .selectDistinct({
+      terminId: schema.unterrichtstermin.id,
+      lernendeId: schema.lernende.id,
+      name: schema.lernende.anzeigename,
+    })
+    .from(schema.unterrichtstermin)
+    .innerJoin(schema.gruppenMitglied, eq(schema.gruppenMitglied.gruppeId, schema.unterrichtstermin.gruppeId))
+    .innerJoin(schema.lernende, eq(schema.lernende.id, schema.gruppenMitglied.lernendeId))
+    .innerJoin(
+      schema.fehlmeldung,
+      and(eq(schema.fehlmeldung.lernendeId, schema.lernende.id), eq(schema.fehlmeldung.datum, schema.unterrichtstermin.datum)),
+    )
+    .where(
+      and(
+        inArray(schema.unterrichtstermin.gruppeId, ids),
+        gte(schema.unterrichtstermin.datum, heute),
+        lte(schema.unterrichtstermin.datum, bis),
+        eq(schema.unterrichtstermin.ausgefallen, false),
+        mitgliedHeute(heute),
+        or(isNull(schema.gruppenMitglied.bis), gte(schema.gruppenMitglied.bis, schema.unterrichtstermin.datum)),
+      ),
+    )
+    .orderBy(asc(schema.lernende.anzeigename));
+  const jeTermin = new Map<string, string[]>();
+  for (const z of zeilen) jeTermin.set(z.terminId, [...(jeTermin.get(z.terminId) ?? []), z.name]);
+  return jeTermin;
+}
+
 /** Anzahl erfasster Anwesenheiten je Termin (Hinweis „erfasst“ in den Listen). */
 export async function erfassteAnwesenheiten(terminIds: string[]): Promise<Map<string, number>> {
   if (!terminIds.length) return new Map();

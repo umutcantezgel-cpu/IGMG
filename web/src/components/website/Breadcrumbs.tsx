@@ -12,7 +12,8 @@ export type PfadEintrag = { label: string; ziel?: Ziel };
  * Immer eine Zeile, denn rechts daneben stehen die Gebetszeiten (`gestaltung/kopfzeile.css`); lange Titel kürzen sich mit „…“ und
  * stehen gleich darunter ganz in der Überschrift. Bis zur vollen Menübreite ist „Startseite“ nur das Haus, und von tiefen Pfaden
  * bleibt das direkte Elternglied. Bis 64rem steht neben dem Haus genau ein Glied: der Weg zurück, wenn es ihn gibt,
- * sonst der Name der Seite; der Rest bleibt für Hilfstechnik da.
+ * sonst der Name der Seite; der Rest bleibt für Hilfstechnik da. Am Telefon steht auf der ersten Ebene statt des Namens, der
+ * gleich darunter groß folgt, „Startseite“ neben dem Haus.
  */
 export async function Breadcrumbs({ pfad }: { pfad: PfadEintrag[] }) {
   const t = await getTranslations('pfad');
@@ -28,7 +29,7 @@ export async function Breadcrumbs({ pfad }: { pfad: PfadEintrag[] }) {
             className="inline-flex min-h-12 min-w-12 items-center justify-center gap-1.5 rounded-sm px-2 text-licht-text-2 underline decoration-licht-linie/60 underline-offset-3 hover:text-licht-text hover:decoration-licht-text menu:min-h-11 menu:min-w-0"
           >
             <House aria-hidden className="size-5 menu:size-4" />
-            <span className="hidden menu:inline">{t('startseite')}</span>
+            <span className={cn(zurueck ? 'hidden' : 'md:hidden', 'menu:inline')}>{t('startseite')}</span>
           </Link>
         </li>
         {letzte > 1 ? (
@@ -44,7 +45,7 @@ export async function Breadcrumbs({ pfad }: { pfad: PfadEintrag[] }) {
               'flex min-w-0 items-center',
               i < letzte - 1 && 'hidden shrink-0 menu:flex',
               i === letzte - 1 && (zurueck ? 'lg:shrink-0' : 'shrink-0 max-lg:hidden'),
-              i === letzte && zurueck && 'max-lg:sr-only',
+              i === letzte && (zurueck ? 'max-lg:sr-only' : 'max-md:sr-only'),
             )}
           >
             <ChevronRight aria-hidden className="size-4 shrink-0 text-licht-text-2" />

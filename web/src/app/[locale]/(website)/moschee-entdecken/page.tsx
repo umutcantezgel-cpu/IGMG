@@ -126,24 +126,24 @@ export default async function MoscheeEntdecken() {
       />
       <section
         aria-labelledby="raum-blatt"
-        className="mx-auto grid w-full max-w-(--container-inhalt) gap-x-16 gap-y-14 px-4 py-abschnitt md:px-8 lg:grid-cols-2"
+        className="mx-auto grid w-full max-w-(--container-inhalt) gap-x-16 gap-y-12 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,0.5fr)]"
       >
         <div className="fuge flex flex-col items-start gap-5">
           <h2 id="raum-blatt" className="text-36 leading-tight font-bold text-balance md:text-48">
             {t('blatt.titel')}
           </h2>
           <p className="max-w-text text-20 leading-einleitung text-pretty text-tinte-2">{t('blatt.text')}</p>
-          <DruckKnopf>
-            <Printer aria-hidden className="size-5" />
+          <DruckKnopf voll>
+            <Printer aria-hidden className="size-6" />
             {t('blatt.drucken')}
           </DruckKnopf>
         </div>
         <div className="fuge flex flex-col items-start gap-5">
-          <h2 className="text-36 leading-tight font-bold text-balance md:text-48">{t('besuch.titel')}</h2>
-          <p className="max-w-text text-20 leading-einleitung text-pretty text-tinte-2">{t('besuch.text')}</p>
+          <h2 className="text-30 leading-tight font-bold text-balance">{t('besuch.titel')}</h2>
+          <p className="max-w-text text-18 text-pretty text-tinte-2">{t('besuch.text')}</p>
           <Link
             href={{ pathname: '/kontakt', hash: 'kontakt-besuch' }}
-            className="inline-flex min-h-12 druck items-center gap-2 rounded-pill bg-gruen-950 px-6 text-18 font-bold text-weiss no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-800 hover:text-weiss"
+            className="inline-flex min-h-12 items-center gap-2 text-18 font-bold text-gruen-800 underline decoration-minze decoration-2 underline-offset-6 hover:decoration-current"
           >
             {t('besuch.ziel')}
             <ArrowRight aria-hidden className="size-5" />
@@ -151,29 +151,29 @@ export default async function MoscheeEntdecken() {
         </div>
       </section>
       <section aria-labelledby="raum-quellen" className="mx-auto w-full max-w-(--container-inhalt) px-4 pb-abschnitt md:px-8">
-        <p className="mb-10 max-w-text text-18 text-pretty text-tinte-2">{t('hinweis')}</p>
-        <h2 id="raum-quellen" className="text-24 leading-tight font-bold">
+        <h2 id="raum-quellen" className="text-20 leading-tight font-bold">
           {t('quellen')}
         </h2>
-        <ul className="mt-4 border-t-2 border-tinte">
+        <ul className="mt-4 grid gap-x-16 text-16 lg:grid-cols-2">
           {QUELLEN.map((q) => (
-            <li key={q.url} className="border-b-2 border-tinte">
+            <li key={q.url} className="border-t border-linie">
               <a
                 href={q.url}
                 rel="noopener noreferrer"
-                className="flex items-center justify-between gap-6 py-3 text-tinte no-underline hover:text-gruen-700"
+                className="flex min-h-12 items-center justify-between gap-6 py-2.5 text-tinte no-underline hover:text-gruen-700"
               >
-                <span className="flex flex-wrap gap-x-3">
-                  <span lang={q.sprache} className="text-18 font-bold">
+                <span className="flex flex-col">
+                  <span lang={q.sprache} className="font-bold">
                     {q.name}
                   </span>
-                  <span className="text-18 text-tinte-2">{q.haus}</span>
+                  <span className="text-tinte-2">{q.haus}</span>
                 </span>
                 <ExternalLink aria-hidden className="size-5 shrink-0" />
               </a>
             </li>
           ))}
         </ul>
+        <p className="mt-6 max-w-text text-16 text-pretty text-tinte-2">{t('hinweis')}</p>
       </section>
     </Seitenrahmen>
   );

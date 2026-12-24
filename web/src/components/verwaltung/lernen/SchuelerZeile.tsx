@@ -48,8 +48,8 @@ export const SPALTEN_BREITE: Record<Spalte, string> = {
   alter: 'min-w-24',
   klasse: 'min-w-48',
   geschlecht: 'min-w-36',
-  eltern1: 'min-w-56',
-  eltern2: 'min-w-56',
+  eltern1: 'min-w-72',
+  eltern2: 'min-w-72',
   formular: 'min-w-40',
   gesundheit: 'min-w-60',
   sepa: 'min-w-44',
@@ -497,11 +497,12 @@ export function SchuelerZeile({
             aria-readonly={darf ? undefined : true}
             aria-busy={speichert || undefined}
             className={cn(
-              'relative h-13 border-b border-linie px-3 py-1 text-left align-middle text-16 leading-tight font-normal',
+              'relative h-12 border-b border-linie px-3 py-0.5 text-left align-middle text-16 leading-tight font-normal',
               'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-gruen-950',
               SPALTEN_BREITE[s],
               darf && 'cursor-cell',
-              imEditor && 'px-1 py-0.5',
+              // Editor und Zeile sind gleich hoch: Beim Bearbeiten springt nichts
+              imEditor && 'px-1 py-0',
               speichert && 'text-tinte-2',
               verdeckt && 'gitter-davor',
               FESTE_SPALTE[s] && [
@@ -536,13 +537,13 @@ export function SchuelerZeile({
           </Zelle>
         );
       })}
-      <td className="h-13 border-b border-linie px-2 align-middle leading-tight">
+      <td className="h-12 border-b border-linie px-2 align-middle leading-tight">
         <NextLink
           href={`/verwaltung/lernende/${zeile.id}`}
           data-zelle={`${zi}:${spalten.length}`}
           tabIndex={aktivSi === spalten.length ? 0 : -1}
           aria-label={t('tabelle.oeffnenLabel', { name })}
-          className="inline-flex min-h-12 items-center gap-1.5 rounded-pill px-3 font-bold whitespace-nowrap text-gruen-700 no-underline hover:bg-gruen-100 hover:text-gruen-800 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-gruen-950"
+          className="flex min-h-12 w-fit items-center gap-1.5 rounded-pill px-3 font-bold whitespace-nowrap text-gruen-700 no-underline hover:bg-gruen-100 hover:text-gruen-800 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-gruen-950"
         >
           <Eye aria-hidden className="size-5" />
           {t('tabelle.oeffnen')}

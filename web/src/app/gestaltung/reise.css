@@ -19,6 +19,7 @@
 .arkade-fern,
 .arkade-hecke,
 .arkade-vorn,
+.reise-lichtlauf,
 .reise-zuweg,
 .reise-schatten {
   display: none;
@@ -56,7 +57,7 @@ html[data-nacht] .arkade-platz {
   .stroke-gruen-950 {
     stroke: color-mix(in oklab, var(--color-salbei) 80%, var(--color-gruen-950));
   }
-  .reise-bild .fill-lampe {
+  .reise-an .fill-lampe {
     stroke: color-mix(in oklab, var(--color-lampe) 26%, transparent);
     stroke-width: 16px;
     paint-order: stroke;
@@ -122,6 +123,13 @@ html[data-nacht] .arkade-platz {
   width: 100%;
   height: auto;
 }
+/* Dasselbe Bild mit Licht liegt genau darüber */
+.reise-an {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: auto;
+}
 .arkade-platz:has(> .reise-bild) {
   width: min(100%, var(--b) * var(--hoch));
 }
@@ -162,6 +170,35 @@ html[data-nacht] .arkade-platz {
 .arkade-weg {
   display: flex;
   flex-direction: column;
+}
+/* Die lange Geschichte bei jeder Breite: `data-weiter` erst nach dem Tipp. Im Druck und ohne `:has()` steht alles da (wie `haus-mehr`) */
+.reise-mehr {
+  display: none;
+}
+@media screen {
+  @supports selector(:has(*)) {
+    .reise-mehr {
+      display: block;
+      & > summary {
+        display: flex;
+        min-block-size: 3.5rem;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        cursor: pointer;
+        list-style: none;
+        &::-webkit-details-marker {
+          display: none;
+        }
+      }
+      &[open] > summary > svg {
+        rotate: 180deg;
+      }
+    }
+    .reise-mehr-raum:not(:has(.reise-mehr[open])) [data-weiter] {
+      display: none;
+    }
+  }
 }
 .arkade-joch {
   display: flex;
@@ -236,14 +273,124 @@ html[data-nacht] .arkade-platz {
       inset: auto 0 0;
       display: block;
       height: var(--boden);
-      /* Goldene Kante statt Rand: Der machte die ganze Fläche darunter teuer, obwohl das Pflaster sie deckt */
-      &::after {
+      /* Kante statt Rand: Der machte die ganze Fläche darunter teuer, obwohl das Pflaster sie deckt. Golden wird sie mit `reise-spur` */
+      &::before {
         content: '';
         position: absolute;
         inset: 0 0 auto;
         height: 0.375rem;
-        background: var(--color-gold);
+        background: color-mix(in oklab, var(--color-gold) 42%, var(--tag-gruen-950));
       }
+    }
+    /*
+     * Licht aus dem Keller: Unter dem Boden geht die Lampe an, das Licht steigt neben dem Haus auf die Straße, bleibt dort beim
+     * Rollen stehen, während der Weg darunter durchzieht, und wird am Ende die Lampe im Tor. Alle Orte sind aus den Maßen der
+     * Stationen gerechnet: `--licht-*` ab dem linken Rand und ab der Bodenlinie, `--weite` = Länge des ganzen Wegs.
+     */
+    .arkade {
+      --weite: calc((var(--n) - 1) * var(--joch));
+      --hoch-haus: var(--hoch);
+      --hoch-ziel: var(--hoch);
+      --rand: max(1rem, 4vw);
+      --spalt: clamp(1.5rem, 3vw, 3.5rem);
+      --wort: min(21rem, 0.4 * (var(--joch) - var(--rand)));
+      --keller: calc(0.8 * var(--hoch-haus));
+      --lampe-x: calc(var(--rand) + var(--wort) + var(--spalt) + var(--keller) / 2);
+      /* Mitte der Häuser und ein Stück weiter: So viele Stationen (`--vor`) ist das Licht der Station voraus */
+      --vor: 0.22;
+      --vor-stern: 0.82;
+      --licht-x: calc(var(--rand) + var(--wort) + var(--spalt) + 0.445 * var(--hoch-haus) + var(--vor) * var(--joch));
+      /* Weg vom Haus bis hierher in Stationen, für die Spur */
+      --spur: 0.25;
+      --tor-x: min(
+        var(--rand) / 2 + 50vw + (max(44rem, var(--text-display-1) * 7.8) + var(--spalt)) / 2,
+        100vw - 0.4752 * var(--hoch-ziel)
+      );
+      @media (width < 64rem) {
+        --keller: min(0.72 * (var(--joch) - var(--rand)), 0.8 * var(--hoch-haus));
+        --lampe-x: calc(var(--joch) - var(--keller) / 2);
+        --vor: 0.15;
+        --vor-stern: 0.47;
+        --licht-x: calc(var(--rand) + 0.445 * var(--hoch-haus) + var(--vor) * var(--joch));
+        --spur: -0.07;
+        --hoch-ziel: min(46svh, 76vw);
+        --tor-x: 50vw;
+      }
+      @media (width < 48rem) {
+        --hoch-ziel: 38svh;
+      }
+      @media (width >= 112rem) {
+        --hoch-haus: min(84svh, 47vw);
+        --wort: 20vw;
+      }
+    }
+    .reise-lichtlauf {
+      --stern: 1.75rem;
+      position: absolute;
+      left: calc(var(--stern) / -2);
+      bottom: calc(var(--boden) - 0.1875rem - var(--stern) / 2);
+      display: block;
+      width: var(--stern);
+      height: var(--stern);
+      pointer-events: none;
+      animation:
+        reise-laeuft 1s linear both,
+        haus-himmel 1s linear both;
+      animation-timeline: --arkade;
+      animation-range:
+        contain 0% contain 100%,
+        contain calc(-100% * (var(--vor) + 0.12) / (var(--n) - 1)) contain calc(-100% * (var(--vor) - 0.02) / (var(--n) - 1));
+      &::before {
+        content: '';
+        position: absolute;
+        inset: -220%;
+        border-radius: 50%;
+        background: radial-gradient(
+          closest-side,
+          color-mix(in oklab, var(--color-lampe) 88%, transparent),
+          color-mix(in oklab, var(--color-lampe) 42%, transparent) 34%,
+          color-mix(in oklab, var(--color-gold) 18%, transparent) 66%,
+          transparent
+        );
+      }
+      & > svg {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        fill: var(--color-gold);
+        stroke: var(--color-weiss);
+        stroke-width: 1.2;
+        paint-order: stroke;
+      }
+      @media (width < 48rem) {
+        --stern: 1.25rem;
+      }
+    }
+    /* Hinter dem Licht bleibt die Kante golden: Die Spur hängt am Licht und wächst so schnell, wie der Weg zieht */
+    .reise-spur {
+      position: absolute;
+      top: 0;
+      left: calc(-1 * var(--weite));
+      width: var(--weite);
+      height: 0.375rem;
+      background: var(--color-gold);
+      transform-origin: 100% 50%;
+      animation: reise-spur 1s linear both;
+      animation-timeline: --arkade;
+      animation-range: contain 0% contain 100%;
+    }
+    /* Kommt das Licht an die Tür, geht im Haus das Licht an; vorher am Stern der Station, der es zuerst berührt */
+    .reise-an {
+      animation: haus-himmel 1s linear both;
+      animation-timeline: --arkade;
+      animation-range: contain calc(100% * (var(--i) - var(--vor) - 0.12) / (var(--n) - 1)) contain
+        calc(100% * (var(--i) - var(--vor) + 0.02) / (var(--n) - 1));
+    }
+    .reise-stern-an {
+      animation: haus-himmel 1s linear both;
+      animation-timeline: --arkade;
+      animation-range: contain calc(100% * (var(--i) - var(--vor-stern) - 0.03) / (var(--n) - 1)) contain
+        calc(100% * (var(--i) - var(--vor-stern) + 0.06) / (var(--n) - 1));
     }
     .arkade-himmel {
       position: absolute;
@@ -263,6 +410,10 @@ html[data-nacht] .arkade-platz {
       animation-range:
         contain var(--ab) contain var(--voll),
         contain var(--weg) contain calc(var(--weg) + 1px);
+    }
+    /* Die Nacht steht von Anfang an */
+    .reise-himmel[data-himmel='nacht'] {
+      animation-name: none, haus-himmel-aus;
     }
     html[data-nacht] .reise-himmel {
       animation: none;
@@ -538,13 +689,64 @@ html[data-nacht] .arkade-platz {
       transform-origin: top;
       animation: haus-schein linear both;
       animation-timeline: --arkade;
-      animation-range: contain 88% contain 100%;
+      animation-range: contain 96.5% contain 100%;
     }
     .arkade-fluegel {
       animation: haus-tuer linear both;
       animation-timeline: --arkade;
-      animation-range: contain 82% contain 100%;
+      animation-range: contain 86% contain 96%;
     }
+    /* Mit dem Licht wird es im Tor hell, und erst dann fällt es über die Schwelle */
+    .reise-tor-an {
+      animation: haus-himmel 1s linear both;
+      animation-timeline: --arkade;
+      animation-range: contain 96% contain 100%;
+    }
+  }
+}
+/* Erst in der Kellerlampe, dann neben dem Haus auf der Straße; am Ende über die Schwelle in die Lampe des Tors */
+@keyframes reise-laeuft {
+  from {
+    translate: var(--lampe-x) calc(0.16 * var(--keller) + 0.1875rem);
+  }
+  4.5% {
+    translate: calc(var(--lampe-x) + 0.33 * var(--keller) - 0.045 * var(--weite)) 0;
+  }
+  8%,
+  88% {
+    translate: var(--licht-x) 0;
+  }
+  95% {
+    translate: calc(var(--tor-x) + 0.05 * var(--weite) - 0.2 * var(--hoch-ziel)) 0;
+  }
+  to {
+    translate: var(--tor-x) calc(-0.637 * var(--hoch-ziel));
+  }
+}
+@keyframes reise-spur {
+  from {
+    translate: var(--lampe-x) 0;
+    scale: 0 1;
+  }
+  4.5% {
+    translate: calc(var(--lampe-x) + 0.33 * var(--keller) - 0.045 * var(--weite)) 0;
+    scale: calc(0.15 / (var(--n) - 1)) 1;
+  }
+  8% {
+    translate: var(--licht-x) 0;
+    scale: calc(var(--spur) / (var(--n) - 1) + 0.08) 1;
+  }
+  88% {
+    translate: var(--licht-x) 0;
+    scale: calc(var(--spur) / (var(--n) - 1) + 0.88) 1;
+  }
+  95% {
+    translate: calc(var(--tor-x) + 0.05 * var(--weite) - 0.2 * var(--hoch-ziel)) 0;
+    scale: 1 1;
+  }
+  to {
+    translate: 100vw 0;
+    scale: 1.2 1;
   }
 }
 @keyframes haus-fern {

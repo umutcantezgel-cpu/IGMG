@@ -4,8 +4,10 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { VerwaltungsKopf } from '@/components/verwaltung/VerwaltungsKopf';
 import { Meldung } from '@/components/verwaltung/Meldung';
+import { EsHaengt } from '@/components/verwaltung/neuigkeiten/EsHaengt';
 import { formularWerte } from '@/components/verwaltung/neuigkeiten/formularwerte';
 import { NeuigkeitsFormular } from '@/components/verwaltung/neuigkeiten/NeuigkeitsFormular';
+import { istTrauer } from '@/components/website/nachrichten/bildwahl';
 import { darf, organisationsFilter, verlangeSeitenRecht } from '@/lib/rechte/pruefe';
 import { speichereNeuigkeit } from '@/server/actions/neuigkeiten';
 import { ladeBildAuswahl } from '@/server/queries/verwaltung/medien';
@@ -30,6 +32,11 @@ export default async function NachrichtBearbeiten({ params, searchParams }: Page
     ? optionen.organisationen
     : [...optionen.organisationen, { wert: z.organisation ?? '', label: z.organisation ? z.organisation.toUpperCase() : t('allgemein') }];
   const tg = await getTranslations('verwaltung.shell');
+  // Mit einem Datum in der Zukunft ist sie noch nicht zu sehen (wie `sichtbarInListen`): kein Weg auf eine Seite, die es nicht gibt
+  const oeffentlich =
+    z.status === 'veroeffentlicht' && !z.imPapierkorbSeit && z.veroeffentlichtAm !== null && z.veroeffentlichtAm <= new Date();
+  // Bei einem Trauerfall bleibt es beim leisen Hinweis
+  const haengt = Boolean(sp.angelegt) && oeffentlich && !istTrauer(z.titel.de);
   return (
     <>
       <NextLink
@@ -44,7 +51,7 @@ export default async function NachrichtBearbeiten({ params, searchParams }: Page
         kennung={tg('gruppe.inhalte')}
         einleitung={z.titel.de}
         aktion={
-          z.status === 'veroeffentlicht' && !z.imPapierkorbSeit ? (
+          oeffentlich && !haengt ? (
             <NextLink
               href={`/nachrichten/${z.slug}`}
               prefetch={false}
@@ -56,7 +63,15 @@ export default async function NachrichtBearbeiten({ params, searchParams }: Page
           ) : null
         }
       />
-      {sp.angelegt ? <Meldung art="erfolg">{t('angelegt')}</Meldung> : null}
+      {haengt ? (
+        <EsHaengt
+          neuigkeit={{ slug: z.slug, titel: z.titel.de, kategorie: z.kategorie }}
+          rubrik={optionen.kategorien.find((k) => k.wert === z.kategorie)?.label}
+          bild={bilder.find((b) => b.id === z.bildId)}
+        />
+      ) : sp.angelegt ? (
+        <Meldung art="erfolg">{t('angelegt')}</Meldung>
+      ) : null}
       {z.imPapierkorbSeit ? <Meldung art="info">{t('imPapierkorb')}</Meldung> : null}
       <NeuigkeitsFormular
         aktion={speichereNeuigkeit}

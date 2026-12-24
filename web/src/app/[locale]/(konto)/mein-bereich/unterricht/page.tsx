@@ -1,4 +1,4 @@
-import { ArrowRight, ClipboardCheck, MapPin } from 'lucide-react';
+import { ArrowRight, ClipboardCheck, MapPin, UserMinus } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -18,7 +18,7 @@ import { datumText, wochenFenster, wochentageText, zeitspanne } from '@/lib/lern
 import { termineDerLeitung } from '@/lib/lernen/dienst';
 import { ladeGruppenKontext } from '@/lib/rechte/gemeinde';
 import { cn } from '@/lib/utils';
-import { erfassteAnwesenheiten, gruppenDerLeitung } from '@/server/queries/mein-bereich/unterricht';
+import { abgemeldeteJeTermin, erfassteAnwesenheiten, gruppenDerLeitung } from '@/server/queries/mein-bereich/unterricht';
 
 /** Je Anfrage gerendert, wartet auf die Sitzung (siehe Layout). */
 export const instant = false;
@@ -30,7 +30,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * Lehrkraft › Unterricht (AUFTRAG 3.5): „Heute“ mit dem Weg zur Anwesenheit (ein Bildschirm, B-23), die nächsten Tage
- * und die eigenen Gruppen. Nur Konten der Kontoart Lehrkraft mit zweitem Faktor (`verlangeMeinBereich`); Gruppen und
+ * und die eigenen Gruppen. Wen die Eltern abgemeldet haben, steht gleich beim Termin; offene Meldungen hängen unter der
+ * Perforation des Blatts. Nur Konten der Kontoart Lehrkraft mit zweitem Faktor (`verlangeMeinBereich`); Gruppen und
  * Termine nur aus der eigenen Leitung (ADR 0026). Funktion `lernplattform` aus → 404.
  */
 export default async function UnterrichtSeite() {
@@ -42,11 +43,12 @@ export default async function UnterrichtSeite() {
   const kontext = await ladeGruppenKontext(k.benutzerId);
   const heute = berlinerDatum(new Date());
   const { von, bis } = wochenFenster(heute);
-  const [t, tm, termine, gruppen] = await Promise.all([
+  const [t, tm, termine, gruppen, abgemeldete] = await Promise.all([
     getTranslations('unterricht'),
     getTranslations('meinBereich'),
     termineDerLeitung(kontext, von, bis),
     gruppenDerLeitung(kontext, heute),
+    abgemeldeteJeTermin(kontext, heute, bis),
   ]);
   const heuteTermine = termine.filter((x) => x.datum === heute);
   const spaeter = termine.filter((x) => x.datum > heute);
@@ -54,6 +56,12 @@ export default async function UnterrichtSeite() {
   const name = new Map(gruppen.map((g) => [g.id, text(g.name, sprache)]));
   const ort = new Map(gruppen.map((g) => [g.id, g.ort]));
   const naechster = spaeter.find((x) => !x.ausgefallen);
+  const mitMeldungen = gruppen.filter((g) => g.offeneMeldungen);
+  /** „Abgemeldet: Ali K., Zeynep B.“ – Vorname und Initial bleiben beim Umbruch zusammen */
+  const abgemeldet = (terminId: string) => {
+    const namen = abgemeldete.get(terminId);
+    return namen ? t('gruppe.abgemeldet', { namen: namen.map((n) => n.replaceAll(' ', '\u00a0')).join(', ') }) : null;
+  };
 
   return (
     <MeinBereichRahmen
@@ -70,6 +78,34 @@ export default async function UnterrichtSeite() {
           blattTitel={t('heute.titel')}
           datum={heute}
           sprache={sprache}
+          fuss={
+            mitMeldungen.length ? (
+              <ul className="divide-y divide-linie">
+                {mitMeldungen.map((g) => (
+                  <li key={g.id}>
+                    <Link
+                      href={{ pathname: '/mein-bereich/unterricht/[gruppe]', params: { gruppe: g.id } }}
+                      prefetch={false}
+                      className="group flex min-h-14 items-center gap-3 py-3 text-18 leading-snug text-tinte no-underline hover:text-tinte"
+                    >
+                      <span aria-hidden className="size-4 shrink-0 bg-koralle sternform" />
+                      <span className="min-w-0 flex-1">
+                        <span className="font-bold underline decoration-minze decoration-2 underline-offset-6 group-hover:decoration-current">
+                          {t('gruppen.meldungen', { anzahl: g.offeneMeldungen })}
+                        </span>
+                        <span className="sr-only">: </span>
+                        <span className="block text-tinte-2">{text(g.name, sprache)}</span>
+                      </span>
+                      <ArrowRight
+                        aria-hidden
+                        className="size-6 shrink-0 transition-transform duration-(--dauer-wechsel) motion-safe:group-hover:translate-x-1 motion-reduce:transition-none"
+                      />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : null
+          }
         >
           {heuteTermine.length ? (
             <ul className="divide-y-2 divide-tinte">
@@ -77,10 +113,17 @@ export default async function UnterrichtSeite() {
                 const gruppe = name.get(termin.gruppeId) ?? termin.gruppe;
                 const zeit = zeitspanne(termin.beginn, termin.ende);
                 const anzahl = erfasst.get(termin.id) ?? 0;
+                const fehlen = abgemeldet(termin.id);
                 return (
                   <li key={termin.id} className="flex flex-col gap-2 py-5">
                     {zeit ? <p className="zeit text-48 leading-none">{zeit}</p> : null}
                     <p className="font-display text-24 leading-tight font-bold text-balance">{gruppe}</p>
+                    {fehlen ? (
+                      <p className="flex gap-1.5 text-18 leading-snug font-bold">
+                        <UserMinus aria-hidden className="mt-0.5 size-5 shrink-0" />
+                        <span className="min-w-0 wrap-break-word">{fehlen}</span>
+                      </p>
+                    ) : null}
                     <p className="flex flex-wrap items-center gap-2 text-18">
                       {ort.get(termin.gruppeId) ? (
                         <span className="inline-flex items-center gap-1.5">
@@ -123,6 +166,7 @@ export default async function UnterrichtSeite() {
                       <span className="whitespace-nowrap">{zeitspanne(naechster.beginn, naechster.ende)}</span>
                     </span>
                     <span className="text-18 text-tinte-2">{name.get(naechster.gruppeId) ?? naechster.gruppe}</span>
+                    {abgemeldet(naechster.id) ? <span className="mt-1 text-18 font-bold">{abgemeldet(naechster.id)}</span> : null}
                   </span>
                   <ArrowRight
                     aria-hidden
@@ -151,6 +195,7 @@ export default async function UnterrichtSeite() {
               datum: x.datum,
               zeit: zeitspanne(x.beginn, x.ende),
               ausgefallen: x.ausgefallen,
+              abgemeldet: abgemeldet(x.id),
             }))}
           />
         ) : (

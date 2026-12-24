@@ -276,6 +276,16 @@
 .kopf-spalte {
   padding-inline-end: var(--platz);
 }
+/* Rechner: Ein kurzer Titel füllt den Platz neben dem Bogen, immer in einer Zeile; `--breite` ist seine Breite in em (`Seitenkopf`) */
+@media (width >= 77.5rem) {
+  .kopf-spalte > h1[data-gross] {
+    --frei: calc(min(100vw, var(--container-inhalt)) - 4rem - var(--platz));
+    font-size: max(var(--text-display-1), min(var(--text-ziffer), var(--frei) / (var(--breite) * 1.04)));
+    line-height: 1;
+    /* Luft für die Punkte auf Ü, Ö und İ */
+    padding-block-start: 0.06em;
+  }
+}
 /* Telefon: Neben einem kurzen Titel beginnt der Bogen oben, unter einem langen erst nach ihm */
 @media (width < 48rem) {
   .kopf-spalte[data-lang='ja'] {

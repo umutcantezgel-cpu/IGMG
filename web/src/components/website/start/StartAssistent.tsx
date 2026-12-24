@@ -15,10 +15,10 @@ export async function AssistentStern() {
       type="button"
       popoverTarget="assistent"
       aria-label={t('kicker')}
-      className="assistent-stern absolute -top-4 right-0 grid size-12 druck cursor-pointer place-items-center md:hidden"
+      className="assistent-stern absolute -top-2.5 right-0 grid size-12 druck cursor-pointer place-items-center md:hidden"
     >
-      <span aria-hidden className="grid size-10 place-items-center bg-gold text-tinte sternform">
-        <Play className="size-4 translate-x-px fill-current" />
+      <span aria-hidden className="grid size-8 place-items-center bg-gold text-tinte sternform">
+        <Play className="size-3.5 translate-x-px fill-current" />
       </span>
     </button>
   );
@@ -45,7 +45,7 @@ export async function StartAssistent() {
       <button
         type="button"
         popoverTarget="assistent"
-        className="assistent-knopf inline-flex min-h-14 druck cursor-pointer items-center gap-3 text-20 font-bold text-licht-text underline decoration-licht-linie decoration-2 underline-offset-8 hover:decoration-licht-text max-md:min-h-12 max-md:text-18"
+        className="assistent-knopf inline-flex min-h-14 druck cursor-pointer items-center gap-3 text-20 font-bold text-licht-text underline decoration-licht-linie decoration-2 underline-offset-8 hover:decoration-licht-text max-menu:text-18 max-md:min-h-12"
       >
         <span aria-hidden className="grid size-11 place-items-center bg-gold text-tinte sternform max-md:size-10">
           <Play className="size-4 translate-x-px fill-current" />

@@ -29,6 +29,7 @@ export function StatusPille({ status, text }: { status: ProjektStatus; text: str
 /**
  * Das Projekt (ADR 0055): links die Beschreibung als Leitsatz, rechts die Kennzahlen als große Schrift statt als Kacheln,
  * darunter das Jahr der Fertigstellung als Ziegelwand, solange sie nicht schon der Seitenkopf ist (`jahrImKopf`).
+ * Trägt der Kopf schon Namen und Stand und gibt es keine Kennzahlen, bleibt nur der eine Satz, die Überschrift wird vorgelesen.
  * Der Stand („Fertiggestellt“) steht einmal: im Seitenkopf (`statusImKopf`), sonst hier als Erstes (PR-4, PF-6). Bei
  * „fertiggestellt“ trägt der Seitenkopf den Namen, der Abschnitt heißt dann „Das Projekt“. Platzhalter der Gemeinde „[…]“
  * erscheinen nicht (`src/lib/inhalt/platzhalter.ts`): Ort, Kennzahlen und Einrichtungen gibt es nur mit Wert; nichts wird
@@ -70,11 +71,13 @@ export async function Bauprojekt({
   if (p.flaecheM2 !== null) {
     fakten.push({ label: t('bezeichnungen.flaeche'), wert: zahl(p.flaecheM2, sprache), einheit: t('einheiten.m2') });
   }
+  const nurSatz = statusImKopf && fakten.length === 0;
   return (
     <section aria-labelledby="projekt-beschreibung">
       <div
         className={cn(
-          'mx-auto grid max-w-(--container-inhalt) items-start gap-x-16 gap-y-12 px-4 pt-12 pb-abschnitt-klein md:gap-x-10 md:px-8 md:pt-16 lg:gap-x-16',
+          'mx-auto grid max-w-(--container-inhalt) items-start gap-x-16 gap-y-12 px-4 pb-abschnitt-klein md:gap-x-10 md:px-8 lg:gap-x-16',
+          nurSatz ? 'pt-6' : 'pt-12 md:pt-16',
           fakten.length > 0 && 'md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]',
         )}
       >
@@ -86,7 +89,7 @@ export async function Bauprojekt({
             </p>
           )}
           {/* Ohne Namen (noch Platzhalter) heißt der Abschnitt wie bei „fertiggestellt“: „Das Projekt“ */}
-          <h2 id="projekt-beschreibung" className="text-24 leading-tight font-bold text-balance md:text-30">
+          <h2 id="projekt-beschreibung" className={nurSatz ? 'sr-only' : 'text-24 leading-tight font-bold text-balance md:text-30'}>
             {fertig || !name.text ? t('bezeichnungen.dasProjekt') : <span lang={name.lang}>{name.text}</span>}
           </h2>
           {beschreibung.text ? (

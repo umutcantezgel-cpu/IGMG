@@ -23,6 +23,8 @@
   translate: calc(var(--sonne-r, -0.5) * -22px) 0;
 }
 .mektep-teppich {
+  /* Zahn der Borte */
+  --zahn: 2rem;
   position: relative;
   display: grid;
   gap: 2.25rem;
@@ -39,12 +41,13 @@
     background:
       linear-gradient(var(--color-papier) 0 0) 0 0 / 100% 0.375rem no-repeat,
       linear-gradient(var(--color-papier) 0 0) 0 100% / 100% 0.375rem no-repeat,
-      linear-gradient(var(--color-gold) 0 0) 0 2.375rem / 100% 0.25rem no-repeat,
-      linear-gradient(var(--color-gold) 0 0) 0 calc(100% - 2.375rem) / 100% 0.25rem no-repeat,
-      conic-gradient(from -45deg at 50% 100%, var(--color-gold) 90deg, transparent 0) 50% 0.375rem / 2rem 2rem repeat-x,
-      conic-gradient(from 135deg at 50% 0, var(--color-gold) 90deg, transparent 0) 50% calc(100% - 0.375rem) / 2rem 2rem repeat-x,
-      linear-gradient(var(--color-gruen-950) 0 0) 0 0 / 100% 2.5rem no-repeat,
-      linear-gradient(var(--color-gruen-950) 0 0) 0 100% / 100% 2.5rem no-repeat,
+      linear-gradient(var(--color-gold) 0 0) 0 calc(var(--zahn) + 0.375rem) / 100% 0.25rem no-repeat,
+      linear-gradient(var(--color-gold) 0 0) 0 calc(100% - var(--zahn) - 0.375rem) / 100% 0.25rem no-repeat,
+      conic-gradient(from -45deg at 50% 100%, var(--color-gold) 90deg, transparent 0) 50% 0.375rem / var(--zahn) var(--zahn) repeat-x,
+      conic-gradient(from 135deg at 50% 0, var(--color-gold) 90deg, transparent 0) 50% calc(100% - 0.375rem) / var(--zahn) var(--zahn)
+        repeat-x,
+      linear-gradient(var(--color-gruen-950) 0 0) 0 0 / 100% calc(var(--zahn) + 0.5rem) no-repeat,
+      linear-gradient(var(--color-gruen-950) 0 0) 0 100% / 100% calc(var(--zahn) + 0.5rem) no-repeat,
       var(--teppich-grund, var(--color-koralle));
   }
   &::after {
@@ -61,9 +64,42 @@
   align-items: center;
   gap: 1.25rem;
 }
+.mektep-nummer {
+  display: none;
+}
 @media (width < 48rem) {
   .mektep-licht > span:not(:first-child) {
     display: none;
+  }
+  /* Website am Telefon: ein flacher Teppich mit drei kleinen Rahlen, das Register der Bücher darunter */
+  .mektep-register {
+    --zahn: 1rem;
+    grid-template-columns: repeat(min(var(--spalten), 3), minmax(0, 1fr));
+    gap: 1rem 0.75rem;
+    padding: 2.25rem 1rem 3rem;
+    & > .mektep-platz {
+      position: relative;
+      grid-template-columns: 3.5rem minmax(0, 1fr);
+      align-content: start;
+      gap: 0.25rem 0.5rem;
+    }
+    & .mektep-nummer {
+      display: block;
+      font-size: var(--text-24);
+      line-height: 1;
+      color: var(--color-lampe);
+    }
+  }
+}
+/* Sehr schmal zu zweit, bei großer Schrift untereinander: „Erwachsene“ und „Hazırlık“ sind länger als ein Drittel */
+@media (width < 21rem) {
+  .mektep-register {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (width < 19rem) {
+  .mektep-register {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (width >= 48rem) {

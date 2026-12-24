@@ -15,6 +15,7 @@ import { GEBETE, type Gebet } from '@/lib/gebetszeiten/typen';
 import { ladeGebetszeitenAbHeute } from '@/server/queries/gebetszeiten';
 import { ramadanUm, tageVonBis } from '@/lib/kalender/ramadan';
 import { BuehneZeit, type BuehneFasten } from './BuehneZeit';
+import { FastenZeile } from './FastenZeile';
 import { Portal } from './Portal';
 import { ramadanImFenster } from './ramadan-fenster';
 import { AssistentStern, StartAssistent } from './StartAssistent';
@@ -103,6 +104,15 @@ export async function Buehne({ raum }: { raum: ReactNode }) {
             </div>
             {/* Am Telefon steht das nächste Gebet als eine Zeile unter dem Namen, gleich darunter das Tor */}
             <PrayerTimesBar teil="telefon" />
+            {fasten && ramadan.length ? (
+              <FastenZeile
+                tage={fenster.tage}
+                referenz={fenster.referenz}
+                fasten={fasten}
+                imsak={tl('imsak')}
+                dauer={{ std: tl('einheitStd'), min: tl('einheitMin') }}
+              />
+            ) : null}
             <div className="tor-weg">
               <div className="tor-halt">
                 <Portal />
@@ -152,7 +162,10 @@ export async function Buehne({ raum }: { raum: ReactNode }) {
                 />
               </div>
               <div className="torweg-geht flex flex-wrap gap-2 md:col-start-1 md:row-start-4 md:gap-3">
-                {/* Am Telefon die zwei Wege, für die die meisten kommen; „Mitglied werden“ folgt gleich darunter als Kachel */}
+                {/*
+                 * Am Telefon die zwei Wege, für die die meisten kommen; „Mitglied werden“ folgt gleich darunter als Kachel. Am
+                 * Rechner ein einziger Knopf, alles andere steht im Menü darüber.
+                 */}
                 <Link href="/gebetszeiten" className={`${WEG_HAUPT} grow justify-center px-4 text-18 md:hidden`}>
                   {tk('gebetszeiten')}
                   <ArrowRight aria-hidden className="size-5" />
@@ -160,12 +173,9 @@ export async function Buehne({ raum }: { raum: ReactNode }) {
                 <Link href="/kontakt" className={`${WEG_UMRISS} grow justify-center px-4 text-18 md:hidden`}>
                   {tk('kontakt')}
                 </Link>
-                <Link href="/mitglied-werden" className={`${WEG_HAUPT} px-7 text-20 max-md:hidden`}>
+                <Link href="/mitglied-werden" className={`${WEG_HAUPT} px-7 text-20 max-menu:px-5 max-menu:text-18 max-md:hidden`}>
                   {t('beitreten')}
                   <ArrowRight aria-hidden className="size-5" />
-                </Link>
-                <Link href="/ueber-uns" className={`${WEG_UMRISS} px-7 text-20 max-md:hidden`}>
-                  {tk('ueberUns')}
                 </Link>
                 <StartAssistent />
               </div>

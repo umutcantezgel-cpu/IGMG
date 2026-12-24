@@ -1,6 +1,6 @@
-import { Landmark } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Verweisliste } from '@/components/website/dachverband/Verweisliste';
+import { Ding } from '@/components/website/ornament/Dinge';
 
 /** Angaben aus der Satzung der IGMG in dieser Reihenfolge: § 4.4 (wer, zu welcher Gemeinde), § 5 (Antrag), § 7.3 (Beitrag). */
 export const FOERDER_PUNKTE = ['wer', 'gemeinde', 'antrag', 'beitrag'] as const;
@@ -19,8 +19,8 @@ export async function FoerdermitgliedKasten() {
       data-mitglied="foerder"
       className="flex flex-col gap-x-16 gap-y-5 border-t-2 border-tinte pt-6 md:grid md:grid-cols-2"
     >
-      <h2 id="mitglied-foerder" className="flex items-start gap-4 text-display-2 text-balance md:col-span-2">
-        <Landmark aria-hidden className="mt-1 size-8 shrink-0 text-tuerkis md:size-10" />
+      <h2 id="mitglied-foerder" className="flex items-center gap-4 text-display-2 text-balance md:col-span-2">
+        <Ding name="saeulen" className="size-14 shrink-0 md:size-18" />
         {t('titel')}
       </h2>
       <div className="flex flex-col items-start gap-4">

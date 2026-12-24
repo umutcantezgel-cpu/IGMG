@@ -1,4 +1,4 @@
-import { Printer } from 'lucide-react';
+import { Check, Printer } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { DruckKnopf } from '@/components/website/gebetszeiten/DruckKnopf';
 import { RollenAntraege } from '@/components/verwaltung/benutzer/RollenAntraege';
@@ -12,8 +12,8 @@ import { verlangeSeitenRecht } from '@/lib/rechte/pruefe';
 const ZEITRAEUME = [30, 90, 365] as const;
 const ARTEN = ['kontakt', 'veranstaltungsanmeldung', 'voranmeldung', 'mitgliedsantrag', 'moschee_anfrage'] as const;
 const UNTERRICHT = [
-  { schluessel: 'lernende', farbe: 'fill-kobalt' },
-  { schluessel: 'gruppen', farbe: 'fill-salbei' },
+  { schluessel: 'lernende', farbe: 'fill-gruen-700' },
+  { schluessel: 'gruppen', farbe: 'fill-minze stroke-gruen-700' },
   { schluessel: 'unterrichtstermine', farbe: 'fill-koralle' },
 ] as const;
 const GEMEINSCHAFT = ['konten', 'pushAbos', 'newsletter', 'hatimGelesen'] as const;
@@ -79,35 +79,50 @@ export default async function GemeindeImBlick({ searchParams }: PageProps<'/[loc
 
       <section aria-labelledby="gib-lernen" className="flex flex-col gap-5">
         <Bereich id="gib-lernen" titel={t('bereiche.lernen')} einheit={einheit.lernen} text={t('sternGross', { anzahl: einheit.lernen })} />
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 md:gap-x-10 menu:grid-cols-4 print:grid-cols-4">
+        {/* Am Telefon steht neben jeder Zahl ihr Sternfeld, sonst (auch im Druck) darüber */}
+        <dl className="grid sm:grid-cols-3 sm:gap-x-6 md:gap-x-10">
           {UNTERRICHT.map(({ schluessel, farbe }) => (
-            <div key={schluessel} className="row-span-3 grid min-w-0 grid-rows-subgrid gap-y-0">
-              <dt className="order-3 mt-2 text-18 leading-tight font-bold text-pretty md:text-20">{t(`kachel.${schluessel}`)}</dt>
-              <dd aria-hidden className="order-1 self-end pb-3">
+            <div
+              key={schluessel}
+              className="grid min-w-0 gap-y-0 max-sm:grid-cols-2 max-sm:items-center max-sm:gap-x-5 max-sm:border-t-2 max-sm:border-tinte max-sm:py-4 sm:row-span-3 sm:grid-rows-subgrid"
+            >
+              <dt className="mt-2 text-18 leading-tight font-bold text-pretty max-sm:row-start-2 max-sm:self-start sm:order-3 md:text-20">
+                {t(`kachel.${schluessel}`)}
+              </dt>
+              <dd aria-hidden className="max-sm:col-start-2 max-sm:row-span-2 max-sm:row-start-1 sm:order-1 sm:self-end sm:pb-3">
                 <Sternfeld wert={k[schluessel]} einheit={einheit.lernen} farbe={farbe} />
               </dd>
-              <dd className="order-2 border-t-2 border-tinte pt-3 zeit text-anzeige-64 leading-none md:text-ziffer">
+              <dd className="zeit text-anzeige-64 leading-none max-sm:row-start-1 sm:order-2 sm:border-t-2 sm:border-tinte sm:pt-3 md:text-ziffer">
                 {wert(k[schluessel])}
               </dd>
             </div>
           ))}
-          <div className="row-span-3 grid min-w-0 grid-rows-subgrid gap-y-0">
-            <dt className="order-2 row-span-2 self-start border-t-2 border-tinte pt-3 text-18 leading-tight font-bold md:text-20">
-              {t('kachel.anwesenheit')}
-            </dt>
-            <dd className="order-1 flex flex-col self-end pb-3">
-              <Strahlenkranz prozent={k.anwesenheitsquote}>
-                {k.anwesenheitsquote === null ? (
-                  <span className="relative max-w-24 text-center text-16 leading-tight font-bold">{t('kachel.anwesenheitWenig')}</span>
-                ) : (
-                  <span className="relative zeit text-30 leading-none md:text-48">
-                    {t('kachel.anwesenheitWert', { prozent: k.anwesenheitsquote })}
+        </dl>
+        {/* Anwesenheit als ruhige Zeile darunter; ohne genug Einträge nur der Satz, kein leerer Kranz */}
+        <dl className="border-y-2 border-tinte py-4">
+          {k.anwesenheitsquote === null ? (
+            <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1">
+              <dt className="text-18 font-bold md:text-20">{t('kachel.anwesenheit')}</dt>
+              <dd className="text-18">
+                <span className="font-bold">{t('kachel.anwesenheitWenig')}</span>{' '}
+                <span className="text-tinte-2">({t('kachel.anwesenheitHinweis')})</span>
+              </dd>
+            </div>
+          ) : (
+            <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-5 gap-y-1.5 md:gap-x-8">
+              <dt className="col-start-2 row-start-2 self-start text-18 leading-tight font-bold md:text-20">{t('kachel.anwesenheit')}</dt>
+              <dd className="col-start-2 row-start-1 self-end zeit text-anzeige-64 leading-none md:text-ziffer">
+                {t('kachel.anwesenheitWert', { prozent: k.anwesenheitsquote })}
+              </dd>
+              <dd aria-hidden className="col-start-1 row-span-2 row-start-1 w-28 md:w-36">
+                <Strahlenkranz prozent={k.anwesenheitsquote}>
+                  <span className="relative grid size-9 place-items-center bg-salbei text-weiss sternform md:size-12">
+                    <Check className="size-5 md:size-6" strokeWidth={3} />
                   </span>
-                )}
-              </Strahlenkranz>
-              {k.anwesenheitsquote === null ? <span className="mt-2 text-16 text-tinte-2">{t('kachel.anwesenheitHinweis')}</span> : null}
-            </dd>
-          </div>
+                </Strahlenkranz>
+              </dd>
+            </div>
+          )}
         </dl>
       </section>
 

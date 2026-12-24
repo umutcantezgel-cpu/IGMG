@@ -142,8 +142,9 @@ for (const liste of LISTEN) {
     await expect(block).toBeVisible();
     const name = (tag: number) =>
       new Intl.DateTimeFormat(liste.kuerzel, { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + tag)));
-    // Montag zuerst; Serien an mehreren Tagen nennen kurze Namen und zählen hier nicht mit
-    const woche = Array.from({ length: 7 }, (_, tag) => name(tag));
+    // Heute zuerst (Berliner Datum); Serien an mehreren Tagen nennen kurze Namen und zählen hier nicht mit
+    const heute = new Date(`${new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date())}T12:00:00Z`);
+    const woche = Array.from({ length: 7 }, (_, tag) => name(((heute.getUTCDay() + 6) % 7) + tag));
     const vorn = (await block.getByRole('article').locator('p:first-child > span:first-child').allTextContents()).map(normalisiere);
     expect(vorn.length).toBeGreaterThan(0);
     const lagen = vorn.map((tag) => woche.indexOf(tag)).filter((lage) => lage >= 0);

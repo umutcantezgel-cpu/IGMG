@@ -11,7 +11,8 @@ import { Spenden } from './Spenden';
  * Unterstützen (ADR 0055): Goldglasur über die ganze Breite, direkt vor dem Seitenabschluss. Links der Aufruf riesig mit
  * zwei Wegen, rechts Spendenstand und Bankverbindung ohne Kasten.
  * Platzhalter der Gemeinde „[…]“ erscheinen nicht: Sätze mit Platzhalter entfallen, ein fehlender Titel fällt auf die
- * feste Überschrift zurück. Steht noch keine Bankverbindung auf dieser Seite, führt „Jetzt spenden“ zur Seite „Spenden“.
+ * feste Überschrift zurück. Steht noch keine Bankverbindung auf dieser Seite, führt „Jetzt spenden“ zur Seite „Spenden“, und
+ * „Kontakt aufnehmen“ steht nur einmal, beim Spendenkonto.
  */
 export async function Unterstuetzen({ inhalt, sprache }: { inhalt: ProjekteInhalt; sprache: Sprache }) {
   const t = await getTranslations('projekte');
@@ -51,13 +52,15 @@ export async function Unterstuetzen({ inhalt, sprache }: { inhalt: ProjekteInhal
               <Heart aria-hidden className="size-6 shrink-0" />
               {t('spenden.jetzt')}
             </Link>
-            <Link
-              href="/kontakt"
-              aria-label={t('linkKontext', { sichtbar: t('unterstuetzen.knopf'), titel })}
-              className="inline-flex min-h-14 w-full druck items-center justify-center gap-3 rounded-pill border-2 border-tinte px-7 text-20 font-bold text-tinte no-underline transition duration-(--dauer-rueckmeldung) hover:bg-weiss/40 hover:text-tinte sm:w-auto"
-            >
-              {t('unterstuetzen.knopf')}
-            </Link>
+            {hatBankverbindung ? (
+              <Link
+                href="/kontakt"
+                aria-label={t('linkKontext', { sichtbar: t('unterstuetzen.knopf'), titel })}
+                className="inline-flex min-h-14 w-full druck items-center justify-center gap-3 rounded-pill border-2 border-tinte px-7 text-20 font-bold text-tinte no-underline transition duration-(--dauer-rueckmeldung) hover:bg-weiss/40 hover:text-tinte sm:w-auto"
+              >
+                {t('unterstuetzen.knopf')}
+              </Link>
+            ) : null}
           </div>
         </div>
         <Spenden inhalt={inhalt} sprache={sprache} />

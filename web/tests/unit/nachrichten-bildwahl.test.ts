@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dingFuerNachricht } from '@/components/website/nachrichten/bildwahl';
+import { dingFuerNachricht, istTrauer } from '@/components/website/nachrichten/bildwahl';
 import { dingFuerTermin } from '@/components/website/veranstaltungen/bildwahl';
 import { DINGNAMEN } from '@/components/website/ornament/Dinge';
 import { dingFuerThema } from '@/components/website/wissen/themenbild';
@@ -34,6 +34,9 @@ describe('Zeichnung für Beiträge ohne Foto (ADR 0055, Welle 13)', () => {
     expect(ding('Neues aus der Gruppe', 'neuigkeiten')).toBeNull();
     expect(ding('Neues aus der Gruppe', 'unbekannt')).toBeNull();
     expect(ding('Trauer um den früheren Imam', 'religioes')).toBeNull();
+    // Dieselbe Regel hält in der Verwaltung „Es hängt.“ zurück (neuigkeiten/[id])
+    expect(istTrauer('CENAZE: Vefat haberi')).toBe(true);
+    expect(istTrauer('Neue Gebetszeiten für den Winter')).toBe(false);
   });
 
   it('trifft nur ganze Wörter, wo ein Teilwort täuscht', () => {

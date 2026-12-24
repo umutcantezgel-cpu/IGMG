@@ -63,14 +63,14 @@ export default async function KorankurseSeite() {
           </div>
           <h2
             id="kurse"
-            className="mx-auto max-w-(--container-inhalt) px-4 pt-5 pb-5 text-display-1 font-bold max-md:text-24 md:px-8 md:pt-abschnitt-klein md:pb-8"
+            className="mx-auto max-w-(--container-inhalt) px-4 pt-4 pb-4 text-display-1 font-bold max-md:text-24 md:px-8 md:pt-abschnitt-klein md:pb-8"
           >
             {t('kursangebote')}
           </h2>
           <KursWeg kurse={kurse} sprache={sprache} />
         </div>
         <div className="bg-sand">
-          <div className="mx-auto max-w-(--container-inhalt) px-4 py-abschnitt-klein max-md:pb-4 md:px-8 md:py-abschnitt">
+          <div className="mx-auto max-w-(--container-inhalt) px-4 py-abschnitt-klein max-md:pt-4 max-md:pb-4 md:px-8 md:py-abschnitt">
             {kurse.length ? (
               <ul className="wischreihe items-start gap-4 py-2 pb-8 md:flex md:flex-col md:items-stretch md:gap-24 md:p-0">
                 {kurse.map((kurs, i) => (

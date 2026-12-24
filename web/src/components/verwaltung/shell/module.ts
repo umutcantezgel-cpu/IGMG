@@ -109,6 +109,12 @@ export const HANDLUNGS_MODULE = [
 export const VIELE = 200;
 export const zaehlerText = (anzahl: number): string => (anzahl > VIELE ? `${VIELE}+` : String(anzahl));
 
+/**
+ * Freigaben in dieser Menge sind ein Dauerauftrag (Bausteine der Lern-App), keine Post von heute: Die Übersicht legt sie als Zahl
+ * unter das Brett, und die Leisten zählen sie nicht als wartend. Gold heißt nur dann „heute zu tun“.
+ */
+export const istDauerauftrag = (modul: ModulSchluessel, anzahl = 0): boolean => modul === 'freigaben' && anzahl > VIELE;
+
 export const MODULE: readonly Modul[] = [
   { schluessel: 'uebersicht', pfad: '/verwaltung', recht: 'uebersicht.lesen', icon: 'uebersicht', gebaut: true },
   // Leitung (AUFTRAG 3.10): Kennzahlen ohne Personendaten

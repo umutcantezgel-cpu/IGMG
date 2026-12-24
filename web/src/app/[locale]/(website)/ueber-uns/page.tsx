@@ -1,7 +1,7 @@
+import '@/app/gestaltung/reise.css';
 import { ChevronDown } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { Abschnittskopf } from '@/components/website/Abschnittskopf';
 import { GemeindeJsonLd } from '@/components/website/GemeindeJsonLd';
 import { Leitsatz } from '@/components/website/Leitsatz';
 import { Gitter } from '@/components/website/ornament/Gitter';
@@ -33,11 +33,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Über uns (ADR 0055, Muster 8 und 17): Leitsatz in der Federschrift, darunter die Geschichte in zwei Spalten; dann der
- * „Weg der Gemeinde“ als Arkade vom Kellerfenster zum Tor – die eine laute Geste der Seite. Sie endet in einer goldenen Fliesenwand über die
- * ganze Breite, in der „Gebet, Gemeinschaft, Einheit“ auf einem Papierfeld steht. Danach die Werte als Säulengang und der Aufruf.
+ * Über uns (ADR 0055, Muster 8 und 17): Der Leitsatz in der Federschrift eröffnet den „Weg der Gemeinde“, gleich darunter beginnt
+ * die Arkade vom Kellerfenster zum Tor – die eine laute Geste der Seite. Sie endet in einer goldenen Fliesenwand über die ganze
+ * Breite, in der „Gebet, Gemeinschaft, Einheit“ auf einem Papierfeld steht. Erst danach dieselbe Geschichte in Worten (zwei Absätze,
+ * der Rest aufklappbar), dann die Werte als Säulengang und der Aufruf.
  * Redaktionelle Texte kommen aus dem Seiteninhalt „ueber-uns“, feste Überschriften und Schaltflächen aus messages. Der
- * Leitsatz ist der erste Satz aus „Gebet, Gemeinschaft, Einheit“ (`ersterSatz`); dort steht der Rest des Absatzes.
+ * Leitsatz ist der erste Satz aus „Gebet, Gemeinschaft, Einheit“ (`ersterSatz`); dort steht der Rest des Absatzes. Ohne
+ * Stationen steht er über der Geschichte.
  * Marktstart (E-044): Unter der Geschichte ordnet ein fester Satz die Gemeinde in den Dachverband ein (Link auf /igmg),
  * die Quellenzeile nennt Herkunft und Stand der übernommenen Angaben.
  * Platzhalter der Gemeinde „[…]“ erscheinen nicht (`src/lib/inhalt/platzhalter.ts`): Sätze mit Platzhalter entfallen,
@@ -56,61 +58,24 @@ export default async function UeberUnsSeite() {
   const leitsatz = absaetze.length > 0 ? ersterSatz(absaetze[0].text) : null;
   const gemeinschaft = (leitsatz ? [{ ...absaetze[0], text: leitsatz.rest }, ...absaetze.slice(1)] : absaetze).filter((a) => a.text);
   const aufrufTitel = t('aufrufTitel');
+  const satz = leitsatz ? (
+    <Leitsatz lang={absaetze[0].lang} className="text-display-1! leading-[1.15]!">
+      {leitsatz.satz}
+    </Leitsatz>
+  ) : null;
   return (
     <Seitenrahmen bereich="moschee" seite="ueber-uns" sprachZiel="/ueber-uns" pfad={[{ label: tp('ueberUns') }]}>
       <GemeindeJsonLd />
       <PageHeader seite="ueber-uns" kennung={t('kennung')} titel={t('titel')} untertitel={t('untertitel')} />
 
-      {/* Leitsatz und Geschichte */}
-      <section aria-labelledby="ueber-geschichte" className="bg-papier">
-        <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-abschnitt px-4 py-abschnitt md:px-8">
-          {leitsatz ? (
-            <Leitsatz lang={absaetze[0].lang} className="py-4 text-display-1! leading-[1.15]! md:py-10">
-              {leitsatz.satz}
-            </Leitsatz>
-          ) : null}
-          <div className="grid items-start gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
-            <h2 id="ueber-geschichte" className="fuge text-30 leading-tight font-bold text-balance lg:sticky lg:top-10 lg:text-36">
-              {t('geschichteTitel')}
-            </h2>
-            {/* Telefon: zwei Absätze, der Rest nach einem Tipp */}
-            <div className="haus-mehr-raum flex min-w-0 flex-col gap-8 max-md:gap-5">
-              <div className="flex flex-col gap-5 text-pretty md:block md:columns-2 md:gap-12 md:*:mb-5">
-                {geschichte.map((a, i) => (
-                  <p key={i} lang={a.lang} data-weiter={i > 1 ? '' : undefined} className="text-18 md:break-inside-avoid">
-                    {a.text}
-                  </p>
-                ))}
-                {/* Einordnung in den Dachverband (E-044): fester Text, damit Entität und Region überall gleich lauten */}
-                <p className="text-18 font-bold md:break-inside-avoid">
-                  {t.rich('dachverband', {
-                    link: (teil) => (
-                      <Link href="/igmg" className="font-bold underline decoration-2 underline-offset-4">
-                        {teil}
-                      </Link>
-                    ),
-                  })}
-                </p>
-              </div>
-              {geschichte.length > 2 ? (
-                <details className="haus-mehr">
-                  <summary className="rounded-pill border-2 border-tinte px-7 text-20 font-bold">
-                    {t('geschichteMehr')}
-                    <ChevronDown aria-hidden className="size-5" />
-                  </summary>
-                </details>
-              ) : null}
-              <Quellenzeile quelle={t('quelle')} stand={QUELLEN_STAND} />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Weg der Gemeinde: Arkade, die beim Rollen vorbeizieht */}
+      {/* Weg der Gemeinde: der Leitsatz, dann gleich die Arkade, die beim Rollen vorbeizieht */}
       {zeitleiste.length > 0 ? (
-        <section aria-labelledby="ueber-reise" className="bg-licht-hauch">
-          <div className="mx-auto max-w-(--container-inhalt) px-4 pt-[clamp(5rem,10vw,9rem)] md:px-8">
-            <Abschnittskopf id="ueber-reise" titel={t('reiseTitel')} text={t('reiseUntertitel')} laut="laut" />
+        <section aria-labelledby="ueber-reise" className="bg-papier">
+          <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-3 px-4 py-12 md:px-8 md:py-16">
+            <h2 id="ueber-reise" className="text-24 leading-tight font-bold text-gruen-800">
+              {t('reiseTitel')}
+            </h2>
+            {satz}
           </div>
           <Zeitleiste eintraege={zeitleiste} sprache={sprache} />
         </section>
@@ -137,6 +102,48 @@ export default async function UeberUnsSeite() {
       ) : zeitleiste.length > 0 ? (
         <Zielwand station={zeitleiste.at(-1)} sprache={sprache} />
       ) : null}
+
+      {/* Die Geschichte in Worten: zwei Absätze, der Rest nach einem Tipp */}
+      <section aria-labelledby="ueber-geschichte" className="bg-papier">
+        <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-abschnitt px-4 py-abschnitt md:px-8">
+          {zeitleiste.length > 0 ? null : satz}
+          <div className="grid items-start gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+            <h2 id="ueber-geschichte" className="text-display-2 font-bold text-balance">
+              {t('geschichteTitel')}
+            </h2>
+            <div className="reise-mehr-raum flex min-w-0 flex-col items-start gap-8 max-md:gap-5">
+              <div className="flex max-w-text flex-col gap-5 text-18 text-pretty md:text-20">
+                {geschichte.map((a, i) => (
+                  <p key={i} lang={a.lang} data-weiter={i > 1 ? '' : undefined}>
+                    {a.text}
+                  </p>
+                ))}
+                {/* Einordnung in den Dachverband (E-044): fester Text, damit Entität und Region überall gleich lauten */}
+                <p className="font-bold">
+                  {t.rich('dachverband', {
+                    link: (teil) => (
+                      <Link href="/igmg" className="font-bold underline decoration-2 underline-offset-4">
+                        {teil}
+                      </Link>
+                    ),
+                  })}
+                </p>
+              </div>
+              {geschichte.length > 2 ? (
+                <details className="reise-mehr max-md:w-full">
+                  <summary className="rounded-pill border-2 border-tinte px-7 text-20 font-bold">
+                    {t('geschichteMehr')}
+                    <ChevronDown aria-hidden className="size-5" />
+                  </summary>
+                </details>
+              ) : null}
+              <div className="w-full">
+                <Quellenzeile quelle={t('quelle')} stand={QUELLEN_STAND} />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {werte.length > 0 ? (
         <section aria-labelledby="ueber-werte" className="relative isolate overflow-clip bg-zypresse text-weiss">

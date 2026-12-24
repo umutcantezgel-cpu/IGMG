@@ -405,6 +405,11 @@
     font-size: 1.9cqi;
     font-style: normal;
     font-weight: 700;
+    /* Dieselbe Kartusche wie die echten Knöpfe (globals.css), hier im Maß des Modells */
+    @supports (corner-shape: superellipse(-0.6)) {
+      border-radius: 1.8cqi / 50%;
+      corner-shape: superellipse(-0.6);
+    }
   }
 }
 .modell-zeiten {

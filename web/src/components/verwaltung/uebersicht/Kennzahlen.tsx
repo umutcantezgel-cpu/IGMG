@@ -1,7 +1,7 @@
 import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import type { CSSProperties } from 'react';
-import { HANDLUNGS_MODULE, VIELE, zaehlerText } from '@/components/verwaltung/shell/module';
+import { HANDLUNGS_MODULE, istDauerauftrag, VIELE, zaehlerText } from '@/components/verwaltung/shell/module';
 import { Ding } from '@/components/website/ornament/Dinge';
 import { cn } from '@/lib/utils';
 import type { KennzahlModul } from './sichtbarkeit';
@@ -11,11 +11,6 @@ export type KennzahlKachel = { schluessel: KennzahlModul; pfad: string; label: s
 /** Bereiche, in denen Arbeit liegen bleibt: Ihre Zahl ist eine Aufgabe, nicht nur eine Auskunft */
 export const istVorgang = (k: { schluessel: KennzahlModul }) => (HANDLUNGS_MODULE as readonly string[]).includes(k.schluessel);
 
-/**
- * Freigaben in dieser Menge sind ein Dauerauftrag (Bausteine der Lern-App), keine Post von heute: Sie liegen als Zahl unter dem
- * Brett. Sonst stünde jeden Tag derselbe Umschlag vor dem, was wirklich neu ist.
- */
-const istDauerauftrag = (k: KennzahlKachel) => k.schluessel === 'freigaben' && k.wert > VIELE;
 /** Was nicht warten kann, liegt vorn */
 const eilig = (k: KennzahlKachel) => (k.schluessel === 'kinderschutz' ? 0 : 1);
 
@@ -38,7 +33,8 @@ function Umschlagfront() {
  */
 export async function Kennzahlen({ kacheln, titel }: { kacheln: KennzahlKachel[]; titel: string }) {
   const t = await getTranslations('verwaltung.uebersicht.tag');
-  const vorgaenge = kacheln.filter((k) => istVorgang(k) && !istDauerauftrag(k));
+  // Ein Dauerauftrag liegt unter dem Brett: Sonst stünde jeden Tag derselbe Umschlag vor dem, was wirklich neu ist
+  const vorgaenge = kacheln.filter((k) => istVorgang(k) && !istDauerauftrag(k.schluessel, k.wert));
   const post = vorgaenge.filter((k) => k.wert > 0).sort((a, b) => eilig(a) - eilig(b));
   const summe = vorgaenge.reduce((n, k) => n + k.wert, 0);
   const bestand = kacheln.filter((k) => k.wert > 0 && !post.includes(k));
@@ -57,7 +53,7 @@ export async function Kennzahlen({ kacheln, titel }: { kacheln: KennzahlKachel[]
                   {k.wert > 1 ? <span aria-hidden className="posthuelle-brief posthuelle-dahinter" /> : null}
                   {k.wert > 2 ? <span aria-hidden className="posthuelle-brief posthuelle-dahinter rotate-3!" /> : null}
                   <span className="posthuelle-brief">
-                    <span className="text-16 leading-tight font-bold md:text-18">{k.label} </span>
+                    <span className="text-16 leading-tight font-bold min-[85rem]:text-18">{k.label} </span>
                     <span className="text-16 leading-tight text-tinte-2 max-md:sr-only"> {k.hinweis}</span>
                   </span>
                   <Umschlagfront />

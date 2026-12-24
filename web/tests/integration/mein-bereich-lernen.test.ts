@@ -173,6 +173,52 @@ describe('Gruppenisolation der Abfragen', () => {
     expect(await unterricht.hifzDerGruppe(gruppeA, await ladeGruppenKontext(p.aufsichtA.id), heute)).toBeNull();
   });
 
+  it('Abmeldungen je Termin: nur die eigene Leitung, nur laufende Mitglieder, ohne Grund', async () => {
+    const morgen = tagPlus(heute, 1);
+    const uebermorgen = tagPlus(heute, 2);
+    const [{ id: terminB }, { id: faelltAus }] = await db
+      .insert(schema.unterrichtstermin)
+      .values([
+        { gruppeId: gruppeB, datum: morgen, beginn: '10:00' },
+        { gruppeId: gruppeA, datum: uebermorgen, beginn: '10:00', ausgefallen: true },
+      ])
+      .returning({ id: schema.unterrichtstermin.id });
+    const ehemalig = await lernende('Kind Ehemalig', tagPlus(heute, 5 * 365));
+    const pausiert = await lernende('Kind Pausiert', tagPlus(heute, 5 * 365));
+    await db.update(schema.lernende).set({ status: 'pausiert' }).where(eq(schema.lernende.id, pausiert));
+    await db.insert(schema.gruppenMitglied).values([
+      { gruppeId: gruppeA, lernendeId: ehemalig, seit: tagPlus(heute, -30), bis: heute },
+      { gruppeId: gruppeA, lernendeId: pausiert, seit: tagPlus(heute, -30) },
+    ]);
+    const abmeldungen = await db
+      .insert(schema.fehlmeldung)
+      .values([
+        // Doppelt gemeldet zählt einmal
+        { lernendeId: l.kind2, datum: morgen, grund: 'krank' },
+        { lernendeId: l.kind2, datum: morgen, grund: 'familie' },
+        { lernendeId: l.kind1, datum: morgen, grund: 'schule' },
+        { lernendeId: l.kind1, datum: uebermorgen },
+        { lernendeId: ehemalig, datum: morgen },
+        { lernendeId: pausiert, datum: morgen },
+        { lernendeId: l.fremd, datum: morgen, grund: 'krank' },
+      ])
+      .returning({ id: schema.fehlmeldung.id });
+    const fuer = async (x: Person) =>
+      Object.fromEntries(await unterricht.abgemeldeteJeTermin(await ladeGruppenKontext(x.id), heute, tagPlus(heute, 6)));
+
+    // Lehrkraft und Aufsicht der Gruppe sehen die Namen, sonst nichts (kein Grund, kein ausgefallener Termin)
+    expect(await fuer(p.lehrkraftA)).toEqual({ [terminA]: ['Kind Eins', 'Kind Zwei'] });
+    expect(await fuer(p.aufsichtA)).toEqual({ [terminA]: ['Kind Eins', 'Kind Zwei'] });
+    // Fremde Lehrkraft: nur die eigene Gruppe. Eltern und Kinder leiten nichts und sehen niemanden
+    expect(await fuer(p.lehrkraftB)).toEqual({ [terminB]: ['Kind Fremd'] });
+    expect(await fuer(p.elternE)).toEqual({});
+    expect(await fuer(kind1)).toEqual({});
+
+    for (const { id } of abmeldungen) await db.delete(schema.fehlmeldung).where(eq(schema.fehlmeldung.id, id));
+    for (const id of [ehemalig, pausiert]) await db.delete(schema.lernende).where(eq(schema.lernende.id, id));
+    for (const id of [terminB, faelltAus]) await db.delete(schema.unterrichtstermin).where(eq(schema.unterrichtstermin.id, id));
+  });
+
   it('Eltern sehen nur eigene Kinder', async () => {
     const kE = await ladeGruppenKontext(p.elternE.id);
     expect((await kinder.kinderDerEltern(kE, heute)).map((k) => k.name).sort()).toEqual([

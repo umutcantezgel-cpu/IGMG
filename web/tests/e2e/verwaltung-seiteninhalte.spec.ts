@@ -42,7 +42,11 @@ test('Über uns ändern: die öffentliche Seite zeigt den neuen Text', async ({ 
   // Speichern mit Pflichtfeld gefüllt: Rückmeldung als Status, Änderung ist sofort öffentlich
   await page.getByRole('button', { name: 'Speichern', exact: true }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Die Angaben wurden gespeichert.' })).toBeVisible();
-  await oeffentlichBis(page, '/ueber-uns', () => expect(page.getByText(text)).toBeVisible({ timeout: 1000 }));
+  // Ab dem dritten Absatz steht die Geschichte hinter „Ganze Geschichte lesen“
+  await oeffentlichBis(page, '/ueber-uns', async () => {
+    await page.getByText('Ganze Geschichte lesen', { exact: true }).click({ timeout: 1000 });
+    await expect(page.getByText(text)).toBeVisible({ timeout: 1000 });
+  });
 });
 
 test('Pflichtfeld leer: Fehler am Feld und Zusammenfassung mit Fokus', async ({ page }) => {

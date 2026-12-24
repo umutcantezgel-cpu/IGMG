@@ -12,8 +12,9 @@ import { telefonHref } from '@/lib/telefon';
 import type { SeitenInhalt } from '@/server/queries/seiteninhalte';
 
 /** Eine Zeile der Anschrift: so groß, wie ihre Zeichenzahl auf das Papier passt (`--zeichen`), auf einer Schreiblinie. */
-const ZEILE = 'block w-full min-h-12 border-b-2 border-tinte/25 font-display leading-tight font-bold wrap-anywhere text-tinte';
-const GROSS = `${ZEILE} text-[clamp(1.25rem,calc(150cqi/var(--zeichen)),5rem)]`;
+const ZEILE =
+  'flex w-full min-h-12 items-end border-b-2 pb-1 border-tinte/25 font-display leading-tight font-bold wrap-anywhere text-tinte';
+const GROSS = `${ZEILE} text-[clamp(1.25rem,calc(150cqi/var(--zeichen)),4.5rem)]`;
 const zeichen = (text: string) => ({ '--zeichen': Math.max(text.length, 14) }) as CSSProperties;
 
 const ohneWww = (host: string) => host.replace(/^www\./, '');
@@ -31,16 +32,20 @@ function andereWebsite(wert: string | null): URL | null {
 /** Briefmarke mit der Fliese der Moschee, darüber der Stempel mit dem Ort. */
 function Marke({ name }: { name: string }) {
   return (
-    <div aria-hidden className="umschlag-marke relative shrink-0 justify-self-end gross:col-span-full">
-      <div className="briefmarke h-35 w-28 bg-weiss p-2 md:h-56 md:w-49 md:p-2.5">
+    <div
+      aria-hidden
+      className="umschlag-marke relative col-start-2 row-span-2 row-start-1 shrink-0 justify-self-end md:row-span-3 gross:col-span-full gross:row-auto"
+    >
+      <div className="briefmarke h-25 w-20 bg-weiss p-1.5 md:h-49 md:w-42 md:p-2.5">
         <Fliese kennung={name} ton="koralle" ausschnitt={260} className="block size-full" />
       </div>
-      <svg viewBox="0 0 330 150" className="absolute top-[28%] right-[42%] w-40 -rotate-12 text-gruen-950/90 md:w-72">
+      <svg viewBox="0 0 330 150" className="absolute top-[28%] right-[42%] w-30 -rotate-12 text-gruen-950/90 md:w-64">
         <g fill="none" stroke="currentColor" strokeWidth={4}>
           <circle cx={255} cy={75} r={70} />
           <circle cx={255} cy={75} r={45} strokeWidth={2.5} />
           {[0, 1, 2, 3, 4].map((i) => (
-            <path key={i} d={`M4 ${31 + i * 22}q22-13 44 0t44 0t44 0t${i % 4 ? 44 : 58} 0`} />
+            // Nur wo neben der Marke Platz ist, sonst liefen die Wellen durch die Anschrift
+            <path key={i} className="@max-[66rem]:hidden" d={`M4 ${31 + i * 22}q22-13 44 0t44 0t44 0t${i % 4 ? 44 : 58} 0`} />
           ))}
         </g>
         <path d={stern(8, 30, 22)} transform="translate(255 75)" fill="currentColor" />
@@ -57,7 +62,8 @@ function Marke({ name }: { name: string }) {
 
 /**
  * Anschrift der Gemeinde als Briefumschlag (ADR 0055): E-Mail, Telefon, Adresse und Notfallnummer stehen groß dort, wo sie auf
- * einem Brief stehen, dazu Marke und Stempel. Angaben, die noch Platzhalter „[…]“ sind (G-05), erscheinen nicht (`angabe`); fehlt die Anschrift, steht
+ * einem Brief stehen: links Empfänger und Anschrift, rechts daneben Marke und Stempel, darunter über die ganze Breite die E-Mail
+ * (Welle 22, C3). Angaben, die noch Platzhalter „[…]“ sind (G-05), erscheinen nicht (`angabe`); fehlt die Anschrift, steht
  * auf ihrer Zeile, dass man sie per E-Mail erfragen kann.
  * „Zur Karte“ nur mit bestätigten Koordinaten (M-010) – ein Sprung, kein externer Dienst.
  */
@@ -73,17 +79,18 @@ export async function Umschlag({ kontakt }: { kontakt: SeitenInhalt<'kontakt'> }
   return (
     <div className="relative z-10 mx-auto -mt-12 max-w-(--container-inhalt) px-4 md:-mt-10 md:px-8">
       <div data-taglicht className="umschlag">
-        <div className="umschlag-papier @container relative grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-5 px-5 pt-5 pb-8 md:gap-x-10 md:gap-y-6 md:px-10 md:pt-8 md:pb-14">
+        <div className="umschlag-papier @container relative grid grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_1fr] gap-x-4 gap-y-2 px-5 pt-5 pb-7 md:grid-rows-[auto_auto_1fr] md:gap-x-10 md:gap-y-3 md:px-10 md:pt-8 md:pb-12">
           <section aria-labelledby="kontakt-daten" className="contents">
             <h2 id="kontakt-daten" className="text-20 font-bold md:text-24 gross:col-span-full">
               {t('kontaktdaten.titel')}
             </h2>
             <Marke name={tf('ort')} />
-            <ul className="col-span-2 flex flex-col gap-2 md:-mt-10 md:gap-3">
-              <li className={`${ZEILE} text-24 md:max-w-7/12 md:text-48`}>{tf('ort')}</li>
+            {/* Die Zeilen sind selbst Rasterplätze, damit die Marke neben ihnen steht */}
+            <ul className="contents *:col-span-2 gross:*:col-span-full">
+              <li className={`${ZEILE} col-span-1! text-24 text-balance md:max-w-180 md:text-48 gross:col-span-full!`}>{tf('ort')}</li>
               {adresse ? null : (
                 // Ein Brief ohne Anschrift: Die Zeile sagt offen, dass sie fehlt und wer sie nennt (Welle 21, B3)
-                <li className="flex min-h-12 items-center border-b-2 border-tinte/25 py-1 text-18 leading-snug text-balance md:max-w-7/12 md:text-20">
+                <li className="flex min-h-12 items-center border-b-2 border-tinte/25 py-1 text-18 leading-snug text-balance md:col-span-1! md:max-w-180 md:self-end md:text-20">
                   {/* Ein Kasten um den Satz: im Flex-Behälter verschluckt sonst jedes Einzelteil sein Leerzeichen */}
                   <span>{mitStrich(t('adresse.fehlt'))}</span>
                 </li>
@@ -120,7 +127,7 @@ export async function Umschlag({ kontakt }: { kontakt: SeitenInhalt<'kontakt'> }
                   <a
                     href={website.href}
                     rel="noopener noreferrer"
-                    className={`${ZEILE} flex items-center text-20 no-underline hover:border-koralle hover:text-koralle md:max-w-1/2 md:text-24`}
+                    className={`${ZEILE} text-20 no-underline hover:border-koralle hover:text-koralle md:max-w-1/2 md:text-24`}
                   >
                     {website.host}
                   </a>

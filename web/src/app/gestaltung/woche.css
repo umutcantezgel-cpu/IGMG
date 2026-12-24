@@ -100,13 +100,208 @@
 .woche-lang {
   display: none;
 }
+/*
+ * Gestufter Bogen: ein Zwickel links und rechts in der Farbe des Teppichs. `--r` rückt ihn nach innen, so steht hinter ihm derselbe
+ * noch einmal als Goldkante.
+ */
+.woche-nische::before,
+.woche-nische::after,
+.wochenbild-nische::before,
+.wochenbild-nische::after {
+  --r: 0px;
+  --stufen: polygon(
+    0 0,
+    calc(41% + var(--r)) 0,
+    calc(41% + var(--r)) calc(18% + var(--r)),
+    calc(32% + var(--r)) calc(18% + var(--r)),
+    calc(32% + var(--r)) calc(36% + var(--r)),
+    calc(23% + var(--r)) calc(36% + var(--r)),
+    calc(23% + var(--r)) calc(54% + var(--r)),
+    calc(15% + var(--r)) calc(54% + var(--r)),
+    calc(15% + var(--r)) calc(72% + var(--r)),
+    calc(7% + var(--r)) calc(72% + var(--r)),
+    calc(7% + var(--r)) calc(90% + var(--r)),
+    0 calc(90% + var(--r)),
+    0 100%,
+    0 0,
+    100% 0,
+    100% calc(90% + var(--r)),
+    calc(93% - var(--r)) calc(90% + var(--r)),
+    calc(93% - var(--r)) calc(72% + var(--r)),
+    calc(85% - var(--r)) calc(72% + var(--r)),
+    calc(85% - var(--r)) calc(54% + var(--r)),
+    calc(77% - var(--r)) calc(54% + var(--r)),
+    calc(77% - var(--r)) calc(36% + var(--r)),
+    calc(68% - var(--r)) calc(36% + var(--r)),
+    calc(68% - var(--r)) calc(18% + var(--r)),
+    calc(59% - var(--r)) calc(18% + var(--r)),
+    calc(59% - var(--r)) 0,
+    0 0
+  );
+}
+.woche-nische::before,
+.wochenbild-nische::before {
+  --r: 2px;
+}
+/*
+ * Telefon: der Teppich als Bild, dieselben sieben Nischen wie am Rechner. Längen zählen wie dort in Stunden (`--ab`, `--dauer`,
+ * `--stunde`), `--kopf` ist der Bogen mit der Lampe. Bei großer Schrift haben die Nischen keinen Platz, dann steht nur die Liste da.
+ */
+.wochenbild {
+  display: none;
+}
+@media (width < 48rem) {
+  .woche-strich,
+  .woche-skala {
+    display: none;
+  }
+}
+@media (19rem <= width < 48rem) {
+  .wochenbild {
+    --datum: 3.5rem;
+    --kopf: 3.5rem;
+    --feld: calc(var(--kopf) + var(--stunde) * var(--stunden) + 0.5rem);
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--spalten);
+  }
+  .wochenbild-himmel {
+    position: absolute;
+    inset: var(--datum) 0.125rem auto;
+    block-size: var(--feld);
+    overflow: clip;
+    background: var(--color-gruen-950);
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(to bottom, transparent 0 3px, color-mix(in oklab, var(--tag-tinte) 9%, transparent) 3px 4px);
+    }
+  }
+  /* Jedes Licht läuft weich über das davor */
+  .wochenbild-licht {
+    --a: var(--licht-1);
+    --b: var(--licht-2);
+    --weich: 1rem;
+    position: absolute;
+    inset: calc(var(--kopf) + var(--stunde) * var(--ab) - var(--weich)) 0 0;
+    background: linear-gradient(
+      transparent,
+      var(--a) calc(var(--weich) * 2),
+      var(--b) calc(var(--stunde) * var(--dauer) + var(--weich) * 2)
+    );
+    &:is([data-licht='ogle'], [data-licht='aksam']) {
+      --a: var(--licht-2);
+      --b: var(--licht-1);
+    }
+    &:first-child {
+      inset-block-start: 0;
+      background: linear-gradient(var(--a), var(--b) calc(var(--kopf) + var(--stunde) * var(--dauer)));
+    }
+  }
+  .wochenbild-tag {
+    position: relative;
+    min-inline-size: 0;
+    overflow: clip;
+  }
+  .wochenbild-nische {
+    position: relative;
+    block-size: var(--feld);
+    border-inline: 0.125rem solid var(--color-koralle);
+    box-shadow:
+      inset 1px 0 0 var(--color-gold),
+      inset -1px 0 0 var(--color-gold);
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -1px -1px auto;
+      block-size: 2.5rem;
+      background: var(--wolle);
+      clip-path: var(--stufen);
+    }
+    &::before {
+      inset: 0 0 auto;
+      background: var(--color-gold);
+    }
+    & > .woche-lampe {
+      display: block;
+      position: absolute;
+      z-index: 1;
+      inset: 0 0 auto;
+      margin-inline: auto;
+      block-size: 3.125rem;
+      &:not(.woche-lampe-an) {
+        opacity: 0.55;
+      }
+    }
+  }
+  /* Ein Termin an seiner Stunde; die Fläche zum Antippen ist die ganze Nische, bei mehreren am Tag teilen sie sich die */
+  .wochenbild-feld {
+    --rand: 0.125rem;
+    container-type: inline-size;
+    position: absolute;
+    z-index: 2;
+    inset-block-start: calc(var(--kopf) + var(--stunde) * var(--ab));
+    inset-inline-start: calc(var(--rand) + (100% - var(--rand) * 2) / var(--spuren) * var(--spur));
+    inline-size: calc((100% - var(--rand) * 2) / var(--spuren));
+    block-size: max(1.625rem, var(--stunde) * var(--dauer));
+    border: 1px solid var(--color-lampe);
+    font-size: var(--text-16);
+    line-height: 1.5rem;
+    letter-spacing: -0.02em;
+    text-align: center;
+    &[data-offen] {
+      border-block-end: 0;
+    }
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+    }
+    &:first-child::after {
+      inset-block-start: -30rem;
+    }
+    &:last-child::after {
+      inset-block-end: -30rem;
+    }
+    /* Zu schmal für „18:30“: Das Feld allein genügt */
+    @container (width < 2.65rem) {
+      & > span {
+        display: none;
+      }
+    }
+  }
+  .wochenbild-datum {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    block-size: var(--datum);
+    margin-inline: 0.125rem;
+    padding-block-start: 0.375rem;
+    line-height: 1.2;
+    container-type: inline-size;
+    & > b {
+      display: none;
+    }
+    @container (width >= 2.75rem) {
+      & > b {
+        display: block;
+      }
+      & > b + span {
+        display: none;
+      }
+    }
+  }
+}
 /* Tablet: Uhrzeit, Titel und Strich in einer Zeile – die Striche stehen untereinander wie ein Fahrplan */
 @media (48rem <= width < 80rem) {
   .woche-feld {
     margin-inline: 1.5rem;
   }
   .woche-tag {
-    grid-template-columns: 6.5rem minmax(0, 1fr);
+    /* Platz für „24 Heute“ und „24 Bugün“ in der hellen Fläche */
+    grid-template-columns: 7.5rem minmax(0, 1fr);
   }
   .woche-datum,
   .woche-tag:not(:has(.woche-termine)) .woche-datum {
@@ -147,7 +342,7 @@
     margin: 0;
   }
   .woche-skala {
-    padding-inline: calc(7rem + 1.125rem + var(--zeitspalte) + var(--spaltenfuge)) 1.125rem;
+    padding-inline: calc(8rem + 1.125rem + var(--zeitspalte) + var(--spaltenfuge)) 1.125rem;
     & > div {
       margin-inline-start: calc(60% + 0.4 * var(--spaltenfuge));
     }
@@ -270,41 +465,11 @@
       content: '';
       position: absolute;
       inset: -1px -1px auto;
-      --r: 0px;
       block-size: 3.5rem;
       background: var(--wolle);
-      clip-path: polygon(
-        0 0,
-        calc(41% + var(--r)) 0,
-        calc(41% + var(--r)) calc(18% + var(--r)),
-        calc(32% + var(--r)) calc(18% + var(--r)),
-        calc(32% + var(--r)) calc(36% + var(--r)),
-        calc(23% + var(--r)) calc(36% + var(--r)),
-        calc(23% + var(--r)) calc(54% + var(--r)),
-        calc(15% + var(--r)) calc(54% + var(--r)),
-        calc(15% + var(--r)) calc(72% + var(--r)),
-        calc(7% + var(--r)) calc(72% + var(--r)),
-        calc(7% + var(--r)) calc(90% + var(--r)),
-        0 calc(90% + var(--r)),
-        0 100%,
-        0 0,
-        100% 0,
-        100% calc(90% + var(--r)),
-        calc(93% - var(--r)) calc(90% + var(--r)),
-        calc(93% - var(--r)) calc(72% + var(--r)),
-        calc(85% - var(--r)) calc(72% + var(--r)),
-        calc(85% - var(--r)) calc(54% + var(--r)),
-        calc(77% - var(--r)) calc(54% + var(--r)),
-        calc(77% - var(--r)) calc(36% + var(--r)),
-        calc(68% - var(--r)) calc(36% + var(--r)),
-        calc(68% - var(--r)) calc(18% + var(--r)),
-        calc(59% - var(--r)) calc(18% + var(--r)),
-        calc(59% - var(--r)) 0,
-        0 0
-      );
+      clip-path: var(--stufen);
     }
     &::before {
-      --r: 2px;
       inset: 0 0 auto;
       background: var(--color-gold);
     }

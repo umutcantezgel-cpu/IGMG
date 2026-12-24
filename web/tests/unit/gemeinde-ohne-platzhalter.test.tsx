@@ -172,7 +172,8 @@ describe('/projekte', () => {
     expect(html).toContain(P.spenden.aufAnfrage);
     expect(html).toContain('href="/spenden"');
     expect(html).not.toContain('#spendenkonto"');
-    expect(html.match(/href="\/kontakt"/g)).toHaveLength(2);
+    // Ein Weg zum Kontakt genügt: Den Knopf „Kontakt aufnehmen“ gibt es nur neben einer Bankverbindung (Welle 22)
+    expect(html.match(/href="\/kontakt"/g)).toHaveLength(1);
     expect(html).not.toContain(P.bezeichnungen.gesammelt);
     expect(html).not.toContain('role="progressbar"');
     // Vom Aufruf bleibt der Satz ohne Platzhalter; der Dank (Ortsangabe fehlt) entfällt

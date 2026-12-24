@@ -42,9 +42,9 @@ function Nische({ feld, an, children }: { feld: string; an?: boolean; children: 
 
 /**
  * Was die Gemeinde bietet, als Reihenteppich (Saf, ADR 0055 Welle 9 und 15): Osmanische Moscheen legten Teppiche mit Nischen
- * Seite an Seite, für jeden Platz in der Reihe eine. In der ersten brennt die Ampel: Der Platz ist frei und führt zum Formular
+ * Seite an Seite, für jeden Platz in der Reihe eine. In einer brennt die Ampel: Der Platz ist frei und führt zum Formular
  * (`ziel`), daneben tragen vier Nischen die vier Angebote. Beim Laden rollt sich der Teppich einmal aus (`saf-fenster` und die
- * Rolle an seiner Kante); schmaler als 64rem läuft die Reihe nach rechts weiter.
+ * Rolle an seiner Kante); schmaler als 64rem läuft die Reihe nach rechts weiter und endet beim freien Platz.
  */
 export async function Safteppich({ titelId, ziel }: { titelId: string; ziel: string }) {
   const t = await getTranslations('mitglied');
@@ -56,7 +56,17 @@ export async function Safteppich({ titelId, ziel }: { titelId: string; ziel: str
             <div className="saf">
               <div className="saf-borte" aria-hidden />
               <ul aria-labelledby={titelId} className="saf-reihe haus-wisch grid gap-3 [--karte:68vw] lg:grid-cols-5">
-                <li className="relative">
+                {FELDER.map(({ schluessel, feld }) => (
+                  <li key={schluessel}>
+                    <Nische feld={cn(feld, 'text-weiss')}>
+                      <h3 className="text-24 leading-tight font-bold hyphens-auto lg:max-xl:text-20">
+                        {t(`vorteile.${schluessel}.titel`)}
+                      </h3>
+                      <p className="text-18 leading-normal text-pretty">{t(`vorteile.${schluessel}.text`)}</p>
+                    </Nische>
+                  </li>
+                ))}
+                <li className="relative lg:order-first">
                   <Nische feld="bg-lampe text-tinte" an>
                     <h3 className="text-30 leading-tight font-bold">{t('vorteile.platz.titel')}</h3>
                     <a
@@ -68,16 +78,6 @@ export async function Safteppich({ titelId, ziel }: { titelId: string; ziel: str
                     </a>
                   </Nische>
                 </li>
-                {FELDER.map(({ schluessel, feld }) => (
-                  <li key={schluessel}>
-                    <Nische feld={cn(feld, 'text-weiss')}>
-                      <h3 className="text-24 leading-tight font-bold hyphens-auto lg:max-xl:text-20">
-                        {t(`vorteile.${schluessel}.titel`)}
-                      </h3>
-                      <p className="text-18 leading-normal text-pretty">{t(`vorteile.${schluessel}.text`)}</p>
-                    </Nische>
-                  </li>
-                ))}
               </ul>
               <div className="saf-borte" aria-hidden />
             </div>

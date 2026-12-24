@@ -200,6 +200,21 @@
     var(--color-gold-tief)
   );
 }
+/* Schlussformel: mittig unter der Tafel, darunter läuft die Rolle leer aus */
+.silsile-dank {
+  display: flex;
+  max-width: 44rem;
+  margin: 3rem auto 0;
+  padding-block: 0 4rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  text-align: center;
+  @media (width >= 48rem) {
+    margin-top: 4rem;
+    padding-bottom: 6rem;
+  }
+}
 .silsile-kette {
   margin-top: 3rem;
 }

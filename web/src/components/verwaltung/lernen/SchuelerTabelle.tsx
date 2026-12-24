@@ -728,7 +728,7 @@ export function SchuelerTabelle({
   const exportHinweisId = `${kennung}-export`;
 
   return (
-    <div className="flex min-w-0 flex-col">
+    <div className="flex min-w-0 flex-col md:-mt-6">
       {/* Reiter wie unten in der Google-Tabelle; der gewählte geht in den Rücken des Klassenbuchs über */}
       <div role="tablist" aria-label={t('reiter.beschriftung')} className="relative flex gap-x-1 overflow-x-auto max-md:-mx-4 max-md:px-4">
         {reiterListe.map((r) => {
@@ -791,7 +791,7 @@ export function SchuelerTabelle({
               ref={werkzeuge}
               role="group"
               aria-label={t('werkzeuge.beschriftung')}
-              className="schuelerwerkzeug mt-4 flex items-center gap-2 lg:max-xl:flex-wrap"
+              className="schuelerwerkzeug mt-4 flex items-center gap-2 md:mt-2 lg:max-xl:flex-wrap"
             >
               <label className="relative flex min-w-0 flex-1 lg:max-xl:min-w-80">
                 <span className="sr-only">{t('suche.label')}</span>
@@ -930,7 +930,7 @@ export function SchuelerTabelle({
             ) : (
               <>
                 {/* Register auf der Tabellenkante, daneben die Treffer */}
-                <div className="schuelerregister mt-3 flex min-w-0 flex-col gap-x-6 gap-y-2 max-md:-mx-4 lg:flex-row-reverse lg:items-end lg:justify-between">
+                <div className="schuelerregister mt-3 flex min-w-0 flex-col gap-x-6 gap-y-2 max-md:-mx-4 md:mt-2 lg:flex-row-reverse lg:items-end lg:justify-between">
                   <div className="flex shrink-0 flex-wrap items-center gap-x-3 max-md:px-4 lg:justify-end lg:text-right">
                     <p role="status" className={cn('text-16 leading-tight text-tinte-2', !filterAktiv && 'max-md:sr-only')}>
                       {t('suche.treffer', { anzahl: sichtbar.length, gesamt: imReiterAlle.length, reiter: reiterName(ansicht.reiter) })}

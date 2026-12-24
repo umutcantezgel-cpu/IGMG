@@ -27,7 +27,6 @@ export async function HutbaKarte({
   sprache,
   stufe = 'h3',
   id = 'hutba-titel',
-  glasur = 'tuerkis',
   knapp = false,
   className,
 }: {
@@ -35,7 +34,6 @@ export async function HutbaKarte({
   sprache: Locale;
   stufe?: 'h2' | 'h3';
   id?: string;
-  glasur?: 'tuerkis' | 'koralle';
   /** Startseite: ohne Kennung und Hinweis, der Abschnitt daneben sagt es schon */
   knapp?: boolean;
   className?: string;
@@ -53,7 +51,6 @@ export async function HutbaKarte({
   return (
     <article aria-labelledby={id} className={cn('@container', className)}>
       <Tafel
-        glasur={glasur}
         className={knapp ? '[&>div]:py-6 md:[&>div]:py-7 lg:[&>figcaption]:py-1.5' : undefined}
         guertel={
           <>

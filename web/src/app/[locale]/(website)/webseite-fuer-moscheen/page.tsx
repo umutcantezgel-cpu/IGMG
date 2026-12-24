@@ -1,4 +1,4 @@
-import { ArrowRight, Calendar, Clock, GraduationCap, HandCoins, Mail, Newspaper } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { FormularInsel } from '@/components/formular/FormularInsel';
@@ -12,6 +12,7 @@ import { Lichtgruss } from '@/components/website/moschee-anfrage/Lichtgruss';
 import { Namensfliesen } from '@/components/website/moschee-anfrage/Namensfliesen';
 import { Schaufenster } from '@/components/website/moschee-anfrage/Schaufenster';
 import { SechsHimmel } from '@/components/website/moschee-anfrage/SechsHimmel';
+import { Ding } from '@/components/website/ornament/Dinge';
 import { Seitenrahmen } from '@/components/website/Seitenrahmen';
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
@@ -25,12 +26,12 @@ export const ensureStatic = 'navigation';
  * (`moscheeAnfrage.anforderung`); Funktionen ohne öffentliche Seite stehen nur im Formular.
  */
 const FUNKTIONEN = [
-  { schluessel: 'prayer-times', ziel: '/gebetszeiten', Icon: Clock },
-  { schluessel: 'events', ziel: '/veranstaltungen', Icon: Calendar },
-  { schluessel: 'news', ziel: '/nachrichten', Icon: Newspaper },
-  { schluessel: 'education', ziel: '/bildung/korankurse', Icon: GraduationCap },
-  { schluessel: 'donations', ziel: '/spenden', Icon: HandCoins },
-  { schluessel: 'contact', ziel: '/kontakt', Icon: Mail },
+  { schluessel: 'prayer-times', ziel: '/gebetszeiten', ding: 'uhr' },
+  { schluessel: 'events', ziel: '/veranstaltungen', ding: 'kalender' },
+  { schluessel: 'news', ziel: '/nachrichten', ding: 'handschrift' },
+  { schluessel: 'education', ziel: '/bildung/korankurse', ding: 'buch' },
+  { schluessel: 'donations', ziel: '/spenden', ding: 'sadakastein' },
+  { schluessel: 'contact', ziel: '/kontakt', ding: 'brief' },
 ] as const;
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -65,13 +66,13 @@ export default async function WebseiteFuerMoscheenSeite() {
             <p className="text-20 leading-einleitung text-pretty text-tinte-2">{t('schau.funktionenText')}</p>
           </div>
           <ul className="border-b-2 border-tinte">
-            {FUNKTIONEN.map(({ schluessel, ziel, Icon }) => (
+            {FUNKTIONEN.map(({ schluessel, ziel, ding }) => (
               <li key={schluessel} className="border-t-2 border-tinte">
                 <Link
                   href={ziel}
-                  className="group flex min-h-20 druck items-center gap-5 py-4 font-display text-24 leading-tight font-bold text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-950 hover:text-weiss md:-mx-4 md:px-4 md:text-36"
+                  className="flex min-h-20 druck items-center gap-5 py-3 font-display text-24 leading-tight font-bold text-tinte no-underline transition-colors duration-(--dauer-rueckmeldung) hover:bg-gruen-950 hover:text-weiss md:-mx-4 md:px-4 md:text-36"
                 >
-                  <Icon aria-hidden className="size-9 shrink-0 text-gruen-700 group-hover:text-gold" />
+                  <Ding name={ding} className="size-11 shrink-0 md:size-14" />
                   <span className="min-w-0 flex-1 text-balance">{t(`anforderung.${schluessel}`)}</span>
                   <ArrowRight aria-hidden className="size-7 shrink-0" />
                 </Link>

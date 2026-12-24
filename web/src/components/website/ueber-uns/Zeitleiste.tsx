@@ -96,7 +96,8 @@ function himmelsfolge(n: number): { zeit: Tageszeit; style: CSSProperties }[] {
 /**
  * „Weg der Gemeinde“ (ADR 0055): eine Straße, an der man beim Rollen entlanggeht – jede Station ein gezeichnetes Bild auf
  * derselben Bodenlinie, von Station zu Station größer, der Himmel darüber geht von der Nacht in den Tag. Die Geschichte
- * „begann im Keller eines Hauses“: Darum brennt am Anfang nur unter dem Boden Licht; am Ende steht das offene Tor. Hinterlegt
+ * „begann im Keller eines Hauses“: Darum geht unter dem Boden zuerst eine Lampe an. Ihr Licht steigt auf die Straße, läuft beim Rollen
+ * mit, zündet an jeder Station den Stern und die Fenster an und wird am Ende die Lampe im offenen Tor (`reise-lichtlauf`). Hinterlegt
  * die Gemeinde ein Foto, steht es im Bogen statt der Zeichnung (`Reisebilder`). Ohne Rollsteuerung oder mit reduzierter
  * Bewegung stehen die Stationen untereinander (`reise.css`). Platzhalter der Gemeinde „[…]“ erscheinen nicht: Eine Marke oder ein Ort, die noch Platzhalter sind,
  * entfallen; Stationen ohne Titel gibt die Seite nicht herein (`stationsTitel`).
@@ -119,6 +120,7 @@ export function Zeitleiste({ eintraege, sprache }: { eintraege: Eintrag[]; sprac
           {[1, 2, 3].map((reihe) => (
             <span key={reihe} data-reihe={reihe} className="reise-pflaster" />
           ))}
+          <span className="reise-spur" />
         </span>
         <ol className="arkade-weg">
           {eintraege.map((e, i) => {
@@ -141,7 +143,7 @@ export function Zeitleiste({ eintraege, sprache }: { eintraege: Eintrag[]; sprac
                 data-himmel={himmel}
                 data-dunkel={dunkel ? '' : undefined}
                 className={cn('arkade-joch relative', dunkel && 'text-weiss')}
-                style={{ '--b': b.toFixed(3) } as CSSProperties}
+                style={{ '--b': b.toFixed(3), '--i': i } as CSSProperties}
               >
                 <div className="arkade-text flex min-w-0 flex-col gap-2 md:gap-3">
                   {/* Das Jahr steht groß im Boden unter der Station; der Titel nennt es für Hilfstechnik noch einmal */}
@@ -199,24 +201,35 @@ export function Zeitleiste({ eintraege, sprache }: { eintraege: Eintrag[]; sprac
                 </div>
                 {/* Stern auf der Bodenlinie, am Fuß der Station */}
                 <span aria-hidden className="arkade-stern flex size-12 items-center justify-center md:size-16">
-                  <Achtstern viewBox="3.5 3.5 17 17" className={cn('absolute inset-0 size-full', ziel ? 'fill-koralle' : 'fill-gold')} />
+                  <Achtstern
+                    viewBox="3.5 3.5 17 17"
+                    className={cn('absolute inset-0 size-full', ziel ? 'fill-koralle' : 'fill-gold-tief')}
+                  />
+                  {ziel ? null : <Achtstern viewBox="3.5 3.5 17 17" className="reise-stern-an absolute inset-0 size-full fill-gold" />}
                   <Icon className={cn('relative size-5 md:size-7', ziel ? 'stroke-weiss' : 'stroke-tinte')} />
                 </span>
               </li>
             );
           })}
         </ol>
+        {/* Das Licht aus dem Keller: läuft auf der Bodenlinie mit und wird am Ende die Lampe im Tor */}
+        <span aria-hidden className="reise-lichtlauf">
+          <Achtstern viewBox="3.5 3.5 17 17" />
+        </span>
         <Wegrand />
       </div>
     </div>
   );
 }
 
-/** Offenes Tor: zwei aufgeschlagene Holzflügel, dahinter Licht */
+/** Offenes Tor: zwei aufgeschlagene Holzflügel, dahinter der Raum, erst dunkel, dann im Licht (`reise-tor-an`) */
 function OffenesTor() {
   return (
-    <span aria-hidden className="absolute inset-0 block bg-lampe">
-      <Torblick />
+    <span aria-hidden className="absolute inset-0 block">
+      <Torblick dunkel />
+      <span className="reise-tor-an absolute inset-0 block bg-lampe">
+        <Torblick />
+      </span>
       {(['links', 'rechts'] as const).map((seite) => (
         <span key={seite} data-seite={seite} className="arkade-fluegel absolute inset-y-0 block w-1/2 bg-gruen-950">
           <Holzfeld id={`arkade-${seite}`} groesse={190} className="size-full" />

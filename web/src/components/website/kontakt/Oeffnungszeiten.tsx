@@ -22,8 +22,8 @@ function teile(text: string): [gross: string, klein: string] {
 /**
  * Öffnungszeiten als Tür (ADR 0055): Zweiflügelige Kündekâri-Tür im Kielbogen. Sie steht offen, wenn gerade geöffnet ist,
  * sonst ist sie zu – den Stand rechnet `JetztGeoeffnet` im Browser und trägt ihn als `data-offen`, die Tür folgt in
- * `gestaltung/kontakt.css`. Ohne Skript steht sie einen Spalt offen. Der Stand steht immer auch als Text daneben.
- * Am Telefon stehen hier nur die Zeiten: Tür und Stand hat der Besuchsweg direkt darüber schon gezeigt (Welle 21, B3).
+ * `gestaltung/kontakt.css`. Ohne Skript steht sie einen Spalt offen. Den Stand nennt als Text der Besuchsweg direkt darüber,
+ * hier stehen die Zeiten (Welle 22, C3); am Telefon entfällt auch die Tür.
  */
 export async function Oeffnungszeiten({ kontakt }: { kontakt: SeitenInhalt<'kontakt'> }) {
   const sprache = (await getLocale()) as Locale;
@@ -45,16 +45,13 @@ export async function Oeffnungszeiten({ kontakt }: { kontakt: SeitenInhalt<'kont
       <span aria-hidden className="zeittuer-boden max-md:hidden" />
       <div className="mx-auto grid max-w-(--container-inhalt) items-end gap-x-16 gap-y-10 px-4 pt-abschnitt max-md:pt-10 max-md:pb-6 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-x-10 md:px-8 lg:gap-x-16">
         <div className="flex flex-col gap-3 self-center md:col-start-2 md:row-start-1 md:gap-5 md:pb-28 lg:pb-36">
-          <h2 id="kontakt-oeffnungszeiten" className="text-24 leading-tight font-bold">
+          <h2 id="kontakt-oeffnungszeiten" className="text-24 leading-tight font-bold md:text-display-1 md:leading-none">
             {t('oeffnungszeiten.titel')}
           </h2>
           {zeitraeume.length ? (
-            <p className="flex flex-wrap items-baseline gap-x-4 font-display text-display-1 leading-none! font-bold max-md:hidden">
-              <span className="text-[0.5em] font-medium">{tf('jetzt')}</span>
-              <strong className="[&_svg]:hidden">
-                <JetztGeoeffnet zeitraeume={zeitraeume} geoeffnet={tf('geoeffnet')} geschlossen={tf('geschlossen')} />
-              </strong>
-            </p>
+            <span hidden>
+              <JetztGeoeffnet zeitraeume={zeitraeume} geoeffnet={tf('geoeffnet')} geschlossen={tf('geschlossen')} />
+            </span>
           ) : null}
           <dl className="flex flex-col md:mt-4">
             {zeiten.map((z, i) => {

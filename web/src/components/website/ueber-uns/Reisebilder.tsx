@@ -11,10 +11,16 @@ import type { Symbolschluessel } from '@/lib/validierung/seiteninhalte/ueber-uns
  * die Fotos dort. Zeichenfläche 480 breit, Boden bei 480; der Keller liegt darunter (bis 660). Rein dekorativ.
  */
 
-/** Rechteckfenster mit Kreuz; `an`: Lampenlicht dahinter */
+/**
+ * Jede Szene gibt es dunkel und, als eigene Lage genau darüber, mit Licht (`licht`): Kommt der Läufer der Fahrt an der Station
+ * vorbei, blendet die obere Lage ein (`reise-an` in `reise.css`). Ohne Rollsteuerung brennt überall Licht.
+ */
+
+/** Rechteckfenster mit Kreuz; `an`: Lampenlicht dahinter, mit einem Hof um den Rahmen */
 function Fenster({ x, y, b = 40, h = 54, an = false }: { x: number; y: number; b?: number; h?: number; an?: boolean }) {
   return (
     <>
+      {an ? <rect x={x - 16} y={y - 16} width={b + 32} height={h + 32} rx="8" className="fill-lampe opacity-25" /> : null}
       <rect x={x - 5} y={y - 5} width={b + 10} height={h + 10} className="fill-minze" />
       <rect x={x} y={y} width={b} height={h} className={an ? 'fill-lampe' : 'fill-gruen-950'} />
       <Linie d={`M${x + b / 2} ${y}V${y + h}M${x} ${y + h * 0.4}H${x + b}`} f="stroke-minze" b={3} />
@@ -22,16 +28,23 @@ function Fenster({ x, y, b = 40, h = 54, an = false }: { x: number; y: number; b
   );
 }
 
-/** Bogenfenster mit Sternengitter */
-function Bogenfenster({ x, y, b, h, glas }: { x: number; y: number; b: number; h: number; glas: string }) {
+type Bogenmass = { x: number; y: number; b: number; h: number };
+
+/** Sterne im Gitter eines Bogenfensters, von unten gezählt; `ab` lässt die unteren weg, wenn etwas davor steht */
+function Fenstersterne({ x, y, b, h, f, ab = 0 }: Bogenmass & { f: string; ab?: number }) {
   const n = Math.round((h - b * 0.5) / (b * 0.62));
+  return Array.from({ length: n - ab }, (_, i) => (
+    <Stern key={i} x={x + b / 2} y={y + h - b * 0.36 - (i + ab) * b * 0.62} r={b * 0.27} f={f} />
+  ));
+}
+
+/** Bogenfenster mit Sternengitter */
+function Bogenfenster({ x, y, b, h, glas }: Bogenmass & { glas: string }) {
   return (
     <>
       <path d={kiel(x - 7, y - 10, b + 14, h + 10)} className="fill-gold" />
       <path d={kiel(x, y, b, h)} className={glas} />
-      {Array.from({ length: n }, (_, i) => (
-        <Stern key={i} x={x + b / 2} y={y + h - b * 0.36 - i * b * 0.62} r={b * 0.27} f="fill-lampe" />
-      ))}
+      <Fenstersterne x={x} y={y} b={b} h={h} f="fill-gruen-950/45" />
       <path d={`M${x - 12} ${y + h}H${x + b + 12}v8H${x - 12}z`} className="fill-minze" />
     </>
   );
@@ -62,7 +75,7 @@ const Ding = ({ x, y, g, children }: { x: number; y: number; g: number; children
   </svg>
 );
 
-/** 1 · Ein Haus bei Nacht, alle Fenster dunkel – nur im Keller brennt Licht: Teppich, Regal, Lampe */
+/** 1 · Ein Haus bei Nacht, alle Fenster dunkel; unter dem Boden liegt ein Kellerraum */
 const keller = (
   <>
     <rect x="318" y="60" width="34" height="90" className="fill-salbei" />
@@ -80,6 +93,15 @@ const keller = (
     <path d="M200 472h80v8h-80z" className="fill-minze" />
     {/* Der Keller im Schnitt */}
     <path d="M60 480H420V652a8 8 0 0 1-8 8H68a8 8 0 0 1-8-8z" className="fill-zypresse" />
+    <path d="M84 496H396V636H84z" className="fill-gruen-950" />
+    <path d="M226 536h28l7 22a21 16 0 0 1-42 0z" className="fill-gold-tief" />
+    <Linie d="M108 548h62M108 588h62M240 496v40" f="stroke-gruen-800" b={5} />
+    <path d="M84 616H396V636H84z" className="fill-gruen-800" />
+  </>
+);
+/** Im Keller geht die Lampe an: Teppich, Regal, Nische – hier beginnt die Geschichte und mit ihr das Licht der Fahrt */
+const kellerlicht = (
+  <>
     <path d="M84 496H396V636H84z" className="fill-lampe" />
     <path d="M84 496H396V506H84z" className="fill-gold" />
     <Linie d="M240 506v28" f="stroke-gruen-950" b={3} />
@@ -99,32 +121,45 @@ const keller = (
   </>
 );
 
-/** 2 · Ein größeres Haus: Unten ist jetzt Licht, über der Tür hängt eine Lampe */
+/** 2 · Ein größeres Haus, über der Tür hängt eine Lampe */
 const haus = (
   <>
     <rect x="112" y="46" width="36" height="86" className="fill-minze" />
     <path d="M60 176H420V480H60z" className="fill-weiss" />
     <path d="M240 176H420V480H240z" className="dinge-schatten" />
     <Dach m={240} y={30} b={428} h={146} f="fill-koralle" />
-    <path d={kiel(222, 92, 36, 62)} className="fill-lampe" />
+    <path d={kiel(222, 92, 36, 62)} className="fill-gruen-950" />
     <Fenster x={96} y={220} />
-    <Fenster x={174} y={220} an />
+    <Fenster x={174} y={220} />
     <Fenster x={266} y={220} />
-    <Fenster x={344} y={220} an />
+    <Fenster x={344} y={220} />
     <path d="M60 312H420v12H60z" className="fill-gruen-700" />
-    <Fenster x={92} y={356} b={60} h={66} an />
-    <Fenster x={328} y={356} b={60} h={66} an />
+    <Fenster x={92} y={356} b={60} h={66} />
+    <Fenster x={328} y={356} b={60} h={66} />
     <path d={kiel(190, 330, 100, 150)} className="fill-gruen-700" />
-    <path d={kiel(200, 344, 80, 136)} className="fill-lampe" />
+    <path d={kiel(200, 344, 80, 136)} className="fill-gruen-950" />
     <path d="M200 382l24 10V480H200z" className="fill-koralle" />
     <path d="M280 382l-24 10V480h24z" className="fill-koralle" />
+    <path d="M176 472h128v8H176z" className="fill-minze" />
+  </>
+);
+const hauslicht = (
+  <>
+    <path d={kiel(222, 92, 36, 62)} className="fill-lampe" />
+    <Fenster x={174} y={220} an />
+    <Fenster x={344} y={220} an />
+    <Fenster x={92} y={356} b={60} h={66} an />
+    <Fenster x={328} y={356} b={60} h={66} an />
+    <path d={kiel(200, 344, 80, 128)} className="fill-lampe" />
+    <path d="M200 382l24 10V472H200z" className="fill-koralle" />
+    <path d="M280 382l-24 10V472h24z" className="fill-koralle" />
     <Schein x={240} y={392} r={26} />
     <path d="M234 380h12l5 14a11 10 0 0 1-22 0z" className="fill-gold" />
-    <path d="M176 472h128v8H176z" className="fill-minze" />
   </>
 );
 
 /** 3 · Halle mit drei hohen Fenstern: Platz für viele */
+const HALLENFENSTER: readonly Bogenmass[] = [42, 130, 376].map((x) => ({ x, y: 258, b: 62, h: 158 }));
 const halle = (
   <>
     <path d="M8 196H472V480H8z" className="fill-weiss" />
@@ -147,8 +182,28 @@ const halle = (
     <path d="M8 456H222v24H8zM354 456H472v24H354z" className="fill-minze" />
   </>
 );
+/** Die Sterne im Gitter leuchten, und durch den Türspalt fällt Licht */
+const hallenlicht = (
+  <>
+    {HALLENFENSTER.map((m) => (
+      <Fenstersterne key={m.x} {...m} f="fill-lampe" />
+    ))}
+    <path d="M285 296h6V480h-6z" className="fill-lampe" />
+  </>
+);
 
 /** 4 · Ein Fest im Freien: Lichterkette, Zelt, gedeckter Tisch */
+const LATERNEN = [
+  [66, 142, 'fill-koralle'],
+  [116, 164, 'fill-gold'],
+  [168, 168, 'fill-gruen-700'],
+  [222, 157, 'fill-koralle'],
+  [276, 137, 'fill-gold'],
+  [334, 130, 'fill-gruen-700'],
+  [394, 127, 'fill-koralle'],
+] as const;
+const laternen = LATERNEN.map(([x, y, f]) => <path key={x} d={`M${x - 8} ${y}h16v6l8 10v14l-8 10h-16l-8-10v-14l8-10z`} className={f} />);
+const laternenkerne = LATERNEN.map(([x, y]) => `M${x - 6} ${y + 14}h12v18h-12z`).join('');
 const fest = (
   <>
     <Ding x={4} y={480} g={250}>
@@ -158,23 +213,8 @@ const fest = (
     <Stern x={20} y={88} r={15} f="fill-gold" />
     <Stern x={460} y={88} r={15} f="fill-gold" />
     <Linie d="M20 104Q130 208 240 150T460 104" f="stroke-gruen-950" b={3} />
-    {(
-      [
-        [66, 142, 'fill-koralle'],
-        [116, 164, 'fill-gold'],
-        [168, 168, 'fill-gruen-700'],
-        [222, 157, 'fill-koralle'],
-        [276, 137, 'fill-gold'],
-        [334, 130, 'fill-gruen-700'],
-        [394, 127, 'fill-koralle'],
-      ] as const
-    ).map(([x, y, f]) => (
-      <g key={x}>
-        <Schein x={x} y={y + 24} r={24} />
-        <path d={`M${x - 8} ${y}h16v6l8 10v14l-8 10h-16l-8-10v-14l8-10z`} className={f} />
-        <path d={`M${x - 6} ${y + 14}h12v18h-12z`} className="fill-lampe" />
-      </g>
-    ))}
+    {laternen}
+    <path d={laternenkerne} className="fill-gruen-950/45" />
     <path d="M214 372H466V480H450V392H230V480H214z" className="fill-gruen-950" />
     <path
       d="M204 360H476V426l-17 14-17-14-17 14-17-14-17 14-17-14-17 14-17-14-17 14-17-14-17 14-17-14-17 14-17-14-17 14-17-14z"
@@ -193,7 +233,27 @@ const fest = (
   </>
 );
 
+const festlicht = (
+  <>
+    {LATERNEN.map(([x, y]) => (
+      <Schein key={x} x={x} y={y + 24} r={30} />
+    ))}
+    {laternen}
+    <path d={laternenkerne} className="fill-lampe" />
+  </>
+);
+
 /** 5 · Offene Tür: Der Teppich liegt bis auf den Hof, die Schuhe stehen davor */
+const tuerfluegel = (
+  <>
+    <path d="M134 322L176 350V480H134z" className="fill-koralle" />
+    <path d="M346 322L304 350V480h42z" className="fill-koralle" />
+    <Stern x={155} y={412} r={13} f="fill-gold" />
+    <Stern x={325} y={412} r={13} f="fill-gold" />
+    <path d="M196 456H284L330 480H150z" className="fill-gruen-800" />
+    <Linie d="M194 464H286M174 474H306" f="stroke-gold" b={2.5} />
+  </>
+);
 const offen = (
   <>
     <path d="M24 130H456V480H24z" className="fill-minze" />
@@ -205,18 +265,11 @@ const offen = (
     ))}
     <path d={kiel(112, 186, 256, 294)} className="fill-gruen-950" />
     <path d={kiel(126, 208, 228, 272)} className="fill-gold" />
-    <path d={kiel(134, 220, 212, 260)} className="fill-lampe" />
-    <Schein x={240} y={318} r={64} />
-    <Linie d="M240 222v74" f="stroke-gold" b={3} />
-    <path d="M222 296h36l10 30a28 22 0 0 1-56 0z" className="fill-gold" />
-    <path d={kiel(206, 372, 68, 90)} className="fill-gruen-700" />
-    <path d={kiel(216, 388, 48, 74)} className="fill-minze" />
-    <path d="M134 322L176 350V480H134z" className="fill-koralle" />
-    <path d="M346 322L304 350V480h42z" className="fill-koralle" />
-    <Stern x={155} y={412} r={13} f="fill-gold" />
-    <Stern x={325} y={412} r={13} f="fill-gold" />
-    <path d="M196 456H284L330 480H150z" className="fill-gruen-800" />
-    <Linie d="M194 464H286M174 474H306" f="stroke-gold" b={2.5} />
+    <path d={kiel(134, 220, 212, 260)} className="fill-gruen-950" />
+    <Linie d="M240 222v74" f="stroke-gold-tief" b={3} />
+    <path d="M222 296h36l10 30a28 22 0 0 1-56 0z" className="fill-gold-tief" />
+    <path d={kiel(206, 372, 68, 90)} className="fill-gruen-800" />
+    {tuerfluegel}
     <Ding x={16} y={480} g={110}>
       {laterne}
     </Ding>
@@ -228,7 +281,20 @@ const offen = (
   </>
 );
 
+const offenlicht = (
+  <>
+    <path d={kiel(134, 220, 212, 260)} className="fill-lampe" />
+    <Schein x={240} y={318} r={64} />
+    <Linie d="M240 222v74" f="stroke-gold" b={3} />
+    <path d="M222 296h36l10 30a28 22 0 0 1-56 0z" className="fill-gold" />
+    <path d={kiel(206, 372, 68, 90)} className="fill-gruen-700" />
+    <path d={kiel(216, 388, 48, 74)} className="fill-minze" />
+    {tuerfluegel}
+  </>
+);
+
 /** 6 · Umzug: Handkarren mit Kisten, eingerolltem Teppich und Lampe vor dem neuen Haus */
+const deichsel = <Linie d="M258 434L330 398" f="stroke-gruen-950" b={8} />;
 const umzug = (
   <>
     <path d="M150 150H470V480H150z" className="fill-weiss" />
@@ -238,7 +304,7 @@ const umzug = (
     <Bogenfenster x={184} y={206} b={58} h={120} glas="fill-salbei" />
     <Bogenfenster x={378} y={206} b={58} h={120} glas="fill-salbei" />
     <path d={kiel(266, 196, 88, 284)} className="fill-gruen-950" />
-    <path d={kiel(275, 212, 70, 268)} className="fill-lampe" />
+    <path d={kiel(275, 212, 70, 268)} className="fill-gruen-800" />
     <path d="M275 256l22 12V480h-22z" className="fill-salbei" />
     {/* Karren */}
     <path d="M36 280h86v76H36z" className="fill-gold" />
@@ -257,7 +323,7 @@ const umzug = (
     <circle cx="254" cy="275" r="14" className="fill-gruen-950" />
     <circle cx="254" cy="275" r="8" className="fill-koralle" />
     <path d="M8 428H258v12H8z" className="fill-gruen-950" />
-    <Linie d="M258 434L330 398" f="stroke-gruen-950" b={8} />
+    {deichsel}
     {[70, 196].map((x) => (
       <g key={x}>
         <circle cx={x} cy="450" r="30" className="fill-gruen-950" />
@@ -269,13 +335,24 @@ const umzug = (
   </>
 );
 
-/** Szene samt dem, was sie am Boden braucht: `tuer` = Mitte und Breite des Wegs vor der Tür, `fuss` = Kanten, die Schatten werfen */
-type Szene = { bild: ReactNode; tuer?: readonly [number, number]; fuss: readonly [number, number] };
-const HAUS: Szene = { bild: haus, tuer: [240, 128], fuss: [60, 420] };
-const HALLE: Szene = { bild: halle, tuer: [288, 124], fuss: [8, 472] };
-const OFFEN: Szene = { bild: offen, tuer: [240, 180], fuss: [24, 456] };
-const UMZUG: Szene = { bild: umzug, tuer: [310, 88], fuss: [150, 470] };
-const FEST: Szene = { bild: fest, fuss: [6, 466] };
+/** Vor dem linken Fenster steht der Karren: Dort leuchtet nur der oberste Stern */
+const umzugslicht = (
+  <>
+    <Fenstersterne x={184} y={206} b={58} h={120} f="fill-lampe" ab={2} />
+    <Fenstersterne x={378} y={206} b={58} h={120} f="fill-lampe" />
+    <path d={kiel(275, 212, 70, 268)} className="fill-lampe" />
+    <path d="M275 256l22 12V480h-22z" className="fill-salbei" />
+    {deichsel}
+  </>
+);
+
+/** Szene samt dem, was sie am Boden braucht: `licht` = die Lage mit Licht, `tuer` = Mitte und Breite des Wegs vor der Tür, `fuss` = Kanten, die Schatten werfen */
+type Szene = { bild: ReactNode; licht: ReactNode; tuer?: readonly [number, number]; fuss: readonly [number, number] };
+const HAUS: Szene = { bild: haus, licht: hauslicht, tuer: [240, 128], fuss: [60, 420] };
+const HALLE: Szene = { bild: halle, licht: hallenlicht, tuer: [288, 124], fuss: [8, 472] };
+const OFFEN: Szene = { bild: offen, licht: offenlicht, tuer: [240, 180], fuss: [24, 456] };
+const UMZUG: Szene = { bild: umzug, licht: umzugslicht, tuer: [310, 88], fuss: [150, 470] };
+const FEST: Szene = { bild: fest, licht: festlicht, fuss: [6, 466] };
 
 /** Welche Szene zu welchem Zeichen der Verwaltung gehört; kommt ein Zeichen öfter vor, wechselt das Bild */
 const SZENEN: Record<Symbolschluessel, readonly Szene[]> = {
@@ -291,7 +368,8 @@ const SZENEN: Record<Symbolschluessel, readonly Szene[]> = {
 export function Reisebild({ symbol, wievielte, keller: unten }: { symbol: Symbolschluessel; wievielte: number; keller: boolean }) {
   const bilder = SZENEN[symbol];
   const szene = bilder[wievielte % bilder.length];
-  const { bild, tuer, fuss } = szene;
+  const { bild, licht, tuer, fuss } = szene;
+  const flaeche = unten ? '0 0 480 660' : '0 0 480 480';
   return (
     <>
       {unten ? null : (
@@ -304,8 +382,11 @@ export function Reisebild({ symbol, wievielte, keller: unten }: { symbol: Symbol
           />
         </>
       )}
-      <svg viewBox={unten ? '0 0 480 660' : '0 0 480 480'} aria-hidden="true" className="reise-bild">
+      <svg viewBox={flaeche} aria-hidden="true" className="reise-bild">
         {unten ? keller : bild}
+      </svg>
+      <svg viewBox={flaeche} aria-hidden="true" className="reise-an">
+        {unten ? kellerlicht : licht}
       </svg>
     </>
   );
@@ -529,22 +610,26 @@ export function Torrahmen() {
   );
 }
 
-/** Blick durch das offene Tor: dieselbe Lampe und dieselbe Nische wie am Anfang im Keller, nur groß */
-export function Torblick() {
+/**
+ * Blick durch das offene Tor: dieselbe Lampe und dieselbe Nische wie am Anfang im Keller, nur groß. `dunkel` ist der Raum, bevor
+ * das Licht hereinkommt.
+ */
+export function Torblick({ dunkel = false }: { dunkel?: boolean }) {
+  const f = (hell: string, nacht = 'fill-gruen-800') => (dunkel ? nacht : hell);
   return (
     <svg viewBox="0 0 340 500" preserveAspectRatio="none" aria-hidden="true" className="absolute inset-0 size-full">
-      <Linie d="M170 0V96" f="stroke-gold" b={4} />
-      <Schein x={170} y={140} r={78} />
-      <path d="M146 96h48l14 44a38 30 0 0 1-76 0z" className="fill-gold" />
-      <path d={kiel(92, 214, 156, 196)} className="fill-gold" />
-      <path d={kiel(100, 226, 140, 184)} className="fill-gruen-700" />
-      <path d={kiel(118, 256, 104, 154)} className="fill-minze" />
+      <Linie d="M170 0V96" f={dunkel ? 'stroke-gold-tief' : 'stroke-gold'} b={4} />
+      {dunkel ? null : <Schein x={170} y={140} r={78} />}
+      <path d="M146 96h48l14 44a38 30 0 0 1-76 0z" className={f('fill-gold', 'fill-gold-tief')} />
+      <path d={kiel(92, 214, 156, 196)} className={f('fill-gold')} />
+      <path d={kiel(100, 226, 140, 184)} className={f('fill-gruen-700', 'fill-gruen-950')} />
+      <path d={kiel(118, 256, 104, 154)} className={f('fill-minze')} />
       <path d={kiel(132, 280, 76, 130)} className="fill-gruen-950" />
-      <Stern x={170} y={330} r={17} f="fill-gold" />
-      <path d="M0 410H340V500H0z" className="fill-koralle" />
+      <Stern x={170} y={330} r={17} f={f('fill-gold', 'fill-gold-tief')} />
+      <path d="M0 410H340V500H0z" className={f('fill-koralle')} />
       <path d={reihe(9, (i) => kiel(2 + i * 38, 414, 32, 24))} className="fill-gruen-950" />
-      <path d={reihe(7, (i) => kiel(-4 + i * 51, 444, 44, 40))} className="fill-gruen-700" />
-      <path d="M0 408H340v5H0zM0 440H340v3H0zM0 487H340v13H0z" className="fill-gold" />
+      <path d={reihe(7, (i) => kiel(-4 + i * 51, 444, 44, 40))} className={f('fill-gruen-700', 'fill-gruen-950')} />
+      <path d="M0 408H340v5H0zM0 440H340v3H0zM0 487H340v13H0z" className={f('fill-gold', 'fill-gold-tief')} />
     </svg>
   );
 }

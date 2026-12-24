@@ -49,7 +49,8 @@ export default async function MitgliedWerdenSeite() {
         titel={t('titel')}
         untertitel={t('untertitel')}
         oben={
-          <Link href="/" className={RUECKWEG}>
+          // Am Telefon führt schon der Weg gleich darüber zur Startseite
+          <Link href="/" className={`${RUECKWEG} max-md:hidden`}>
             <ArrowLeft aria-hidden="true" className="size-5" />
             {t('zurueck')}
           </Link>

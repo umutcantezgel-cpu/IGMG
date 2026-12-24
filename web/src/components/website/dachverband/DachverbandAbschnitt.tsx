@@ -137,7 +137,7 @@ export async function DachverbandAbschnitt(props: Variante) {
           zielText={t('abschnitt.mehrIgmg')}
           className="lg:grid-cols-1"
         />
-        <HutbaKarte eintrag={hutba} sprache={sprache} glasur="koralle" knapp />
+        <HutbaKarte eintrag={hutba} sprache={sprache} knapp />
       </div>
     </section>
   );

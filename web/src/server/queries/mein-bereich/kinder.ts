@@ -10,6 +10,16 @@ import type { GruppenKontext } from '@/lib/rechte/gruppen';
  * Abfragen der Eltern-Seiten in „Mein Bereich › Kinder“ (AUFTRAG 3.5, ADR 0026). Eltern sehen nur ihre eigenen Kinder:
  * Jede Funktion prüft den Eltern-Kind-Bezug aus dem Gruppenkontext. Ohne Cache (Seiten sind dynamisch).
  */
+/** Ein kommender Termin eines Kindes; `abgemeldet`: Die Eltern haben das Kind für den Tag schon abgemeldet. */
+export type KindTermin = {
+  gruppeId: string;
+  gruppe: Mehrsprachig;
+  datum: string;
+  beginn: string | null;
+  ende: string | null;
+  abgemeldet: boolean;
+};
+
 export type KindKurz = {
   id: string;
   name: string;
@@ -17,9 +27,14 @@ export type KindKurz = {
   gruppen: { id: string; name: Mehrsprachig }[];
   /** Nächster Termin, zu dem das Kind kommt: ausgefallene und schon abgemeldete Tage zählen nicht */
   naechster: { datum: string; beginn: string | null; ende: string | null; gruppe: Mehrsprachig } | null;
+  /** Die nächsten Termine der eigenen Gruppen, auch die abgemeldeten (für die Bündel nach Tag); ausgefallene nie */
+  termine: KindTermin[];
   fehltAm: string[];
   zugang: boolean;
 };
+
+/** So viele kommende Termine trägt ein Kind; die Seite zeigt daraus zwei Bündel */
+const TERMINE_JE_KIND = 6;
 
 /** Kinder des Elternkontos mit Gruppen, nächstem Termin (ab `uhrzeit` Beendetes zählt nicht), gemeldeten Fehltagen und Kinderzugang. */
 export async function kinderDerEltern(kontext: GruppenKontext, heute: string, uhrzeit = '00:00'): Promise<KindKurz[]> {
@@ -72,13 +87,17 @@ export async function kinderDerEltern(kontext: GruppenKontext, heute: string, uh
   return kinder.map((k) => {
     const eigene = [...(kontext.kinder.get(k.id) ?? [])].map((id) => gruppeNach.get(id)).filter((g) => g !== undefined);
     const fehltAm = [...new Set(fehl.filter((f) => f.lernendeId === k.id).map((f) => f.datum))];
-    const t = termine.find((x) => eigene.some((g) => g.id === x.gruppeId) && !fehltAm.includes(x.datum) && !istVorbei(x, heute, uhrzeit));
+    const kommende = termine.filter((x) => eigene.some((g) => g.id === x.gruppeId) && !istVorbei(x, heute, uhrzeit));
+    const t = kommende.find((x) => !fehltAm.includes(x.datum));
     return {
       id: k.id,
       name: k.name,
       status: k.status,
       gruppen: eigene,
       naechster: t ? { datum: t.datum, beginn: t.beginn, ende: t.ende, gruppe: gruppeNach.get(t.gruppeId)!.name } : null,
+      termine: kommende
+        .slice(0, TERMINE_JE_KIND)
+        .map((x) => ({ ...x, gruppe: gruppeNach.get(x.gruppeId)!.name, abgemeldet: fehltAm.includes(x.datum) })),
       fehltAm,
       zugang: k.benutzerId !== null,
     };

@@ -4,7 +4,16 @@ import { datumText, wochentagKurz } from '@/lib/lernen/ansicht';
 import { tagPlus } from '@/lib/lernen/termine';
 import { cn } from '@/lib/utils';
 
-export type BandTermin = { id: string; gruppeId: string; gruppe: string; datum: string; zeit: string; ausgefallen: boolean };
+export type BandTermin = {
+  id: string;
+  gruppeId: string;
+  gruppe: string;
+  datum: string;
+  zeit: string;
+  ausgefallen: boolean;
+  /** Fertiger Satz „Abgemeldet: …“ (Vorname und Initial), ohne Abmeldung leer */
+  abgemeldet?: string | null;
+};
 
 const GLASUR = ['bg-zypresse text-weiss', 'bg-salbei text-weiss', 'bg-gruen-950 text-weiss'];
 
@@ -48,7 +57,7 @@ export function Wochenband({
               <span className={cn('zeit leading-none', voll ? 'text-48' : 'text-30')}>{Number(tag.datum.slice(8, 10))}</span>
             </span>
             {voll ? (
-              <ul className="flex min-w-0 flex-col gap-3">
+              <ul className="flex min-w-0 flex-col gap-4">
                 {tag.termine.map((x) => (
                   <li key={x.id} className="relative flex min-h-12 flex-col gap-0.5">
                     {x.zeit ? <span className="zeit text-20">{x.zeit}</span> : null}
@@ -60,6 +69,7 @@ export function Wochenband({
                       <span className="sr-only">{datumText(tag.datum, sprache, 'tag')}: </span>
                       {x.gruppe}
                     </Link>
+                    {x.abgemeldet ? <p className="text-18 leading-snug wrap-break-word">{x.abgemeldet}</p> : null}
                     {x.ausgefallen ? (
                       <span className="self-start rounded-pill bg-weiss px-3 py-0.5 text-16 font-bold text-warnung">{ausfall}</span>
                     ) : null}

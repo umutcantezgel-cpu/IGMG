@@ -23,7 +23,7 @@ export type Griffmarke = { wert: KlasseOderOhne; name: string; /** türkischer N
 export type Blick = { schluessel: 'formular' | 'sepa'; name: string; da: number; gedrueckt: boolean; umschalten: () => void };
 
 /**
- * Rücken des Klassenbuchs (ADR 0055): flach über der Tabelle, vorn die Zahl der Kinder, daneben, wie weit Formulare und
+ * Rücken des Klassenbuchs (ADR 0055): flach über der Tabelle (ab 88rem eine einzige Zeile), vorn die Zahl der Kinder, daneben, wie weit Formulare und
  * Mandate sind. Das ganze Feld ist die Taste: Antippen zeigt die Fehlenden, noch einmal antippen wieder alle.
  */
 export function Klassenbuch({
@@ -48,7 +48,7 @@ export function Klassenbuch({
         className="absolute inset-0 -z-10 size-full platte-auslauf text-gold opacity-40"
       />
       <button type="button" aria-pressed={alleGewaehlt} onClick={onAlle} className="klassenbuch-zahl druck outline-weiss">
-        <span className="md:text-64 zeit text-48 leading-none text-gold">{gesamt.anzahl}</span>
+        <span className="zeit text-48 leading-none text-gold">{gesamt.anzahl}</span>
         <span className="text-16 leading-tight font-bold text-gruen-100 md:text-18">{gesamt.name}</span>
       </button>
       {blicke.map((b) => {
@@ -56,7 +56,13 @@ export function Klassenbuch({
         const inhalt = (
           <>
             <span className="text-16 leading-tight font-bold">{b.name}</span>
-            <span className="klassenbuch-stand zeit">{t('blick.von', { anzahl: b.da, gesamt: gesamt.anzahl })}</span>
+            {/* Am Rechner steht die Gesamtzahl groß daneben: „von 24“ liest dort nur noch das Vorleseprogramm */}
+            <span className="klassenbuch-stand zeit">
+              <span className="md:sr-only">{t('blick.von', { anzahl: b.da, gesamt: gesamt.anzahl })}</span>
+              <span aria-hidden className="max-md:hidden">
+                {b.da}
+              </span>
+            </span>
             <span aria-hidden className="klassenbuch-band">
               <span
                 className="block h-full lern-leiste bg-gold motion-safe:transition-[scale] motion-safe:duration-(--dauer-geste)"
@@ -80,7 +86,7 @@ export function Klassenbuch({
             <span className="klassenbuch-fehlt">
               <span className="underline decoration-gold decoration-2 underline-offset-4">
                 {t(`blick.fehlt.${b.schluessel}`, { anzahl: fehlt })}
-                <span className="max-lg:sr-only"> – {t('blick.anzeigen')}</span>
+                <span className="max-2xl:sr-only"> – {t('blick.anzeigen')}</span>
               </span>
             </span>
           </button>

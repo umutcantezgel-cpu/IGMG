@@ -43,9 +43,10 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * Kalender (AUFTRAG 3.10): zwölf Monate ab dem laufenden mit Hidschri-Tagen, besonderen Tagen (geprüft oder
  * „vorläufig – berechnet“), Veranstaltungen und iCal-Abo der besonderen Tage. Achtstern-Marken statt Mondsicheln.
- * Aufbau (ADR 0055): das Monatsblatt des laufenden Monats mit der Jahresleiste (Sterne und Ramadan auf den zwölf Monaten), der nächste besondere Tag als die eine Messinglampe der Seite mit der Zahl der Tage, das Register der besonderen Tage, der Abreißblock (Takvim), der Bogen „Gut
- * zu wissen“ mit den Zeichen und zugeklappt die übrigen elf Monate, dazwischen die goldene Platte des neuen Jahres. Statisch; „heute“ kommt aus dem stündlich erneuerten
- * Datum (`heuteBerlin`). Danach das Mondjahr: jeder Tag als Mondphase, offen der laufende Monat. Gedruckt wird das Jahresblatt (eine Seite A4). Unter „Gut zu wissen“ der Satz
+ * Aufbau (ADR 0055, Welle 22): das Monatsblatt des laufenden Monats mit seinen Zeichen und der Jahresleiste (Sterne und Ramadan auf
+ * den zwölf Monaten), gleich darunter zugeklappt die übrigen elf Monate mit der goldenen Platte des neuen Jahres, der nächste besondere
+ * Tag als die eine Messinglampe der Seite mit der Zahl der Tage, das Register der besonderen Tage, der Abreißblock (Takvim) und der
+ * Bogen „Gut zu wissen“. Statisch; „heute“ kommt aus dem stündlich erneuerten Datum (`heuteBerlin`). Danach das Mondjahr: jeder Tag als Mondphase, offen der laufende Monat. Gedruckt wird das Jahresblatt (eine Seite A4). Unter „Gut zu wissen“ der Satz
  * zur verbindlichen Bekanntgabe durch die IGMG mit Links (Gelehrtenrat, Feste), darunter die Erklärung zum islamischen
  * Kalender (Plan Marktstart P7).
  */
@@ -59,6 +60,7 @@ export default async function KalenderSeite() {
   const [tage, { termine, regelmaessig }] = await Promise.all([ladeBesondereTage(von, bis), ladeKalenderTermine(von, bis)]);
   const kommend = tage.filter((b) => b.datum >= heute.datum);
   const [naechster] = kommend;
+  const wochentag = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' });
   const icalPfad = `/api/ical/${sprache}/kalender`;
   const ramadanImZeitraum = tage.some((b) => b.art === 'ramadan_beginn');
   // Dass die Tage vorläufig sind, sagt ein Satz über der Liste; ausgezeichnet werden nur die bestätigten (Welle 21, B4)
@@ -76,10 +78,13 @@ export default async function KalenderSeite() {
           wand="islam"
           kennung={t('kennung')}
           titel={t('titel')}
-          untertitel={t('untertitel')}
           kante="var(--color-zypresse)"
           kinder={
             <>
+              {/* Am Telefon zeigt das Blatt gleich darunter selbst, was hier steht */}
+              <p className="max-w-text text-24 leading-snug text-pretty text-licht-text-2 max-lg:max-w-136 max-md:sr-only">
+                {t('untertitel')}
+              </p>
               <p data-nur-heute className="flex flex-wrap gap-x-4 zeit text-20 leading-snug md:text-24">
                 <time dateTime={heute.datum}>{datumLang(datumVon(heute.datum), sprache)}</time>
                 <span>{hijriText(heute.datum, locale)}</span>
@@ -102,9 +107,87 @@ export default async function KalenderSeite() {
           />
           <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-6 px-4 pt-6 pb-8 md:gap-10 md:px-8 md:py-abschnitt-klein">
             <MonatsKalender gross monat={monate[0]} sprache={sprache} heute={heute.datum} tage={tage} termine={termine} />
+            {/* Die Zeichen stehen, wo man sie sieht (Welle 22, C5): in den Farben des Blatts, umbrechend unter dem Raster */}
+            <section
+              aria-labelledby="kalender-zeichen"
+              className="flex flex-wrap items-center gap-x-7 gap-y-1.5 border-y-2 border-weiss/35 py-3 text-16 leading-snug md:py-4"
+            >
+              <h3 id="kalender-zeichen" className="font-bold max-md:sr-only">
+                {t('legende.titel')}
+              </h3>
+              <ul className="contents [&>li]:flex [&>li]:items-center [&>li]:gap-2.5">
+                {[true, false]
+                  .filter((offen) => (offen ? vorlaeufige : bestaetigte))
+                  .map((offen) => (
+                    <li key={String(offen)}>
+                      <SternMarke vorlaeufig={offen} className="size-6 text-gold" />
+                      <span>
+                        {t('legende.besonders')}
+                        {/* Zwei Arten Sterne gibt es erst, wenn der Imam die ersten Tage bestätigt hat */}
+                        {bestaetigte ? ` (${offen ? t('vorlaeufig') : t('bestaetigt')})` : null}
+                      </span>
+                    </li>
+                  ))}
+                {termine.length ? (
+                  <li>
+                    <TerminMarke className="mx-1 size-4" />
+                    {t('legende.veranstaltung')}
+                  </li>
+                ) : null}
+                <li>
+                  <span aria-hidden className="mx-0.5 size-5 shrink-0 bg-gold" />
+                  {t('legende.heute')}
+                </li>
+                {ramadanImZeitraum ? (
+                  <li>
+                    <span aria-hidden className="mx-0.5 size-5 shrink-0 bg-weiss/30" />
+                    {t('legende.ramadan')}
+                  </li>
+                ) : null}
+                <li>
+                  <span aria-hidden className="min-w-6 shrink-0 text-center whitespace-nowrap tabular-nums">
+                    {hijriDatum(heute.datum).tag}
+                  </span>
+                  {t('legende.hijri')}
+                </li>
+                <li>
+                  {/* Dieselbe Stufe wie im Raster */}
+                  <svg viewBox="0 0 32 32" aria-hidden className="size-6 shrink-0 stroke-gold">
+                    <path d="M0 24h15V8h17" fill="none" strokeWidth="4" />
+                  </svg>
+                  {t('legende.beginn')}
+                </li>
+              </ul>
+            </section>
             <Monatsleiste monate={monate} heute={heute.datum} tage={tage} sprache={sprache} />
           </div>
         </div>
+
+        {/* Die übrigen elf Monatsblätter liegen zugeklappt da; die Sprungmarken der Jahresleiste öffnen sie (der Browser klappt das
+            Ziel eines Ankers selbst auf). Ohne Übergang: Solange sich das Fach erst aufschiebt, ist das Ziel für ihn noch verborgen,
+            und er springt nicht hin. Am Telefon liegen sie nebeneinander zum Wischen */}
+        <details className="group mx-auto max-w-(--container-inhalt) px-4 py-6 details-content:transition-none md:px-8 md:py-abschnitt-klein">
+          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 border-y-2 border-tinte py-4 text-24 leading-tight font-bold text-gruen-800 md:text-30 [&::-webkit-details-marker]:hidden">
+            {t('alleMonate')}
+            <ChevronDown
+              aria-hidden
+              className="size-7 shrink-0 group-open:rotate-180 motion-safe:transition motion-safe:duration-(--dauer-wechsel) motion-safe:ease-eintritt"
+            />
+          </summary>
+          <div
+            role="group"
+            aria-label={t('inhalt')}
+            tabIndex={0}
+            className="wischreihe gap-x-8 gap-y-5 pt-10 md:grid md:grid-cols-2 md:gap-x-12 md:gap-y-16 xl:grid-cols-3 wand:grid-cols-4"
+          >
+            {monate.slice(1).map((m) => (
+              <Fragment key={m}>
+                {m.endsWith('-01') ? <KalenderJahr jahr={m.slice(0, 4)} /> : null}
+                <MonatsKalender monat={m} sprache={sprache} heute={heute.datum} tage={tage} termine={termine} />
+              </Fragment>
+            ))}
+          </div>
+        </details>
 
         {naechster ? (
           <NaechsterTag
@@ -174,23 +257,26 @@ export default async function KalenderSeite() {
                 {kommend.map((b) => (
                   <Registerzeile
                     key={b.id}
-                    className="randrose-zeile max-md:grid-cols-[3.75rem_minmax(0,1fr)] max-md:gap-x-4 max-md:py-3 max-md:[&_h3]:text-20 max-md:[&_p]:text-16 max-md:[&_p]:leading-snug max-md:[&>div:nth-child(2)]:col-start-2"
+                    className="randrose-zeile max-md:grid-cols-[3.75rem_minmax(0,1fr)] max-md:gap-x-4 max-md:py-3 md:grid-cols-[7rem_minmax(0,1fr)] max-md:[&_h3]:text-20 max-md:[&_p]:text-16 max-md:[&_p]:leading-snug max-md:[&>div:nth-child(2)]:col-start-2"
                     vorn={
-                      <time dateTime={b.datum} className="randrose-ort flex flex-col items-center gap-0.5 md:w-fit md:max-lg:ml-5">
-                        <span className="text-[2.75rem] leading-[0.9] md:text-[4rem] md:leading-none">{Number(b.datum.slice(8))}</span>
-                        <span className="text-18 leading-tight font-normal text-tinte-2 md:text-24">
+                      // Tag und Monat groß, das ganze Datum zum Vorlesen
+                      <time dateTime={b.datum} className="randrose-ort flex flex-col items-center gap-0.5 md:w-28">
+                        <span className="sr-only">{datumLang(datumVon(b.datum), sprache)}</span>
+                        <span aria-hidden className="text-[2.75rem] leading-[0.9] md:text-[4rem] md:leading-none">
+                          {Number(b.datum.slice(8))}
+                        </span>
+                        <span aria-hidden className="text-18 leading-tight font-normal text-tinte-2 md:text-24">
                           {monatKurz(b.datum.slice(0, 7), locale)}
                         </span>
-                        <span className="sr-only">{b.datum.slice(0, 4)}</span>
                       </time>
                     }
                     titel={b.schluessel ? t(`tage.${b.schluessel}`) : <Text feld={b.titel} sprache={sprache} />}
                     text={
                       <>
-                        {datumLang(datumVon(b.datum), sprache)}
+                        {wochentag.format(datumVon(b.datum))}
                         {' · '}
                         {hijriText(b.datum, locale)}
-                        {b.tage > 1 ? ` · ${t('dauer', { anzahl: b.tage })}` : ''}
+                        {b.tage > 1 ? ` ·\u00a0${t('dauer', { anzahl: b.tage })}` : ''}
                       </>
                     }
                     angaben={
@@ -229,85 +315,20 @@ export default async function KalenderSeite() {
         <div className="bg-sand">
           <section
             aria-labelledby="kalender-hinweis"
-            className="mx-auto grid max-w-(--container-inhalt) gap-x-14 gap-y-8 px-4 py-abschnitt-klein md:gap-y-10 md:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,6fr)]"
+            className="mx-auto grid max-w-(--container-inhalt) gap-x-14 gap-y-4 px-4 py-abschnitt-klein md:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]"
           >
-            <div className="flex max-w-text flex-col gap-4 text-18">
-              <h2 id="kalender-hinweis" className="text-display-2 font-bold">
-                {t('hinweisTitel')}
-              </h2>
+            <h2 id="kalender-hinweis" className="text-display-2 font-bold">
+              {t('hinweisTitel')}
+            </h2>
+            <div className="flex max-w-text flex-col gap-4 text-18 lg:pt-2">
               <p>{t('hinweis')}</p>
               <p>{t('nachtHinweis')}</p>
               <p data-kalender="igmg">{t('igmg')}</p>
               <Verweisliste eintraege={['gelehrtenratHilal', 'feste']} mitBeschreibung={false} />
             </div>
-            <div className="flex flex-col gap-5">
-              <h3 className="text-24 leading-tight font-bold">{t('legende.titel')}</h3>
-              <ul className="border-b-2 border-tinte text-18 [&>li]:flex [&>li]:min-h-12 [&>li]:items-center [&>li]:gap-4 [&>li]:border-t-2 [&>li]:border-tinte [&>li]:py-1 [&>li]:leading-snug md:[&>li]:min-h-14 md:[&>li]:py-2">
-                {[true, false]
-                  .filter((offen) => (offen ? vorlaeufige : bestaetigte))
-                  .map((offen) => (
-                    <li key={String(offen)}>
-                      <SternMarke vorlaeufig={offen} className="size-8 text-gruen-700" />
-                      {t('legende.besonders')}
-                      {/* Zwei Arten Sterne gibt es erst, wenn der Imam die ersten Tage bestätigt hat */}
-                      {bestaetigte ? ` (${offen ? t('vorlaeufig') : t('bestaetigt')})` : null}
-                    </li>
-                  ))}
-                <li>
-                  <TerminMarke className="mx-2 size-4" />
-                  {t('legende.veranstaltung')}
-                </li>
-                <li>
-                  <span aria-hidden="true" className="size-8 shrink-0 bg-(--ramadan-tag) [print-color-adjust:exact]" />
-                  {t('legende.ramadan')}
-                </li>
-                <li>
-                  <span aria-hidden="true" className="size-8 shrink-0 bg-gold" />
-                  {t('legende.heute')}
-                </li>
-                <li>
-                  <span aria-hidden="true" className="w-8 shrink-0 text-center text-18 text-tinte-2">
-                    {hijriDatum(heute.datum).tag}
-                  </span>
-                  {t('legende.hijri')}
-                </li>
-                <li>
-                  {/* Dieselbe Stufe wie im Monatsblatt */}
-                  <svg viewBox="0 0 32 32" aria-hidden="true" className="size-8 shrink-0 stroke-gold">
-                    <path d="M0 24h15V8h17" fill="none" strokeWidth="3" />
-                  </svg>
-                  {t('legende.beginn')}
-                </li>
-              </ul>
-            </div>
           </section>
         </div>
 
-        {/* Die übrigen elf Monatsblätter liegen zugeklappt da; die Sprungmarken der Jahresleiste öffnen sie (der Browser klappt das
-            Ziel eines Ankers selbst auf). Ohne Übergang: Solange sich das Fach erst aufschiebt, ist das Ziel für ihn noch verborgen,
-            und er springt nicht hin. Am Telefon liegen sie nebeneinander zum Wischen */}
-        <details className="group mx-auto max-w-(--container-inhalt) px-4 py-abschnitt-klein details-content:transition-none md:px-8">
-          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 border-y-2 border-tinte py-4 text-24 leading-tight font-bold text-gruen-800 md:text-30 [&::-webkit-details-marker]:hidden">
-            {t('alleMonate')}
-            <ChevronDown
-              aria-hidden
-              className="size-7 shrink-0 group-open:rotate-180 motion-safe:transition motion-safe:duration-(--dauer-wechsel) motion-safe:ease-eintritt"
-            />
-          </summary>
-          <div
-            role="group"
-            aria-label={t('inhalt')}
-            tabIndex={0}
-            className="wischreihe gap-x-8 gap-y-5 pt-10 md:grid md:grid-cols-2 md:gap-x-12 md:gap-y-16 xl:grid-cols-3 wand:grid-cols-4"
-          >
-            {monate.slice(1).map((m) => (
-              <Fragment key={m}>
-                {m.endsWith('-01') ? <KalenderJahr jahr={m.slice(0, 4)} /> : null}
-                <MonatsKalender monat={m} sprache={sprache} heute={heute.datum} tage={tage} termine={termine} />
-              </Fragment>
-            ))}
-          </div>
-        </details>
         <Mondjahr heute={heute.datum} />
         <div className="mx-auto max-w-(--container-inhalt) px-4 py-abschnitt md:px-8">
           <div className="grid items-start gap-x-16 gap-y-12 lg:grid-cols-2">

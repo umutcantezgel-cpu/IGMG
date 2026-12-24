@@ -10,7 +10,8 @@ import { NachrichtenFilter } from '@/components/website/nachrichten/NachrichtenF
 import { Link } from '@/i18n/link';
 import type { Locale } from '@/i18n/routing';
 import { metadatenFuer } from '@/lib/seo/metadaten';
-import { ladeNachrichten } from '@/server/queries/nachrichten';
+import { heuteBerlin } from '@/lib/zeit/heute';
+import { ladeNachrichten, nurFrische } from '@/server/queries/nachrichten';
 
 export const ensureStatic = 'navigation';
 
@@ -23,16 +24,16 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Nachrichten (ADR 0055): Ankündigungen, der neueste Beitrag randlos direkt unter dem Himmel, drei weitere als Fliesenwand; danach der
- * Kategoriefilter und das Register mit haftender Jahreszahl; zum Schluss „Aus dem Dachverband“ (Marktstart P3, nur Links zur
- * IGMG).
+ * Nachrichten (ADR 0055): Ankündigungen, der neueste Beitrag randlos direkt unter dem Himmel, drei weitere als Fliesenwand, solange
+ * sie frisch sind (Welle 22, C6); danach der Kategoriefilter und das Register mit haftender Jahreszahl, in dem alles andere steht;
+ * zum Schluss „Aus dem Dachverband“ (Marktstart P3, nur Links zur IGMG).
  */
 export default async function NachrichtenSeite() {
   const sprache = (await getLocale()) as Locale;
   const t = await getTranslations('nachrichten');
   const tp = await getTranslations('kopf');
   const tn = await getTranslations('nachricht');
-  const liste = await ladeNachrichten();
+  const [liste, heute] = await Promise.all([ladeNachrichten(), heuteBerlin()]);
   const zaehler: Record<string, number> = { alle: liste.length };
   for (const n of liste) zaehler[n.kategorie] = (zaehler[n.kategorie] ?? 0) + 1;
   const chips = [{ schluessel: 'alle', label: t('alle') }, ...KATEGORIEN.map((k) => ({ schluessel: k, label: t(`kategorien.${k}`) }))].map(
@@ -42,9 +43,10 @@ export default async function NachrichtenSeite() {
     },
   );
   const [erste, ...uebrige] = liste;
-  // Fliesenwand nur mit drei Beiträgen; sonst stehen alle übrigen Beiträge im Register
-  const kacheln = uebrige.length >= 3 ? uebrige.slice(0, 3) : [];
-  const register = uebrige.slice(kacheln.length);
+  // Fliesenwand nur mit drei frischen Beiträgen; sonst stehen alle übrigen im Register (die Liste ist nach Datum sortiert)
+  const frisch = nurFrische(uebrige, heute.datum);
+  const kacheln = frisch.length >= 3 ? frisch.slice(0, 3) : [];
+  const register = uebrige.filter((n) => !kacheln.includes(n));
   return (
     <Seitenrahmen bereich="moschee" seite="nachrichten" sprachZiel="/nachrichten" pfad={[{ label: t('titel') }]}>
       <PageHeader seite="nachrichten" kennung={tp('moschee')} titel={t('titel')} untertitel={t('untertitel')} />

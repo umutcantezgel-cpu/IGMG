@@ -14,6 +14,18 @@ const GITTER: readonly { art: OrnamentArt; groesse: number; winkel: number }[] =
 
 /** Bis zu dieser Länge steht der Bogen am Telefon neben dem Titel, sonst erst darunter */
 const KURZ = 10;
+/** Breite der Zeichen in der Titelschrift in em, gemessen: schmale, mittlere, breite, sonst Groß- und Kleinbuchstaben */
+const BREITEN: readonly [RegExp, number][] = [
+  [/[\s.,:’']/, 0.26],
+  [/[iıîİIlj]/, 0.31],
+  [/[cçfrsştJ()–-]/, 0.48],
+  [/[mwMW]/, 0.95],
+  [/\p{Lu}/u, 0.74],
+];
+/** So breit steht der Titel in einer Zeile, in em */
+const titelbreite = (titel: string) => [...titel].reduce((summe, z) => summe + (BREITEN.find(([art]) => art.test(z))?.[1] ?? 0.63), 0);
+/** Bis zu dieser Breite füllt der Titel am Rechner in einer Zeile den Platz neben dem Bogen (`h1[data-gross]` in `gestaltung/gabe.css`) */
+const GROSS = 9.4;
 
 /**
  * Textteil des Seitenkopfs (design/PageHeader.dc.html): Kennung mit Stern, Titel (h1), Untertitel. Ohne `next/image`
@@ -89,8 +101,16 @@ export function Seitenkopf({
   bogen?: ReactNode;
   bogenKante?: ReactNode;
 }) {
+  const breite = bogen && !titelZeichen ? titelbreite(titel) : Number.POSITIVE_INFINITY;
+  const gross = breite <= GROSS;
   const h1 = (
-    <h1 id={titelId} lang={titelLang} style={titelStil} className="text-display-1 font-bold text-balance">
+    <h1
+      id={titelId}
+      lang={titelLang}
+      style={gross ? ({ ...titelStil, '--breite': breite.toFixed(2) } as CSSProperties) : titelStil}
+      data-gross={gross || undefined}
+      className="text-display-1 font-bold text-balance"
+    >
       {mitStrich(titel)}
     </h1>
   );

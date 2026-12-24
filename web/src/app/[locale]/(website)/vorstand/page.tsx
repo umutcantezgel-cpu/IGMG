@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { CSSProperties } from 'react';
+import { Achtstern } from '@/components/website/Icons';
 import { Gitter } from '@/components/website/ornament/Gitter';
 import { PageHeader } from '@/components/website/PageHeader';
 import { PersonCard } from '@/components/website/PersonCard';
@@ -56,7 +57,8 @@ function Leerzustand({ text, schritt }: { text: string; schritt: string | null }
 /**
  * Vorstand (ADR 0055, Muster 7): Die heutigen Ämter sitzen im Rund wie im Diwan (Sedir entlang der Wände, der Ehrenplatz dem Eingang gegenüber), in der Mitte der Teppich
  * mit der Überschrift. Die Vorsitzenden seit der Gründung stehen als Stammtafel auf einer Rolle: ab 64rem neben dem Jahresrad,
- * das beim Lesen mitgeht (eine Zeile je Amtszeit, Jahre links, Stichworte laufend), darunter Medaillon an Medaillon, so groß wie ihre Amtszeit. Personen und Jahre kommen aus dem Seiteninhalt (G-04), „heute“ aus dem stündlich erneuerten Datum
+ * das beim Lesen mitgeht (eine Zeile je Amtszeit, Jahre links, Stichworte laufend), darunter Medaillon an Medaillon, so groß wie ihre Amtszeit.
+ * Die Rolle endet mit dem Dank als Schlussformel, danach kommt nur noch „Weiter mit“. Personen und Jahre kommen aus dem Seiteninhalt (G-04), „heute“ aus dem stündlich erneuerten Datum
  * (`heuteBerlin`). Namen, die noch Platzhalter „[…]“ sind, erscheinen nicht: Das Amt steht dann in der Hauptzeile (`PersonCard`).
  */
 export default async function VorstandSeite() {
@@ -146,7 +148,7 @@ export default async function VorstandSeite() {
           <div className="mx-auto flex max-w-seitenkopf flex-col gap-10 lg:gap-4">
             <div className="flex flex-col items-center gap-3 text-center lg:gap-2">
               {fuehrungSeit ? <p className="text-20 font-bold text-gruen-700">{t('fuehrungSeit', { jahr: fuehrungSeit })}</p> : null}
-              <h2 id="vorstand-vorsitz" className="scroll-mt-24 text-display-1 font-bold text-balance">
+              <h2 id="vorstand-vorsitz" className="scroll-mt-24 text-display-2 font-bold text-balance">
                 {t('vorsitzTitel')}
               </h2>
               <p className="text-20 text-tinte-2 md:text-24">{t('vorsitzUntertitel')}</p>
@@ -188,29 +190,17 @@ export default async function VorstandSeite() {
           ) : (
             <Leerzustand text={t('leer')} schritt={leerSchritt} />
           )}
+          {/* Schlussformel der Rolle: der Dank an alle, die auf ihr stehen */}
+          <div className="silsile-dank">
+            <Achtstern aria-hidden viewBox="3.5 3.5 17 17" className="size-8 fill-gold" />
+            <h2 id="vorstand-dank" className="text-24 leading-tight font-bold text-balance">
+              {t('dankTitel')}
+            </h2>
+            <p className="font-feder text-24 leading-normal font-semibold text-pretty text-gruen-950 md:text-30">{t('dankText')}</p>
+          </div>
         </div>
         {/* Der Rest der Rolle ist noch nicht beschrieben */}
         <span aria-hidden className="silsile-wulst" />
-      </section>
-
-      <section aria-labelledby="vorstand-dank" className="relative isolate overflow-clip bg-zypresse text-weiss">
-        <Gitter art="acht" groesse={151} winkel={67.5} className="absolute inset-0 -z-10 size-full platte-auslauf text-gold opacity-40" />
-        <div className="mx-auto grid max-w-(--container-inhalt) items-start gap-x-16 gap-y-6 px-4 py-abschnitt md:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-          <h2 id="vorstand-dank" className="text-display-1 font-bold text-balance">
-            {t('dankTitel')}
-          </h2>
-          <div className="flex flex-col items-start gap-6">
-            <p className="max-w-text text-20 leading-einleitung text-pretty">{t('dankText')}</p>
-            <Link
-              href="/kontakt"
-              aria-label={`${t('dankLink')}: ${t('dankTitel')}`}
-              className="inline-flex min-h-14 druck items-center gap-3 rounded-pill bg-gold px-7 text-20 font-bold text-tinte no-underline outline-weiss transition-colors duration-(--dauer-rueckmeldung) hover:bg-weiss hover:text-tinte max-md:w-full max-md:justify-center"
-            >
-              {t('dankLink')}
-              <ArrowRight aria-hidden className="size-5" />
-            </Link>
-          </div>
-        </div>
       </section>
     </Seitenrahmen>
   );

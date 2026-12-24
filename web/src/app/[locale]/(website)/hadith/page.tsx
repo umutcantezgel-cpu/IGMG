@@ -29,10 +29,11 @@ const SPRACHEN = ['de', 'tr', 'en'] as const;
 /**
  * Hadith-Einstieg (AUFTRAG 3.3, Gestaltung ADR 0055): Unter dem Kopf hängt eine Schrifttafel mit einem Hadith im
  * arabischen Wortlaut – der erste der Auswahl, ohne Auswahl der erste der Sammlung, an dem der Abschnitt darunter den
- * Bezug erklärt; ohne freigeschaltete Sammlung bleibt sie weg. Danach die Zahlen der Sammlung aus dem Import im Buchdeckel, der direkt
- * auf das Regal aufgeht: die Wege zu allen Büchern (nur mit Schalter `hadith_gesamt`) und zur Auswahl. Darunter sachliche Angaben
- * (Zählung der Quelle, Bezug), der Stand der geprüften Übersetzungen in einem Satz und die Quellenzeile. Eine Einführung zur Sammlung schreibt der Imam; bis dahin steht hier keine (keine religiösen Aussagen
- * von der Website, kein Platzhalter).
+ * Bezug erklärt; ohne freigeschaltete Sammlung bleibt sie weg. Danach das Regal: die Wege zu allen Büchern (nur mit Schalter
+ * `hadith_gesamt`) und zur Auswahl. Erst dann der Buchdeckel, der sich auf die Zahlen der Sammlung öffnet (Welle 22,
+ * C2). Darunter sachliche Angaben (Zählung der Quelle, Bezug), der Stand der geprüften Übersetzungen in einem Satz und die
+ * Quellenzeile. Eine Einführung zur Sammlung schreibt der Imam; bis dahin steht hier keine (keine religiösen Aussagen von der
+ * Website, kein Platzhalter).
  * Statisch; der Schalter wird beim Rendern gelesen (Umgebung, sonst Einstellung).
  */
 export default async function HadithSeite() {
@@ -97,30 +98,7 @@ export default async function HadithSeite() {
         </div>
       ) : null}
 
-      {/* Durch den Buchdeckel: Die Lagen öffnen sich auf die beiden Zahlen der Sammlung – nur hier genannt –, dahinter steht das Regal */}
-      {u.sammlung ? (
-        <aside aria-labelledby="hadith-fakten" className={tafel ? 'pt-abschnitt' : undefined}>
-          <h2 id="hadith-fakten" className="sr-only">
-            {t('sammlung.fakten')}
-          </h2>
-          <Doubluere>
-            <dl className="mx-auto flex max-w-(--container-inhalt) flex-col items-center gap-6 px-4 text-center md:gap-8 md:px-8">
-              {zahlen.map((z) => (
-                <div key={z.name} className="flex flex-col-reverse items-center">
-                  <dt className="text-24 font-bold md:text-30">{z.name}</dt>
-                  <dd className="zeit text-[length:min(17svh,23vw,11rem)] leading-none text-gruen-700">{z.wert}</dd>
-                </div>
-              ))}
-              <div className="flex flex-wrap items-baseline justify-center gap-x-3 text-18 md:text-20">
-                <dt className="text-tinte-2">{t('sammlung.text')}</dt>
-                <dd className="font-bold">{t('sammlung.textWert')}</dd>
-              </div>
-            </dl>
-          </Doubluere>
-        </aside>
-      ) : null}
-
-      <section aria-labelledby="hadith-wege" data-regal className="bg-gruen-950 text-weiss">
+      <section aria-labelledby="hadith-wege" data-regal className={`bg-gruen-950 text-weiss ${tafel ? 'mt-abschnitt-klein' : ''}`}>
         {/* Alle Bücher der Sammlung auf einem Brett; das Buch der Tafel oben ist herausgezogen */}
         {u.buecher.length ? <Regalreihe buecher={u.buecher} nr={tafel?.buchNr} /> : null}
         <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-5 px-4 py-abschnitt-klein md:gap-8 md:px-8 md:py-abschnitt">
@@ -143,6 +121,29 @@ export default async function HadithSeite() {
           </ul>
         </div>
       </section>
+
+      {/* Durch den Buchdeckel: Die Lagen öffnen sich auf die beiden Zahlen der Sammlung – nur hier genannt –, dahinter liest man, woher sie kommt */}
+      {u.sammlung ? (
+        <aside aria-labelledby="hadith-fakten" className="border-y-4 border-gold">
+          <h2 id="hadith-fakten" className="sr-only">
+            {t('sammlung.fakten')}
+          </h2>
+          <Doubluere>
+            <dl className="mx-auto flex max-w-(--container-inhalt) flex-col items-center gap-6 px-4 text-center md:gap-8 md:px-8">
+              {zahlen.map((z) => (
+                <div key={z.name} className="flex flex-col-reverse items-center">
+                  <dt className="text-24 font-bold md:text-30">{z.name}</dt>
+                  <dd className="zeit text-[length:min(17svh,23vw,11rem)] leading-none text-gruen-700">{z.wert}</dd>
+                </div>
+              ))}
+              <div className="flex flex-wrap items-baseline justify-center gap-x-3 text-18 md:text-20">
+                <dt className="text-tinte-2">{t('sammlung.text')}</dt>
+                <dd className="font-bold">{t('sammlung.textWert')}</dd>
+              </div>
+            </dl>
+          </Doubluere>
+        </aside>
+      ) : null}
 
       <div className="mx-auto flex max-w-(--container-inhalt) flex-col gap-10 px-4 py-abschnitt md:gap-16 md:px-8">
         <section aria-labelledby="hadith-sammlung" className="grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">

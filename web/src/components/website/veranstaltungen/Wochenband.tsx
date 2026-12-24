@@ -97,7 +97,10 @@ function Nischenlampe({ an }: { an: boolean }) {
  * Termin stattfindet, und ist so hoch, wie er dauert; gleichzeitige Termine stehen nebeneinander (`spurenVon`), was dann noch
  * fehlt, zählt „+n“ (Bildschirmleser hören alle). In den Nischen mit Terminen brennt die Lampe.
  *
- * Unter 80rem ist die Woche eine Liste: Uhrzeit groß, Titel, darunter ein Strich, der die Lage im Tag maßstäblich zeigt. Statisch und
+ * Unter 80rem ist die Woche eine Liste: Uhrzeit groß, Titel, darunter ein Strich, der die Lage im Tag maßstäblich zeigt. Am Telefon
+ * steht davor derselbe Teppich klein (`Wochenbild`): sieben Nischen, die Uhrzeit im Feld; die Liste nennt dann nur Tage mit Termin.
+ * Mit `nurBild` hören sie nur Bildschirmleser, denn darunter folgt ein Register mit denselben Terminen; bei großer Schrift
+ * (`gross`) ist es umgekehrt: Liste statt Bild. Statisch und
  * ohne Bewegung, reines HTML ohne JavaScript. „Heute“ kommt aus dem stündlich erneuerten Datum (`heuteBerlin`), die Termine aus
  * `ladeVeranstaltungen`. Himmel und Achsen sind Bild (`aria-hidden`); Bildschirmleser hören je Tag das Datum und die Termine
  * bzw. „kein Termin“. Maße in `gestaltung/woche.css`.
@@ -107,12 +110,15 @@ export async function Wochenband({
   heute,
   sprache,
   stufe = 2,
+  nurBild = false,
 }: {
   liste: readonly Quelle[];
   heute: string;
   sprache: Sprache;
   /** Überschriftenebene: 3 unter einem eigenen Abschnittskopf (Startseite) */
   stufe?: 2 | 3;
+  /** Telefon: nur das Bild, weil ein Register mit denselben Terminen folgt */
+  nurBild?: boolean;
 }) {
   const H = `h${stufe}` as const;
   const [t, tl, te, fenster] = await Promise.all([
@@ -142,6 +148,11 @@ export async function Wochenband({
     .map(({ termine }) => (!termine.length ? BREITE.frei : termine.some((x) => x.spuren > 1) ? BREITE.zwei : BREITE.einer))
     .map((fr) => `minmax(0, ${fr}fr)`)
     .join(' ');
+  // Telefon: Tage mit Termin sind breit genug für die Uhrzeit, freie rücken zusammen; heute hat immer Platz für sein Wort
+  const spaltenBild = tage
+    .map(({ termine }, i) => (termine.some((x) => x.spuren > 1) ? 1.9 : termine.length || !i ? 1.25 : 0.75))
+    .map((fr) => `minmax(0, ${fr}fr)`)
+    .join(' ');
   const zeiten = fenster.tage.find((d) => d.datum === tage[0]!.datum);
   const himmel = zeiten ? lichtabschnitte(zeiten, achse) : [{ licht: 'ogle' as const, ...achse }];
   const skala = Array.from({ length: stunden + 1 }, (_, i) => achse.von / 60 + i);
@@ -163,10 +174,10 @@ export async function Wochenband({
         <Borte className="-mx-2 h-8 md:-mx-8" />
         <Borte className="absolute inset-y-8 left-0 w-8 max-md:hidden" />
         <Borte className="absolute inset-y-8 right-0 w-8 max-md:hidden" />
-        <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1 px-2 pt-4 pb-5 md:px-6 md:pt-7 md:pb-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-8 px-2 pt-3 pb-3 md:gap-y-1 md:px-6 md:pt-7 md:pb-6">
           <H
             id="wochenband-titel"
-            className={cn('font-bold text-balance', stufe === 2 ? 'text-display-2' : 'text-30 leading-tight md:text-36')}
+            className={cn('font-bold text-balance max-md:text-24', stufe === 2 ? 'md:text-display-2' : 'md:text-36 md:leading-tight')}
           >
             {t('kennung')}
           </H>
@@ -177,7 +188,61 @@ export async function Wochenband({
           ) : null}
         </div>
         <div
-          className="woche-feld relative"
+          aria-hidden
+          className={cn('wochenbild', !nurBild && 'max-md:mb-3')}
+          style={{ '--stunde': `${Math.max(1.375, 11 / stunden)}rem`, '--stunden': stunden, '--spalten': spaltenBild } as CSSProperties}
+        >
+          <div className="wochenbild-himmel">
+            {himmel.map((a) => (
+              <span
+                key={a.von}
+                data-licht={a.licht}
+                className="wochenbild-licht"
+                style={{ '--ab': ort(a.von), '--dauer': ort(a.bis) - ort(a.von) } as CSSProperties}
+              />
+            ))}
+          </div>
+          {tage.map((tag, i) => (
+            <div key={tag.datum} className="wochenbild-tag">
+              <span data-taglicht={i ? undefined : true} className={cn('wochenbild-datum', !i && 'woche-heute')}>
+                {i ? null : <b className="text-16">{t('heute')}</b>}
+                <span className="text-16">{wochentagKurz.format(mittag(tag.datum)).replace('.', '')}</span>
+                <span className={cn('zeit leading-7', tag.termine.length || !i ? 'text-24' : 'text-20')}>
+                  {tagZahl.format(mittag(tag.datum))}
+                </span>
+              </span>
+              <div className="wochenbild-nische">
+                <Nischenlampe an={tag.termine.length > 0} />
+                {/* Ohne Tastatur und Vorlesen: Beides führt die Liste. Wer die Nische antippt, landet beim Termin */}
+                <div>
+                  {tag.termine.map((x) =>
+                    x.spur === null ? null : (
+                      <Link
+                        key={`${x.termin.id}-${x.termin.beginn}`}
+                        href={{ pathname: '/veranstaltungen/[slug]', params: { slug: x.termin.slug } }}
+                        tabIndex={-1}
+                        data-offen={x.offen || undefined}
+                        className={cn('wochenbild-feld zeit text-weiss no-underline hover:text-weiss', GLASUR[x.organisation])}
+                        style={
+                          {
+                            '--ab': ort(x.von),
+                            '--dauer': ort(x.bis) - ort(x.von),
+                            '--spur': x.spur,
+                            '--spuren': x.spuren,
+                          } as CSSProperties
+                        }
+                      >
+                        {x.termin.ganztaegig ? null : <span>{uhrzeitNackt(x.beginn, sprache)}</span>}
+                      </Link>
+                    ),
+                  )}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div
+          className={cn('woche-feld relative', nurBild && 'min-[19rem]:max-md:not-focus-within:sr-only')}
           style={{ '--stunde': `${stunde}rem`, '--stunden': stunden, '--spalten': spalten } as CSSProperties}
         >
           {/* Links die Stunden, rechts die Gebetszeiten; dazwischen der Himmel der Woche */}
@@ -206,7 +271,11 @@ export async function Wochenband({
               const istHeute = i === 0;
               const rest = tag.termine.filter((x) => x.spur === null).length;
               return (
-                <li key={tag.datum} aria-current={istHeute ? 'date' : undefined} className="woche-tag">
+                <li
+                  key={tag.datum}
+                  aria-current={istHeute ? 'date' : undefined}
+                  className={cn('woche-tag', tag.termine.length === 0 && 'max-md:sr-only')}
+                >
                   <span className="sr-only">{datumLang(mittag(tag.datum), sprache)}</span>
                   <span aria-hidden data-taglicht={istHeute || undefined} className={cn('woche-datum', istHeute && 'woche-heute')}>
                     <span className="zeit text-36 leading-none">{tagZahl.format(mittag(tag.datum))}</span>

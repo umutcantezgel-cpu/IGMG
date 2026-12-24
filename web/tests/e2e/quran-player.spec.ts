@@ -97,7 +97,8 @@ test('ohne aktive Rezitation: ruhiger Hinweis statt Abspiel-Knopf (390 und 1440 
     await page.goto('/quran/36');
     await leserBereit(page);
     await expect(page.getByRole('button', { name: T.leser.abspielen, exact: true })).toHaveCount(0);
-    if (breite === 390) await page.getByRole('button', { name: T.leser.ansicht }).click();
+    // Der Satz steht im Klappfeld „Ansicht“, nicht in der haftenden Leiste (Welle 22, C6)
+    await page.getByRole('button', { name: T.leser.ansicht }).click();
     await expect(page.getByText(T.leser.rezitationFolgt).filter({ visible: true })).toBeVisible();
   }
 });

@@ -300,12 +300,7 @@ export function QuranLeser(props: LeserProps) {
             <Play aria-hidden className="size-5" />
             <span className="max-sm:sr-only">{t.abspielen}</span>
           </button>
-        ) : (
-          <span className="inline-flex items-center gap-2 text-16 max-md:hidden">
-            <Volume2 aria-hidden className="size-5 shrink-0" />
-            {t.rezitationFolgt}
-          </span>
-        )}
+        ) : null}
       </div>
       <p id={hinweisId} hidden>
         {t.tastatur}
@@ -423,7 +418,8 @@ export function QuranLeser(props: LeserProps) {
               ) : null}
             </div>
             {rezitationen.length ? null : (
-              <p className="inline-flex items-center gap-2 text-16 text-tinte-2 md:hidden">
+              // Nur hier: In der Leiste steht, was etwas tut (Welle 22, C6)
+              <p className="inline-flex items-center gap-2 text-16 text-tinte-2 md:col-span-3">
                 <Volume2 aria-hidden className="size-5 shrink-0 text-gruen-700" />
                 {t.rezitationFolgt}
               </p>

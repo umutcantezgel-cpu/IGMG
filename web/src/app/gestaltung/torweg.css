@@ -124,7 +124,7 @@
           margin-block-end: -1.5rem;
         }
         & > .torweg-geht {
-          gap: 0.5rem;
+          gap: 1rem;
         }
         & .torweg-danach > p {
           font-size: var(--text-20);
@@ -140,8 +140,12 @@
         & .buehne-uhr {
           font-size: min(var(--text-ziffer), 14svh);
         }
+        & #buehne-gebet {
+          gap: 0.5rem;
+        }
+        /* Nicht breiter: Rechts daneben steht die Sonne */
         & .torweg-danach > p {
-          max-width: 48rem;
+          max-width: 40rem;
         }
       }
       /* Mit der Fastenreihe (Ramadan, Vorschau) braucht die Uhr mehr Platz: Der Name gibt ihn ab */
@@ -154,6 +158,12 @@
         }
         & #buehne-gebet:has(.fasten-reihe) {
           gap: 0.25rem;
+        }
+      }
+      /* Sehr niedrig: Im Ramadan gehen Uhr, Fastentag und Knopf vor, die Einleitung entfällt */
+      @media (height < 44.5rem) {
+        &:has(.fasten-reihe) .torweg-danach > p {
+          display: none;
         }
       }
     }

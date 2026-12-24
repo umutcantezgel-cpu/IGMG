@@ -35,7 +35,7 @@ export async function HofTermine({ veranstaltungen, sprache }: { veranstaltungen
               <li
                 key={org}
                 className={cn(
-                  'group relative isolate grid grid-cols-[6rem_minmax(0,1fr)] overflow-clip rounded-md md:grid-cols-[13rem_minmax(0,1fr)_auto]',
+                  'group relative isolate grid grid-cols-[6rem_minmax(0,1fr)] overflow-clip rounded-md md:grid-cols-[13rem_minmax(0,1fr)_9rem]',
                   STIL[org].voll,
                 )}
               >
@@ -56,7 +56,7 @@ export async function HofTermine({ veranstaltungen, sprache }: { veranstaltungen
                     </Link>
                   </h3>
                 </div>
-                <span className="flex items-center gap-4 p-6 font-display text-30 font-bold max-md:hidden">
+                <span className="flex items-center justify-end gap-4 py-6 pr-6 font-display text-30 font-bold max-md:hidden">
                   {KENNUNG[org]}
                   <ArrowRight
                     aria-hidden

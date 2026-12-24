@@ -11,21 +11,24 @@ const ABSCHNITT = 'grid gap-x-12 gap-y-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,9f
 const NAME = 'self-start xl:sticky xl:top-28';
 
 /**
- * Termine als Register (ADR 0055, Muster 14): zuerst „Jede Woche“ nach Wochentagen – der Rhythmus der Gemeinde –, darunter die
- * einzelnen Termine nach Monaten. Ab xl haftet der Name des Abschnitts links, solange seine Zeilen vorbeiziehen; darunter steht er
+ * Termine als Register (ADR 0055, Muster 14): zuerst „Jede Woche“ nach Wochentagen – der Rhythmus der Gemeinde, ab heute
+ * (`abTag`) –, darunter die einzelnen Termine nach Monaten. Ab xl haftet der Name des Abschnitts links, solange seine Zeilen vorbeiziehen; darunter steht er
  * als Zwischentitel. `imTeppich`: Termine, die in den nächsten sieben Tagen liegen.
  */
 export async function TerminRegister({
   liste,
   imTeppich,
+  abTag,
   sprache,
 }: {
   liste: readonly VeranstaltungsDaten[];
   imTeppich: ReadonlySet<string>;
+  /** Heutiger Wochentag (0 = Sonntag) */
+  abTag: number;
   sprache: Sprache;
 }) {
   const t = await getTranslations('terminliste');
-  const { jedeWoche, einzeln } = teileNachRhythmus(liste);
+  const { jedeWoche, einzeln } = teileNachRhythmus(liste, abTag);
   const monate = new Map<string, VeranstaltungsDaten[]>();
   const schluessel = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit' });
   for (const v of einzeln) {

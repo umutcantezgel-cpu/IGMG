@@ -110,12 +110,14 @@ export function BuehneZeit({
             muster: n.morgen ? texte.verbleibtMorgen : texte.verbleibt,
           }
         : null;
+  // Am Telefon steht der echte Fastentag schon vor dem Tor (`FastenZeile`); hier nur, was sonst nirgends steht: die Vorschau
+  const nurHier = Boolean(f) && art === 'fasten-vorschau';
   const rest = ziel ? restzeit(ziel.restMs) : null;
   const restText = rest ? `${rest.stunden ? `${rest.stunden}${texte.dauer.std} ` : ''}${rest.minuten}${texte.dauer.min}` : '–';
   return (
     <div id="buehne-gebet" className="flex flex-col gap-3">
       <p className="flex flex-wrap items-baseline gap-x-3 text-18 text-licht-text-2">
-        <span className={klassen(!f && 'max-md:hidden')}>{ziel?.kopf ?? texte.naechstes}</span>
+        <span className={klassen(!nurHier && 'max-md:hidden')}>{ziel?.kopf ?? texte.naechstes}</span>
         <span className="min-h-7">{texte.tageszeilen[datum] ?? ''}</span>
       </p>
       <div className="md:hidden">{zeiten}</div>
@@ -131,7 +133,7 @@ export function BuehneZeit({
         </span>
       </p>
       {fasten && fastentag ? (
-        <div className="fasten-reihe flex flex-col gap-2">
+        <div className={klassen('fasten-reihe flex flex-col gap-2', art === 'fasten' && 'max-md:hidden')}>
           <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
             <p className="text-20 font-bold">{fasten.texte.tag.replace('{tag}', String(fastentag))}</p>
             {art === 'fasten-vorschau' ? <p className="text-16 text-licht-text-2">{fasten.texte.vorschauHinweis}</p> : null}
@@ -161,7 +163,7 @@ export function BuehneZeit({
           !fasten && 'max-md:hidden',
         )}
       >
-        <span className={klassen('tabular-nums', f ? 'max-md:w-full' : 'max-md:hidden')}>
+        <span className={klassen('tabular-nums', nurHier ? 'max-md:w-full' : 'max-md:hidden')}>
           {ziel ? ziel.muster.replace('{zeit}', restText) : '\u00a0'}
         </span>
         <Link href={fastentag && fasten ? fasten.href : alleHref} className={klassen(WEG, !fastentag && 'max-md:hidden')}>

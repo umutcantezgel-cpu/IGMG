@@ -10,7 +10,7 @@ import { Wandern } from '@/components/verwaltung/bewegung/Wandern';
 import type { Orte } from '@/components/verwaltung/bewegung/useWandern';
 import { cn } from '@/lib/utils';
 import { useMenue } from './MenueZustand';
-import { type Fach, HANDLUNGS_MODULE, type ModulIcon, type ModulSchluessel, modulZu, VIELE, zaehlerText } from './module';
+import { type Fach, HANDLUNGS_MODULE, istDauerauftrag, type ModulIcon, type ModulSchluessel, modulZu, VIELE, zaehlerText } from './module';
 import { FACHPLATTE, MODUL_SYMBOLE } from './symbole';
 
 const EINTRAG = 'leistenlink flex min-h-12 items-center gap-3 rounded-pill px-3 font-bold no-underline druck';
@@ -29,7 +29,9 @@ export type SeitenleistenEintrag = {
 /** Ein Fach der Leiste; `bild` ist die Zeichnung aus `ornament/Dinge`, fertig vom Server. Leere Fächer zeigen die Leisten nicht. */
 export type Fachangabe = { schluessel: Fach; name: string; kurz: string; bild: ReactNode; eintraege: SeitenleistenEintrag[] };
 
-const istVorgang = (e: SeitenleistenEintrag) => (HANDLUNGS_MODULE as readonly string[]).includes(e.schluessel);
+/** Arbeit, die heute jemand erledigen kann; ein Dauerauftrag zeigt seine Zahl leise wie der Bestand */
+const istVorgang = (e: SeitenleistenEintrag) =>
+  (HANDLUNGS_MODULE as readonly string[]).includes(e.schluessel) && !istDauerauftrag(e.schluessel, e.zaehler);
 /** Einträge eines Fachs, in denen Arbeit wartet */
 export const wartende = (liste: SeitenleistenEintrag[]) => liste.filter((e) => istVorgang(e) && (e.zaehler ?? 0) > 0);
 

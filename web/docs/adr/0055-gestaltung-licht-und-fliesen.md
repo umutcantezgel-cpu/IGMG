@@ -307,6 +307,9 @@ Der Türbogen wuchs über `clip-path`, also wurde der ganze Raum bei jedem Bild 
     `import '@/app/gestaltung/<name>.css'` an den Bausteinen, die seine Klassen benutzen. Wer eine Klasse benutzt, lädt ihre Datei
     selbst, auch wenn der Nachbar sie schon mitbringt. Was mehrere Dateien teilen (Bewegungen, `@property`, `--achtstern`), steht in
     `grund.css`. Wächter: `tests/unit/gestaltung-laden.test.ts`.
+35. **Der Seitenwechsel kommt nach der Seite:** Der Übergang selbst (`website/seitenwechsel.ts`) lädt erst, wenn die Seite steht und der Browser
+    Ruhe hat, spätestens mit dem ersten Druck auf den Schirm. Auf jeder Seite bleibt nur, was sofort gebraucht wird: Klicks annehmen, Abrufe
+    zählen, Sprungmarken (`SeitenUebergang.tsx`, `lib/gestaltung/wege.ts`). Ohne Netz geht der Klick den gewöhnlichen Weg.
 
 ## Fortschreibung 23.12.2026: Bilder, die etwas sagen (Welle 16)
 
@@ -502,3 +505,22 @@ Größte stand dort, wo der Inhalt fehlte, und innen begann die Arbeit unter dem
    unten zeigen nur, was weder in der Leiste noch in der Seitenleiste steht.
 9. **Lern-App:** Die Kursseite beginnt mit einem goldenen Startbalken, der direkt in die nächste Lektion führt; der Teppich hat halbe Höhe.
    Grammatik-Tipps zeigen in der Übung und auf ihrer Seite dieselbe Tafel (`lernapp/Beispieltafel.tsx`), die Bedeutung stammt aus dem Wortschatz des Kurses.
+
+### Zuerst die Auskunft (Welle 22)
+
+Die sechste Jury hat keine neue Schauseite verlangt, sondern Ordnung in den vorhandenen: umstellen, zusammenlegen, dazu eine große Geste.
+
+- **Licht aus dem Keller** (`/ueber-uns`, `reise.css`): Ein goldenes Sternlicht läuft beim Rollen den Weg der Gemeinde entlang und zündet Haus für Haus
+  an, vom Keller bis zum Tor. Dort gehen die Flügel auf, das Licht hängt als Lampe im Bogen. Nur `translate`, `scale` und `opacity` auf der
+  vorhandenen Zeitachse; mit reduzierter Bewegung steht alles erleuchtet da.
+- **Ramadan am Telefon** (`start/FastenZeile.tsx`): Unter der Gebetsleiste stehen Fastentag, Iftar oder Imsak und ein Stern je Tag des Monats. Die
+  Zeile sagt nie dasselbe wie die Leiste darüber.
+- **Wochenteppich am Telefon:** Er bleibt ein Bild, sieben Nischen mit der Beginnzeit im Feld, statt zur Liste zu zerfallen. Der Seitenkopf von
+  `/veranstaltungen` nennt den nächsten Termin mit Uhrzeit und Weg dorthin.
+- **Kurze Titel stehen groß** (`h1[data-gross]`, `gabe.css`): Ab 1240 px füllt ein kurzer Seitentitel den Platz neben dem Bogen, immer in einer
+  Zeile. `Seitenkopf.tsx` schätzt die Breite aus gemessenen Zeichenbreiten, nicht aus der Zahl der Zeichen.
+- **Der Weg am Telefon:** Auf Seiten der ersten Ebene steht „Startseite“ mit dem Haus, kein abgeschnittener Seitenname.
+- **Rot trägt keine Predigttafel mehr,** sie ist Salbei. Rot bleibt Teppich, Tür und Wegweiser.
+- **„Es hängt.“** (`verwaltung/neuigkeiten/EsHaengt.tsx`): Nach dem Anlegen einer sichtbaren Neuigkeit fällt ihr Blatt an den Nagel. Beim Entwurf
+  bleibt es beim leisen Hinweis.
+- **Kleine Formulare der Verwaltung** antworten mit `Formulargriff` wie die großen Editoren.

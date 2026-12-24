@@ -1,4 +1,5 @@
-import { zeitpunkt } from '@/lib/gebetszeiten/naechstes';
+import { naechstesGebet, zeitpunkt } from '@/lib/gebetszeiten/naechstes';
+import type { GebetszeitTag } from '@/lib/gebetszeiten/typen';
 
 /**
  * Zeigt die Bühne der Startseite den Fastentag oder das nächste Gebet (Vorführpfad Station 1, B-06/B-20)? Reine Funktion ohne Kalenderrechnung, damit
@@ -50,6 +51,15 @@ export function fastenZiel(
   const iftar = bis(heute.datum, heute.aksam);
   if (iftar > 0) return { art: 'iftar', zeit: heute.aksam, restMs: iftar };
   return morgen && morgenRamadan ? { art: 'imsak', zeit: morgen.imsak, restMs: bis(morgen.datum, morgen.imsak) } : null;
+}
+
+/**
+ * Zählt die Gebetsleiste direkt darüber gerade auf denselben Augenblick (vor Akşam aufs Iftar, nach Yatsı auf Imsak)? Dann sagt die
+ * Zeile am Telefon nicht noch einmal dasselbe (`FastenZeile`).
+ */
+export function leisteZaehltMit(ziel: FastenZiel, heute: GebetszeitTag, morgen: GebetszeitTag | null, jetzt: Date): boolean {
+  const n = naechstesGebet({ datum: heute.datum, zeiten: heute }, morgen ? { datum: morgen.datum, zeiten: morgen } : null, jetzt, true);
+  return n?.restMs === ziel.restMs;
 }
 
 /**

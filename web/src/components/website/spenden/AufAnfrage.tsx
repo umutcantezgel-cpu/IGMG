@@ -46,7 +46,7 @@ export async function AufAnfrage() {
       className="mx-auto grid max-w-(--container-inhalt) items-center gap-x-16 gap-y-10 px-4 py-abschnitt md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:px-8"
     >
       <div className="flex flex-col items-start gap-5 md:gap-6">
-        <h2 id="spenden-platzhalter" className="text-display-1 font-bold text-balance md:max-lg:text-display-2">
+        <h2 id="spenden-platzhalter" className="text-display-2 font-bold text-balance">
           {t('platzhalter.titel')}
         </h2>
         <p className="max-w-text text-20 leading-einleitung text-pretty md:text-24 md:leading-snug">{t('platzhalter.text')}</p>

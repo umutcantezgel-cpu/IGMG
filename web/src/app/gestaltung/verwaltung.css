@@ -798,13 +798,19 @@
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 0.5rem;
-  margin-inline: -1rem;
+  margin-inline: calc(var(--spacing) * -4);
   border-block-start: 2px solid var(--color-tinte);
   background: var(--color-papier);
   padding: 0.5rem 1rem;
   & > .standwahl {
     grid-column: 1 / -1;
     order: -1;
+  }
+  /* Große Schrift am Telefon: Der Stand bekommt seine eigene Zeile, sonst bricht er Buchstabe für Buchstabe und die Leiste füllt den Schirm */
+  @media (width < 22rem) {
+    & > .speicherstand {
+      grid-column: 1 / -1;
+    }
   }
   @media (width >= 48rem) {
     display: flex;
@@ -1111,7 +1117,7 @@
 /* Auf dem Telefon reicht das Schreibblatt von Rand zu Rand */
 @media (max-width: 47.99rem) {
   .schreibblatt {
-    margin-inline: -1rem;
+    margin-inline: calc(var(--spacing) * -4);
   }
 }
 
@@ -1674,9 +1680,9 @@
 }
 .pult-post {
   display: flex;
-  align-items: end;
   gap: 0.5rem;
   & > li {
+    display: grid;
     flex: 1 1 0;
     min-inline-size: 0;
     &:only-child {
@@ -1684,11 +1690,17 @@
       inline-size: 10.5rem;
     }
   }
-  /* Vier und mehr Umschläge liegen am Telefon in zwei Reihen, sonst schieben lange Namen die Seite zur Seite */
-  @media (width < 48rem) {
+  /* Vier und mehr Umschläge liegen am Telefon und am Tablet in zwei Reihen, sonst brechen lange Namen mitten im Wort */
+  @media (width < 64rem) {
     &:has(> :nth-child(4)) {
       flex-wrap: wrap;
       row-gap: 1rem;
+      max-inline-size: 24rem;
+    }
+  }
+  @media (width < 48rem) {
+    &:has(> :nth-child(4)) {
+      max-inline-size: none;
       & > li {
         flex-basis: calc(50% - 0.25rem);
       }
@@ -1698,8 +1710,8 @@
 .posthuelle {
   position: relative;
   isolation: isolate;
-  display: block;
-  block-size: 8rem;
+  display: grid;
+  min-block-size: 8rem;
   color: var(--tag-tinte);
   text-decoration: none;
   outline-offset: 4px;
@@ -1720,6 +1732,13 @@
   text-align: center;
   overflow-wrap: anywhere;
   hyphens: auto;
+}
+/* Der Brief gibt der Hülle ihre Höhe: Lange Namen und große Schrift enden über dem Siegel, nicht dahinter */
+.posthuelle-brief:not(.posthuelle-dahinter) {
+  position: relative;
+  inset: auto;
+  margin: 0 0.5rem 1rem;
+  padding-block-end: 3rem;
 }
 .posthuelle-dahinter {
   z-index: -2;
@@ -1776,6 +1795,7 @@
   line-height: 1.25;
 }
 .bestand-zahl {
+  flex: none;
   min-inline-size: 1.25rem;
   font-size: var(--text-36);
   line-height: 1;
@@ -1839,7 +1859,10 @@
     }
   }
   .posthuelle {
-    block-size: 9.5rem;
+    min-block-size: 9.5rem;
+  }
+  .posthuelle-brief:not(.posthuelle-dahinter) {
+    padding-block-end: 3.375rem;
   }
   .posthuelle-front {
     block-size: 5.25rem;
@@ -2049,7 +2072,10 @@ html[data-nacht] .surenfliese::before {
   }
 }
 
-/* „Heute im Unterricht“ (Unterrichtszeile.tsx): links der Tag, daneben die Gruppen nach der Uhr – eine Zeile, kein Kasten */
+/*
+ * „Heute im Unterricht“ (Unterrichtszeile.tsx): links der Tag, daneben die Gruppen nach der Uhr – eine Zeile, kein Kasten. Die
+ * Gruppen teilen sich die ganze Breite; hat eine viel Platz, steht ihre Uhrzeit neben dem Namen statt darüber.
+ */
 .unterrichtszeile {
   display: grid;
   gap: 1rem 2.5rem;
@@ -2064,7 +2090,24 @@ html[data-nacht] .surenfliese::before {
   display: grid;
   gap: 1rem 1.5rem;
   @media (width >= 30rem) {
-    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    & > li {
+      container-type: inline-size;
+    }
+    & a {
+      @container (width >= 22rem) {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        column-gap: 1.25rem;
+      }
+    }
+    & .unterrichtszeile-zeit {
+      @container (width >= 22rem) {
+        grid-row: 1 / span 2;
+        font-size: var(--text-48);
+        line-height: 1;
+      }
+    }
   }
   @media (width < 30rem) {
     & a {
@@ -2274,5 +2317,64 @@ html[data-nacht] .gitter-davor {
   }
   &:is(td)::before {
     inset: 0.25rem;
+  }
+}
+/* „Es hängt.“ (neuigkeiten/EsHaengt.tsx): Das neue Blatt fällt an seinen Nagel; das Ausschwingen steht am Baustein */
+.eshaengt {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  align-items: center;
+  gap: 1.25rem;
+  padding: 2rem 1rem 1.5rem;
+  /* Große Schrift am Telefon: Das Wort steht unter dem Blatt, sonst bricht „hängt“ mitten durch */
+  @media (width < 22rem) {
+    grid-template-columns: minmax(0, 1fr);
+    & > .eshaengt-blatt {
+      max-inline-size: 12rem;
+    }
+  }
+  @media (width >= 48rem) {
+    grid-template-columns: 14rem minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto 1fr;
+    gap: 1.5rem 3rem;
+    padding: 2.25rem 2.5rem;
+  }
+}
+.eshaengt-blatt {
+  position: relative;
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.5rem 0.5rem 0.75rem;
+  background: var(--tag-weiss);
+  color: var(--tag-tinte);
+  box-shadow: 0 1.25rem 2.25rem -1rem rgb(0 0 0 / 0.55);
+  /* Der Nagel steckt oben in der Mitte: Um ihn schwingt das Blatt */
+  transform-origin: 50% 0;
+  @media (width >= 48rem) {
+    grid-row: 1 / -1;
+    padding: 0.75rem 0.75rem 1rem;
+  }
+}
+.eshaengt > [role='status'] {
+  @media (width >= 48rem) {
+    grid-area: 2 / 2;
+  }
+}
+.eshaengt-weg {
+  grid-column: 1 / -1;
+  @media (width >= 48rem) {
+    grid-area: 3 / 2;
+    justify-self: start;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .eshaengt-blatt {
+    transition:
+      translate var(--dauer-wechsel) var(--ease-eintritt),
+      opacity var(--dauer-wechsel) var(--ease-eintritt);
+    @starting-style {
+      translate: 0 -2.5rem;
+      opacity: 0;
+    }
   }
 }

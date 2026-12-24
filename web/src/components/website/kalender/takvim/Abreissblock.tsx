@@ -32,17 +32,16 @@ function Blatt({ blatt: b, gebete }: { blatt: TakvimBlatt; gebete: Gebete }) {
         </span>
         <span className="pt-3 font-display text-30 leading-tight font-bold sm:text-36">{b.wochentag}</span>
       </time>
-      <p className="flex min-h-14 items-center justify-center gap-2.5 text-center text-18 leading-tight font-bold">
-        {b.besonders ? (
-          <>
-            <span aria-hidden className="size-5 shrink-0 bg-gold sternform" />
-            <span>
-              {b.besonders}
-              {b.vorlaeufig ? <span className="sr-only"> · {b.vorlaeufig}</span> : null}
-            </span>
-          </>
-        ) : null}
-      </p>
+      {/* Nur wo der Tag einen Anlass hat; die Höhe des Blocks steht fest, er springt beim Blättern nicht */}
+      {b.besonders ? (
+        <p className="flex min-h-14 items-center justify-center gap-2.5 pb-3 text-center text-18 leading-tight font-bold">
+          <span aria-hidden className="size-5 shrink-0 bg-gold sternform" />
+          <span>
+            {b.besonders}
+            {b.vorlaeufig ? <span className="sr-only"> · {b.vorlaeufig}</span> : null}
+          </span>
+        </p>
+      ) : null}
       <p className="flex flex-wrap justify-between gap-x-4 border-y-2 border-tinte py-2 text-18 font-bold">
         <span>{b.hijri}</span>
         <span lang="tr">{b.zaehlung}</span>
@@ -154,7 +153,7 @@ export function Abreissblock({
           <span className="size-6 bg-koralle sternform" />
           <span className="size-6 bg-koralle sternform" />
         </div>
-        <div data-taglicht className="takvim-papier relative h-150 sm:h-168">
+        <div data-taglicht className="takvim-papier relative h-136 sm:h-168">
           {/* Die Kanten der Blätter darunter */}
           <div aria-hidden className="absolute inset-x-2 top-0 -bottom-4 bg-weiss/50" />
           <div aria-hidden className="absolute inset-x-1 top-0 -bottom-2 bg-weiss/75" />

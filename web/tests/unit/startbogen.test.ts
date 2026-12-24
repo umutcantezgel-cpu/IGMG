@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { bogenArt, fastenZiel } from '@/components/website/start/bogenwahl';
+import { bogenArt, fastenZiel, leisteZaehltMit } from '@/components/website/start/bogenwahl';
 import { ramadanImFenster } from '@/components/website/start/ramadan-fenster';
 import { tagPlus } from '@/lib/kalender/raster';
 
@@ -70,13 +70,49 @@ describe('fastenZiel (Browser)', () => {
   });
 });
 
+describe('leisteZaehltMit (Zeile am Telefon sagt nichts doppelt)', () => {
+  const zeiten = { gunes: '07:45', ogle: '12:45', ikindi: '15:10', yatsi: '19:10', quelle: 'berechnet' as const };
+  const heute = { datum: '2027-02-09', imsak: '06:02', aksam: '17:36', ...zeiten };
+  const morgen = { datum: '2027-02-10', imsak: '06:00', aksam: '17:38', ...zeiten };
+  const um = (zeit: string, folgt: typeof morgen | null = morgen) => {
+    const jetzt = new Date(`2027-02-09T${zeit}:00+01:00`);
+    const ziel = fastenZiel(heute, folgt, jetzt, Boolean(folgt))!;
+    return [ziel.art, leisteZaehltMit(ziel, heute, folgt, jetzt)];
+  };
+
+  it('vor Imsak und nach Yatsı zählt die Leiste selbst auf Imsak', () => {
+    expect(um('05:02')).toEqual(['imsak', true]);
+    expect(um('19:10')).toEqual(['imsak', true]);
+    expect(um('23:30')).toEqual(['imsak', true]);
+  });
+
+  it('von Imsak bis İkindi zählt sie auf ein früheres Gebet, danach selbst auf Akşam', () => {
+    expect(um('06:02')).toEqual(['iftar', false]);
+    expect(um('13:00')).toEqual(['iftar', false]);
+    expect(um('15:09')).toEqual(['iftar', false]);
+    expect(um('15:10')).toEqual(['iftar', true]);
+    expect(um('17:35')).toEqual(['iftar', true]);
+  });
+
+  it('nach dem Iftar zählt sie auf Yatsı, die Zeile schon auf Imsak', () => {
+    expect(um('17:36')).toEqual(['imsak', false]);
+    expect(um('19:09')).toEqual(['imsak', false]);
+  });
+
+  it('ohne den nächsten Tag vergleicht sie nur heute', () => {
+    expect(um('16:00', null)).toEqual(['iftar', true]);
+  });
+});
+
 describe('Bauweise der Startseite', () => {
   const quelle = (p: string) => readFileSync(join(import.meta.dirname, '..', '..', 'src', p), 'utf8');
 
-  it('BuehneZeit ist eine Client-Insel ohne islamischen Kalender, Cookies oder Header', () => {
-    const s = quelle('components/website/start/BuehneZeit.tsx');
-    expect(s.startsWith("'use client'")).toBe(true);
-    expect(s).not.toMatch(/gebetszeiten\/hijri|ramadan-fenster|next\/headers|document\.cookie/);
+  it('BuehneZeit und FastenZeile sind Client-Inseln ohne islamischen Kalender, Cookies oder Header', () => {
+    for (const datei of ['BuehneZeit', 'FastenZeile']) {
+      const s = quelle(`components/website/start/${datei}.tsx`);
+      expect(s.startsWith("'use client'")).toBe(true);
+      expect(s).not.toMatch(/gebetszeiten\/hijri|ramadan-fenster|next\/headers|document\.cookie/);
+    }
   });
 
   it('Buehne (Server) liest den Schalter ramadan_vorschau und rechnet die Ramadan-Tage', () => {

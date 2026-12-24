@@ -34,14 +34,16 @@ export function wochentageVon(v: Pick<VeranstaltungsDaten, 'wiederholung'>): num
 }
 
 /**
- * Trennt den Wochenrhythmus von den einzelnen Terminen. „Jede Woche“ steht nach Wochentag und Uhrzeit, alles andere bleibt
- * chronologisch, wie geliefert.
+ * Trennt den Wochenrhythmus von den einzelnen Terminen. „Jede Woche“ steht nach Wochentag und Uhrzeit, die Woche beginnt mit
+ * `abTag` (0 = Sonntag; Vorgabe Montag, die Seite gibt den heutigen Tag). Alles andere bleibt chronologisch, wie geliefert.
  */
 export function teileNachRhythmus<T extends Pick<VeranstaltungsDaten, 'wiederholung' | 'beginn'>>(
   liste: readonly T[],
+  abTag = 1,
 ): { jedeWoche: { v: T; tage: number[] }[]; einzeln: T[] } {
   const uhr = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' });
-  const schluessel = (x: { v: T; tage: number[] }) => `${x.tage.map(lage).join('')} ${uhr.format(new Date(x.v.beginn))}`;
+  const ab = (tag: number) => (tag - abTag + 7) % 7;
+  const schluessel = (x: { v: T; tage: number[] }) => `${x.tage.map(ab).toSorted().join('')} ${uhr.format(new Date(x.v.beginn))}`;
   const jedeWoche: { v: T; tage: number[] }[] = [];
   const einzeln: T[] = [];
   for (const v of liste) {

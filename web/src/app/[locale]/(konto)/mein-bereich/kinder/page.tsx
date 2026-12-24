@@ -7,7 +7,7 @@ import { Abschnitt } from '@/components/mein-bereich/Abschnitt';
 import { KNOPF_SEKUNDAER, LeerHinweis, Pille } from '@/components/mein-bereich/Bausteine';
 import { terminbuendel } from '@/components/mein-bereich/buendel';
 import { MeinBereichRahmen } from '@/components/mein-bereich/MeinBereichRahmen';
-import { Sternmarke } from '@/components/mein-bereich/Sternmarke';
+import { Sternmarke, Sternumriss } from '@/components/mein-bereich/Sternmarke';
 import { Sternreihe } from '@/components/mein-bereich/Sternreihe';
 import { Teppichstreifen } from '@/components/mein-bereich/Teppichstreifen';
 import { Meldung } from '@/components/verwaltung/Meldung';
@@ -23,6 +23,7 @@ import { datumText, localeFuer, zeitspanne } from '@/lib/lernen/ansicht';
 import { lernendenUebersicht } from '@/lib/lernen/dienst';
 import { familienBestenlisteAn, hatBestaetigtesKind } from '@/lib/lernapp/gruppe/dienst';
 import { ladeGruppenKontext } from '@/lib/rechte/gemeinde';
+import { cn } from '@/lib/utils';
 import { lernappFamilienBestenlisteSetzen } from '@/server/actions/lernapp-gruppe';
 import { lernwegVon } from '@/server/queries/mein-bereich/gruppe';
 import { kinderDerEltern } from '@/server/queries/mein-bereich/kinder';
@@ -36,7 +37,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Eltern › Meine Kinder (AUFTRAG 3.5): oben die nächsten Termine (gleiche gebündelt), darunter je Kind ein Blatt mit Gruppe,
+ * Eltern › Meine Kinder (AUFTRAG 3.5): oben die nächsten zwei Termine der Familie mit allen Kindern der Gruppe, darunter je Kind ein Blatt mit Gruppe,
  * gemeldeten Fehltagen, Fortschritt als Teppichstreifen und den letzten Terminen als Sternreihe. Nur eigene Kinder (Eltern-Kind-Bezug, ADR 0026). Funktion `lernplattform` aus → 404.
  * Mit `lernapp_rangliste` und bestätigtem, sorgeberechtigtem Bezug zusätzlich der Schalter „Bestenliste der Familie“ in der
  * Lern-App (L7-02, ADR 0043 Nr. 8): Er gilt nur für Familienmitglieder ab 16 mit eigener Zustimmung; Kinder unter 16
@@ -53,7 +54,7 @@ export default async function KinderSeite({ searchParams }: PageProps<'/[locale]
   const [kinder, t, tu, rangliste, sp] = await Promise.all([
     kinderDerEltern(kontext, heute, uhrzeitBerlin(new Date())),
     getTranslations('kinder'),
-    getTranslations('unterricht.fortschritt'),
+    getTranslations('unterricht'),
     funktionAn('lernapp_rangliste'),
     searchParams,
   ]);
@@ -82,7 +83,7 @@ export default async function KinderSeite({ searchParams }: PageProps<'/[locale]
       };
     }),
   );
-  const buendel = terminbuendel(kinder, (n) => text(n, sprache));
+  const buendel = terminbuendel(kinder);
   const teil = (datum: string, art: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat(localeFuer(sprache), { ...art, timeZone: 'UTC' }).format(new Date(`${datum}T12:00:00Z`));
 
@@ -90,38 +91,52 @@ export default async function KinderSeite({ searchParams }: PageProps<'/[locale]
     <MeinBereichRahmen konto={k} aktuell="kinder" titel={t('titel')} untertitel={t('untertitel')} sprachZiel="/mein-bereich/kinder">
       {kinder.length ? (
         <div className="flex flex-col gap-8 md:gap-12">
-          {/* Was als Nächstes ansteht: gleiche Termine in einer Zeile, darunter die Kinder, für die sie gelten */}
-          <section aria-labelledby="termine-titel" className="-mx-4 -mt-6 bg-gruen-950 px-4 pt-5 pb-6 text-weiss md:mx-0 md:mt-0 md:p-8">
+          {/* Was als Nächstes ansteht: je Tag und Gruppe ein Bündel; ein abgemeldetes Kind steht als leerer Stern dabei */}
+          <section aria-labelledby="termine-titel" className="-mx-4 -mt-6 bg-gruen-950 px-4 pt-4 pb-5 text-weiss md:mx-0 md:mt-0 md:p-8">
             <h2 id="termine-titel" className="text-18 font-bold text-minze">
-              {t('karte.naechster')}
+              {buendel.length > 1 ? tu('gruppe.termineTitel') : t('karte.naechster')}
             </h2>
             {buendel.length ? (
-              <ul className="mt-3 flex flex-col divide-y-2 divide-gruen-700">
+              <ul
+                className={cn('mt-3 grid divide-gruen-700 max-lg:divide-y-2 md:mt-5', buendel.length > 1 && 'lg:grid-cols-2 lg:divide-x-2')}
+              >
                 {buendel.map((b) => (
-                  <li key={b.schluessel} className="flex flex-wrap items-center gap-x-10 gap-y-4 py-5 first:pt-0 last:pb-0">
-                    <p className="flex items-center gap-4 md:gap-6">
+                  <li
+                    key={b.schluessel}
+                    className="grid grid-cols-[auto_minmax(0,1fr)] content-start items-center gap-x-4 gap-y-3 py-4 first:pt-0 last:pb-0 md:gap-x-6 md:gap-y-5 md:py-6 lg:py-0 lg:not-first:ps-8 lg:not-last:pe-8"
+                  >
+                    <p className="flex flex-col items-center">
                       <span className="sr-only">{datumText(b.termin.datum, sprache, 'tag')}</span>
-                      <span aria-hidden className="zeit text-anzeige-64 leading-none text-gold md:text-anzeige-96">
+                      <span aria-hidden className="zeit text-48 leading-[0.9] text-gold md:text-anzeige-96">
                         {Number(b.termin.datum.slice(8))}
                       </span>
-                      <span aria-hidden className="flex flex-col font-display text-20 leading-tight font-bold md:text-24">
-                        <span>{teil(b.termin.datum, { weekday: 'long' })}</span>
-                        <span>{teil(b.termin.datum, { month: 'long' })}</span>
+                      <span aria-hidden className="font-display text-16 leading-tight font-bold md:text-20">
+                        {teil(b.termin.datum, { month: 'short' })}
                       </span>
                     </p>
-                    <div className="flex min-w-0 flex-1 basis-60 flex-col gap-1">
-                      {b.termin.beginn ? (
-                        <p className="zeit text-24 leading-none whitespace-nowrap md:text-30">
-                          {zeitspanne(b.termin.beginn, b.termin.ende)}
-                        </p>
-                      ) : null}
+                    <div className="flex min-w-0 flex-col gap-1">
+                      <p className="flex flex-wrap items-baseline gap-x-2.5 font-display text-20 leading-tight font-bold md:text-24">
+                        <span aria-hidden>{teil(b.termin.datum, { weekday: 'long' })}</span>
+                        {b.termin.beginn ? (
+                          <span className="zeit text-24 leading-tight whitespace-nowrap md:text-30">
+                            {zeitspanne(b.termin.beginn, b.termin.ende)}
+                          </span>
+                        ) : null}
+                      </p>
                       <p className="text-18 leading-snug text-pretty">{text(b.termin.gruppe, sprache)}</p>
                     </div>
-                    <ul className="flex flex-wrap gap-x-5 gap-y-2">
+                    <ul className="col-span-full flex flex-wrap gap-x-5 gap-y-2">
                       {b.kinder.map((kind) => (
-                        <li key={kind.id} className="flex items-center gap-2 text-18 font-bold">
-                          <Sternmarke name={kind.name} className="size-10 text-18" />
-                          {vornameAus(kind.name)}
+                        <li
+                          key={kind.id}
+                          className={cn('flex items-center gap-2 text-18', kind.abgemeldet ? 'text-gruen-100' : 'font-bold')}
+                        >
+                          {kind.abgemeldet ? (
+                            <Sternumriss name={kind.name} className="size-9 text-16 md:size-10 md:text-18" />
+                          ) : (
+                            <Sternmarke name={kind.name} className="size-9 text-16 md:size-10 md:text-18" />
+                          )}
+                          <span>{kind.abgemeldet ? tu('gruppe.abgemeldet', { namen: vornameAus(kind.name) }) : vornameAus(kind.name)}</span>
                         </li>
                       ))}
                     </ul>
@@ -172,7 +187,7 @@ export default async function KinderSeite({ searchParams }: PageProps<'/[locale]
                         <div className="flex flex-col gap-2">
                           <p className="text-18 leading-snug font-bold">
                             {t('detail.fortschrittStand', {
-                              kursart: tu(`kursart.${weg.kursart}`),
+                              kursart: tu(`fortschritt.kursart.${weg.kursart}`),
                               aktuell: weg.aktuell + 1,
                               gesamt: weg.stationen.length,
                             })}

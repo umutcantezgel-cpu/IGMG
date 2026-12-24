@@ -48,6 +48,7 @@ Nachbauten einzelner Seiten.
 | 19 | Die Website antwortet: Sprachwechsel am selben Ort, Suren ordnen sich, Tag drehen, Termin aus einem Satz, Raum wird glasiert (`WELLE-19.md`, `MUSTERKATALOG-3.md`) | fertig |
 | 20 | Vier Menschen gehen ihre Wege: Alter des Kindes, Kinder abmelden, „Nächster Unterricht“, Anwesenheit am Telefon, Modellwerkstatt (`WELLE-20.md`) | fertig |
 | 21 | Weglassen: Auskunft zuerst, jede Sache einmal, ein Knopf, ein Seitenende (`WELLE-21.md`) | fertig |
+| 22 | Zuerst die Auskunft: Licht aus dem Keller, Ramadan und Wochenteppich am Telefon, große kurze Titel, Kalender, Kontakt, Mein Bereich, „Es hängt.“ (`WELLE-22.md`) | fertig |
 | Schluss | E2E, Zugänglichkeit, Leistung, Bericht | bis 27.12.2026 |
 
 ## Verlauf
@@ -108,3 +109,7 @@ Nachbauten einzelner Seiten.
   liegt auf `main`; Vercel baut sie erst, wenn das Tageslimit wieder frei ist.
 - 23.12.2026: Fünfte Jury am fertigen Bau (Rechner, Telefon, Geschlossenheit, Anmeldebereiche). Urteil: Die Handschrift steht, die letzte Runde soll
   weglassen. Daraus Welle 21 mit fünf Blöcken.
+- 24.12.2026: Welle 21 fertig und im Browser durchgeprüft. Dabei aufgefallen: Die Vorführung hätte nach 45 Tagen alte Gebetszeiten als „Heute“ gezeigt; jetzt
+  holt sich die Seite die Zeiten des laufenden Monats selbst, und Seiten mit Datum erneuern sich stündlich (ADR 0052 Nr. 10).
+- 24.12.2026: Sechste Jury, daraus Welle 22 mit vier Blöcken: Dopplungen weg, Auskunft nach vorn, eine große Geste auf „Über uns“. Der Seitenwechsel lädt
+  seither erst nach der Seite.
