@@ -69,6 +69,27 @@ test('Kalender: zwölf Monate mit Hidschri-Tagen, vorläufige besondere Tage, Ac
   await expect(page.getByRole('heading', { level: 1, name: kalender.tr.kalender.titel, exact: true })).toBeVisible();
 });
 
+test('Kalender: ein eigenes Datum dreht den Mond, nennt die Wiederkehr und gibt zehn Jahre als Kalenderdatei', async ({ page }) => {
+  await page.goto('/kalender');
+  const { mond } = k;
+  const mondjahr = page.getByRole('region', { name: mond.titel, exact: true });
+  const form = page.locator('#mond-form');
+  const vorher = await form.getAttribute('d');
+  await expect(async () => {
+    await mondjahr.getByLabel(mond.eigen.datum, { exact: true }).fill('1990-05-12');
+    await expect(mondjahr.getByRole('status')).toContainText('12. Mai 1990', { timeout: 1000 });
+  }).toPass();
+  await expect(mondjahr.getByRole('status')).toContainText('1410');
+  await expect(mondjahr.getByRole('status')).toContainText(mond.eigen.wieder);
+  await expect(form).not.toHaveAttribute('d', vorher!);
+  const laden = page.waitForEvent('download');
+  await mondjahr.getByRole('button', { name: mond.eigen.laden, exact: true }).click();
+  expect((await laden).suggestedFilename()).toBe('mondjahr-1990-05-12.ics');
+  await mondjahr.getByRole('button', { name: mond.eigen.zurueck, exact: true }).click();
+  await expect(mondjahr.getByRole('status')).toContainText(mond.heute);
+  await expect(form).toHaveAttribute('d', vorher!);
+});
+
 test('Ramadan (tr): Titel mit Jahr, Hinweis „voraussichtlich“ ohne Countdown, vorläufig, Hinweise der Gemeinde', async ({ page }) => {
   const antwort = await page.goto('/tr/ramazan');
   expect(antwort?.status()).toBe(200);

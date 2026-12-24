@@ -5,10 +5,11 @@ import { Text } from '@/components/website/Text';
 import type { Locale } from '@/i18n/routing';
 import { hijriDatum, hijriText } from '@/lib/gebetszeiten/hijri';
 import { deckt } from '@/lib/kalender/abgleich';
-import { beleuchtet, mondAmAbend, mondUmriss } from '@/lib/kalender/mond';
+import { beleuchtet, mondAmAbend, mondstand, mondUmriss } from '@/lib/kalender/mond';
 import { hijriMonatText, tagPlus } from '@/lib/kalender/raster';
 import { klassen } from '@/lib/klassen';
 import { ladeBesondereTage } from '@/server/queries/kalender';
+import { MeinTag } from './MeinTag';
 import { LOCALE } from './MonatsKalender';
 
 const ARABISCH = new Intl.DateTimeFormat('ar-u-ca-islamic-umalqura-nu-latn', { month: 'long', timeZone: 'UTC' });
@@ -49,7 +50,7 @@ function Mond({ phase }: { phase: number }) {
           <circle r="100" />
         </clipPath>
         <mask id="mond-phase">
-          <path d={mondUmriss(phase, 0, 0, 100)} fill="#fff" filter="url(#mond-rand)" />
+          <path id="mond-form" data-phase={phase} d={mondUmriss(phase, 0, 0, 100)} fill="#fff" filter="url(#mond-rand)" />
         </mask>
       </defs>
       <circle r="100" className="fill-licht-text/10" />
@@ -90,7 +91,6 @@ export async function Mondjahr({ heute }: { heute: string }) {
   const tage = await ladeBesondereTage(monate[0]![0]!, monate[11]!.at(-1)!);
   const phase = mondAmAbend(heute);
   const prozent = Math.round(beleuchtet(phase) * 100);
-  const stand = prozent > 98 ? 'mond.voll' : prozent < 2 ? 'mond.neu' : phase < 0.5 ? 'mond.zunehmend' : 'mond.abnehmend';
   const kurz = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' });
   /** Ein Mondmonat: Name und Zeitraum, daneben jeder Tag in seiner Phase (am Telefon sechs Monde in einer Reihe) */
   const monatszeile = (m: string[], nr: number) => {
@@ -177,13 +177,26 @@ export async function Mondjahr({ heute }: { heute: string }) {
               {t('mond.titel')}
             </h2>
             <p className="max-w-text text-18 leading-einleitung text-pretty md:text-20">{t('mond.text')}</p>
-            <div data-nur-heute className="border-t-2 border-licht-text pt-5">
-              <p className="text-18">{t('mond.heute')}</p>
-              <p className="font-display text-30 leading-tight font-bold text-gold md:text-48">{hijriText(heute, locale)}</p>
-              <p className="pt-2 zeit text-20">
-                {t('mond.licht', { prozent })} · {t(stand)}
-              </p>
-            </div>
+            <MeinTag
+              locale={locale}
+              heute={heute}
+              texte={{
+                ...(Object.fromEntries(
+                  (['frage', 'text', 'datum', 'wieder', 'laden', 'zurueck', 'rechnung'] as const).map((s) => [s, t(`mond.eigen.${s}`)]),
+                ) as Record<'frage' | 'text' | 'datum' | 'wieder' | 'laden' | 'zurueck' | 'rechnung', string>),
+                seitdem: t('mond.eigen.seitdem', { sonne: '{sonne}', mond: '{mond}' }),
+                licht: t('mond.licht', { prozent: '{prozent}' }),
+                stand: { voll: t('mond.voll'), neu: t('mond.neu'), zunehmend: t('mond.zunehmend'), abnehmend: t('mond.abnehmend') },
+              }}
+            >
+              <div data-nur-heute>
+                <p className="text-18">{t('mond.heute')}</p>
+                <p className="font-display text-30 leading-tight font-bold text-gold md:text-48">{hijriText(heute, locale)}</p>
+                <p className="pt-2 zeit text-20">
+                  {t('mond.licht', { prozent })} · {t(`mond.${mondstand(phase)}`)}
+                </p>
+              </div>
+            </MeinTag>
           </div>
         </div>
         <div className="flex flex-col gap-4 md:gap-0">

@@ -18,6 +18,12 @@ export function mondphase(zeit: number): number {
 /** Beleuchteter Teil der Scheibe, 0 bis 1 */
 export const beleuchtet = (phase: number) => (1 - Math.cos(2 * Math.PI * phase)) / 2;
 
+/** Name des Monds in dieser Phase, als Schlüssel der Nachrichten `kalender.mond` */
+export function mondstand(phase: number): 'voll' | 'neu' | 'zunehmend' | 'abnehmend' {
+  const licht = Math.round(beleuchtet(phase) * 100);
+  return licht > 98 ? 'voll' : licht < 2 ? 'neu' : phase < 0.5 ? 'zunehmend' : 'abnehmend';
+}
+
 /** Phase am Abend (18 Uhr MEZ) eines Kalendertags „JJJJ-MM-TT“ */
 export const mondAmAbend = (datum: string) => mondphase(Date.parse(`${datum}T17:00:00Z`));
 

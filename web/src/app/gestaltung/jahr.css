@@ -296,3 +296,55 @@
     clip-path: inset(-20% -2% -20% 0);
   }
 }
+
+/* ---------- „Und Ihr Tag?“ (kalender/MeinTag): ein eigenes Datum dreht den großen Mond ---------- */
+.mondtag {
+  transition:
+    opacity var(--dauer-wechsel) var(--ease-eintritt),
+    translate var(--dauer-wechsel) var(--ease-eintritt);
+  @starting-style {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+/* Der kleine Mond neben der Antwort, solange der große darüber steht und nicht daneben */
+.mondtag-klein {
+  display: none;
+  inline-size: 6rem;
+  &[data-da] {
+    display: block;
+  }
+  @media (width >= 48rem) {
+    position: absolute;
+    inset-block-start: 1.5rem;
+    inset-inline-end: 0;
+    inline-size: 9rem;
+  }
+  @media (width >= 64rem) {
+    &[data-da] {
+      display: none;
+    }
+  }
+}
+.mondtag-frage {
+  display: grid;
+  gap: 0.5rem;
+  @media (scripting: none) {
+    display: none;
+  }
+}
+.mondtag-feld {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 20rem;
+  min-block-size: 3.5rem;
+  margin-block-start: 0.375rem;
+  padding-inline: 1rem;
+  border: 2px solid currentcolor;
+  background: transparent;
+  color: inherit;
+  color-scheme: dark;
+  font: inherit;
+  font-size: var(--text-20);
+  outline-color: currentcolor;
+}

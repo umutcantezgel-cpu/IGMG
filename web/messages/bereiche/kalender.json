@@ -87,7 +87,17 @@
         "hinweis": "Mondphasen berechnet für 18 Uhr. Den Beginn der Monate gibt die IGMG nach Beschluss ihres Gelehrtenrats bekannt. Goldene Monde sind besondere Tage und Nächte.",
         "voll": "Vollmond",
         "neu": "Neumond",
-        "alle": "Das ganze Mondjahr"
+        "alle": "Das ganze Mondjahr",
+        "eigen": {
+          "frage": "Und Ihr Tag?",
+          "text": "Geburt, Hochzeit, Umzug: Wählen Sie ein Datum, und der Mond dreht sich dorthin. Das Datum bleibt auf Ihrem Gerät.",
+          "datum": "Datum",
+          "wieder": "Kehrt im Mondjahr wieder",
+          "seitdem": "Jahre seitdem: {sonne} nach der Sonne, {mond} nach dem Mond",
+          "laden": "Zehn Jahre in den Kalender",
+          "zurueck": "Zurück zu heute",
+          "rechnung": "Berechnet, kann um einen Tag abweichen."
+        }
       },
       "naechster": {
         "kennung": "Als Nächstes",
@@ -192,7 +202,17 @@
         "hinweis": "Ay evreleri saat 18.00 için hesaplanmıştır. Ayların başlangıcını IGMG, Din İstişare Kurulu’nun kararıyla duyurur. Altın renkli aylar özel gün ve gecelerdir.",
         "voll": "dolunay",
         "neu": "yeni ay",
-        "alle": "Hicrî yılın tamamı"
+        "alle": "Hicrî yılın tamamı",
+        "eigen": {
+          "frage": "Ya sizin gününüz?",
+          "text": "Doğum, düğün, taşınma: Bir tarih seçin, Ay o güne dönsün. Tarih yalnızca cihazınızda kalır.",
+          "datum": "Tarih",
+          "wieder": "Ay yılında yeniden",
+          "seitdem": "O günden bu yana geçen yıl: güneşe göre {sonne}, aya göre {mond}",
+          "laden": "On yılı takvime ekleyin",
+          "zurueck": "Bugüne dönün",
+          "rechnung": "Hesaplanmıştır, bir gün farklı olabilir."
+        }
       },
       "naechster": {
         "kennung": "Sıradaki",
@@ -297,7 +317,17 @@
         "hinweis": "Moon phases calculated for 6 pm. The IGMG announces the start of each month after a decision by its council of scholars. Golden moons are special days and nights.",
         "voll": "full moon",
         "neu": "new moon",
-        "alle": "The whole lunar year"
+        "alle": "The whole lunar year",
+        "eigen": {
+          "frage": "And your day?",
+          "text": "Birth, wedding, moving house: choose a date and the moon turns to it. The date stays on your device.",
+          "datum": "Date",
+          "wieder": "Returns in the lunar year on",
+          "seitdem": "Years since then: {sonne} by the sun, {mond} by the moon",
+          "laden": "Ten years for your calendar",
+          "zurueck": "Back to today",
+          "rechnung": "Calculated, may differ by one day."
+        }
       },
       "naechster": {
         "kennung": "Coming up",
